@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import Sidebar from '@/components/Sidebar';
+import { Image } from '@/components/ui/image';
+import Sidebar, { LOGO_URL } from '@/components/Sidebar';
 
 export default function Layout() {
   const [open, setOpen] = useState(false);
@@ -14,6 +15,7 @@ export default function Layout() {
           <Button variant="ghost" size="icon" onClick={() => setOpen(true)}>
             <Menu className="h-5 w-5" />
           </Button>
+          <Image src={LOGO_URL} className="h-8 w-8 rounded-md shrink-0" fittingType="fit" />
           <span className="font-bold text-slate-900">RTC MONCER</span>
         </header>
         <main className="p-4 lg:p-8 max-w-7xl mx-auto">

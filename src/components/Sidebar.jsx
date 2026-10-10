@@ -4,7 +4,7 @@ import { Image } from '@/components/ui/image';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/AuthContext';
 
-const LOGO_URL = 'https://media.base44.com/images/public/6aca025e0da378023296f12b/f84eabe24_generated_image.png';
+export const LOGO_URL = 'https://media.base44.com/images/public/6aca025e0da378023296f12b/9511e648d_file_000000000e248207b8e784dbf1d6a69d.jpg';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
