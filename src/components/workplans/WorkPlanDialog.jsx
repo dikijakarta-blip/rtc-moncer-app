@@ -18,16 +18,21 @@ const STATUSES = [
   { value: 'sedang_dijadwalkan', label: 'Sedang Dijadwalkan' },
   { value: 'selesai', label: 'Selesai' },
 ];
+const PRIORITIES = [
+  { value: 'rendah', label: 'Rendah' },
+  { value: 'sedang', label: 'Sedang' },
+  { value: 'tinggi', label: 'Tinggi' },
+];
 
 export default function WorkPlanDialog({ open, onClose, plan, onSaved }) {
-  const [form, setForm] = useState({ team: TEAMS[0], title: '', description: '', period: 'harian', status: 'belum', assigned_to: '', due_date: '', progress_notes: '' });
+  const [form, setForm] = useState({ team: TEAMS[0], title: '', description: '', period: 'harian', status: 'belum', priority: 'sedang', assigned_to: '', due_date: '', progress_notes: '' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (open) {
-      if (plan) setForm({ team: plan.team, title: plan.title || '', description: plan.description || '', period: plan.period || 'harian', status: plan.status || 'belum', assigned_to: plan.assigned_to || '', due_date: plan.due_date || '', progress_notes: plan.progress_notes || '' });
-      else setForm({ team: TEAMS[0], title: '', description: '', period: 'harian', status: 'belum', assigned_to: '', due_date: '', progress_notes: '' });
+      if (plan) setForm({ team: plan.team, title: plan.title || '', description: plan.description || '', period: plan.period || 'harian', status: plan.status || 'belum', priority: plan.priority || 'sedang', assigned_to: plan.assigned_to || '', due_date: plan.due_date || '', progress_notes: plan.progress_notes || '' });
+      else setForm({ team: TEAMS[0], title: '', description: '', period: 'harian', status: 'belum', priority: 'sedang', assigned_to: '', due_date: '', progress_notes: '' });
       setError('');
     }
   }, [open, plan]);
@@ -81,9 +86,16 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved }) {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Target Selesai</Label>
-              <Input type="date" value={form.due_date || ''} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
+              <Label>Prioritas</Label>
+              <Select value={form.priority} onValueChange={(v) => setForm({ ...form, priority: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>{PRIORITIES.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
+              </Select>
             </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Target Selesai</Label>
+            <Input type="date" value={form.due_date || ''} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
           </div>
           <div className="space-y-1.5">
             <Label>Penanggung Jawab</Label>

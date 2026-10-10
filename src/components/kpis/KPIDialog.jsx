@@ -13,16 +13,21 @@ const STATUSES = [
   { value: 'sedang_dijadwalkan', label: 'Sedang Dijadwalkan' },
   { value: 'selesai', label: 'Selesai' },
 ];
+const PRIORITIES = [
+  { value: 'rendah', label: 'Rendah' },
+  { value: 'sedang', label: 'Sedang' },
+  { value: 'tinggi', label: 'Tinggi' },
+];
 
 export default function KPIDialog({ open, onClose, kpi, onSaved }) {
-  const [form, setForm] = useState({ title: '', description: '', team: TEAMS[0], assigned_to: '', target: 0, current_value: 0, unit: 'Rp', deadline: '', status: 'belum', progress_notes: '' });
+  const [form, setForm] = useState({ title: '', description: '', team: TEAMS[0], assigned_to: '', target: 0, current_value: 0, unit: 'Rp', deadline: '', status: 'belum', priority: 'sedang', progress_notes: '' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (open) {
-      if (kpi) setForm({ title: kpi.title || '', description: kpi.description || '', team: kpi.team || TEAMS[0], assigned_to: kpi.assigned_to || '', target: kpi.target || 0, current_value: kpi.current_value || 0, unit: kpi.unit || 'Rp', deadline: kpi.deadline || '', status: kpi.status || 'belum', progress_notes: kpi.progress_notes || '' });
-      else setForm({ title: '', description: '', team: TEAMS[0], assigned_to: '', target: 0, current_value: 0, unit: 'Rp', deadline: '', status: 'belum', progress_notes: '' });
+      if (kpi) setForm({ title: kpi.title || '', description: kpi.description || '', team: kpi.team || TEAMS[0], assigned_to: kpi.assigned_to || '', target: kpi.target || 0, current_value: kpi.current_value || 0, unit: kpi.unit || 'Rp', deadline: kpi.deadline || '', status: kpi.status || 'belum', priority: kpi.priority || 'sedang', progress_notes: kpi.progress_notes || '' });
+      else setForm({ title: '', description: '', team: TEAMS[0], assigned_to: '', target: 0, current_value: 0, unit: 'Rp', deadline: '', status: 'belum', priority: 'sedang', progress_notes: '' });
       setError('');
     }
   }, [open, kpi]);
@@ -86,9 +91,18 @@ export default function KPIDialog({ open, onClose, kpi, onSaved }) {
               <Input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} placeholder="Rp" />
             </div>
           </div>
-          <div className="space-y-1.5">
-            <Label>Tenggat Waktu</Label>
-            <Input type="date" value={form.deadline || ''} onChange={(e) => setForm({ ...form, deadline: e.target.value })} />
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label>Prioritas</Label>
+              <Select value={form.priority} onValueChange={(v) => setForm({ ...form, priority: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>{PRIORITIES.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Tenggat Waktu</Label>
+              <Input type="date" value={form.deadline || ''} onChange={(e) => setForm({ ...form, deadline: e.target.value })} />
+            </div>
           </div>
           <div className="space-y-1.5">
             <Label>Deskripsi</Label>

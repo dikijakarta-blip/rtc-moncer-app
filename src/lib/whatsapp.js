@@ -45,3 +45,34 @@ export const buildMessage = ({ subject, body, staffName, related }) => {
   parts.push('— RTC MONCER Dashboard Direktur');
   return parts.join('\n').trim();
 };
+
+export const STATUS_TEXT = {
+  belum: 'Belum dikerjakan',
+  sedang_dijadwalkan: 'Sedang dikerjakan',
+  selesai: 'Selesai',
+};
+
+export const PRIORITY_TEXT = {
+  rendah: 'Rendah',
+  sedang: 'Sedang',
+  tinggi: 'Tinggi',
+};
+
+export const buildReminderMessage = ({ kind, item, staffName }) => {
+  const parts = [];
+  parts.push(`Halo ${staffName || 'Bapak/Ibu'},`);
+  parts.push('');
+  parts.push(`*Pengingat ${kind}*`);
+  parts.push(`Judul: ${item.title}`);
+  if (item.team) parts.push(`Tim: ${item.team}`);
+  const due = item.deadline || item.due_date;
+  if (due) parts.push(`Tenggat: ${due}`);
+  parts.push(`Status saat ini: ${STATUS_TEXT[item.status] || item.status}`);
+  if (item.priority) parts.push(`Prioritas: ${PRIORITY_TEXT[item.priority] || item.priority}`);
+  if (item.progress_notes) parts.push(`Catatan progress: ${item.progress_notes}`);
+  parts.push('');
+  parts.push('Mohon konfirmasi keterangan penyelesaian pekerjaan ini. Terima kasih.');
+  parts.push('');
+  parts.push('— RTC MONCER Dashboard Direktur');
+  return parts.join('\n');
+};

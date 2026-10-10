@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Pencil, Target, Trash2 } from 'lucide-react';
 import StatusBadge from '@/components/StatusBadge';
+import PriorityBadge from '@/components/PriorityBadge';
+import ReminderButton from '@/components/reminders/ReminderButton';
 import KPIDialog from '@/components/kpis/KPIDialog';
 import { TEAMS } from '@/components/workplans/WorkPlanDialog';
 import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
@@ -19,6 +21,7 @@ export default function KPIs() {
   const [loading, setLoading] = useState(true);
   const [filterTeam, setFilterTeam] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
+  const [filterPriority, setFilterPriority] = useState('all');
   const [dialog, setDialog] = useState({ open: false, kpi: null });
 
   const load = async () => {
@@ -26,6 +29,7 @@ export default function KPIs() {
     const query = {};
     if (filterTeam !== 'all') query.team = filterTeam;
     if (filterStatus !== 'all') query.status = filterStatus;
+    if (filterPriority !== 'all') query.priority = filterPriority;
     try {
       const res = await base44.entities.KPI.filter(query, { sort: '-created_date', limit: 100 });
       setKpis(res.items || []);
@@ -33,7 +37,7 @@ export default function KPIs() {
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, [filterTeam, filterStatus]);
+  useEffect(() => { load(); }, [filterTeam, filterStatus, filterPriority]);
 
   const handleDelete = async (id) => {
     if (!confirm('Hapus KPI ini?')) return;
@@ -65,6 +69,15 @@ export default function KPIs() {
             {STATUSES.map((s) => <SelectItem key={s} value={s}>{s === 'sedang_dijadwalkan' ? 'Sedang Dijadwalkan' : s.charAt(0).toUpperCase() + s.slice(1)}</SelectItem>)}
           </SelectContent>
         </Select>
+        <Select value={filterPriority} onValueChange={setFilterPriority}>
+          <SelectTrigger className="w-44"><SelectValue placeholder="Semua Prioritas" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Semua Prioritas</SelectItem>
+            <SelectItem value="tinggi">Tinggi</SelectItem>
+            <SelectItem value="sedang">Sedang</SelectItem>
+            <SelectItem value="rendah">Rendah</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {loading ? (
@@ -90,8 +103,9 @@ export default function KPIs() {
                     {isAdmin && <Button variant="ghost" size="icon" onClick={() => handleDelete(k.id)}><Trash2 className="h-4 w-4 text-red-400" /></Button>}
                   </div>
                 </div>
-                <div className="flex items-center gap-2 mb-3">
+                <div className="flex items-center gap-2 mb-3 flex-wrap">
                   <StatusBadge status={k.status} />
+                  <PriorityBadge priority={k.priority} />
                   {k.assigned_to && <span className="text-xs text-slate-500">👤 {k.assigned_to}</span>}
                 </div>
                 {k.description && <p className="text-sm text-slate-500 mb-3">{k.description}</p>}
@@ -108,6 +122,7 @@ export default function KPIs() {
                   {k.deadline && <span>📅 {formatDate(k.deadline)}</span>}
                   {k.progress_notes && <span className="text-slate-400 italic truncate ml-2">"{k.progress_notes}"</span>}
                 </div>
+                {isAdmin && <ReminderButton item={k} kind="Tugas/KPI" className="w-full mt-3" />}
               </Card>
             );
           })}

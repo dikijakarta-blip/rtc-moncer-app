@@ -57,6 +57,16 @@
       ],
       "default": "belum"
     },
+    "priority": {
+      "type": "string",
+      "title": "Prioritas",
+      "enum": [
+        "rendah",
+        "sedang",
+        "tinggi"
+      ],
+      "default": "sedang"
+    },
     "progress_notes": {
       "type": "string",
       "title": "Catatan Progress"

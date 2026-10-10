@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useAuth } from '@/lib/AuthContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Pencil, ClipboardList, Users } from 'lucide-react';
 import StatusBadge from '@/components/StatusBadge';
+import PriorityBadge from '@/components/PriorityBadge';
+import ReminderButton from '@/components/reminders/ReminderButton';
 import WorkPlanDialog, { TEAMS } from '@/components/workplans/WorkPlanDialog';
 import { formatDate } from '@/lib/format';
 
@@ -12,11 +15,14 @@ const PERIODS = ['harian', 'mingguan', 'bulanan'];
 const STATUSES = ['belum', 'sedang_dijadwalkan', 'selesai'];
 
 export default function WorkPlans() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterTeam, setFilterTeam] = useState('all');
   const [filterPeriod, setFilterPeriod] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
+  const [filterPriority, setFilterPriority] = useState('all');
   const [dialog, setDialog] = useState({ open: false, plan: null });
 
   const load = async () => {
@@ -25,6 +31,7 @@ export default function WorkPlans() {
     if (filterTeam !== 'all') query.team = filterTeam;
     if (filterPeriod !== 'all') query.period = filterPeriod;
     if (filterStatus !== 'all') query.status = filterStatus;
+    if (filterPriority !== 'all') query.priority = filterPriority;
     try {
       const res = await base44.entities.WorkPlan.filter(query, { sort: '-created_date', limit: 100 });
       setPlans(res.items || []);
@@ -32,7 +39,7 @@ export default function WorkPlans() {
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, [filterTeam, filterPeriod, filterStatus]);
+  useEffect(() => { load(); }, [filterTeam, filterPeriod, filterStatus, filterPriority]);
 
   const handleDelete = async (id) => {
     if (!confirm('Hapus rencana kerja ini?')) return;
@@ -73,6 +80,15 @@ export default function WorkPlans() {
             {STATUSES.map((s) => <SelectItem key={s} value={s}>{s === 'sedang_dijadwalkan' ? 'Sedang Dijadwalkan' : s.charAt(0).toUpperCase() + s.slice(1)}</SelectItem>)}
           </SelectContent>
         </Select>
+        <Select value={filterPriority} onValueChange={setFilterPriority}>
+          <SelectTrigger className="w-44"><SelectValue placeholder="Semua Prioritas" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Semua Prioritas</SelectItem>
+            <SelectItem value="tinggi">Tinggi</SelectItem>
+            <SelectItem value="sedang">Sedang</SelectItem>
+            <SelectItem value="rendah">Rendah</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {loading ? (
@@ -95,9 +111,10 @@ export default function WorkPlans() {
                       <p className="font-semibold text-slate-900 leading-tight">{p.title}</p>
                       <Button variant="ghost" size="icon" className="shrink-0" onClick={() => setDialog({ open: true, plan: p })}><Pencil className="h-4 w-4 text-slate-400" /></Button>
                     </div>
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex items-center gap-2 mb-3 flex-wrap">
                       <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600 capitalize">{p.period}</span>
                       <StatusBadge status={p.status} />
+                      <PriorityBadge priority={p.priority} />
                     </div>
                     {p.description && <p className="text-sm text-slate-500 mb-3 line-clamp-2">{p.description}</p>}
                     <div className="space-y-1 text-xs text-slate-500 pt-3 border-t border-slate-100">
@@ -105,7 +122,8 @@ export default function WorkPlans() {
                       {p.due_date && <p>📅 {formatDate(p.due_date)}</p>}
                       {p.progress_notes && <p className="text-slate-400 italic">"{p.progress_notes}"</p>}
                     </div>
-                    <Button variant="ghost" size="sm" className="w-full mt-3 text-red-500 hover:text-red-600" onClick={() => handleDelete(p.id)}>Hapus</Button>
+                    {isAdmin && <ReminderButton item={p} kind="Rencana Kerja" className="w-full mt-3" />}
+                    <Button variant="ghost" size="sm" className="w-full mt-2 text-red-500 hover:text-red-600" onClick={() => handleDelete(p.id)}>Hapus</Button>
                   </Card>
                 ))}
               </div>

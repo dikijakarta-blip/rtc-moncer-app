@@ -43,6 +43,16 @@
       ],
       "default": "belum"
     },
+    "priority": {
+      "type": "string",
+      "title": "Prioritas",
+      "enum": [
+        "rendah",
+        "sedang",
+        "tinggi"
+      ],
+      "default": "sedang"
+    },
     "assigned_to": {
       "type": "string",
       "title": "Penanggung Jawab"
