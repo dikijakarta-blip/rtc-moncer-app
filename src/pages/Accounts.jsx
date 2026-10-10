@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
-import { Plus, Pencil, Wallet } from 'lucide-react';
+import { Plus, Pencil, Wallet, Trash2 } from 'lucide-react';
 import AccountDialog from '@/components/accounts/AccountDialog';
 import TransactionDialog from '@/components/accounts/TransactionDialog';
 import MonthlyTargetPanel from '@/components/accounts/MonthlyTargetPanel';
@@ -45,6 +45,11 @@ export default function Accounts() {
       await base44.entities.Account.delete(account.id);
       load();
     } catch (err) { console.error(err); }
+  };
+
+  const handleDeleteTransaction = async (t) => {
+    if (!confirm(`Hapus transaksi ${t.account} tanggal ${formatDate(t.date)}?`)) return;
+    try { await base44.entities.DailyTransaction.delete(t.id); load(); } catch (err) { console.error(err); }
   };
 
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
@@ -110,6 +115,7 @@ export default function Accounts() {
                       <TableHead className="text-right">Penghimpunan</TableHead>
                       <TableHead className="text-right">Jumlah Trx</TableHead>
                       <TableHead>Catatan</TableHead>
+                      <TableHead className="text-right">Aksi</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -120,6 +126,13 @@ export default function Accounts() {
                         <TableCell className="text-right font-medium text-slate-900">{formatRupiah(t.collection_amount)}</TableCell>
                         <TableCell className="text-right text-slate-600">{t.transaction_count || 0}</TableCell>
                         <TableCell className="text-slate-500 text-sm">{t.notes || '-'}</TableCell>
+                        <TableCell className="text-right">
+                          {isAdmin && (
+                            <Button variant="ghost" size="icon" onClick={() => handleDeleteTransaction(t)}>
+                              <Trash2 className="h-4 w-4 text-red-500" />
+                            </Button>
+                          )}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
