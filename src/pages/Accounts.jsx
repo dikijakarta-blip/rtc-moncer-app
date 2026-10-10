@@ -37,9 +37,14 @@ export default function Accounts() {
 
   useEffect(() => { load(); }, []);
 
-  const handleDeleteAccount = async (id) => {
-    if (!confirm('Hapus rekening ini?')) return;
-    try { await base44.entities.Account.delete(id); load(); } catch (err) { console.error(err); }
+  const handleDeleteAccount = async (account) => {
+    if (!confirm(`Hapus rekening "${account.name}" beserta seluruh transaksinya?`)) return;
+    try {
+      await base44.entities.DailyTransaction.deleteMany({ account_id: account.id });
+      await base44.entities.DailyTransaction.deleteMany({ account: account.name });
+      await base44.entities.Account.delete(account.id);
+      load();
+    } catch (err) { console.error(err); }
   };
 
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
@@ -82,7 +87,7 @@ export default function Accounts() {
                     )}
                   </div>
                   {isAdmin && (
-                    <Button variant="ghost" size="sm" className="w-full mt-3 text-red-500 hover:text-red-600" onClick={() => handleDeleteAccount(a.id)}>Hapus</Button>
+                    <Button variant="ghost" size="sm" className="w-full mt-3 text-red-500 hover:text-red-600" onClick={() => handleDeleteAccount(a)}>Hapus</Button>
                   )}
                 </Card>
               ))}
