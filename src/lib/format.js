@@ -1,0 +1,30 @@
+import { parseISO } from 'date-fns';
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+export const formatRupiah = (n) => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
+
+export const formatCompact = (n) => {
+  const v = Number(n || 0);
+  const abs = Math.abs(v);
+  if (abs >= 1e12) return 'Rp ' + (v / 1e12).toFixed(1).replace('.', ',') + ' T';
+  if (abs >= 1e9) return 'Rp ' + (v / 1e9).toFixed(1).replace('.', ',') + ' M';
+  if (abs >= 1e6) return 'Rp ' + (v / 1e6).toFixed(1).replace('.', ',') + ' jt';
+  if (abs >= 1e3) return 'Rp ' + Math.round(v / 1e3) + ' rb';
+  return 'Rp ' + Math.round(v).toLocaleString('id-ID');
+};
+
+export const formatDate = (d) => {
+  if (!d) return '-';
+  try {
+    const date = typeof d === 'string' ? parseISO(d) : new Date(d);
+    return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+  } catch {
+    return String(d);
+  }
+};
+
+export const todayISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};

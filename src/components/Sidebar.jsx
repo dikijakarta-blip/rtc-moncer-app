@@ -1,0 +1,55 @@
+import { NavLink } from 'react-router-dom';
+import { LayoutDashboard, Wallet, ClipboardList, Target, LogOut, X } from 'lucide-react';
+import { Image } from '@/components/ui/image';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/lib/AuthContext';
+
+const LOGO_URL = 'https://media.base44.com/images/public/6aca025e0da378023296f12b/f84eabe24_generated_image.png';
+
+const NAV = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
+  { to: '/work-plans', label: 'Rencana Kerja Tim', icon: ClipboardList },
+  { to: '/kpis', label: 'KPI & Tugas', icon: Target },
+];
+
+export default function Sidebar({ open, onClose }) {
+  const { user, logout } = useAuth();
+  return (
+    <>
+      {open && <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={onClose} />}
+      <aside className={`fixed top-0 left-0 z-50 h-full w-64 bg-sidebar flex flex-col transition-transform duration-200 ${open ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
+        <div className="flex items-center justify-between p-4 border-b border-sidebar-border">
+          <div className="flex items-center gap-3">
+            <Image src={LOGO_URL} className="h-10 w-10 rounded-lg shrink-0" fittingType="fit" />
+            <div>
+              <p className="font-bold text-white text-sm leading-tight">RTC MONCER</p>
+              <p className="text-xs text-slate-400">Dashboard Direktur</p>
+            </div>
+          </div>
+          <Button variant="ghost" size="icon" className="lg:hidden text-slate-300 hover:text-white" onClick={onClose}>
+            <X className="h-5 w-5" />
+          </Button>
+        </div>
+        <nav className="flex-1 p-3 space-y-1">
+          {NAV.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} end={to === '/'} onClick={onClose}
+              className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-sidebar-primary text-sidebar-primary-foreground' : 'text-slate-300 hover:bg-sidebar-accent hover:text-white'}`}>
+              <Icon className="h-4 w-4 shrink-0" />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="p-3 border-t border-sidebar-border">
+          <div className="px-3 py-2 mb-1">
+            <p className="text-sm font-medium text-white truncate">{user?.full_name || user?.email || 'Pengguna'}</p>
+            <p className="text-xs text-slate-400 capitalize">{user?.role === 'admin' ? 'Direktur' : 'Staf'}</p>
+          </div>
+          <Button variant="ghost" className="w-full justify-start text-slate-300 hover:text-white hover:bg-sidebar-accent" onClick={() => logout()}>
+            <LogOut className="h-4 w-4 mr-2" /> Keluar
+          </Button>
+        </div>
+      </aside>
+    </>
+  );
+}

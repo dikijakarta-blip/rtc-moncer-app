@@ -1,0 +1,49 @@
+{
+  "name": "DailyTransaction",
+  "type": "object",
+  "properties": {
+    "account": {
+      "type": "string",
+      "title": "Rekening",
+      "description": "Nama rekening terkait"
+    },
+    "account_id": {
+      "type": "string",
+      "title": "ID Rekening"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    },
+    "collection_amount": {
+      "type": "number",
+      "title": "Penghimpunan (Rp)",
+      "default": 0
+    },
+    "transaction_count": {
+      "type": "number",
+      "title": "Jumlah Transaksi",
+      "default": 0
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "account",
+    "date",
+    "collection_amount"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

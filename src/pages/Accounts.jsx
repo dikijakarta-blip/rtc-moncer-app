@@ -1,0 +1,133 @@
+import { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useAuth } from '@/lib/AuthContext';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import { Plus, Pencil, Wallet } from 'lucide-react';
+import AccountDialog from '@/components/accounts/AccountDialog';
+import TransactionDialog from '@/components/accounts/TransactionDialog';
+import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
+
+const TYPE_LABELS = { tabungan: 'Tabungan', giro: 'Giro', deposito: 'Deposito', lainnya: 'Lainnya' };
+
+export default function Accounts() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
+  const [accounts, setAccounts] = useState([]);
+  const [transactions, setTransactions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [accountDialog, setAccountDialog] = useState({ open: false, account: null });
+  const [txnDialog, setTxnDialog] = useState(false);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const [accRes, txnRes] = await Promise.all([
+        base44.entities.Account.filter({}, { sort: 'name', limit: 100 }),
+        base44.entities.DailyTransaction.filter({}, { sort: '-date', limit: 50 }),
+      ]);
+      setAccounts(accRes.items || []);
+      setTransactions(txnRes.items || []);
+    } catch (err) { console.error(err); }
+    setLoading(false);
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const handleDeleteAccount = async (id) => {
+    if (!confirm('Hapus rekening ini?')) return;
+    try { await base44.entities.Account.delete(id); load(); } catch (err) { console.error(err); }
+  };
+
+  if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Rekening & Transaksi</h1>
+          <p className="text-slate-500 text-sm mt-1">Kelola rekening dan input penghimpunan harian</p>
+        </div>
+      </div>
+
+      <Tabs defaultValue="accounts">
+        <TabsList>
+          <TabsTrigger value="accounts">Rekening</TabsTrigger>
+          <TabsTrigger value="transactions">Transaksi Harian</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="accounts" className="space-y-4">
+          <div className="flex justify-end">
+            {isAdmin && <Button onClick={() => setAccountDialog({ open: true, account: null })}><Plus className="h-4 w-4 mr-1" /> Tambah Rekening</Button>}
+          </div>
+          {accounts.length === 0 ? (
+            <Card><CardContent className="py-12 text-center"><Wallet className="h-10 w-10 text-slate-300 mx-auto mb-2" /><p className="text-slate-400">Belum ada rekening.</p></CardContent></Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {accounts.map((a) => (
+                <Card key={a.id} className="p-5">
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <p className="font-semibold text-slate-900">{a.name}</p>
+                      <p className="text-xs text-slate-400 mt-0.5">{TYPE_LABELS[a.type] || a.type} {a.account_number ? `· ${a.account_number}` : ''}</p>
+                    </div>
+                    {isAdmin && (
+                      <div className="flex gap-1">
+                        <Button variant="ghost" size="icon" onClick={() => setAccountDialog({ open: true, account: a })}><Pencil className="h-4 w-4 text-slate-400" /></Button>
+                      </div>
+                    )}
+                  </div>
+                  <div className="space-y-1.5 pt-3 border-t border-slate-100">
+                    <div className="flex justify-between text-sm"><span className="text-slate-500">Target Bulanan</span><span className="font-medium text-slate-900">{formatCompact(a.monthly_target)}</span></div>
+                  </div>
+                  {isAdmin && (
+                    <Button variant="ghost" size="sm" className="w-full mt-3 text-red-500 hover:text-red-600" onClick={() => handleDeleteAccount(a.id)}>Hapus</Button>
+                  )}
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="transactions" className="space-y-4">
+          <div className="flex justify-end">
+            <Button onClick={() => setTxnDialog(true)}><Plus className="h-4 w-4 mr-1" /> Input Transaksi</Button>
+          </div>
+          <Card>
+            <CardContent className="p-0">
+              {transactions.length > 0 ? (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Rekening</TableHead>
+                      <TableHead>Tanggal</TableHead>
+                      <TableHead className="text-right">Penghimpunan</TableHead>
+                      <TableHead className="text-right">Jumlah Trx</TableHead>
+                      <TableHead>Catatan</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {transactions.map((t) => (
+                      <TableRow key={t.id}>
+                        <TableCell className="font-medium text-slate-900">{t.account}</TableCell>
+                        <TableCell className="text-slate-600">{formatDate(t.date)}</TableCell>
+                        <TableCell className="text-right font-medium text-slate-900">{formatRupiah(t.collection_amount)}</TableCell>
+                        <TableCell className="text-right text-slate-600">{t.transaction_count || 0}</TableCell>
+                        <TableCell className="text-slate-500 text-sm">{t.notes || '-'}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              ) : <p className="text-slate-400 text-sm py-10 text-center">Belum ada transaksi.</p>}
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      <AccountDialog open={accountDialog.open} onClose={() => setAccountDialog({ open: false, account: null })} account={accountDialog.account} onSaved={load} />
+      <TransactionDialog open={txnDialog} onClose={() => setTxnDialog(false)} accounts={accounts} onSaved={load} />
+    </div>
+  );
+}

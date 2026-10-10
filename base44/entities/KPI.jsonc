@@ -1,0 +1,84 @@
+{
+  "name": "KPI",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Judul KPI/Tugas"
+    },
+    "description": {
+      "type": "string",
+      "title": "Deskripsi"
+    },
+    "team": {
+      "type": "string",
+      "title": "Tim",
+      "enum": [
+        "CRM",
+        "Digital Marketing",
+        "Partnership & Canvassing",
+        "Media/Konten",
+        "Program",
+        "Event",
+        "Keuangan"
+      ]
+    },
+    "assigned_to": {
+      "type": "string",
+      "title": "Ditugaskan Kepada"
+    },
+    "target": {
+      "type": "number",
+      "title": "Target",
+      "default": 0
+    },
+    "current_value": {
+      "type": "number",
+      "title": "Capaian Saat Ini",
+      "default": 0
+    },
+    "unit": {
+      "type": "string",
+      "title": "Satuan",
+      "default": "Rp"
+    },
+    "deadline": {
+      "type": "string",
+      "format": "date",
+      "title": "Tenggat Waktu"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "belum",
+        "sedang_dijadwalkan",
+        "selesai"
+      ],
+      "default": "belum"
+    },
+    "progress_notes": {
+      "type": "string",
+      "title": "Catatan Progress"
+    }
+  },
+  "required": [
+    "title",
+    "team",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

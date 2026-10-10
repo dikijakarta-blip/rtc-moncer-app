@@ -1,0 +1,58 @@
+{
+  "name": "Account",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Nama Rekening",
+      "description": "Nama produk/rekening, mis. Tabungan SimPel, Giro Bisnis, Deposito Berjangka"
+    },
+    "account_number": {
+      "type": "string",
+      "title": "Nomor Rekening"
+    },
+    "type": {
+      "type": "string",
+      "title": "Jenis Rekening",
+      "enum": [
+        "tabungan",
+        "giro",
+        "deposito",
+        "lainnya"
+      ],
+      "default": "tabungan"
+    },
+    "monthly_target": {
+      "type": "number",
+      "title": "Target Bulanan (Rp)",
+      "default": 0
+    },
+    "active": {
+      "type": "boolean",
+      "title": "Aktif",
+      "default": true
+    }
+  },
+  "required": [
+    "name",
+    "monthly_target"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

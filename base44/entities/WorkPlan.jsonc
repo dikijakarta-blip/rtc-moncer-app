@@ -1,0 +1,76 @@
+{
+  "name": "WorkPlan",
+  "type": "object",
+  "properties": {
+    "team": {
+      "type": "string",
+      "title": "Tim",
+      "enum": [
+        "CRM",
+        "Digital Marketing",
+        "Partnership & Canvassing",
+        "Media/Konten",
+        "Program",
+        "Event",
+        "Keuangan"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "title": "Judul Rencana Kerja"
+    },
+    "description": {
+      "type": "string",
+      "title": "Deskripsi"
+    },
+    "period": {
+      "type": "string",
+      "title": "Periode",
+      "enum": [
+        "harian",
+        "mingguan",
+        "bulanan"
+      ],
+      "default": "harian"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "belum",
+        "sedang_dijadwalkan",
+        "selesai"
+      ],
+      "default": "belum"
+    },
+    "assigned_to": {
+      "type": "string",
+      "title": "Penanggung Jawab"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Target Selesai"
+    },
+    "progress_notes": {
+      "type": "string",
+      "title": "Catatan Progress"
+    }
+  },
+  "required": [
+    "team",
+    "title",
+    "period",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
