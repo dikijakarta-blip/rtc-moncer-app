@@ -18,6 +18,8 @@ import Home from '@/pages/Home';
 import Accounts from '@/pages/Accounts';
 import WorkPlans from '@/pages/WorkPlans';
 import KPIs from '@/pages/KPIs';
+import Notifications from '@/pages/Notifications';
+import InstallApp from '@/pages/InstallApp';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -55,6 +57,8 @@ const AuthenticatedApp = () => {
           <Route path="/accounts" element={<Accounts />} />
           <Route path="/work-plans" element={<WorkPlans />} />
           <Route path="/kpis" element={<KPIs />} />
+          <Route path="/notifications" element={<Notifications />} />
+          <Route path="/install" element={<InstallApp />} />
         </Route>
       </Route>
       <Route path="*" element={<PageNotFound />} />

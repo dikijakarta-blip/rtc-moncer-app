@@ -1,0 +1,59 @@
+{
+  "name": "Staff",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Nama Staf"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Nomor WhatsApp",
+      "description": "Format internasional tanpa tanda +, mis. 6281234567890"
+    },
+    "team": {
+      "type": "string",
+      "title": "Tim",
+      "enum": [
+        "CRM",
+        "Digital Marketing",
+        "Partnership & Canvassing",
+        "Media/Konten",
+        "Program",
+        "Event",
+        "Keuangan"
+      ]
+    },
+    "position": {
+      "type": "string",
+      "title": "Jabatan"
+    },
+    "active": {
+      "type": "boolean",
+      "title": "Aktif",
+      "default": true
+    }
+  },
+  "required": [
+    "name",
+    "phone"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

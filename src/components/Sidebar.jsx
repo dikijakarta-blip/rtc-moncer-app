@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Wallet, ClipboardList, Target, LogOut, X } from 'lucide-react';
+import { LayoutDashboard, Wallet, ClipboardList, Target, LogOut, X, MessageCircle, Smartphone } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/AuthContext';
@@ -11,6 +11,8 @@ const NAV = [
   { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
   { to: '/work-plans', label: 'Rencana Kerja Tim', icon: ClipboardList },
   { to: '/kpis', label: 'KPI & Tugas', icon: Target },
+  { to: '/notifications', label: 'Notifikasi WhatsApp', icon: MessageCircle },
+  { to: '/install', label: 'Instalasi Aplikasi', icon: Smartphone },
 ];
 
 export default function Sidebar({ open, onClose }) {

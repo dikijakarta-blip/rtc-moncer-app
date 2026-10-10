@@ -1,0 +1,72 @@
+{
+  "name": "Notification",
+  "type": "object",
+  "properties": {
+    "staff_name": {
+      "type": "string",
+      "title": "Nama Staf"
+    },
+    "staff_phone": {
+      "type": "string",
+      "title": "Nomor WhatsApp"
+    },
+    "type": {
+      "type": "string",
+      "title": "Jenis",
+      "enum": [
+        "tugas",
+        "pertanyaan",
+        "pengingat"
+      ],
+      "default": "tugas"
+    },
+    "subject": {
+      "type": "string",
+      "title": "Perihal"
+    },
+    "message": {
+      "type": "string",
+      "title": "Pesan"
+    },
+    "related": {
+      "type": "string",
+      "title": "Terkait KPI / Rencana Kerja"
+    },
+    "channel": {
+      "type": "string",
+      "title": "Kanal",
+      "default": "whatsapp"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "terkirim",
+        "draft"
+      ],
+      "default": "terkirim"
+    }
+  },
+  "required": [
+    "staff_name",
+    "message"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
