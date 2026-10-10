@@ -22,11 +22,6 @@
       ],
       "default": "tabungan"
     },
-    "monthly_target": {
-      "type": "number",
-      "title": "Target Bulanan (Rp)",
-      "default": 0
-    },
     "active": {
       "type": "boolean",
       "title": "Aktif",
@@ -34,8 +29,7 @@
     }
   },
   "required": [
-    "name",
-    "monthly_target"
+    "name"
   ],
   "rls": {
     "read": {},

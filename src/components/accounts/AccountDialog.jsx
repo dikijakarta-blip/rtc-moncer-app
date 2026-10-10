@@ -15,14 +15,14 @@ const TYPES = [
 ];
 
 export default function AccountDialog({ open, onClose, account, onSaved }) {
-  const [form, setForm] = useState({ name: '', account_number: '', type: 'tabungan', monthly_target: 0, active: true });
+  const [form, setForm] = useState({ name: '', account_number: '', type: 'tabungan', active: true });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (open) {
-      if (account) setForm({ name: account.name || '', account_number: account.account_number || '', type: account.type || 'tabungan', monthly_target: account.monthly_target || 0, active: account.active !== false });
-      else setForm({ name: '', account_number: '', type: 'tabungan', monthly_target: 0, active: true });
+      if (account) setForm({ name: account.name || '', account_number: account.account_number || '', type: account.type || 'tabungan', active: account.active !== false });
+      else setForm({ name: '', account_number: '', type: 'tabungan', active: true });
       setError('');
     }
   }, [open, account]);
@@ -55,18 +55,12 @@ export default function AccountDialog({ open, onClose, account, onSaved }) {
             <Label>Nomor Rekening</Label>
             <Input value={form.account_number} onChange={(e) => setForm({ ...form, account_number: e.target.value })} placeholder="opsional" />
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label>Jenis</Label>
-              <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label>Target Bulanan (Rp)</Label>
-              <Input type="number" value={form.monthly_target} onChange={(e) => setForm({ ...form, monthly_target: Number(e.target.value) })} min={0} />
-            </div>
+          <div className="space-y-1.5">
+            <Label>Jenis</Label>
+            <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v })}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>{TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
+            </Select>
           </div>
           <div className="flex items-center gap-2">
             <Switch checked={form.active} onCheckedChange={(v) => setForm({ ...form, active: v })} />

@@ -24,6 +24,14 @@ export const formatDate = (d) => {
   }
 };
 
+export const formatMonth = (ym) => {
+  if (!ym) return '-';
+  const [y, m] = String(ym).split('-');
+  const idx = Number(m) - 1;
+  if (isNaN(idx) || !MONTHS[idx]) return String(ym);
+  return `${MONTHS[idx]} ${y}`;
+};
+
 export const todayISO = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

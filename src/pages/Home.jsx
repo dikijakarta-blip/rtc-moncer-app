@@ -25,20 +25,21 @@ export default function Home() {
         const monthStart = format(startOfMonth(now), 'yyyy-MM-dd');
         const monthEnd = format(endOfMonth(now), 'yyyy-MM-dd');
 
-        const [accountsRes, monthlyAgg, todayTxnsRes, wpAgg, kpiAgg] = await Promise.all([
+        const [accountsRes, monthlyAgg, todayTxnsRes, wpAgg, kpiAgg, targetRes] = await Promise.all([
           base44.entities.Account.filter({}, { limit: 100 }),
           base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: monthStart, $lte: monthEnd } }, groupBy: 'account', sum: ['collection_amount', 'transaction_count'] }),
           base44.entities.DailyTransaction.filter({ date: today }, { sort: '-created_date', limit: 20 }),
           base44.entities.WorkPlan.aggregate({ groupBy: 'status' }),
           base44.entities.KPI.aggregate({ groupBy: 'status' }),
+          base44.entities.MonthlyTarget.filter({ month: format(now, 'yyyy-MM') }, { limit: 1 }),
         ]);
 
         const accounts = accountsRes.items || [];
         const monthlyMap = {};
         (monthlyAgg.rows || []).forEach((r) => { monthlyMap[r.account] = { collection: r.sum_collection_amount || 0, count: r.sum_transaction_count || 0 }; });
 
-        const chartData = accounts.map((a) => ({ name: a.name, target: a.monthly_target || 0, penghimpunan: monthlyMap[a.name]?.collection || 0 }));
-        const totalTarget = accounts.reduce((s, a) => s + (a.monthly_target || 0), 0);
+        const chartData = accounts.map((a) => ({ name: a.name, penghimpunan: monthlyMap[a.name]?.collection || 0 }));
+        const totalTarget = (targetRes.items || [])[0]?.amount || 0;
         const totalCollection = chartData.reduce((s, c) => s + c.penghimpunan, 0);
         const deficit = totalTarget - totalCollection;
         const todayTxns = todayTxnsRes.items || [];
@@ -80,7 +81,7 @@ export default function Home() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2">
-          <CardHeader><CardTitle className="text-base">Target vs Penghimpunan per Rekening</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">Penghimpunan per Rekening</CardTitle></CardHeader>
           <CardContent><CollectionChart data={chartData} /></CardContent>
         </Card>
         <Card>

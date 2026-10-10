@@ -8,7 +8,8 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { Plus, Pencil, Wallet } from 'lucide-react';
 import AccountDialog from '@/components/accounts/AccountDialog';
 import TransactionDialog from '@/components/accounts/TransactionDialog';
-import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
+import MonthlyTargetPanel from '@/components/accounts/MonthlyTargetPanel';
+import { formatRupiah, formatDate } from '@/lib/format';
 
 const TYPE_LABELS = { tabungan: 'Tabungan', giro: 'Giro', deposito: 'Deposito', lainnya: 'Lainnya' };
 
@@ -56,6 +57,7 @@ export default function Accounts() {
         <TabsList>
           <TabsTrigger value="accounts">Rekening</TabsTrigger>
           <TabsTrigger value="transactions">Transaksi Harian</TabsTrigger>
+          <TabsTrigger value="target">Target Bulanan</TabsTrigger>
         </TabsList>
 
         <TabsContent value="accounts" className="space-y-4">
@@ -78,9 +80,6 @@ export default function Accounts() {
                         <Button variant="ghost" size="icon" onClick={() => setAccountDialog({ open: true, account: a })}><Pencil className="h-4 w-4 text-slate-400" /></Button>
                       </div>
                     )}
-                  </div>
-                  <div className="space-y-1.5 pt-3 border-t border-slate-100">
-                    <div className="flex justify-between text-sm"><span className="text-slate-500">Target Bulanan</span><span className="font-medium text-slate-900">{formatCompact(a.monthly_target)}</span></div>
                   </div>
                   {isAdmin && (
                     <Button variant="ghost" size="sm" className="w-full mt-3 text-red-500 hover:text-red-600" onClick={() => handleDeleteAccount(a.id)}>Hapus</Button>
@@ -123,6 +122,10 @@ export default function Accounts() {
               ) : <p className="text-slate-400 text-sm py-10 text-center">Belum ada transaksi.</p>}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="target" className="mt-4">
+          <MonthlyTargetPanel />
         </TabsContent>
       </Tabs>
 

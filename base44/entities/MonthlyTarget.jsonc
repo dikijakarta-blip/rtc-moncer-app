@@ -1,0 +1,42 @@
+{
+  "name": "MonthlyTarget",
+  "type": "object",
+  "properties": {
+    "month": {
+      "type": "string",
+      "title": "Bulan",
+      "description": "Format YYYY-MM, mis. 2026-10"
+    },
+    "amount": {
+      "type": "number",
+      "title": "Target Penghimpunan (Rp)",
+      "default": 0
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "month",
+    "amount"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
