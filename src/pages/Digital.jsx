@@ -5,13 +5,15 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Plus, Pencil, Trash2, Globe } from 'lucide-react';
-import DigitalCollectionDialog, { channelLabel } from '@/components/digital/DigitalCollectionDialog';
+import DigitalCollectionDialog, { channelLabel, categoryLabel } from '@/components/digital/DigitalCollectionDialog';
 import ReportActions from '@/components/ReportActions';
 import { formatRupiah, formatDate } from '@/lib/format';
 
 const COLUMNS = [
   { label: 'Tanggal', value: (r) => formatDate(r.date) },
   { label: 'Kanal Digital', value: (r) => channelLabel(r) },
+  { label: 'Kategori', value: (r) => categoryLabel(r) },
+  { label: 'Tema / Program', value: (r) => r.theme || '-' },
   { label: 'Penghimpunan', value: (r) => formatRupiah(r.amount) },
   { label: 'Jumlah Trx', value: (r) => r.transaction_count || 0 },
   { label: 'Catatan', value: (r) => r.notes || '-' },
@@ -94,6 +96,8 @@ export default function Digital() {
                 <TableRow>
                   <TableHead>Tanggal</TableHead>
                   <TableHead>Kanal Digital</TableHead>
+                  <TableHead>Kategori</TableHead>
+                  <TableHead>Tema / Program</TableHead>
                   <TableHead className="text-right">Penghimpunan</TableHead>
                   <TableHead className="text-right">Jumlah Trx</TableHead>
                   <TableHead>Catatan</TableHead>
@@ -105,6 +109,8 @@ export default function Digital() {
                   <TableRow key={r.id}>
                     <TableCell className="text-slate-600">{formatDate(r.date)}</TableCell>
                     <TableCell className="font-medium text-slate-900">{channelLabel(r)}</TableCell>
+                    <TableCell className="text-slate-600">{categoryLabel(r)}</TableCell>
+                    <TableCell className="text-slate-600">{r.theme || '-'}</TableCell>
                     <TableCell className="text-right font-medium text-slate-900">{formatRupiah(r.amount)}</TableCell>
                     <TableCell className="text-right text-slate-600">{r.transaction_count || 0}</TableCell>
                     <TableCell className="text-slate-500 text-sm">{r.notes || '-'}</TableCell>

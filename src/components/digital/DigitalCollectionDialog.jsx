@@ -12,18 +12,32 @@ export const DIGITAL_CHANNELS = [
   { value: 'byond', label: 'Byond' },
   { value: 'sedekah_online', label: 'Sedekah Online' },
   { value: 'kitabisa', label: 'Kitabisa' },
+  { value: 'crowdfunding', label: 'Crowdfunding' },
+  { value: 'marketplace', label: 'Marketplace' },
   { value: 'lainnya', label: 'Kanal Digital Lainnya' },
 ];
 
+export const DIGITAL_CATEGORIES = [
+  { value: 'zakat', label: 'Zakat' },
+  { value: 'infak', label: 'Infak' },
+  { value: 'sedekah', label: 'Sedekah' },
+  { value: 'lainnya', label: 'Lainnya' },
+];
+
 const CHANNEL_LABEL = Object.fromEntries(DIGITAL_CHANNELS.map((c) => [c.value, c.label]));
+const CATEGORY_LABEL = Object.fromEntries(DIGITAL_CATEGORIES.map((c) => [c.value, c.label]));
 
 export const channelLabel = (r) =>
-  r.channel === 'lainnya' && r.channel_name ? r.channel_name : CHANNEL_LABEL[r.channel] || r.channel;
+  r.channel_name ? r.channel_name : CHANNEL_LABEL[r.channel] || r.channel;
+
+export const categoryLabel = (r) => CATEGORY_LABEL[r.category] || 'Lainnya';
 
 const EMPTY = {
   date: '',
   channel: 'byond',
   channel_name: '',
+  category: 'zakat',
+  theme: '',
   amount: '',
   transaction_count: '',
   notes: '',
@@ -43,6 +57,8 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
             date: record.date || '',
             channel: record.channel || 'byond',
             channel_name: record.channel_name || '',
+            category: record.category || 'lainnya',
+            theme: record.theme || '',
             amount: record.amount ?? '',
             transaction_count: record.transaction_count ?? '',
             notes: record.notes || '',
@@ -54,15 +70,15 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
   const handleSave = async () => {
     setError('');
     if (!form.date) return setError('Tanggal wajib diisi.');
-    if (form.channel === 'lainnya' && !form.channel_name.trim())
-      return setError('Isi nama kanal digital lainnya.');
 
     setSaving(true);
     try {
       const payload = {
         date: form.date,
         channel: form.channel,
-        channel_name: form.channel === 'lainnya' ? form.channel_name.trim() : '',
+        channel_name: form.channel_name.trim(),
+        category: form.category,
+        theme: form.theme.trim(),
         amount: Number(form.amount) || 0,
         transaction_count: Number(form.transaction_count) || 0,
         notes: form.notes,
@@ -102,16 +118,36 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
             </div>
           </div>
 
-          {form.channel === 'lainnya' && (
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>Nama Kanal Lainnya</Label>
+              <Label>Kategori</Label>
+              <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {DIGITAL_CATEGORIES.map((c) => (
+                    <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Nama Kanal / Platform</Label>
               <Input
-                placeholder="mis. GoPay, QRIS, Shopee"
+                placeholder="mis. Kitabisa, Shopee"
                 value={form.channel_name}
                 onChange={(e) => setForm({ ...form, channel_name: e.target.value })}
               />
             </div>
-          )}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Tema / Nama Program</Label>
+            <Input
+              placeholder="mis. Zakat Maal Ramadan, Campaign Air Bersih"
+              value={form.theme}
+              onChange={(e) => setForm({ ...form, theme: e.target.value })}
+            />
+          </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">

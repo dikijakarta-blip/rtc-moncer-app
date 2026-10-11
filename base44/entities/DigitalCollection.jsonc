@@ -14,14 +14,31 @@
         "byond",
         "sedekah_online",
         "kitabisa",
+        "crowdfunding",
+        "marketplace",
         "lainnya"
       ],
       "default": "byond"
     },
     "channel_name": {
       "type": "string",
-      "title": "Nama Kanal Lainnya",
-      "description": "Diisi hanya jika kanal = lainnya, mis. GoPay, QRIS, Shopee"
+      "title": "Nama Kanal / Platform",
+      "description": "Diisi untuk memperjelas platform, mis. Kitabisa, Shopee, Benihbaik"
+    },
+    "category": {
+      "type": "string",
+      "title": "Kategori",
+      "enum": [
+        "zakat",
+        "infak",
+        "sedekah",
+        "lainnya"
+      ],
+      "default": "lainnya"
+    },
+    "theme": {
+      "type": "string",
+      "title": "Tema / Nama Program"
     },
     "amount": {
       "type": "number",

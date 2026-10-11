@@ -7,6 +7,7 @@ import { Target, TrendingUp, TrendingDown, Circle, Clock, CheckCircle2 } from 'l
 import StatCard from '@/components/StatCard';
 import CollectionChart from '@/components/CollectionChart';
 import PromotionCard from '@/components/dashboard/PromotionCard';
+import DigitalSummaryCard from '@/components/dashboard/DigitalSummaryCard';
 import { formatRupiah, formatCompact } from '@/lib/format';
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -118,6 +119,8 @@ export default function Home() {
           </CardContent>
         </Card>
       </div>
+
+      <DigitalSummaryCard />
 
       <PromotionCard />
 

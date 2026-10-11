@@ -9,7 +9,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 
 export const PROMO_TYPES = [
   { value: 'kol_instagram', label: 'Kerjasama KOL Instagram' },
-  { value: 'iklan', label: 'Iklan' },
+  { value: 'iklan', label: 'Iklan Meta (FB/IG)' },
   { value: 'lainnya', label: 'Lainnya' },
 ];
 
