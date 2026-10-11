@@ -1,0 +1,137 @@
+import { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useAuth } from '@/lib/AuthContext';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import { Plus, Pencil, Trash2, Globe } from 'lucide-react';
+import DigitalCollectionDialog, { channelLabel } from '@/components/digital/DigitalCollectionDialog';
+import ReportActions from '@/components/ReportActions';
+import { formatRupiah, formatDate } from '@/lib/format';
+
+const COLUMNS = [
+  { label: 'Tanggal', value: (r) => formatDate(r.date) },
+  { label: 'Kanal Digital', value: (r) => channelLabel(r) },
+  { label: 'Penghimpunan', value: (r) => formatRupiah(r.amount) },
+  { label: 'Jumlah Trx', value: (r) => r.transaction_count || 0 },
+  { label: 'Catatan', value: (r) => r.notes || '-' },
+];
+
+export default function Digital() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
+  const [rows, setRows] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [dialog, setDialog] = useState({ open: false, record: null });
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const [res, agg] = await Promise.all([
+        base44.entities.DigitalCollection.filter({}, { sort: '-date', limit: 200 }),
+        base44.entities.DigitalCollection.aggregate({ query: {}, sum: ['amount'] }),
+      ]);
+      setRows(res.items || []);
+      setTotal(agg.rows?.[0]?.sum_amount || 0);
+    } catch (err) {
+      console.error(err);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const handleDelete = async (r) => {
+    if (!confirm(`Hapus data penghimpunan digital ${channelLabel(r)} tanggal ${formatDate(r.date)}?`)) return;
+    try {
+      await base44.entities.DigitalCollection.delete(r.id);
+      load();
+    } catch (err) { console.error(err); }
+  };
+
+  if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">Penghimpunan Digital</h1>
+        <p className="text-slate-500 text-sm mt-1">Input penghimpunan dari Byond, Sedekah Online, Kitabisa, dan kanal digital lainnya</p>
+      </div>
+
+      <Card>
+        <CardContent className="p-5 flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <p className="text-xs text-slate-500">Total Penghimpunan Digital</p>
+            <p className="text-2xl font-bold text-slate-900">{formatRupiah(total)}</p>
+          </div>
+          <Button onClick={() => setDialog({ open: true, record: null })}>
+            <Plus className="h-4 w-4 mr-1" /> Input Penghimpunan
+          </Button>
+        </CardContent>
+      </Card>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-slate-500">{rows.length} data terbaru</p>
+        <ReportActions
+          title="Laporan Penghimpunan Digital"
+          subtitle={`Total: ${formatRupiah(total)}`}
+          columns={COLUMNS}
+          rows={rows}
+        />
+      </div>
+
+      <Card>
+        <CardContent className="p-0">
+          {rows.length === 0 ? (
+            <div className="py-12 text-center">
+              <Globe className="h-10 w-10 text-slate-300 mx-auto mb-2" />
+              <p className="text-slate-400">Belum ada data penghimpunan digital.</p>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Tanggal</TableHead>
+                  <TableHead>Kanal Digital</TableHead>
+                  <TableHead className="text-right">Penghimpunan</TableHead>
+                  <TableHead className="text-right">Jumlah Trx</TableHead>
+                  <TableHead>Catatan</TableHead>
+                  <TableHead className="text-right">Aksi</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell className="text-slate-600">{formatDate(r.date)}</TableCell>
+                    <TableCell className="font-medium text-slate-900">{channelLabel(r)}</TableCell>
+                    <TableCell className="text-right font-medium text-slate-900">{formatRupiah(r.amount)}</TableCell>
+                    <TableCell className="text-right text-slate-600">{r.transaction_count || 0}</TableCell>
+                    <TableCell className="text-slate-500 text-sm">{r.notes || '-'}</TableCell>
+                    <TableCell className="text-right whitespace-nowrap">
+                      <Button variant="ghost" size="icon" onClick={() => setDialog({ open: true, record: r })}>
+                        <Pencil className="h-4 w-4 text-slate-400" />
+                      </Button>
+                      {isAdmin && (
+                        <Button variant="ghost" size="icon" onClick={() => handleDelete(r)}>
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      <DigitalCollectionDialog
+        open={dialog.open}
+        record={dialog.record}
+        onClose={() => setDialog({ open: false, record: null })}
+        onSaved={load}
+      />
+    </div>
+  );
+}

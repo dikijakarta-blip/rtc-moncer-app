@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Wallet, ClipboardList, Target, LogOut, X, MessageCircle, Smartphone } from 'lucide-react';
+import { LayoutDashboard, Wallet, ClipboardList, Target, LogOut, X, MessageCircle, Smartphone, Globe, Megaphone } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/AuthContext';
@@ -9,8 +9,10 @@ export const LOGO_URL = 'https://media.base44.com/images/public/6aca025e0da37802
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
+  { to: '/digital', label: 'Penghimpunan Digital', icon: Globe },
   { to: '/work-plans', label: 'Rencana Kerja Tim', icon: ClipboardList },
   { to: '/kpis', label: 'KPI & Tugas', icon: Target },
+  { to: '/promotions', label: 'Promosi & KOL', icon: Megaphone },
   { to: '/notifications', label: 'Notifikasi WhatsApp', icon: MessageCircle },
   { to: '/install', label: 'Instalasi Aplikasi', icon: Smartphone },
 ];

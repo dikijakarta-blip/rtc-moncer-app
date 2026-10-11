@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Target, TrendingUp, TrendingDown, Circle, Clock, CheckCircle2 } from 'lucide-react';
 import StatCard from '@/components/StatCard';
 import CollectionChart from '@/components/CollectionChart';
+import PromotionCard from '@/components/dashboard/PromotionCard';
 import { formatRupiah, formatCompact } from '@/lib/format';
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -117,6 +118,8 @@ export default function Home() {
           </CardContent>
         </Card>
       </div>
+
+      <PromotionCard />
 
     </div>
   );

@@ -1,0 +1,56 @@
+{
+  "name": "DigitalCollection",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    },
+    "channel": {
+      "type": "string",
+      "title": "Kanal Digital",
+      "enum": [
+        "byond",
+        "sedekah_online",
+        "kitabisa",
+        "lainnya"
+      ],
+      "default": "byond"
+    },
+    "channel_name": {
+      "type": "string",
+      "title": "Nama Kanal Lainnya",
+      "description": "Diisi hanya jika kanal = lainnya, mis. GoPay, QRIS, Shopee"
+    },
+    "amount": {
+      "type": "number",
+      "title": "Penghimpunan (Rp)",
+      "default": 0
+    },
+    "transaction_count": {
+      "type": "number",
+      "title": "Jumlah Transaksi",
+      "default": 0
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "date",
+    "channel",
+    "amount"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

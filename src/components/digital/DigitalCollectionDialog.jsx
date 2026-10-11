@@ -1,0 +1,156 @@
+import { useState, useEffect } from 'react';
+import { format } from 'date-fns';
+import { base44 } from '@/api/base44Client';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+
+export const DIGITAL_CHANNELS = [
+  { value: 'byond', label: 'Byond' },
+  { value: 'sedekah_online', label: 'Sedekah Online' },
+  { value: 'kitabisa', label: 'Kitabisa' },
+  { value: 'lainnya', label: 'Kanal Digital Lainnya' },
+];
+
+const CHANNEL_LABEL = Object.fromEntries(DIGITAL_CHANNELS.map((c) => [c.value, c.label]));
+
+export const channelLabel = (r) =>
+  r.channel === 'lainnya' && r.channel_name ? r.channel_name : CHANNEL_LABEL[r.channel] || r.channel;
+
+const EMPTY = {
+  date: '',
+  channel: 'byond',
+  channel_name: '',
+  amount: '',
+  transaction_count: '',
+  notes: '',
+};
+
+export default function DigitalCollectionDialog({ open, onClose, record, onSaved }) {
+  const [form, setForm] = useState(EMPTY);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!open) return;
+    setError('');
+    setForm(
+      record
+        ? {
+            date: record.date || '',
+            channel: record.channel || 'byond',
+            channel_name: record.channel_name || '',
+            amount: record.amount ?? '',
+            transaction_count: record.transaction_count ?? '',
+            notes: record.notes || '',
+          }
+        : { ...EMPTY, date: format(new Date(), 'yyyy-MM-dd') }
+    );
+  }, [open, record]);
+
+  const handleSave = async () => {
+    setError('');
+    if (!form.date) return setError('Tanggal wajib diisi.');
+    if (form.channel === 'lainnya' && !form.channel_name.trim())
+      return setError('Isi nama kanal digital lainnya.');
+
+    setSaving(true);
+    try {
+      const payload = {
+        date: form.date,
+        channel: form.channel,
+        channel_name: form.channel === 'lainnya' ? form.channel_name.trim() : '',
+        amount: Number(form.amount) || 0,
+        transaction_count: Number(form.transaction_count) || 0,
+        notes: form.notes,
+      };
+      if (record) await base44.entities.DigitalCollection.update(record.id, payload);
+      else await base44.entities.DigitalCollection.create(payload);
+      onSaved?.();
+      onClose();
+    } catch (e) {
+      setError('Gagal menyimpan data. Coba lagi.');
+    }
+    setSaving(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{record ? 'Edit Penghimpunan Digital' : 'Input Penghimpunan Digital'}</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label>Tanggal</Label>
+              <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Kanal Digital</Label>
+              <Select value={form.channel} onValueChange={(v) => setForm({ ...form, channel: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {DIGITAL_CHANNELS.map((c) => (
+                    <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {form.channel === 'lainnya' && (
+            <div className="space-y-1.5">
+              <Label>Nama Kanal Lainnya</Label>
+              <Input
+                placeholder="mis. GoPay, QRIS, Shopee"
+                value={form.channel_name}
+                onChange={(e) => setForm({ ...form, channel_name: e.target.value })}
+              />
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label>Penghimpunan (Rp)</Label>
+              <Input
+                type="number"
+                placeholder="0"
+                value={form.amount}
+                onChange={(e) => setForm({ ...form, amount: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Jumlah Transaksi</Label>
+              <Input
+                type="number"
+                placeholder="0"
+                value={form.transaction_count}
+                onChange={(e) => setForm({ ...form, transaction_count: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Catatan</Label>
+            <Textarea
+              rows={3}
+              placeholder="Catatan tambahan (opsional)"
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+            />
+          </div>
+
+          {error && <p className="text-sm text-red-600">{error}</p>}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Batal</Button>
+          <Button onClick={handleSave} disabled={saving}>{saving ? 'Menyimpan...' : 'Simpan'}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

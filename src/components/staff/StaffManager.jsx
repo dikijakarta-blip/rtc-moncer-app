@@ -21,9 +21,16 @@ export default function StaffManager({ open, onClose, onChanged }) {
 
   useEffect(() => { if (open) load(); }, [open]);
 
-  const handleDelete = async (id) => {
-    if (!confirm('Hapus staf ini?')) return;
-    try { await base44.entities.Staff.delete(id); load(); onChanged?.(); } catch (e) { console.error(e); }
+  const handleDelete = async (member) => {
+    if (!confirm(`Hapus "${member.name}" dari daftar anggota tim?\n\nTugas, KPI, dan rencana kerja yang pernah ditugaskan kepadanya tidak akan terhapus.`)) return;
+    try {
+      await base44.entities.Staff.delete(member.id);
+      load();
+      onChanged?.();
+    } catch (e) {
+      console.error(e);
+      alert('Gagal menghapus anggota tim. Pastikan Anda masuk sebagai direktur (admin).');
+    }
   };
 
   return (
@@ -50,7 +57,9 @@ export default function StaffManager({ open, onClose, onChanged }) {
                 </div>
                 <div className="flex gap-1 shrink-0">
                   <Button variant="ghost" size="icon" onClick={() => setDialog({ open: true, staff: s })}><Pencil className="h-4 w-4 text-slate-400" /></Button>
-                  <Button variant="ghost" size="icon" onClick={() => handleDelete(s.id)}><Trash2 className="h-4 w-4 text-red-400" /></Button>
+                  <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-600" onClick={() => handleDelete(s)}>
+                    <Trash2 className="h-4 w-4 mr-1" /> Hapus
+                  </Button>
                 </div>
               </div>
             ))}

@@ -1,0 +1,80 @@
+{
+  "name": "PromotionLink",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Judul Kegiatan"
+    },
+    "type": {
+      "type": "string",
+      "title": "Jenis Promosi",
+      "enum": [
+        "kol_instagram",
+        "iklan",
+        "lainnya"
+      ],
+      "default": "kol_instagram"
+    },
+    "partner": {
+      "type": "string",
+      "title": "KOL / Mitra / Platform",
+      "description": "Nama akun KOL, vendor iklan, atau platform"
+    },
+    "url": {
+      "type": "string",
+      "title": "Link Feed / Konten"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Mulai"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Selesai"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "rencana",
+        "aktif",
+        "selesai"
+      ],
+      "default": "aktif"
+    },
+    "cost": {
+      "type": "number",
+      "title": "Biaya (Rp)",
+      "default": 0
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "title",
+    "type"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

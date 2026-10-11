@@ -9,7 +9,16 @@ import { Plus, Pencil, Wallet, Trash2 } from 'lucide-react';
 import AccountDialog from '@/components/accounts/AccountDialog';
 import TransactionDialog from '@/components/accounts/TransactionDialog';
 import MonthlyTargetPanel from '@/components/accounts/MonthlyTargetPanel';
+import ReportActions from '@/components/ReportActions';
 import { formatRupiah, formatDate } from '@/lib/format';
+
+const TXN_COLUMNS = [
+  { label: 'Rekening', key: 'account' },
+  { label: 'Tanggal', value: (t) => formatDate(t.date) },
+  { label: 'Penghimpunan', value: (t) => formatRupiah(t.collection_amount) },
+  { label: 'Jumlah Trx', value: (t) => t.transaction_count || 0 },
+  { label: 'Catatan', value: (t) => t.notes || '-' },
+];
 
 const TYPE_LABELS = { tabungan: 'Tabungan', giro: 'Giro', deposito: 'Deposito', lainnya: 'Lainnya' };
 
@@ -101,7 +110,13 @@ export default function Accounts() {
         </TabsContent>
 
         <TabsContent value="transactions" className="space-y-4">
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <ReportActions
+              title="Laporan Transaksi Harian"
+              subtitle={`${transactions.length} transaksi terbaru`}
+              columns={TXN_COLUMNS}
+              rows={transactions}
+            />
             <Button onClick={() => setTxnDialog(true)}><Plus className="h-4 w-4 mr-1" /> Input Transaksi</Button>
           </div>
           <Card>

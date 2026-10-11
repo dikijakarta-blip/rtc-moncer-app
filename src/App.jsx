@@ -18,6 +18,8 @@ import Home from '@/pages/Home';
 import Accounts from '@/pages/Accounts';
 import WorkPlans from '@/pages/WorkPlans';
 import KPIs from '@/pages/KPIs';
+import Digital from '@/pages/Digital';
+import Promotions from '@/pages/Promotions';
 import Notifications from '@/pages/Notifications';
 import InstallApp from '@/pages/InstallApp';
 
@@ -57,6 +59,8 @@ const AuthenticatedApp = () => {
           <Route path="/accounts" element={<Accounts />} />
           <Route path="/work-plans" element={<WorkPlans />} />
           <Route path="/kpis" element={<KPIs />} />
+          <Route path="/digital" element={<Digital />} />
+          <Route path="/promotions" element={<Promotions />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/install" element={<InstallApp />} />
         </Route>
