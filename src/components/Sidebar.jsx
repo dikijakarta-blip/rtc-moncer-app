@@ -30,7 +30,7 @@ export default function Sidebar({ open, onClose }) {
           <div className="flex items-center gap-3">
             <Image src={LOGO_URL} className="h-10 w-10 rounded-lg shrink-0" fittingType="fit" />
             <div>
-              <p className="font-bold text-white text-sm leading-tight">RTC MONCER</p>
+              <p className="font-bold text-white text-sm leading-tight">RTC Monitor Center (MONCER)</p>
               <p className="text-xs text-slate-400">Dashboard Direktur</p>
             </div>
           </div>

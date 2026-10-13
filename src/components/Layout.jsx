@@ -16,7 +16,7 @@ export default function Layout() {
             <Menu className="h-5 w-5" />
           </Button>
           <Image src={LOGO_URL} className="h-8 w-8 rounded-md shrink-0" fittingType="fit" />
-          <span className="font-bold text-slate-900">RTC MONCER</span>
+          <span className="font-bold text-slate-900 text-sm truncate">RTC Monitor Center (MONCER)</span>
         </header>
         <main className="p-4 lg:p-8 max-w-7xl mx-auto">
           <Outlet />

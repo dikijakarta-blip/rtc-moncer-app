@@ -1,6 +1,6 @@
 {
-  "name": "RTC MONCER — Dashboard Direktur",
-  "short_name": "RTC MONCER",
+  "name": "RTC Monitor Center (MONCER) — Dashboard Direktur",
+  "short_name": "MONCER",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",
