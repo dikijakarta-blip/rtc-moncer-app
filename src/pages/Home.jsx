@@ -90,7 +90,7 @@ export default function Home() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard label="Target Bulan Ini" value={formatCompact(totalTarget)} icon={Target} />
         <StatCard label="Penghimpunan" value={formatCompact(totalCollection)} sublabel={`${pct}% dari target`} icon={TrendingUp} tone="green" />
-        <StatCard label={deficit > 0 ? 'Defisit' : 'Surplus'} value={formatCompact(Math.abs(deficit))} tone={deficit > 0 ? 'red' : 'green'} icon={deficit > 0 ? TrendingDown : TrendingUp} />
+        <StatCard label={deficit > 0 ? 'Balance' : 'Surplus'} value={formatCompact(Math.abs(deficit))} tone={deficit > 0 ? 'red' : 'green'} icon={deficit > 0 ? TrendingDown : TrendingUp} />
       </div>
 
       <CollectionPositionCard target={totalTarget} collected={totalCollection} />
@@ -121,7 +121,7 @@ export default function Home() {
             <div className="space-y-2 pt-2 border-t border-slate-100">
               <div className="flex justify-between text-sm"><span className="text-slate-500">Target</span><span className="font-medium text-slate-900">{formatRupiah(totalTarget)}</span></div>
               <div className="flex justify-between text-sm"><span className="text-slate-500">Realisasi</span><span className="font-medium text-slate-900">{formatRupiah(totalCollection)}</span></div>
-              <div className="flex justify-between text-sm"><span className="text-slate-500">{deficit > 0 ? 'Defisit' : 'Surplus'}</span><span className={`font-medium ${deficit > 0 ? 'text-red-600' : 'text-emerald-600'}`}>{formatRupiah(Math.abs(deficit))}</span></div>
+              <div className="flex justify-between text-sm"><span className="text-slate-500">{deficit > 0 ? 'Balance' : 'Surplus'}</span><span className={`font-medium ${deficit > 0 ? 'text-red-600' : 'text-emerald-600'}`}>{formatRupiah(Math.abs(deficit))}</span></div>
               <div className="flex justify-between text-sm"><span className="text-slate-500">Jumlah Transaksi</span><span className="font-medium text-slate-900">{totalTransactions.toLocaleString('id-ID')}x</span></div>
               <div className="flex justify-between text-sm"><span className="text-slate-500">Rata-rata Donasi</span><span className="font-medium text-slate-900">{formatRupiah(avgDonation)}</span></div>
             </div>
