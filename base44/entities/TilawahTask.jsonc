@@ -34,6 +34,11 @@
       ],
       "default": "belum"
     },
+    "declined": {
+      "type": "boolean",
+      "title": "Ditolak / Berhalangan",
+      "default": false
+    },
     "notes": {
       "type": "string",
       "title": "Catatan"
