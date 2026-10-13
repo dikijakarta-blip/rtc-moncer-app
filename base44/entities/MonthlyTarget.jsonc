@@ -12,6 +12,12 @@
       "title": "Target Penghimpunan (Rp)",
       "default": 0
     },
+    "new_donors": {
+      "type": "number",
+      "title": "Donatur Baru Bulan Ini",
+      "description": "Diisi manual oleh direktur",
+      "default": 0
+    },
     "notes": {
       "type": "string",
       "title": "Catatan"

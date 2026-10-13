@@ -8,6 +8,7 @@ import StatCard from '@/components/StatCard';
 import CollectionChart from '@/components/CollectionChart';
 import DigitalSummaryCard from '@/components/dashboard/DigitalSummaryCard';
 import WeeklyActivityCards from '@/components/dashboard/WeeklyActivityCards';
+import NewDonorsField from '@/components/dashboard/NewDonorsField';
 import EventCalendarCard from '@/components/dashboard/EventCalendarCard';
 import ThemeCalendarCard from '@/components/dashboard/ThemeCalendarCard';
 import { formatRupiah, formatCompact } from '@/lib/format';
@@ -27,10 +28,12 @@ export default function Home() {
         const monthStart = format(startOfMonth(now), 'yyyy-MM-dd');
         const monthEnd = format(endOfMonth(now), 'yyyy-MM-dd');
 
-        const [accountsRes, monthlyAgg, targetRes] = await Promise.all([
+        const monthRange = { date: { $gte: monthStart, $lte: monthEnd } };
+        const [accountsRes, monthlyAgg, targetRes, topRes] = await Promise.all([
           base44.entities.Account.filter({}, { limit: 100 }),
-          base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: monthStart, $lte: monthEnd } }, groupBy: 'account', sum: ['collection_amount', 'transaction_count'] }),
+          base44.entities.DailyTransaction.aggregate({ query: monthRange, groupBy: 'account', sum: ['collection_amount', 'transaction_count'] }),
           base44.entities.MonthlyTarget.filter({ month: format(now, 'yyyy-MM') }, { limit: 1 }),
+          base44.entities.DailyTransaction.filter(monthRange, { sort: '-collection_amount', limit: 5 }),
         ]);
 
         const accounts = accountsRes.items || [];
@@ -41,8 +44,12 @@ export default function Home() {
         const totalTarget = (targetRes.items || [])[0]?.amount || 0;
         const totalCollection = chartData.reduce((s, c) => s + c.penghimpunan, 0);
         const deficit = totalTarget - totalCollection;
+        const totalTransactions = (monthlyAgg.rows || []).reduce((s, r) => s + (r.sum_transaction_count || 0), 0);
+        const avgDonation = totalTransactions > 0 ? totalCollection / totalTransactions : 0;
+        const topDonations = topRes.items || [];
+        const monthlyTarget = (targetRes.items || [])[0] || null;
 
-        setData({ chartData, totalTarget, totalCollection, deficit, monthName: MONTHS[now.getMonth()], year: now.getFullYear() });
+        setData({ chartData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth: format(now, 'yyyy-MM'), monthName: MONTHS[now.getMonth()], year: now.getFullYear() });
       } catch (err) {
         console.error(err);
       }
@@ -54,7 +61,7 @@ export default function Home() {
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
   if (!data) return <p className="text-slate-500">Gagal memuat data.</p>;
 
-  const { chartData, totalTarget, totalCollection, deficit, monthName, year } = data;
+  const { chartData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth, monthName, year } = data;
   const pct = totalTarget > 0 ? Math.min(100, Math.round((totalCollection / totalTarget) * 100)) : 0;
 
   return (
@@ -91,7 +98,30 @@ export default function Home() {
               <div className="flex justify-between text-sm"><span className="text-slate-500">Target</span><span className="font-medium text-slate-900">{formatRupiah(totalTarget)}</span></div>
               <div className="flex justify-between text-sm"><span className="text-slate-500">Realisasi</span><span className="font-medium text-slate-900">{formatRupiah(totalCollection)}</span></div>
               <div className="flex justify-between text-sm"><span className="text-slate-500">{deficit > 0 ? 'Defisit' : 'Surplus'}</span><span className={`font-medium ${deficit > 0 ? 'text-red-600' : 'text-emerald-600'}`}>{formatRupiah(Math.abs(deficit))}</span></div>
+              <div className="flex justify-between text-sm"><span className="text-slate-500">Jumlah Transaksi</span><span className="font-medium text-slate-900">{totalTransactions.toLocaleString('id-ID')}x</span></div>
+              <div className="flex justify-between text-sm"><span className="text-slate-500">Rata-rata Donasi</span><span className="font-medium text-slate-900">{formatRupiah(avgDonation)}</span></div>
             </div>
+
+            <div className="pt-3 border-t border-slate-100">
+              <p className="text-xs font-medium text-slate-500 mb-2">5 Donasi Terbesar Bulan Ini</p>
+              {topDonations.length === 0 ? (
+                <p className="text-sm text-slate-400">Belum ada transaksi bulan ini.</p>
+              ) : (
+                <ol className="space-y-1.5">
+                  {topDonations.map((t, i) => (
+                    <li key={t.id} className="flex items-center justify-between gap-2 text-sm">
+                      <span className="min-w-0 truncate text-slate-700">
+                        <span className="mr-1.5 text-slate-400">{i + 1}.</span>
+                        {t.account}
+                      </span>
+                      <span className="shrink-0 font-medium text-slate-900">{formatCompact(t.collection_amount)}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+
+            <NewDonorsField record={monthlyTarget} month={currentMonth} />
           </CardContent>
         </Card>
       </div>
