@@ -1,0 +1,13 @@
+{
+  "name": "tilawahNotify",
+  "entry": "entry.ts",
+  "automations": [
+    {
+      "type": "scheduled",
+      "name": "tilawah_daily_0800_wib",
+      "schedule_mode": "recurring",
+      "schedule_type": "cron",
+      "cron_expression": "0 1 * * *"
+    }
+  ]
+}
