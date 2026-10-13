@@ -3,11 +3,11 @@ import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Target, TrendingUp, TrendingDown, Circle, Clock, CheckCircle2 } from 'lucide-react';
+import { Target, TrendingUp, TrendingDown } from 'lucide-react';
 import StatCard from '@/components/StatCard';
 import CollectionChart from '@/components/CollectionChart';
 import DigitalSummaryCard from '@/components/dashboard/DigitalSummaryCard';
-import TeamPerformanceChart from '@/components/dashboard/TeamPerformanceChart';
+import WeeklyActivityCards from '@/components/dashboard/WeeklyActivityCards';
 import EventCalendarCard from '@/components/dashboard/EventCalendarCard';
 import ThemeCalendarCard from '@/components/dashboard/ThemeCalendarCard';
 import { formatRupiah, formatCompact } from '@/lib/format';
@@ -27,11 +27,9 @@ export default function Home() {
         const monthStart = format(startOfMonth(now), 'yyyy-MM-dd');
         const monthEnd = format(endOfMonth(now), 'yyyy-MM-dd');
 
-        const [accountsRes, monthlyAgg, wpAgg, kpiAgg, targetRes] = await Promise.all([
+        const [accountsRes, monthlyAgg, targetRes] = await Promise.all([
           base44.entities.Account.filter({}, { limit: 100 }),
           base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: monthStart, $lte: monthEnd } }, groupBy: 'account', sum: ['collection_amount', 'transaction_count'] }),
-          base44.entities.WorkPlan.aggregate({ groupBy: 'status' }),
-          base44.entities.KPI.aggregate({ groupBy: 'status' }),
           base44.entities.MonthlyTarget.filter({ month: format(now, 'yyyy-MM') }, { limit: 1 }),
         ]);
 
@@ -44,12 +42,7 @@ export default function Home() {
         const totalCollection = chartData.reduce((s, c) => s + c.penghimpunan, 0);
         const deficit = totalTarget - totalCollection;
 
-        const wpStatus = { belum: 0, sedang_dijadwalkan: 0, selesai: 0 };
-        (wpAgg.rows || []).forEach((r) => { wpStatus[r.status] = (wpStatus[r.status] || 0) + r.count; });
-        const kpiStatus = { belum: 0, sedang_dijadwalkan: 0, selesai: 0 };
-        (kpiAgg.rows || []).forEach((r) => { kpiStatus[r.status] = (kpiStatus[r.status] || 0) + r.count; });
-
-        setData({ chartData, totalTarget, totalCollection, deficit, wpStatus, kpiStatus, monthName: MONTHS[now.getMonth()], year: now.getFullYear() });
+        setData({ chartData, totalTarget, totalCollection, deficit, monthName: MONTHS[now.getMonth()], year: now.getFullYear() });
       } catch (err) {
         console.error(err);
       }
@@ -61,7 +54,7 @@ export default function Home() {
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
   if (!data) return <p className="text-slate-500">Gagal memuat data.</p>;
 
-  const { chartData, totalTarget, totalCollection, deficit, wpStatus, kpiStatus, monthName, year } = data;
+  const { chartData, totalTarget, totalCollection, deficit, monthName, year } = data;
   const pct = totalTarget > 0 ? Math.min(100, Math.round((totalCollection / totalTarget) * 100)) : 0;
 
   return (
@@ -103,26 +96,7 @@ export default function Home() {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader><CardTitle className="text-base">Status Rencana Kerja Tim</CardTitle></CardHeader>
-          <CardContent className="grid grid-cols-3 gap-3">
-            <StatusCount icon={Circle} label="Belum" count={wpStatus.belum} tone="slate" />
-            <StatusCount icon={Clock} label="Dijadwalkan" count={wpStatus.sedang_dijadwalkan} tone="amber" />
-            <StatusCount icon={CheckCircle2} label="Selesai" count={wpStatus.selesai} tone="emerald" />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader><CardTitle className="text-base">Status KPI & Tugas</CardTitle></CardHeader>
-          <CardContent className="grid grid-cols-3 gap-3">
-            <StatusCount icon={Circle} label="Belum" count={kpiStatus.belum} tone="slate" />
-            <StatusCount icon={Clock} label="Dijadwalkan" count={kpiStatus.sedang_dijadwalkan} tone="amber" />
-            <StatusCount icon={CheckCircle2} label="Selesai" count={kpiStatus.selesai} tone="emerald" />
-          </CardContent>
-        </Card>
-      </div>
-
-      <TeamPerformanceChart />
+      <WeeklyActivityCards />
 
       <DigitalSummaryCard />
 
@@ -131,17 +105,6 @@ export default function Home() {
         <ThemeCalendarCard />
       </div>
 
-    </div>
-  );
-}
-
-function StatusCount({ icon: Icon, label, count, tone }) {
-  const tones = { slate: 'bg-slate-50 text-slate-600', amber: 'bg-amber-50 text-amber-600', emerald: 'bg-emerald-50 text-emerald-600' };
-  return (
-    <div className={`rounded-xl p-4 text-center ${tones[tone]}`}>
-      <Icon className="h-5 w-5 mx-auto mb-1.5" />
-      <p className="text-2xl font-bold">{count}</p>
-      <p className="text-xs mt-0.5">{label}</p>
     </div>
   );
 }
