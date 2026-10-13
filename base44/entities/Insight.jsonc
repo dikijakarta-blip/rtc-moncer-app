@@ -1,0 +1,54 @@
+{
+  "name": "Insight",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "title": "Jenis Catatan",
+      "enum": [
+        "temuan",
+        "tantangan_peluang"
+      ],
+      "default": "temuan"
+    },
+    "title": {
+      "type": "string",
+      "title": "Judul"
+    },
+    "description": {
+      "type": "string",
+      "title": "Uraian"
+    },
+    "solution": {
+      "type": "string",
+      "title": "Saran Solusi / Peluang"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    }
+  },
+  "required": [
+    "type",
+    "title"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
