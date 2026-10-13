@@ -11,18 +11,19 @@
       "type": "string",
       "title": "Kanal Digital",
       "enum": [
+        "crowdfunding",
+        "marketplace",
+        "bank_mbanking",
         "byond",
         "sedekah_online",
         "kitabisa",
-        "crowdfunding",
-        "marketplace",
         "lainnya"
       ],
-      "default": "byond"
+      "default": "crowdfunding"
     },
     "channel_name": {
       "type": "string",
-      "title": "Nama Kanal / Platform",
+      "title": "Nama Platform / Marketplace",
       "description": "Diisi untuk memperjelas platform, mis. Kitabisa, Shopee, Benihbaik"
     },
     "category": {
@@ -38,7 +39,7 @@
     },
     "theme": {
       "type": "string",
-      "title": "Tema / Nama Program"
+      "title": "Campaign / Nama Program"
     },
     "amount": {
       "type": "number",

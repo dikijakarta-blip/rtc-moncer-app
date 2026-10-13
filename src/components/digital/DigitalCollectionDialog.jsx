@@ -9,11 +9,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 
 export const DIGITAL_CHANNELS = [
+  { value: 'crowdfunding', label: 'Crowdfunding' },
+  { value: 'marketplace', label: 'Marketplace' },
+  { value: 'bank_mbanking', label: 'Bank Channel Mbanking' },
   { value: 'byond', label: 'Byond' },
   { value: 'sedekah_online', label: 'Sedekah Online' },
   { value: 'kitabisa', label: 'Kitabisa' },
-  { value: 'crowdfunding', label: 'Crowdfunding' },
-  { value: 'marketplace', label: 'Marketplace' },
   { value: 'lainnya', label: 'Kanal Digital Lainnya' },
 ];
 
@@ -131,7 +132,7 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Nama Kanal / Platform</Label>
+              <Label>Nama Platform / Marketplace</Label>
               <Input
                 placeholder="mis. Kitabisa, Shopee"
                 value={form.channel_name}

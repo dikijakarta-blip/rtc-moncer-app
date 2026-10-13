@@ -7,6 +7,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { Plus, Pencil, Trash2, Globe } from 'lucide-react';
 import DigitalCollectionDialog, { channelLabel, categoryLabel } from '@/components/digital/DigitalCollectionDialog';
 import ReportActions from '@/components/ReportActions';
+import DigitalSummaryGroups from '@/components/digital/DigitalSummaryGroups';
 import { formatRupiah, formatDate } from '@/lib/format';
 
 const COLUMNS = [
@@ -58,7 +59,7 @@ export default function Digital() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Penghimpunan Digital</h1>
-        <p className="text-slate-500 text-sm mt-1">Input penghimpunan dari Byond, Sedekah Online, Kitabisa, dan kanal digital lainnya</p>
+        <p className="text-slate-500 text-sm mt-1">Angka penghimpunan terupdate dari Crowdfunding, Marketplace, dan Bank Channel Mbanking</p>
       </div>
 
       <Card>
@@ -73,8 +74,13 @@ export default function Digital() {
         </CardContent>
       </Card>
 
+      <DigitalSummaryGroups />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">{rows.length} data terbaru</p>
+        <div>
+          <h2 className="text-lg font-semibold text-slate-900">Riwayat Data Digital</h2>
+          <p className="text-sm text-slate-500">{rows.length} data terbaru</p>
+        </div>
         <ReportActions
           title="Laporan Penghimpunan Digital"
           subtitle={`Total: ${formatRupiah(total)}`}
