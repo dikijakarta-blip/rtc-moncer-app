@@ -5,7 +5,7 @@ import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Target, TrendingUp, TrendingDown } from 'lucide-react';
 import StatCard from '@/components/StatCard';
-import CollectionChart from '@/components/CollectionChart';
+import DailyCollectionChart from '@/components/DailyCollectionChart';
 import DigitalSummaryCard from '@/components/dashboard/DigitalSummaryCard';
 import WeeklyActivityCards from '@/components/dashboard/WeeklyActivityCards';
 import NewDonorsField from '@/components/dashboard/NewDonorsField';
@@ -29,11 +29,12 @@ export default function Home() {
         const monthEnd = format(endOfMonth(now), 'yyyy-MM-dd');
 
         const monthRange = { date: { $gte: monthStart, $lte: monthEnd } };
-        const [accountsRes, monthlyAgg, targetRes, topRes] = await Promise.all([
+        const [accountsRes, monthlyAgg, targetRes, topRes, dailyAgg] = await Promise.all([
           base44.entities.Account.filter({}, { limit: 100 }),
           base44.entities.DailyTransaction.aggregate({ query: monthRange, groupBy: 'account', sum: ['collection_amount', 'transaction_count'] }),
           base44.entities.MonthlyTarget.filter({ month: format(now, 'yyyy-MM') }, { limit: 1 }),
           base44.entities.DailyTransaction.filter(monthRange, { sort: '-collection_amount', limit: 5 }),
+          base44.entities.DailyTransaction.aggregate({ query: monthRange, dateBucket: { field: 'date', unit: 'day' }, sum: ['collection_amount'] }),
         ]);
 
         const accounts = accountsRes.items || [];
@@ -49,7 +50,17 @@ export default function Home() {
         const topDonations = topRes.items || [];
         const monthlyTarget = (targetRes.items || [])[0] || null;
 
-        setData({ chartData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth: format(now, 'yyyy-MM'), monthName: MONTHS[now.getMonth()], year: now.getFullYear() });
+        const dailyMap = {};
+        (dailyAgg.rows || []).forEach((r) => { dailyMap[r.date] = r.sum_collection_amount || 0; });
+        const daysInMonth = endOfMonth(now).getDate();
+        const dailyData = Array.from({ length: daysInMonth }, (_, i) => {
+          const day = i + 1;
+          const date = new Date(now.getFullYear(), now.getMonth(), day);
+          const iso = format(date, 'yyyy-MM-dd');
+          return { day, label: String(day), date: iso, amount: dailyMap[iso] || 0, isFriday: date.getDay() === 5 };
+        });
+
+        setData({ chartData, dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth: format(now, 'yyyy-MM'), monthName: MONTHS[now.getMonth()], year: now.getFullYear() });
       } catch (err) {
         console.error(err);
       }
@@ -61,7 +72,7 @@ export default function Home() {
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
   if (!data) return <p className="text-slate-500">Gagal memuat data.</p>;
 
-  const { chartData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth, monthName, year } = data;
+  const { dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth, monthName, year } = data;
   const pct = totalTarget > 0 ? Math.min(100, Math.round((totalCollection / totalTarget) * 100)) : 0;
 
   return (
@@ -79,8 +90,8 @@ export default function Home() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2">
-          <CardHeader><CardTitle className="text-base">Penghimpunan per Rekening</CardTitle></CardHeader>
-          <CardContent><CollectionChart data={chartData} /></CardContent>
+          <CardHeader><CardTitle className="text-base">Grafik Penghimpunan Harian</CardTitle></CardHeader>
+          <CardContent><DailyCollectionChart data={dailyData} /></CardContent>
         </Card>
         <Card>
           <CardHeader><CardTitle className="text-base">Progress Bulan Berjalan</CardTitle></CardHeader>
