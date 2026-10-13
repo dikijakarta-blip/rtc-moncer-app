@@ -12,10 +12,12 @@ export const DIGITAL_CHANNELS = [
   { value: 'crowdfunding', label: 'Crowdfunding' },
   { value: 'marketplace', label: 'Marketplace' },
   { value: 'byond', label: 'BYOND BSI' },
-  { value: 'sedekah_online', label: 'Sedekah Online' },
-  { value: 'kitabisa', label: 'Kitabisa' },
-  { value: 'lainnya', label: 'Kanal Digital Lainnya' },
 ];
+
+export const PLATFORM_OPTIONS = {
+  crowdfunding: ['Sedekah Online', 'Kitabisa', 'Amal Sholeh', 'Lainnya'],
+  marketplace: ['Shopee', 'Tokopedia', 'Lainnya'],
+};
 
 export const DIGITAL_CATEGORIES = [
   { value: 'zakat', label: 'Zakat' },
@@ -30,11 +32,12 @@ const CATEGORY_LABEL = Object.fromEntries(DIGITAL_CATEGORIES.map((c) => [c.value
 export const channelLabel = (r) =>
   r.channel_name ? r.channel_name : CHANNEL_LABEL[r.channel] || r.channel;
 
+export const channelTypeLabel = (r) => CHANNEL_LABEL[r.channel] || r.channel;
+
 export const categoryLabel = (r) => CATEGORY_LABEL[r.category] || 'Lainnya';
 
 const EMPTY = {
-  date: '',
-  channel: 'byond',
+  channel: 'crowdfunding',
   channel_name: '',
   category: 'zakat',
   theme: '',
@@ -51,32 +54,35 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
   useEffect(() => {
     if (!open) return;
     setError('');
-    setForm(
-      record
-        ? {
-            date: record.date || '',
-            channel: record.channel || 'byond',
-            channel_name: record.channel_name || '',
-            category: record.category || 'lainnya',
-            theme: record.theme || '',
-            amount: record.amount ?? '',
-            transaction_count: record.transaction_count ?? '',
-            notes: record.notes || '',
-          }
-        : { ...EMPTY, date: format(new Date(), 'yyyy-MM-dd') }
-    );
+    if (!record) return setForm(EMPTY);
+    setForm({
+      channel: CHANNEL_LABEL[record.channel] ? record.channel : 'crowdfunding',
+      channel_name: record.channel_name || '',
+      category: record.category || 'lainnya',
+      theme: record.theme || '',
+      amount: record.amount ?? '',
+      transaction_count: record.transaction_count ?? '',
+      notes: record.notes || '',
+    });
   }, [open, record]);
+
+  const handleChannelChange = (v) => {
+    const options = PLATFORM_OPTIONS[v];
+    setForm((f) => ({
+      ...f,
+      channel: v,
+      channel_name: options?.includes(f.channel_name) ? f.channel_name : '',
+    }));
+  };
 
   const handleSave = async () => {
     setError('');
-    if (!form.date) return setError('Tanggal wajib diisi.');
-
     setSaving(true);
     try {
       const payload = {
-        date: form.date,
+        date: format(new Date(), 'yyyy-MM-dd'),
         channel: form.channel,
-        channel_name: form.channel_name.trim(),
+        channel_name: form.channel_name,
         category: form.category,
         theme: form.theme.trim(),
         amount: Number(form.amount) || 0,
@@ -103,6 +109,8 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
     setSaving(false);
   };
 
+  const platformOptions = PLATFORM_OPTIONS[form.channel];
+
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
@@ -112,12 +120,8 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>Tanggal</Label>
-              <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
-            </div>
-            <div className="space-y-1.5">
               <Label>Kanal Digital</Label>
-              <Select value={form.channel} onValueChange={(v) => setForm({ ...form, channel: v })}>
+              <Select value={form.channel} onValueChange={handleChannelChange}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {DIGITAL_CHANNELS.map((c) => (
@@ -126,9 +130,6 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
                 </SelectContent>
               </Select>
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label>Kategori</Label>
               <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
@@ -140,15 +141,24 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1.5">
-              <Label>Nama Platform / Marketplace</Label>
-              <Input
-                placeholder="mis. Kitabisa, Shopee"
-                value={form.channel_name}
-                onChange={(e) => setForm({ ...form, channel_name: e.target.value })}
-              />
-            </div>
           </div>
+
+          {platformOptions && (
+            <div className="space-y-1.5">
+              <Label>{form.channel === 'marketplace' ? 'Marketplace' : 'Platform'}</Label>
+              <Select
+                value={form.channel_name}
+                onValueChange={(v) => setForm({ ...form, channel_name: v })}
+              >
+                <SelectTrigger><SelectValue placeholder="Pilih platform" /></SelectTrigger>
+                <SelectContent>
+                  {platformOptions.map((p) => (
+                    <SelectItem key={p} value={p}>{p}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <Label>Tema / Nama Program</Label>

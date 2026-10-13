@@ -5,13 +5,13 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Plus, Pencil, Trash2, Globe } from 'lucide-react';
-import DigitalCollectionDialog, { channelLabel, categoryLabel } from '@/components/digital/DigitalCollectionDialog';
+import DigitalCollectionDialog, { channelLabel, channelTypeLabel, categoryLabel } from '@/components/digital/DigitalCollectionDialog';
 import ReportActions from '@/components/ReportActions';
 import DigitalSummaryGroups from '@/components/digital/DigitalSummaryGroups';
 import { formatRupiah, formatDate } from '@/lib/format';
 
 const COLUMNS = [
-  { label: 'Kanal Digital', value: (r) => channelLabel(r) },
+  { label: 'Kanal Digital', value: (r) => `${channelTypeLabel(r)}${r.channel_name ? ` - ${r.channel_name}` : ''}` },
   { label: 'Kategori', value: (r) => categoryLabel(r) },
   { label: 'Tema / Program', value: (r) => r.theme || '-' },
   { label: 'Penghimpunan', value: (r) => formatRupiah(r.amount) },
@@ -111,7 +111,10 @@ export default function Digital() {
               <TableBody>
                 {rows.map((r) => (
                   <TableRow key={r.id}>
-                    <TableCell className="font-medium text-slate-900">{channelLabel(r)}</TableCell>
+                    <TableCell className="font-medium text-slate-900">
+                      {channelTypeLabel(r)}
+                      {r.channel_name && <span className="block text-xs font-normal text-slate-500">{r.channel_name}</span>}
+                    </TableCell>
                     <TableCell className="text-slate-600">{categoryLabel(r)}</TableCell>
                     <TableCell className="text-slate-600">{r.theme || '-'}</TableCell>
                     <TableCell className="text-right font-medium text-slate-900">{formatRupiah(r.amount)}</TableCell>
