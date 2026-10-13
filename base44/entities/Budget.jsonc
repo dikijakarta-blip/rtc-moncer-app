@@ -1,0 +1,67 @@
+{
+  "name": "Budget",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    },
+    "category": {
+      "type": "string",
+      "title": "Kategori Belanja",
+      "enum": [
+        "operasional",
+        "program",
+        "digital_marketing",
+        "partnership",
+        "media_konten",
+        "event",
+        "honorarium",
+        "lainnya"
+      ],
+      "default": "operasional"
+    },
+    "description": {
+      "type": "string",
+      "title": "Uraian Anggaran"
+    },
+    "planned_amount": {
+      "type": "number",
+      "title": "Anggaran (Rp)",
+      "default": 0
+    },
+    "actual_amount": {
+      "type": "number",
+      "title": "Realisasi (Rp)",
+      "default": 0
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "date",
+    "category",
+    "description"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
