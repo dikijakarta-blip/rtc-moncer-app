@@ -1,0 +1,57 @@
+{
+  "name": "TilawahTask",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    },
+    "type": {
+      "type": "string",
+      "title": "Jenis Tugas",
+      "enum": [
+        "juz",
+        "waqiah"
+      ],
+      "default": "juz"
+    },
+    "juz": {
+      "type": "number",
+      "title": "Juz",
+      "default": 1
+    },
+    "staff_name": {
+      "type": "string",
+      "title": "Nama Staf"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "belum",
+        "selesai"
+      ],
+      "default": "belum"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "date",
+    "type",
+    "staff_name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
