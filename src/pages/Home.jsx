@@ -13,6 +13,7 @@ import EventCalendarCard from '@/components/dashboard/EventCalendarCard';
 import ThemeCalendarCard from '@/components/dashboard/ThemeCalendarCard';
 import ActivityGalleryCard from '@/components/gallery/ActivityGalleryCard';
 import InsightCard from '@/components/dashboard/InsightCard';
+import PrayerTimesCard from '@/components/prayer/PrayerTimesCard';
 import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -90,6 +91,8 @@ export default function Home() {
         <StatCard label="Penghimpunan" value={formatCompact(totalCollection)} sublabel={`${pct}% dari target`} icon={TrendingUp} tone="green" />
         <StatCard label={deficit > 0 ? 'Defisit' : 'Surplus'} value={formatCompact(Math.abs(deficit))} tone={deficit > 0 ? 'red' : 'green'} icon={deficit > 0 ? TrendingDown : TrendingUp} />
       </div>
+
+      <PrayerTimesCard />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">

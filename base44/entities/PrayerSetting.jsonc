@@ -1,0 +1,46 @@
+{
+  "name": "PrayerSetting",
+  "type": "object",
+  "properties": {
+    "location_name": {
+      "type": "string",
+      "title": "Nama Lokasi"
+    },
+    "latitude": {
+      "type": "number",
+      "title": "Latitude"
+    },
+    "longitude": {
+      "type": "number",
+      "title": "Longitude"
+    },
+    "reminder_minutes": {
+      "type": "number",
+      "title": "Pengingat (menit sebelum waktu sholat)",
+      "default": 10
+    },
+    "adhan_file_uri": {
+      "type": "string",
+      "title": "File Azan",
+      "description": "File audio azan yang diunggah secara privat"
+    }
+  },
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
