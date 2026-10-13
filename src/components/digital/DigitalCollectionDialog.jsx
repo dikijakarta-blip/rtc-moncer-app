@@ -11,8 +11,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 export const DIGITAL_CHANNELS = [
   { value: 'crowdfunding', label: 'Crowdfunding' },
   { value: 'marketplace', label: 'Marketplace' },
-  { value: 'bank_mbanking', label: 'Bank Channel Mbanking' },
-  { value: 'byond', label: 'Byond' },
+  { value: 'byond', label: 'BYOND BSI' },
   { value: 'sedekah_online', label: 'Sedekah Online' },
   { value: 'kitabisa', label: 'Kitabisa' },
   { value: 'lainnya', label: 'Kanal Digital Lainnya' },
@@ -84,8 +83,18 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
         transaction_count: Number(form.transaction_count) || 0,
         notes: form.notes,
       };
-      if (record) await base44.entities.DigitalCollection.update(record.id, payload);
-      else await base44.entities.DigitalCollection.create(payload);
+      if (record) {
+        await base44.entities.DigitalCollection.update(record.id, payload);
+      } else {
+        // Data lama dengan kanal, platform, dan campaign yang sama ditimpa update terbaru
+        const existing = await base44.entities.DigitalCollection.filter(
+          { channel: payload.channel, channel_name: payload.channel_name, theme: payload.theme },
+          { sort: '-date', limit: 1 }
+        );
+        const found = existing.items?.[0];
+        if (found) await base44.entities.DigitalCollection.update(found.id, payload);
+        else await base44.entities.DigitalCollection.create(payload);
+      }
       onSaved?.();
       onClose();
     } catch (e) {

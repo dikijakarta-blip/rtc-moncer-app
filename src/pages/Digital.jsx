@@ -11,7 +11,6 @@ import DigitalSummaryGroups from '@/components/digital/DigitalSummaryGroups';
 import { formatRupiah, formatDate } from '@/lib/format';
 
 const COLUMNS = [
-  { label: 'Tanggal', value: (r) => formatDate(r.date) },
   { label: 'Kanal Digital', value: (r) => channelLabel(r) },
   { label: 'Kategori', value: (r) => categoryLabel(r) },
   { label: 'Tema / Program', value: (r) => r.theme || '-' },
@@ -59,7 +58,7 @@ export default function Digital() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Penghimpunan Digital</h1>
-        <p className="text-slate-500 text-sm mt-1">Angka penghimpunan terupdate dari Crowdfunding, Marketplace, dan Bank Channel Mbanking</p>
+        <p className="text-slate-500 text-sm mt-1">Angka penghimpunan terupdate dari Crowdfunding, Marketplace, dan BYOND BSI</p>
       </div>
 
       <Card>
@@ -100,7 +99,6 @@ export default function Digital() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Tanggal</TableHead>
                   <TableHead>Kanal Digital</TableHead>
                   <TableHead>Kategori</TableHead>
                   <TableHead>Tema / Program</TableHead>
@@ -113,7 +111,6 @@ export default function Digital() {
               <TableBody>
                 {rows.map((r) => (
                   <TableRow key={r.id}>
-                    <TableCell className="text-slate-600">{formatDate(r.date)}</TableCell>
                     <TableCell className="font-medium text-slate-900">{channelLabel(r)}</TableCell>
                     <TableCell className="text-slate-600">{categoryLabel(r)}</TableCell>
                     <TableCell className="text-slate-600">{r.theme || '-'}</TableCell>
