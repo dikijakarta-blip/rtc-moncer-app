@@ -11,6 +11,7 @@ import WeeklyActivityCards from '@/components/dashboard/WeeklyActivityCards';
 import NewDonorsField from '@/components/dashboard/NewDonorsField';
 import EventCalendarCard from '@/components/dashboard/EventCalendarCard';
 import ThemeCalendarCard from '@/components/dashboard/ThemeCalendarCard';
+import ActivityGalleryCard from '@/components/gallery/ActivityGalleryCard';
 import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -153,6 +154,8 @@ export default function Home() {
         <EventCalendarCard />
         <ThemeCalendarCard />
       </div>
+
+      <ActivityGalleryCard />
 
     </div>
   );

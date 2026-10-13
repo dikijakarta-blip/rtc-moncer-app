@@ -1,0 +1,41 @@
+{
+  "name": "GalleryPhoto",
+  "type": "object",
+  "properties": {
+    "caption": {
+      "type": "string",
+      "title": "Keterangan Foto"
+    },
+    "file_uri": {
+      "type": "string",
+      "title": "File Foto",
+      "description": "File privat hasil unggahan (file_uri)"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Kegiatan"
+    }
+  },
+  "required": [
+    "file_uri"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
