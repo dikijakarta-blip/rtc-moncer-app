@@ -98,7 +98,16 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved }) {
             <Input type="date" value={form.due_date || ''} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
           </div>
           <div className="space-y-1.5">
-            <Label>Penanggung Jawab</Label>
+            <div className="flex items-center justify-between">
+              <Label>Penanggung Jawab</Label>
+              <button
+                type="button"
+                onClick={() => setForm({ ...form, assigned_to: 'Semua Staf' })}
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${form.assigned_to === 'Semua Staf' ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 text-slate-500 hover:border-slate-400 hover:text-slate-900'}`}
+              >
+                Semua Staf
+              </button>
+            </div>
             <Input value={form.assigned_to} onChange={(e) => setForm({ ...form, assigned_to: e.target.value })} placeholder="Nama staf" />
           </div>
           <div className="space-y-1.5">
