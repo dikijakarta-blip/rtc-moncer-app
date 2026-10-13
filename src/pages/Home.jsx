@@ -7,6 +7,7 @@ import { Target, TrendingUp, TrendingDown, Circle, Clock, CheckCircle2 } from 'l
 import StatCard from '@/components/StatCard';
 import CollectionChart from '@/components/CollectionChart';
 import DigitalSummaryCard from '@/components/dashboard/DigitalSummaryCard';
+import TeamPerformanceChart from '@/components/dashboard/TeamPerformanceChart';
 import EventCalendarCard from '@/components/dashboard/EventCalendarCard';
 import ThemeCalendarCard from '@/components/dashboard/ThemeCalendarCard';
 import { formatRupiah, formatCompact } from '@/lib/format';
@@ -120,6 +121,8 @@ export default function Home() {
           </CardContent>
         </Card>
       </div>
+
+      <TeamPerformanceChart />
 
       <DigitalSummaryCard />
 
