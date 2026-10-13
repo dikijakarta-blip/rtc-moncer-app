@@ -4,8 +4,9 @@
   "properties": {
     "team": {
       "type": "string",
-      "title": "Tim",
+      "title": "Divisi",
       "enum": [
+        "all",
         "CRM",
         "Digital Marketing",
         "Partnership & Canvassing",
@@ -17,7 +18,11 @@
     },
     "title": {
       "type": "string",
-      "title": "Judul Rencana Kerja"
+      "title": "Judul Strategi"
+    },
+    "goal": {
+      "type": "string",
+      "title": "Goal"
     },
     "description": {
       "type": "string",
@@ -31,7 +36,7 @@
         "mingguan",
         "bulanan"
       ],
-      "default": "harian"
+      "default": "bulanan"
     },
     "status": {
       "type": "string",
@@ -60,7 +65,7 @@
     "due_date": {
       "type": "string",
       "format": "date",
-      "title": "Target Selesai"
+      "title": "Target Penyelesaian"
     },
     "progress_notes": {
       "type": "string",

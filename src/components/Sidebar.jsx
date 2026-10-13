@@ -10,7 +10,7 @@ const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
   { to: '/digital', label: 'Penghimpunan Digital', icon: Globe },
-  { to: '/work-plans', label: 'Rencana Kerja Tim', icon: ClipboardList },
+  { to: '/work-plans', label: 'Strategi Bulan Ini', icon: ClipboardList },
   { to: '/kpis', label: 'KPI & Tugas', icon: Target },
   { to: '/promotions', label: 'Promosi & KOL', icon: Megaphone },
   { to: '/progress', label: 'Progress Aktivitas', icon: Activity },
