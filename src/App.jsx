@@ -22,6 +22,7 @@ import Digital from '@/pages/Digital';
 import Budget from '@/pages/Budget';
 import Staff from '@/pages/Staff';
 import Promotions from '@/pages/Promotions';
+import Progress from '@/pages/Progress';
 import Notifications from '@/pages/Notifications';
 import InstallApp from '@/pages/InstallApp';
 
@@ -61,6 +62,7 @@ const AuthenticatedApp = () => {
           <Route path="/accounts" element={<Accounts />} />
           <Route path="/work-plans" element={<WorkPlans />} />
           <Route path="/kpis" element={<KPIs />} />
+          <Route path="/progress" element={<Progress />} />
           <Route path="/digital" element={<Digital />} />
           <Route path="/budget" element={<Budget />} />
           <Route path="/staff" element={<Staff />} />

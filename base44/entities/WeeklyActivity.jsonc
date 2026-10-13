@@ -1,0 +1,94 @@
+{
+  "name": "WeeklyActivity",
+  "type": "object",
+  "properties": {
+    "week_start": {
+      "type": "string",
+      "format": "date",
+      "title": "Pekan (Mulai)"
+    },
+    "staff_name": {
+      "type": "string",
+      "title": "Nama Staf"
+    },
+    "team": {
+      "type": "string",
+      "title": "Divisi",
+      "enum": [
+        "CRM",
+        "Digital Marketing",
+        "Partnership & Canvassing",
+        "Media/Konten",
+        "Program",
+        "Event",
+        "Keuangan"
+      ]
+    },
+    "previous_activities": {
+      "type": "array",
+      "title": "Progres Aktivitas Pekan Sebelumnya",
+      "items": {
+        "type": "object",
+        "properties": {
+          "activity": {
+            "type": "string",
+            "title": "Aktivitas"
+          },
+          "remark": {
+            "type": "string",
+            "title": "Remark",
+            "enum": [
+              "selesai",
+              "belum_selesai",
+              "dihentikan"
+            ],
+            "default": "selesai"
+          }
+        }
+      }
+    },
+    "planned_activities": {
+      "type": "array",
+      "title": "Rencana Aktivitas Pekan Ini",
+      "items": {
+        "type": "object",
+        "properties": {
+          "activity": {
+            "type": "string",
+            "title": "Aktivitas"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "week_start",
+    "staff_name",
+    "team"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
