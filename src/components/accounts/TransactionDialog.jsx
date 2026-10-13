@@ -8,17 +8,26 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { base44 } from '@/api/base44Client';
 import { todayISO } from '@/lib/format';
 
-export default function TransactionDialog({ open, onClose, accounts, onSaved }) {
+export default function TransactionDialog({ open, onClose, accounts, transaction, onSaved }) {
   const [form, setForm] = useState({ account_id: '', date: todayISO(), collection_amount: 0, transaction_count: 0, notes: '' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (open) {
+    if (!open) return;
+    setError('');
+    if (transaction) {
+      setForm({
+        account_id: transaction.account_id || accounts.find((a) => a.name === transaction.account)?.id || '',
+        date: transaction.date || todayISO(),
+        collection_amount: transaction.collection_amount ?? 0,
+        transaction_count: transaction.transaction_count ?? 0,
+        notes: transaction.notes || '',
+      });
+    } else {
       setForm({ account_id: accounts[0]?.id || '', date: todayISO(), collection_amount: 0, transaction_count: 0, notes: '' });
-      setError('');
     }
-  }, [open, accounts]);
+  }, [open, accounts, transaction]);
 
   const selectedAccount = accounts.find((a) => a.id === form.account_id);
 
@@ -28,14 +37,16 @@ export default function TransactionDialog({ open, onClose, accounts, onSaved }) 
     setSaving(true);
     setError('');
     try {
-      await base44.entities.DailyTransaction.create({
+      const payload = {
         account: selectedAccount.name,
         account_id: selectedAccount.id,
         date: form.date,
         collection_amount: Number(form.collection_amount),
         transaction_count: Number(form.transaction_count),
         notes: form.notes,
-      });
+      };
+      if (transaction) await base44.entities.DailyTransaction.update(transaction.id, payload);
+      else await base44.entities.DailyTransaction.create(payload);
       onSaved?.();
       onClose();
     } catch (err) {
@@ -47,7 +58,7 @@ export default function TransactionDialog({ open, onClose, accounts, onSaved }) 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent>
-        <DialogHeader><DialogTitle>Input Transaksi Harian</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{transaction ? 'Edit Transaksi Harian' : 'Input Transaksi Harian'}</DialogTitle></DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <Label>Rekening</Label>

@@ -29,17 +29,23 @@ export default function Accounts() {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [accountDialog, setAccountDialog] = useState({ open: false, account: null });
-  const [txnDialog, setTxnDialog] = useState(false);
+  const [txnDialog, setTxnDialog] = useState({ open: false, transaction: null });
 
   const load = async () => {
     setLoading(true);
     try {
-      const [accRes, txnRes] = await Promise.all([
-        base44.entities.Account.filter({}, { sort: 'name', limit: 100 }),
-        base44.entities.DailyTransaction.filter({}, { sort: '-date', limit: 50 }),
-      ]);
+      const accRes = await base44.entities.Account.filter({}, { sort: 'name', limit: 100 });
+
+      const allTransactions = [];
+      let cursor;
+      do {
+        const page = await base44.entities.DailyTransaction.filter({}, { sort: '-date', limit: 500, cursor });
+        allTransactions.push(...(page.items || []));
+        cursor = page.has_more ? page.next_cursor : null;
+      } while (cursor);
+
       setAccounts(accRes.items || []);
-      setTransactions(txnRes.items || []);
+      setTransactions(allTransactions);
     } catch (err) { console.error(err); }
     setLoading(false);
   };
@@ -113,11 +119,11 @@ export default function Accounts() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <ReportActions
               title="Laporan Transaksi Harian"
-              subtitle={`${transactions.length} transaksi terbaru`}
+              subtitle={`${transactions.length} transaksi tercatat`}
               columns={TXN_COLUMNS}
               rows={transactions}
             />
-            <Button onClick={() => setTxnDialog(true)}><Plus className="h-4 w-4 mr-1" /> Input Transaksi</Button>
+            <Button onClick={() => setTxnDialog({ open: true, transaction: null })}><Plus className="h-4 w-4 mr-1" /> Input Transaksi</Button>
           </div>
           <Card>
             <CardContent className="p-0">
@@ -142,11 +148,16 @@ export default function Accounts() {
                         <TableCell className="text-right text-slate-600">{t.transaction_count || 0}</TableCell>
                         <TableCell className="text-slate-500 text-sm">{t.notes || '-'}</TableCell>
                         <TableCell className="text-right">
-                          {isAdmin && (
-                            <Button variant="ghost" size="icon" onClick={() => handleDeleteTransaction(t)}>
-                              <Trash2 className="h-4 w-4 text-red-500" />
+                          <div className="flex justify-end gap-1">
+                            <Button variant="ghost" size="icon" onClick={() => setTxnDialog({ open: true, transaction: t })}>
+                              <Pencil className="h-4 w-4 text-slate-500" />
                             </Button>
-                          )}
+                            {isAdmin && (
+                              <Button variant="ghost" size="icon" onClick={() => handleDeleteTransaction(t)}>
+                                <Trash2 className="h-4 w-4 text-red-500" />
+                              </Button>
+                            )}
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -163,7 +174,13 @@ export default function Accounts() {
       </Tabs>
 
       <AccountDialog open={accountDialog.open} onClose={() => setAccountDialog({ open: false, account: null })} account={accountDialog.account} onSaved={load} />
-      <TransactionDialog open={txnDialog} onClose={() => setTxnDialog(false)} accounts={accounts} onSaved={load} />
+      <TransactionDialog
+        open={txnDialog.open}
+        onClose={() => setTxnDialog({ open: false, transaction: null })}
+        accounts={accounts}
+        transaction={txnDialog.transaction}
+        onSaved={load}
+      />
     </div>
   );
 }
