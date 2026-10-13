@@ -25,7 +25,7 @@ export default function DigitalSummaryCard() {
         const monthEnd = format(endOfMonth(now), 'yyyy-MM-dd');
         const monthRange = { $gte: monthStart, $lte: monthEnd };
 
-        const [zakat, infak, sedekah, crowd, metaAgg, metaLatest, kolLatest] = await Promise.all([
+        const [zakat, infak, sedekah, crowd, metaAgg, metaLatest] = await Promise.all([
           base44.entities.DigitalCollection.filter({ channel: 'byond', category: 'zakat' }, { sort: '-date', limit: 1 }),
           base44.entities.DigitalCollection.filter({ channel: 'byond', category: 'infak' }, { sort: '-date', limit: 1 }),
           base44.entities.DigitalCollection.filter({ channel: 'byond', category: 'sedekah' }, { sort: '-date', limit: 1 }),
@@ -41,10 +41,6 @@ export default function DigitalSummaryCard() {
             { type: 'iklan', start_date: monthRange },
             { sort: '-start_date', limit: 1 }
           ),
-          base44.entities.PromotionLink.filter(
-            { type: { $in: ['kol_instagram', 'lainnya'] }, start_date: monthRange },
-            { sort: '-start_date', limit: 1 }
-          ),
         ]);
 
         setData({
@@ -56,7 +52,6 @@ export default function DigitalSummaryCard() {
           crowd: crowd.items?.[0] || null,
           metaCost: metaAgg.rows?.[0]?.sum_cost || 0,
           meta: metaLatest.items?.[0] || null,
-          kol: kolLatest.items?.[0] || null,
         });
       } catch (e) {
         console.error(e);
@@ -112,20 +107,6 @@ export default function DigitalSummaryCard() {
                 <span className="text-xs text-slate-500">Biaya sudah dikeluarkan</span>
                 <span className="text-sm font-semibold text-slate-900">{formatRupiah(data.metaCost)}</span>
               </div>
-            </Row>
-
-            <Row label="Kerjasama KOL & Lainnya" sublabel="Tayang bulan berjalan">
-              {data.kol ? (
-                <>
-                  <p className="text-sm text-slate-700">{data.kol.title}</p>
-                  <div className="flex justify-between items-center gap-2 mt-1.5">
-                    <span className="text-xs text-slate-500">Akun KOL</span>
-                    <span className="text-sm font-medium text-slate-900">{data.kol.partner || '-'}</span>
-                  </div>
-                </>
-              ) : (
-                <p className="text-sm text-slate-400">Belum ada KOL tayang bulan ini</p>
-              )}
             </Row>
 
             <Row label="Crowdfunding & Marketplace" sublabel="Data terakhir">

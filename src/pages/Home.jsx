@@ -6,7 +6,6 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Target, TrendingUp, TrendingDown, Circle, Clock, CheckCircle2 } from 'lucide-react';
 import StatCard from '@/components/StatCard';
 import CollectionChart from '@/components/CollectionChart';
-import PromotionCard from '@/components/dashboard/PromotionCard';
 import DigitalSummaryCard from '@/components/dashboard/DigitalSummaryCard';
 import { formatRupiah, formatCompact } from '@/lib/format';
 
@@ -121,8 +120,6 @@ export default function Home() {
       </div>
 
       <DigitalSummaryCard />
-
-      <PromotionCard />
 
     </div>
   );
