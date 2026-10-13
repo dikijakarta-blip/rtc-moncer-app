@@ -34,7 +34,7 @@ export default function Home() {
           base44.entities.DailyTransaction.aggregate({ query: monthRange, groupBy: 'account', sum: ['collection_amount', 'transaction_count'] }),
           base44.entities.MonthlyTarget.filter({ month: format(now, 'yyyy-MM') }, { limit: 1 }),
           base44.entities.DailyTransaction.filter(monthRange, { sort: '-collection_amount', limit: 5 }),
-          base44.entities.DailyTransaction.aggregate({ query: monthRange, dateBucket: { field: 'date', unit: 'day' }, sum: ['collection_amount'] }),
+          base44.entities.DailyTransaction.aggregate({ query: monthRange, dateBucket: { field: 'date', unit: 'day' }, sum: ['collection_amount', 'transaction_count'] }),
         ]);
 
         const accounts = accountsRes.items || [];
@@ -51,13 +51,14 @@ export default function Home() {
         const monthlyTarget = (targetRes.items || [])[0] || null;
 
         const dailyMap = {};
-        (dailyAgg.rows || []).forEach((r) => { dailyMap[r.date] = r.sum_collection_amount || 0; });
+        (dailyAgg.rows || []).forEach((r) => { dailyMap[r.date] = { amount: r.sum_collection_amount || 0, count: r.sum_transaction_count || 0 }; });
         const daysInMonth = endOfMonth(now).getDate();
         const dailyData = Array.from({ length: daysInMonth }, (_, i) => {
           const day = i + 1;
           const date = new Date(now.getFullYear(), now.getMonth(), day);
           const iso = format(date, 'yyyy-MM-dd');
-          return { day, label: String(day), date: iso, amount: dailyMap[iso] || 0, isFriday: date.getDay() === 5 };
+          const entry = dailyMap[iso] || { amount: 0, count: 0 };
+          return { day, label: String(day), date: iso, amount: entry.amount, count: entry.count, isFriday: date.getDay() === 5 };
         });
 
         setData({ chartData, dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth: format(now, 'yyyy-MM'), monthName: MONTHS[now.getMonth()], year: now.getFullYear() });
@@ -89,10 +90,16 @@ export default function Home() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2">
-          <CardHeader><CardTitle className="text-base">Grafik Penghimpunan Harian</CardTitle></CardHeader>
-          <CardContent><DailyCollectionChart data={dailyData} /></CardContent>
-        </Card>
+        <div className="lg:col-span-2 space-y-6">
+          <Card>
+            <CardHeader><CardTitle className="text-base">Grafik Penghimpunan Harian</CardTitle></CardHeader>
+            <CardContent><DailyCollectionChart data={dailyData} /></CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle className="text-base">Grafik Jumlah Transaksi Harian</CardTitle></CardHeader>
+            <CardContent><DailyCollectionChart data={dailyData} dataKey="count" name="Jumlah Transaksi" currency={false} /></CardContent>
+          </Card>
+        </div>
         <Card>
           <CardHeader><CardTitle className="text-base">Progress Bulan Berjalan</CardTitle></CardHeader>
           <CardContent className="space-y-4">
