@@ -2,6 +2,10 @@ import { parseISO } from 'date-fns';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
+const MONTHS_LONG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+export const formatMonthLong = (date = new Date()) => `${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}`;
+
 export const formatRupiah = (n) => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
 
 export const formatCompact = (n) => {
