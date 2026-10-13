@@ -11,7 +11,7 @@ import WeeklyActivityCards from '@/components/dashboard/WeeklyActivityCards';
 import NewDonorsField from '@/components/dashboard/NewDonorsField';
 import EventCalendarCard from '@/components/dashboard/EventCalendarCard';
 import ThemeCalendarCard from '@/components/dashboard/ThemeCalendarCard';
-import { formatRupiah, formatCompact } from '@/lib/format';
+import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -110,9 +110,10 @@ export default function Home() {
                 <ol className="space-y-1.5">
                   {topDonations.map((t, i) => (
                     <li key={t.id} className="flex items-center justify-between gap-2 text-sm">
-                      <span className="min-w-0 truncate text-slate-700">
+                      <span className="min-w-0">
                         <span className="mr-1.5 text-slate-400">{i + 1}.</span>
-                        {t.account}
+                        <span className="truncate text-slate-700">{t.account}</span>
+                        <span className="block pl-4 text-[11px] text-slate-400">{formatDate(t.date)}</span>
                       </span>
                       <span className="shrink-0 font-medium text-slate-900">{formatCompact(t.collection_amount)}</span>
                     </li>
