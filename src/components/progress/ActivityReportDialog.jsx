@@ -5,7 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Copy } from 'lucide-react';
+import { format, parseISO, subDays } from 'date-fns';
 import { base44 } from '@/api/base44Client';
 import { weekStartISO } from '@/lib/format';
 import { REMARK_OPTIONS, remarkLabel } from '@/components/progress/RemarkBadge';
@@ -24,6 +25,7 @@ export default function ActivityReportDialog({ open, record, staffList, onClose,
     notes: '',
   });
   const [saving, setSaving] = useState(false);
+  const [copying, setCopying] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -65,6 +67,31 @@ export default function ActivityReportDialog({ open, record, staffList, onClose,
   const updatePlanned = (i, patch) => {
     const next = form.planned_activities.map((r, idx) => (idx === i ? { ...r, ...patch } : r));
     setForm({ ...form, planned_activities: next });
+  };
+
+  const copyFromLastWeek = async () => {
+    if (!form.staff_id) { setError('Pilih nama staf terlebih dahulu'); return; }
+    setCopying(true);
+    setError('');
+    try {
+      const prevWeek = format(subDays(parseISO(form.week_start), 7), 'yyyy-MM-dd');
+      const res = await base44.entities.WeeklyActivity.filter(
+        { staff_name: form.staff_name, week_start: prevWeek },
+        { limit: 1 }
+      );
+      const prev = res.items?.[0];
+      const planned = (prev?.planned_activities || [])
+        .map((a) => ({ activity: a.activity || '' }))
+        .filter((a) => a.activity.trim());
+      if (planned.length === 0) {
+        setError(`Tidak ada rencana aktivitas ${form.staff_name} pada pekan sebelumnya.`);
+      } else {
+        setForm((f) => ({ ...f, planned_activities: planned }));
+      }
+    } catch (err) {
+      setError(err.message || 'Gagal menyalin rencana pekan lalu');
+    }
+    setCopying(false);
   };
 
   const handleSubmit = async (e) => {
@@ -153,7 +180,13 @@ export default function ActivityReportDialog({ open, record, staffList, onClose,
           </div>
 
           <div className="space-y-2">
-            <Label>2. Rencana Aktivitas Pekan Ini</Label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label>2. Rencana Aktivitas Pekan Ini</Label>
+              <Button type="button" variant="outline" size="sm" onClick={copyFromLastWeek} disabled={copying}>
+                <Copy className="h-3.5 w-3.5 mr-1" />
+                {copying ? 'Menyalin...' : 'Salin dari Pekan Lalu'}
+              </Button>
+            </div>
             {form.planned_activities.map((row, i) => (
               <div key={i} className="flex gap-2">
                 <Input
