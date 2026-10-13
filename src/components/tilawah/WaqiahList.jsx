@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 
 export default function WaqiahList({ staff }) {
   const today = format(new Date(), 'yyyy-MM-dd');
+  const names = staff.map((s) => s.name);
   const [records, setRecords] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -37,7 +38,7 @@ export default function WaqiahList({ staff }) {
     setSaving(false);
   };
 
-  const doneCount = staff.filter((name) => records[name]?.status === 'selesai').length;
+  const doneCount = names.filter((name) => records[name]?.status === 'selesai').length;
 
   return (
     <div className="rounded-lg border border-slate-200 p-3 space-y-3">
@@ -47,17 +48,17 @@ export default function WaqiahList({ staff }) {
           <p className="text-xs text-slate-500">Setiap staf menyelesaikan bacaannya setiap hari.</p>
         </div>
         <Badge variant="outline" className="border-slate-200 bg-slate-50 text-slate-700 shrink-0">
-          {doneCount}/{staff.length} selesai
+          {doneCount}/{names.length} selesai
         </Badge>
       </div>
 
       {loading ? (
         <p className="text-xs text-slate-400">Memuat daftar staf...</p>
-      ) : staff.length === 0 ? (
+      ) : names.length === 0 ? (
         <p className="text-xs text-slate-400">Belum ada data staf aktif.</p>
       ) : (
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-          {staff.map((name) => {
+          {names.map((name) => {
             const done = records[name]?.status === 'selesai';
             return (
               <li key={name}>

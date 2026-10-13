@@ -6,11 +6,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
-import { RefreshCcw, UserX } from 'lucide-react';
+import { RefreshCcw, UserX, MessageCircle } from 'lucide-react';
 import KhatamBanner from '@/components/tilawah/KhatamBanner';
+import { buildTilawahMessage, openWhatsApp } from '@/lib/whatsapp';
 
 export default function JuzAssignment({ staff }) {
   const today = format(new Date(), 'yyyy-MM-dd');
+  const names = staff.map((s) => s.name);
+
   const [completed, setCompleted] = useState(0);
   const juz = (completed % 30) + 1;
   const khatam = completed > 0 && completed % 30 === 0;
@@ -42,14 +45,25 @@ export default function JuzAssignment({ staff }) {
   }, []);
 
   const rotationNext = (afterName) => {
-    if (!staff.length) return null;
-    const from = afterName ? staff.indexOf(afterName) : -1;
-    return staff[(from + 1) % staff.length];
+    if (!names.length) return null;
+    const from = afterName ? names.indexOf(afterName) : -1;
+    return names[(from + 1) % names.length];
   };
 
   const suggested = rotationNext(lastStaff);
   const takenNames = record ? [record.staff_name, ...declined.map((d) => d.staff_name)] : declined.map((d) => d.staff_name);
-  const replacement = staff.find((s) => !takenNames.includes(s)) || null;
+  const replacement = names.find((n) => !takenNames.includes(n)) || null;
+
+  const replacedFrom =
+    typeof record?.notes === 'string' && record.notes.startsWith('Dilimpahkan dari ')
+      ? record.notes.replace('Dilimpahkan dari ', '')
+      : null;
+  const person = staff.find((s) => s.name === record?.staff_name);
+
+  const sendWhatsApp = () => {
+    if (!person?.phone) return;
+    openWhatsApp(person.phone, buildTilawahMessage({ staffName: person.name, juz: record.juz, replaced: replacedFrom, date: today }));
+  };
 
   const assign = async (name) => {
     if (!name) return;
@@ -83,7 +97,7 @@ export default function JuzAssignment({ staff }) {
         status: 'belum',
         notes: `Dilimpahkan dari ${record.staff_name}`,
       });
-      setMessage(`Juz hari ini dialihkan otomatis kepada ${replacement} dan notifikasi WhatsApp telah dikirim.`);
+      setMessage(`Juz hari ini dialihkan kepada ${replacement}. Klik "Kirim WhatsApp" untuk memberitahukannya.`);
       try {
         await base44.functions.invoke('tilawahNotify', {
           action: 'replacement',
@@ -92,7 +106,7 @@ export default function JuzAssignment({ staff }) {
           replaced: record.staff_name,
         });
       } catch {
-        // notifikasi pengganti gagal terkirim
+        // notifikasi pengganti gagal disiapkan
       }
     } else {
       setMessage('Belum ada staf pengganti yang tersedia hari ini.');
@@ -128,12 +142,19 @@ export default function JuzAssignment({ staff }) {
         <p className="text-xs text-slate-400">Memuat jadwal giliran...</p>
       ) : record ? (
         <div className="space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-sm text-slate-800 truncate">Petugas: <span className="font-medium">{record.staff_name}</span></span>
-            <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer shrink-0">
-              <Checkbox checked={done} disabled={saving} onCheckedChange={(v) => toggleDone(v === true)} />
-              Selesai
-            </label>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm text-slate-800 truncate">
+              Petugas: <span className="font-medium">{record.staff_name}</span>
+            </span>
+            <div className="flex items-center gap-3 shrink-0">
+              <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                <Checkbox checked={done} disabled={saving} onCheckedChange={(v) => toggleDone(v === true)} />
+                Selesai
+              </label>
+              <Button size="sm" variant="outline" className="h-8 text-xs" disabled={!person?.phone} onClick={sendWhatsApp}>
+                <MessageCircle className="h-3.5 w-3.5" /> Kirim WhatsApp
+              </Button>
+            </div>
           </div>
 
           {record.notes && <p className="text-xs text-slate-500">{record.notes}</p>}

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
-import { History } from 'lucide-react';
-import { TYPE_LABELS } from '@/lib/whatsapp';
+import { Button } from '@/components/ui/button';
+import { History, MessageCircle } from 'lucide-react';
+import { TYPE_LABELS, openWhatsApp } from '@/lib/whatsapp';
 import { formatDate } from '@/lib/format';
 
 export default function NotificationHistory({ refreshKey }) {
@@ -19,6 +20,14 @@ export default function NotificationHistory({ refreshKey }) {
       setLoading(false);
     })();
   }, [refreshKey]);
+
+  const sendDraft = async (n) => {
+    openWhatsApp(n.staff_phone, n.message);
+    try {
+      await base44.entities.Notification.update(n.id, { status: 'terkirim' });
+      setItems((prev) => prev.map((i) => (i.id === n.id ? { ...i, status: 'terkirim' } : i)));
+    } catch (e) { console.error(e); }
+  };
 
   if (loading) {
     return <div className="flex justify-center py-16"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
@@ -48,6 +57,14 @@ export default function NotificationHistory({ refreshKey }) {
               <span className="text-xs text-slate-400 shrink-0">{formatDate(n.created_date)}</span>
             </div>
             <p className="text-sm text-slate-600 mt-2 whitespace-pre-line line-clamp-3">{n.message}</p>
+            {n.status === 'draft' && (
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <span className="text-xs text-amber-600">Pesan siap — belum dikirim</span>
+                <Button size="sm" variant="outline" onClick={() => sendDraft(n)}>
+                  <MessageCircle className="h-4 w-4 mr-1" /> Kirim WhatsApp
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       ))}

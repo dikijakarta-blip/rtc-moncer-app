@@ -1,5 +1,4 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-import { secrets } from 'base44:runtime';
 
 const JUZ_CYCLE = 30;
 const SUBJECT = 'Tugas One Day One Juz';
@@ -7,34 +6,21 @@ const SUBJECT = 'Tugas One Day One Juz';
 // Tanggal hari ini menurut zona waktu Asia/Jakarta (UTC+7)
 const todayISO = () => new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
-// Kirim pesan WhatsApp melalui WhatsApp Cloud API (Meta).
-// Bila kredensial belum diisi, pesan hanya dicatat di aplikasi (status draft).
-const sendWhatsApp = async (phone, message) => {
-  const token = secrets.get('WHATSAPP_TOKEN');
-  const phoneId = secrets.get('WHATSAPP_PHONE_NUMBER_ID');
-  const to = String(phone || '').replace(/[^0-9]/g, '');
-  if (!token || !phoneId || !to) return false;
-
-  const res = await fetch(`https://graph.facebook.com/v21.0/${phoneId}/messages`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      messaging_product: 'whatsapp',
-      to,
-      type: 'text',
-      text: { body: message },
-    }),
-    signal: AbortSignal.timeout(10000),
-  });
-
-  if (!res.ok) {
-    const detail = await res.text();
-    throw new Error(`WhatsApp gagal (${res.status}): ${detail.slice(0, 200)}`);
-  }
-  return true;
+// Pesan notifikasi yang disiapkan sistem (dikirim manual dari tombol WhatsApp di aplikasi)
+const buildMessage = ({ staffName, juz, replaced, date }) => {
+  const lines = [];
+  lines.push(`Halo ${staffName},`);
+  lines.push('');
+  lines.push('*Tugas One Day One Juz*');
+  lines.push(
+    `Anda bertugas membaca Juz ${juz} hari ini (${date})` +
+      `${replaced ? `, menggantikan ${replaced} yang berhalangan` : ''}.`
+  );
+  lines.push('Mohon ditunaikan hari ini, lalu tandai selesai pada kartu Tugas Tilawah Harian di MONCER.');
+  lines.push('Bila berhalangan (haid/sakit), pilih opsi "Staf berhalangan / tolak tugas" agar sistem memilih pengganti.');
+  lines.push('');
+  lines.push('— RTC MONCER Dashboard Direktur');
+  return lines.join('\n');
 };
 
 export default async function (req) {
@@ -54,6 +40,7 @@ export default async function (req) {
     } catch {
       payload = {};
     }
+
     const action = payload?.action || 'daily';
     const svc = base44.asServiceRole;
     const today = todayISO();
@@ -61,43 +48,30 @@ export default async function (req) {
     const staffRes = await svc.entities.Staff.filter({ active: true }, { sort: 'name', limit: 100 });
     const staff = staffRes.items || [];
 
-    const logNotification = (staffName, phone, message, related, sent) =>
-      svc.entities.Notification.create({
-        staff_name: staffName,
-        staff_phone: phone || '',
-        type: 'pengingat',
-        subject: SUBJECT,
-        message,
-        related,
-        channel: 'whatsapp',
-        status: sent ? 'terkirim' : 'draft',
-      });
-
-    // Pelimpahan kepada staf pengganti (dipanggil dari aplikasi oleh pengguna yang login)
+    // Notifikasi untuk staf pengganti (dipicu dari aplikasi oleh pengguna yang login)
     if (action === 'replacement') {
       if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
       const { staff_name, juz, replaced } = payload;
       if (!staff_name) return Response.json({ error: 'staff_name wajib diisi' }, { status: 400 });
 
       const person = staff.find((s) => s.name === staff_name);
-      const related = `Juz ${juz || '-'}`;
-      const message =
-        `Assalamualaikum ${staff_name}, Anda menerima pelimpahan tugas One Day One Juz ${juz ? `Juz ${juz} ` : ''}hari ini` +
-        `${replaced ? ` menggantikan ${replaced} yang berhalangan` : ''}. ` +
-        'Mohon ditunaikan hari ini, lalu tandai selesai pada kartu Tugas Tilawah Harian di MONCER.';
+      const message = buildMessage({ staffName: staff_name, juz: juz || '-', replaced, date: today });
 
-      let sent = false;
-      try {
-        sent = await sendWhatsApp(person?.phone, message);
-      } catch (err) {
-        await logNotification(staff_name, person?.phone, `${message}\n\n[Gagal kirim: ${err.message}]`, related, false);
-        return Response.json({ ok: true, sent: false, error: err.message });
-      }
-      await logNotification(staff_name, person?.phone, message, related, sent);
-      return Response.json({ ok: true, sent });
+      await svc.entities.Notification.create({
+        staff_name,
+        staff_phone: person?.phone || '',
+        type: 'pengingat',
+        subject: SUBJECT,
+        message,
+        related: `Juz ${juz || '-'}`,
+        channel: 'whatsapp',
+        status: 'draft',
+      });
+
+      return Response.json({ ok: true, staff_name, phone: person?.phone || '', message });
     }
 
-    // Tugas harian otomatis (dijalankan penjadwal setiap pukul 08.00 WIB)
+    // Tugas harian otomatis (penjadwal pukul 08.00 WIB)
     const todayRes = await svc.entities.TilawahTask.filter({ type: 'juz', date: today }, { limit: 50 });
     const todayItems = todayRes.items || [];
     let record = todayItems.find((i) => !i.declined) || null;
@@ -133,25 +107,32 @@ export default async function (req) {
       { limit: 1 }
     );
     if ((already.items || []).length) {
-      return Response.json({ ok: true, skipped: 'notifikasi hari ini sudah dikirim', staff: record.staff_name });
+      return Response.json({ ok: true, skipped: 'notifikasi hari ini sudah disiapkan', staff: record.staff_name });
     }
 
     const person = staff.find((s) => s.name === record.staff_name);
-    const message =
-      `Assalamualaikum ${record.staff_name}, tugas One Day One Juz hari ini adalah Juz ${record.juz} (${today}) dan menjadi bagian Anda. ` +
-      'Mohon ditunaikan hari ini, lalu tandai selesai pada kartu Tugas Tilawah Harian di MONCER. ' +
-      "Bila berhalangan (haid/sakit), pilih opsi 'Staf berhalangan / tolak tugas' agar sistem memilih pengganti.";
+    const replaced = typeof record.notes === 'string' && record.notes.startsWith('Dilimpahkan dari ')
+      ? record.notes.replace('Dilimpahkan dari ', '')
+      : null;
+    const message = buildMessage({
+      staffName: record.staff_name,
+      juz: record.juz,
+      replaced,
+      date: today,
+    });
 
-    let sent = false;
-    try {
-      sent = await sendWhatsApp(person?.phone, message);
-    } catch (err) {
-      await logNotification(record.staff_name, person?.phone, `${message}\n\n[Gagal kirim: ${err.message}]`, related, false);
-      return Response.json({ ok: true, sent: false, error: err.message });
-    }
+    await svc.entities.Notification.create({
+      staff_name: record.staff_name,
+      staff_phone: person?.phone || '',
+      type: 'pengingat',
+      subject: SUBJECT,
+      message,
+      related,
+      channel: 'whatsapp',
+      status: 'draft',
+    });
 
-    await logNotification(record.staff_name, person?.phone, message, related, sent);
-    return Response.json({ ok: true, staff: record.staff_name, juz: record.juz, sent });
+    return Response.json({ ok: true, staff: record.staff_name, juz: record.juz, phone: person?.phone || '', message });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

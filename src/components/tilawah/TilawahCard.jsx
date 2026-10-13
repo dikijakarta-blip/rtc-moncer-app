@@ -12,7 +12,7 @@ export default function TilawahCard() {
   useEffect(() => {
     const load = async () => {
       const res = await base44.entities.Staff.filter({ active: true }, { sort: 'name', limit: 100 });
-      setStaff((res.items || []).map((s) => s.name));
+      setStaff(res.items || []);
     };
     load();
   }, []);

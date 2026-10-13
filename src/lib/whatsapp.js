@@ -58,6 +58,22 @@ export const PRIORITY_TEXT = {
   tinggi: 'Tinggi',
 };
 
+export const buildTilawahMessage = ({ staffName, juz, replaced, date }) => {
+  const lines = [];
+  lines.push(`Halo ${staffName || 'Bapak/Ibu'},`);
+  lines.push('');
+  lines.push('*Tugas One Day One Juz*');
+  lines.push(
+    `Anda bertugas membaca Juz ${juz ?? '-'} hari ini${date ? ` (${date})` : ''}` +
+      `${replaced ? `, menggantikan ${replaced} yang berhalangan` : ''}.`
+  );
+  lines.push('Mohon ditunaikan hari ini, lalu tandai selesai pada kartu Tugas Tilawah Harian di MONCER.');
+  lines.push('Bila berhalangan (haid/sakit), pilih opsi "Staf berhalangan / tolak tugas" agar sistem memilih pengganti.');
+  lines.push('');
+  lines.push('— RTC MONCER Dashboard Direktur');
+  return lines.join('\n');
+};
+
 export const buildReminderMessage = ({ kind, item, staffName }) => {
   const parts = [];
   parts.push(`Halo ${staffName || 'Bapak/Ibu'},`);
