@@ -6,6 +6,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { base44 } from '@/api/base44Client';
+import { STAFF_DIVISIONS, toDivision } from '@/lib/staffFunctions';
+import { currentPeriod, isValidPeriod } from '@/lib/workPlanPeriods';
+import PeriodPicker from '@/components/workplans/PeriodPicker';
 
 export const TEAMS = ['CRM', 'Digital Marketing', 'Partnership', 'Marketing Communication', 'Media/Konten', 'Program', 'Event', 'Keuangan', 'Direksi'];
 
@@ -31,7 +34,8 @@ const PRIORITIES = [
 ];
 
 const EMPTY = {
-  team: 'all',
+  month: currentPeriod(),
+  team: STAFF_DIVISIONS[0],
   title: '',
   goal: '',
   description: '',
@@ -43,7 +47,7 @@ const EMPTY = {
   progress_notes: '',
 };
 
-export default function WorkPlanDialog({ open, onClose, plan, onSaved }) {
+export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTeam, defaultMonth }) {
   const [form, setForm] = useState(EMPTY);
   const [staffNames, setStaffNames] = useState([]);
   const [saving, setSaving] = useState(false);
@@ -62,7 +66,8 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved }) {
     setForm(
       plan
         ? {
-            team: plan.team || 'all',
+            month: plan.month || defaultMonth || currentPeriod(),
+            team: toDivision(plan.team) || defaultTeam || STAFF_DIVISIONS[0],
             title: plan.title || '',
             goal: plan.goal || '',
             description: plan.description || '',
@@ -73,9 +78,13 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved }) {
             due_date: plan.due_date || '',
             progress_notes: plan.progress_notes || '',
           }
-        : EMPTY
+        : { ...EMPTY, month: defaultMonth || EMPTY.month, team: defaultTeam || EMPTY.team }
     );
-  }, [open, plan]);
+  }, [open, plan, defaultTeam, defaultMonth]);
+
+  const divisionOptions = form.team && !STAFF_DIVISIONS.includes(form.team)
+    ? [form.team, ...STAFF_DIVISIONS]
+    : STAFF_DIVISIONS;
 
   const assigneeOptions = form.assigned_to && !staffNames.includes(form.assigned_to)
     ? [form.assigned_to, ...staffNames]
@@ -85,6 +94,11 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved }) {
     e.preventDefault();
     setSaving(true);
     setError('');
+    if (!isValidPeriod(form.month)) {
+      setError('Isi bulan dan tahun periode strategi');
+      setSaving(false);
+      return;
+    }
     try {
       if (plan) await base44.entities.WorkPlan.update(plan.id, form);
       else await base44.entities.WorkPlan.create(form);
@@ -114,7 +128,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved }) {
               <Label>Divisi</Label>
               <Select value={form.team} onValueChange={(v) => setForm({ ...form, team: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{DIVISIONS.map((d) => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}</SelectContent>
+                <SelectContent>{divisionOptions.map((d) => <SelectItem key={d} value={d}>{d === 'all' ? 'Semua Divisi' : d}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
@@ -124,6 +138,10 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved }) {
                 <SelectContent>{PRIORITIES.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Periode (Bulan &amp; Tahun)</Label>
+            <PeriodPicker value={form.month} onChange={(v) => setForm({ ...form, month: v })} />
           </div>
           <div className="space-y-1.5">
             <Label>Target Penyelesaian</Label>

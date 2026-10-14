@@ -17,7 +17,7 @@ export default function EventCalendarCard() {
         const now = new Date();
         const res = await base44.entities.WorkPlan.filter(
           {
-            team: 'Event',
+            team: { $in: ['Event', 'Event & Komunitas'] },
             due_date: {
               $gte: format(startOfMonth(now), 'yyyy-MM-dd'),
               $lte: format(endOfMonth(now), 'yyyy-MM-dd'),

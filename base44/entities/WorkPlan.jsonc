@@ -2,17 +2,29 @@
   "name": "WorkPlan",
   "type": "object",
   "properties": {
+    "month": {
+      "type": "string",
+      "title": "Periode (Bulan & Tahun)",
+      "description": "Format YYYY-MM, mis. 2026-10"
+    },
     "team": {
       "type": "string",
       "title": "Divisi",
       "enum": [
         "all",
+        "Manajemen",
+        "Fundraising",
+        "Retail & CRM",
+        "Korporat",
+        "Event & Komunitas",
+        "Konten & Media Sosial",
+        "Program",
+        "Finance & General Affairs",
         "CRM",
         "Digital Marketing",
         "Partnership",
         "Marketing Communication",
         "Media/Konten",
-        "Program",
         "Event",
         "Keuangan",
         "Direksi"
