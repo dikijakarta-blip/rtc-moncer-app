@@ -43,7 +43,7 @@ export default function WeeklyActivityCards() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Rencana Aktivitas Pekan Ini</CardTitle>
-          {week && <p className="text-xs text-slate-400">{formatWeekRange(week)} · {rows.length} laporan</p>}
+          {week && <p className="text-xs text-slate-400">{formatWeekRange(week)} · {weekRows.length} laporan</p>}
         </CardHeader>
         <CardContent>
           {planned.length === 0 ? (
