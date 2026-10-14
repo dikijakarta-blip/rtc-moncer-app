@@ -12,6 +12,7 @@ const ZIS = [
   { category: 'zakat', label: 'Zakat' },
   { category: 'infak', label: 'Infak' },
   { category: 'sedekah', label: 'Sedekah' },
+  { category: 'lainnya', label: 'Lainnya' },
 ];
 
 export default function DigitalSummaryCard() {
@@ -50,6 +51,7 @@ export default function DigitalSummaryCard() {
             zakat: latestByCategory('zakat'),
             infak: latestByCategory('infak'),
             sedekah: latestByCategory('sedekah'),
+            lainnya: latestByCategory('lainnya'),
           },
           crowd: crowd.items?.[0] || null,
           metaCost: metaAgg.rows?.[0]?.sum_cost || 0,
@@ -83,7 +85,7 @@ export default function DigitalSummaryCard() {
         ) : (
           <div className="divide-y divide-slate-100">
             <Row label="Byond" sublabel="Penghimpunan terakhir">
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {ZIS.map(({ category, label }) => {
                   const rec = data.zis[category];
                   return (
