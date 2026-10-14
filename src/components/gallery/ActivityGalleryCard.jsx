@@ -45,7 +45,7 @@ export default function ActivityGalleryCard() {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <CardTitle className="text-base">Galeri Foto Kegiatan Tim</CardTitle>
-        {photos.length > 1 && <p className="text-xs text-slate-400">Geser untuk melihat foto lainnya</p>}
+        {photos.length > 3 && <p className="text-xs text-slate-400">Geser untuk melihat foto lainnya</p>}
       </CardHeader>
       <CardContent>
         {loading ? (
@@ -59,8 +59,8 @@ export default function ActivityGalleryCard() {
             <Carousel opts={{ loop: photos.length > 1, align: 'start' }} className="w-full">
               <CarouselContent>
                 {photos.map((photo) => (
-                  <CarouselItem key={photo.id}>
-                    <div className="relative aspect-[16/9] overflow-hidden rounded-lg bg-slate-100">
+                  <CarouselItem key={photo.id} className="basis-1/3">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-slate-100">
                       {photo.url ? (
                         <Image
                           src={photo.url}
@@ -75,9 +75,9 @@ export default function ActivityGalleryCard() {
                         </div>
                       )}
                     </div>
-                    <div className="mt-3 text-center">
-                      <p className="text-sm text-slate-700">{photo.caption || 'Tanpa keterangan'}</p>
-                      {photo.date && <p className="text-xs text-slate-400">{formatDate(photo.date)}</p>}
+                    <div className="mt-2 text-center">
+                      <p className="truncate text-xs text-slate-700">{photo.caption || 'Tanpa keterangan'}</p>
+                      {photo.date && <p className="text-[11px] text-slate-400">{formatDate(photo.date)}</p>}
                     </div>
                   </CarouselItem>
                 ))}
