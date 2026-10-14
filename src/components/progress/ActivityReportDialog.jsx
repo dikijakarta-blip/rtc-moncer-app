@@ -11,7 +11,7 @@ import { base44 } from '@/api/base44Client';
 import { weekStartISO } from '@/lib/format';
 import { REMARK_OPTIONS, remarkLabel } from '@/components/progress/RemarkBadge';
 
-const emptyPrevious = () => ({ activity: '', remark: 'selesai' });
+const emptyPrevious = () => ({ activity: '', date: '', remark: 'selesai' });
 const emptyPlanned = () => ({ activity: '' });
 
 export default function ActivityReportDialog({ open, record, staffList, onClose, onSaved }) {
@@ -37,7 +37,7 @@ export default function ActivityReportDialog({ open, record, staffList, onClose,
         staff_id: staffList.find((s) => s.name === record.staff_name)?.id || '',
         staff_name: record.staff_name || '',
         team: record.team || '',
-        previous_activities: (record.previous_activities || []).map((r) => ({ activity: r.activity || '', remark: r.remark || 'selesai' })),
+        previous_activities: (record.previous_activities || []).map((r) => ({ activity: r.activity || '', date: r.date || '', remark: r.remark || 'selesai' })),
         planned_activities: (record.planned_activities || []).map((r) => ({ activity: r.activity || '' })),
         notes: record.notes || '',
       });
@@ -105,7 +105,7 @@ export default function ActivityReportDialog({ open, record, staffList, onClose,
         staff_name: form.staff_name,
         team: form.team,
         previous_activities: form.previous_activities
-          .map((r) => ({ activity: r.activity.trim(), remark: r.remark }))
+          .map((r) => ({ activity: r.activity.trim(), date: r.date || '', remark: r.remark }))
           .filter((r) => r.activity),
         planned_activities: form.planned_activities
           .map((r) => ({ activity: r.activity.trim() }))
@@ -150,6 +150,12 @@ export default function ActivityReportDialog({ open, record, staffList, onClose,
             <Label>1. Laporan Progres Aktivitas Pekan Sebelumnya</Label>
             {form.previous_activities.map((row, i) => (
               <div key={i} className="flex flex-col sm:flex-row gap-2">
+                <Input
+                  type="date"
+                  value={row.date || ''}
+                  onChange={(e) => updatePrevious(i, { date: e.target.value })}
+                  className="sm:w-40"
+                />
                 <Input
                   value={row.activity}
                   onChange={(e) => updatePrevious(i, { activity: e.target.value })}

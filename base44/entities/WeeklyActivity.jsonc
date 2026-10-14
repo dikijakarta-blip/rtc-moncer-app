@@ -34,6 +34,11 @@
             "type": "string",
             "title": "Aktivitas"
           },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Tanggal"
+          },
           "remark": {
             "type": "string",
             "title": "Remark",

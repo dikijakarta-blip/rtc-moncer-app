@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import RemarkBadge from '@/components/progress/RemarkBadge';
-import { formatWeekRange } from '@/lib/format';
+import { formatWeekRange, formatDate } from '@/lib/format';
 
 export default function WeeklyActivityCards() {
   const [rows, setRows] = useState([]);
@@ -55,7 +55,7 @@ export default function WeeklyActivityCards() {
                 <li key={i} className="flex items-start justify-between gap-3 border-b border-slate-50 pb-2 last:border-0">
                   <div className="min-w-0">
                     <p className="text-sm text-slate-700">{a.activity}</p>
-                    <p className="text-xs text-slate-400">{a.staff} · {a.team}</p>
+                    <p className="text-xs text-slate-400">{a.date ? `${formatDate(a.date)} · ` : ''}{a.staff} · {a.team}</p>
                   </div>
                   <RemarkBadge remark={a.remark} />
                 </li>
