@@ -1,12 +1,27 @@
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { formatCompact, formatRupiah } from '@/lib/format';
 
-// Perbandingan target bulanan vs realisasi penghimpunan beserta surplus/defisitnya
+// Perbandingan target tahunan vs realisasi penghimpunan beserta surplus/defisitnya
 export default function TargetVsCollectionCard({ rows, targets }) {
-  const data = rows
-    .map((r) => ({ key: r.key, month: r.month, target: targets[r.key] || 0, amount: r.amount }))
+  const validMonths = new Set(rows.map((r) => r.key));
+  const byYear = {};
+
+  rows.forEach((r) => {
+    const year = Number(r.key.slice(0, 4));
+    if (!byYear[year]) byYear[year] = { year, target: 0, amount: 0 };
+    byYear[year].amount += r.amount;
+  });
+
+  Object.entries(targets).forEach(([month, amount]) => {
+    if (!validMonths.has(month)) return;
+    const year = Number(month.slice(0, 4));
+    if (!byYear[year]) byYear[year] = { year, target: 0, amount: 0 };
+    byYear[year].target += amount || 0;
+  });
+
+  const data = Object.values(byYear)
     .filter((r) => r.target > 0 || r.amount > 0)
-    .reverse();
+    .sort((a, b) => b.year - a.year);
 
   const withTarget = data.filter((r) => r.target > 0);
   const totalTarget = withTarget.reduce((s, r) => s + r.target, 0);
@@ -24,21 +39,21 @@ export default function TargetVsCollectionCard({ rows, targets }) {
   return (
     <Card>
       <CardHeader className="space-y-0">
-        <CardTitle className="text-base">Target vs Penghimpunan Bulanan</CardTitle>
+        <CardTitle className="text-base">Target vs Penghimpunan Tahunan</CardTitle>
         <p className="text-xs text-slate-500 mt-1">
-          Perbandingan target penghimpunan setiap bulan dengan realisasinya, beserta surplus atau defisitnya
+          Perbandingan target penghimpunan setiap tahun dengan realisasinya, beserta surplus atau defisitnya
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
         {data.length === 0 ? (
           <p className="text-sm text-slate-400">
-            Belum ada target maupun penghimpunan bulanan yang tercatat.
+            Belum ada target maupun penghimpunan tahunan yang tercatat.
           </p>
         ) : (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {tile('Total Target', formatCompact(totalTarget), 'text-slate-900', `${withTarget.length} bulan bertarget`)}
-              {tile('Total Penghimpunan', formatCompact(totalAmount), 'text-slate-900', 'pada bulan bertarget')}
+              {tile('Total Target', formatCompact(totalTarget), 'text-slate-900', `${withTarget.length} tahun bertarget`)}
+              {tile('Total Penghimpunan', formatCompact(totalAmount), 'text-slate-900', 'pada tahun bertarget')}
               {tile(
                 diff >= 0 ? 'Surplus' : 'Defisit',
                 formatCompact(Math.abs(diff)),
@@ -51,7 +66,7 @@ export default function TargetVsCollectionCard({ rows, targets }) {
               <table className="w-full min-w-[720px] text-sm border-collapse">
                 <thead>
                   <tr className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                    <th className="px-3 py-2.5 text-left font-medium">Bulan</th>
+                    <th className="px-3 py-2.5 text-left font-medium">Tahun</th>
                     <th className="px-3 py-2.5 text-right font-medium">Target</th>
                     <th className="px-3 py-2.5 text-right font-medium">Penghimpunan</th>
                     <th className="px-3 py-2.5 text-right font-medium">Selisih</th>
@@ -62,8 +77,8 @@ export default function TargetVsCollectionCard({ rows, targets }) {
                   {data.map((r) => {
                     const selisih = r.target > 0 ? r.amount - r.target : null;
                     return (
-                      <tr key={r.key} className="border-t border-slate-100">
-                        <td className="px-3 py-2 font-medium text-slate-700 whitespace-nowrap">{r.month}</td>
+                      <tr key={r.year} className="border-t border-slate-100">
+                        <td className="px-3 py-2 font-semibold text-slate-700 whitespace-nowrap">{r.year}</td>
                         <td
                           title={r.target ? formatRupiah(r.target) : undefined}
                           className={`px-3 py-2 text-right tabular-nums ${r.target ? 'text-slate-700' : 'text-slate-300'}`}
@@ -104,8 +119,8 @@ export default function TargetVsCollectionCard({ rows, targets }) {
             </div>
 
             <p className="text-xs text-slate-400">
-              Selisih = penghimpunan dikurangi target bulan tersebut. Bulan tanpa target ditandai &quot;Tanpa target&quot;.
-              Nilai ringkas dalam rupiah (rb = ribu, jt = juta, M = miliar).
+              Target tahunan adalah jumlah target bulanan pada tahun tersebut. Selisih = penghimpunan dikurangi target.
+              Tahun berjalan belum mencakup bulan penuh. Nilai ringkas dalam rupiah (rb = ribu, jt = juta, M = miliar).
             </p>
           </>
         )}
