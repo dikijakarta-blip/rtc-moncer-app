@@ -10,6 +10,11 @@
       "type": "string",
       "title": "Deskripsi"
     },
+    "strategy_id": {
+      "type": "string",
+      "title": "Strategi Utama (rujukan)",
+      "description": "ID strategi pada halaman Strategi Utama"
+    },
     "team": {
       "type": "string",
       "title": "Tim",
@@ -81,11 +86,7 @@
   ],
   "rls": {
     "read": {},
-    "create": {
-      "user_condition": {
-        "role": "admin"
-      }
-    },
+    "create": {},
     "update": {},
     "delete": {
       "user_condition": {
