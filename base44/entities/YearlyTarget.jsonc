@@ -1,0 +1,42 @@
+{
+  "name": "YearlyTarget",
+  "type": "object",
+  "properties": {
+    "year": {
+      "type": "string",
+      "title": "Tahun",
+      "description": "Format YYYY, mis. 2026"
+    },
+    "amount": {
+      "type": "number",
+      "title": "Target Penghimpunan Setahun (Rp)",
+      "default": 0
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "year",
+    "amount"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -40,7 +40,7 @@ export default function Home() {
         const monthRange = { date: { $gte: monthStart, $lte: monthEnd } };
         const year = now.getFullYear();
         const today = format(now, 'yyyy-MM-dd');
-        const [accountsRes, monthlyAgg, targetRes, topRes, dailyAgg, yearTargetRes, yearAgg] = await withRetry(() => Promise.all([
+        const [accountsRes, monthlyAgg, targetRes, topRes, dailyAgg, yearTargetRes, yearAgg, yearlyTargetRes] = await withRetry(() => Promise.all([
           base44.entities.Account.filter({}, { limit: 100 }),
           base44.entities.DailyTransaction.aggregate({ query: monthRange, groupBy: 'account', sum: ['collection_amount', 'transaction_count'] }),
           base44.entities.MonthlyTarget.filter({ month: format(now, 'yyyy-MM') }, { limit: 1 }),
@@ -48,6 +48,7 @@ export default function Home() {
           base44.entities.DailyTransaction.aggregate({ query: monthRange, dateBucket: { field: 'date', unit: 'day' }, sum: ['collection_amount', 'transaction_count'] }),
           base44.entities.MonthlyTarget.filter({ month: { $gte: `${year}-01`, $lte: `${year}-12` } }, { limit: 100 }),
           base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: `${year}-01-01`, $lte: today } }, sum: ['collection_amount'] }),
+          base44.entities.YearlyTarget.filter({ year: String(year) }, { limit: 1 }),
         ]));
 
         const accounts = accountsRes.items || [];
@@ -74,7 +75,8 @@ export default function Home() {
           return { day, label: String(day), date: iso, amount: entry.amount, count: entry.count, isFriday: date.getDay() === 5 };
         });
 
-        const yearTarget = (yearTargetRes.items || []).reduce((s, t) => s + (t.amount || 0), 0);
+        const monthlyYearTarget = (yearTargetRes.items || []).reduce((s, t) => s + (t.amount || 0), 0);
+        const yearTarget = (yearlyTargetRes.items || [])[0]?.amount || monthlyYearTarget;
         const yearCollection = (yearAgg.rows || [])[0]?.sum_collection_amount || 0;
 
         setData({ chartData, dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth: format(now, 'yyyy-MM'), monthName: MONTHS[now.getMonth()], year, yearTarget, yearCollection });
