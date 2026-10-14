@@ -26,10 +26,8 @@ export default function DigitalSummaryCard() {
         const monthEnd = format(endOfMonth(now), 'yyyy-MM-dd');
         const monthRange = { $gte: monthStart, $lte: monthEnd };
 
-        const [zakat, infak, sedekah, crowd, metaAgg, metaLatest] = await withRetry(() => Promise.all([
-          base44.entities.DigitalCollection.filter({ channel: 'byond', category: 'zakat' }, { sort: '-date', limit: 1 }),
-          base44.entities.DigitalCollection.filter({ channel: 'byond', category: 'infak' }, { sort: '-date', limit: 1 }),
-          base44.entities.DigitalCollection.filter({ channel: 'byond', category: 'sedekah' }, { sort: '-date', limit: 1 }),
+        const [byond, crowd, metaAgg, metaLatest] = await withRetry(() => Promise.all([
+          base44.entities.DigitalCollection.filter({ channel: 'byond' }, { sort: '-date', limit: 60 }),
           base44.entities.DigitalCollection.filter(
             { channel: { $in: ['kitabisa', 'crowdfunding', 'marketplace'] } },
             { sort: '-date', limit: 1 }
@@ -44,11 +42,14 @@ export default function DigitalSummaryCard() {
           ),
         ]));
 
+        const byondItems = byond.items || [];
+        const latestByCategory = (category) => byondItems.find((r) => r.category === category) || null;
+
         setData({
           zis: {
-            zakat: zakat.items?.[0] || null,
-            infak: infak.items?.[0] || null,
-            sedekah: sedekah.items?.[0] || null,
+            zakat: latestByCategory('zakat'),
+            infak: latestByCategory('infak'),
+            sedekah: latestByCategory('sedekah'),
           },
           crowd: crowd.items?.[0] || null,
           metaCost: metaAgg.rows?.[0]?.sum_cost || 0,

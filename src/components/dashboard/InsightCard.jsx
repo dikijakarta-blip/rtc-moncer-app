@@ -16,12 +16,10 @@ export default function InsightCard() {
 
   const load = async () => {
     setLoading(true);
-    const [a, b] = await withRetry(() => Promise.all([
-      base44.entities.Insight.filter({ type: 'temuan' }, { sort: '-date', limit: 50 }),
-      base44.entities.Insight.filter({ type: 'tantangan_peluang' }, { sort: '-date', limit: 50 }),
-    ]));
-    setTemuan(a.items || []);
-    setTantangan(b.items || []);
+    const res = await withRetry(() => base44.entities.Insight.filter({}, { sort: '-date', limit: 100 }));
+    const items = res.items || [];
+    setTemuan(items.filter((i) => i.type === 'temuan'));
+    setTantangan(items.filter((i) => i.type === 'tantangan_peluang'));
     setLoading(false);
   };
 
