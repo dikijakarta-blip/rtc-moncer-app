@@ -17,17 +17,18 @@ import { loadHolidays, holidaysInMonth, appendHolidays } from '@/lib/holidays';
 const LEGEND = [
   { label: 'Event terjadwal', tone: 'bg-blue-100 text-blue-700' },
   { label: 'Event manual', tone: 'bg-emerald-100 text-emerald-700' },
+  { label: 'Tema fundraising', tone: 'bg-amber-100 text-amber-700' },
   { label: 'Hari besar nasional', tone: 'bg-red-100 text-red-700' },
   { label: 'Hari besar internasional', tone: 'bg-violet-100 text-violet-700' },
 ];
 
-export default function EventCalendarCard() {
+export default function MonthlyCalendarCard() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const [items, setItems] = useState({});
   const [manual, setManual] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogType, setDialogType] = useState(null);
 
   const load = useCallback(async () => {
     try {
@@ -43,8 +44,8 @@ export default function EventCalendarCard() {
           { sort: 'due_date', limit: 200 }
         )),
         withRetry(() => base44.entities.CalendarEntry.filter(
-          { type: 'event', date: { $gte: start, $lte: end } },
-          { sort: 'date', limit: 100 }
+          { date: { $gte: start, $lte: end } },
+          { sort: 'date', limit: 200 }
         )),
         loadHolidays(now.getFullYear()),
       ]);
@@ -55,16 +56,17 @@ export default function EventCalendarCard() {
         (map[w.due_date] = map[w.due_date] || []).push({
           label: w.title,
           title: `${w.title} — ${w.status === 'selesai' ? 'Selesai' : w.status === 'sedang_dijadwalkan' ? 'Dijadwalkan' : 'Belum'}`,
-          tone: w.status === 'selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700',
+          tone: 'bg-blue-100 text-blue-700',
         });
       });
 
       const entries = entryRes.items || [];
       entries.forEach((e) => {
+        const isEvent = e.type === 'event';
         (map[e.date] = map[e.date] || []).push({
           label: e.title,
-          title: `${e.title} — Event manual${e.notes ? `: ${e.notes}` : ''}`,
-          tone: 'bg-emerald-100 text-emerald-700',
+          title: `${e.title} — ${isEvent ? 'Event manual' : 'Tema fundraising'}${e.notes ? `: ${e.notes}` : ''}`,
+          tone: isEvent ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700',
         });
       });
 
@@ -83,7 +85,8 @@ export default function EventCalendarCard() {
   }, [load]);
 
   const handleDelete = async (entry) => {
-    if (!confirm(`Hapus event "${entry.title}"?`)) return;
+    const label = entry.type === 'event' ? 'event' : 'tema';
+    if (!confirm(`Hapus ${label} "${entry.title}"?`)) return;
     await base44.entities.CalendarEntry.delete(entry.id);
     await load();
   };
@@ -92,14 +95,19 @@ export default function EventCalendarCard() {
     <Card>
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
         <div>
-          <CardTitle className="text-base">Kalender Event Bulan Ini</CardTitle>
+          <CardTitle className="text-base">Kalender Event &amp; Tema Fundraising</CardTitle>
           <p className="text-xs text-slate-400 mt-1">{formatMonthLong()}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {isAdmin && (
-            <Button size="sm" variant="outline" onClick={() => setDialogOpen(true)}>
-              <Plus className="h-3.5 w-3.5 mr-1" /> Tambah Event
-            </Button>
+            <>
+              <Button size="sm" variant="outline" onClick={() => setDialogType('event')}>
+                <Plus className="h-3.5 w-3.5 mr-1" /> Tambah Event
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setDialogType('tema')}>
+                <Plus className="h-3.5 w-3.5 mr-1" /> Tambah Tema
+              </Button>
+            </>
           )}
           <Link to="/work-plans" className="flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900">
             Kelola <ArrowRight className="h-3.5 w-3.5" />
@@ -116,19 +124,19 @@ export default function EventCalendarCard() {
             <MonthCalendar
               itemsByDate={items}
               maxItems={3}
-              emptyText="Belum ada event terjadwal bulan ini."
+              emptyText="Belum ada event, tema, atau hari besar bulan ini."
             />
             <CalendarLegend items={LEGEND} />
-            <CalendarEntryList
-              entries={manual}
-              isAdmin={isAdmin}
-              onDelete={handleDelete}
-              heading="Event Manual Bulan Ini"
-            />
+            <CalendarEntryList entries={manual} isAdmin={isAdmin} onDelete={handleDelete} />
           </>
         )}
       </CardContent>
-      <CalendarEntryDialog open={dialogOpen} onClose={() => setDialogOpen(false)} type="event" onSaved={load} />
+      <CalendarEntryDialog
+        open={!!dialogType}
+        onClose={() => setDialogType(null)}
+        type={dialogType || 'event'}
+        onSaved={load}
+      />
     </Card>
   );
 }

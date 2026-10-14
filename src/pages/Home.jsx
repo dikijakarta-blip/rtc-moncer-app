@@ -13,8 +13,7 @@ import MonthlyCollectionComparison from '@/components/dashboard/MonthlyCollectio
 import YearTargetVsCollectionCard from '@/components/dashboard/YearTargetVsCollectionCard';
 import ActivityCards from '@/components/dashboard/ActivityCards';
 import NewDonorsField from '@/components/dashboard/NewDonorsField';
-import EventCalendarCard from '@/components/dashboard/EventCalendarCard';
-import ThemeCalendarCard from '@/components/dashboard/ThemeCalendarCard';
+import MonthlyCalendarCard from '@/components/dashboard/MonthlyCalendarCard';
 import ActivityGalleryCard from '@/components/gallery/ActivityGalleryCard';
 import InsightCard from '@/components/dashboard/InsightCard';
 import TilawahCard from '@/components/tilawah/TilawahCard';
@@ -174,10 +173,7 @@ export default function Home() {
 
       <DeferredSection minHeight={360}><ProgramSummaryCard /></DeferredSection>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <DeferredSection minHeight={300}><EventCalendarCard /></DeferredSection>
-        <DeferredSection minHeight={300}><ThemeCalendarCard /></DeferredSection>
-      </div>
+      <DeferredSection minHeight={420}><MonthlyCalendarCard /></DeferredSection>
 
       <DeferredSection minHeight={280}><ActivityGalleryCard /></DeferredSection>
 
