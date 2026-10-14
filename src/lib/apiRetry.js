@@ -4,7 +4,7 @@ const RATE_LIMIT = /rate limit|too many requests|\b429\b/i;
 
 export const isRateLimitError = (err) => RATE_LIMIT.test(err?.message || '');
 
-export async function withRetry(fn, { retries = 3, delay = 600 } = {}) {
+export async function withRetry(fn, { retries = 2, delay = 900 } = {}) {
   for (let attempt = 0; ; attempt += 1) {
     try {
       return await fn();

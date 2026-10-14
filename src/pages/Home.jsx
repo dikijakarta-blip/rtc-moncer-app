@@ -17,6 +17,7 @@ import InsightCard from '@/components/dashboard/InsightCard';
 import TilawahCard from '@/components/tilawah/TilawahCard';
 import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
 import { withRetry } from '@/lib/apiRetry';
+import DeferredSection from '@/components/DeferredSection';
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -152,20 +153,20 @@ export default function Home() {
         </Card>
       </div>
 
-      <ActivityCards />
+      <DeferredSection minHeight={220}><ActivityCards /></DeferredSection>
 
-      <DigitalSummaryCard />
+      <DeferredSection minHeight={200}><DigitalSummaryCard /></DeferredSection>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <EventCalendarCard />
-        <ThemeCalendarCard />
+        <DeferredSection minHeight={300}><EventCalendarCard /></DeferredSection>
+        <DeferredSection minHeight={300}><ThemeCalendarCard /></DeferredSection>
       </div>
 
-      <ActivityGalleryCard />
+      <DeferredSection minHeight={280}><ActivityGalleryCard /></DeferredSection>
 
-      <InsightCard />
+      <DeferredSection minHeight={240}><InsightCard /></DeferredSection>
 
-      <TilawahCard />
+      <DeferredSection minHeight={220}><TilawahCard /></DeferredSection>
 
     </div>
   );
