@@ -7,17 +7,19 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { base44 } from '@/api/base44Client';
 
-export const TEAMS = ['CRM', 'Digital Marketing', 'Partnership & Canvassing', 'Media/Konten', 'Program', 'Event', 'Keuangan'];
+export const TEAMS = ['CRM', 'Digital Marketing', 'Partnership', 'Marketing Communication', 'Media/Konten', 'Program', 'Event', 'Keuangan', 'Direksi'];
 
 export const DIVISIONS = [
   { value: 'all', label: 'All Divisi' },
   { value: 'CRM', label: 'CRM' },
   { value: 'Digital Marketing', label: 'Digital Marketing' },
-  { value: 'Partnership & Canvassing', label: 'Partnership' },
+  { value: 'Partnership', label: 'Partnership' },
+  { value: 'Marketing Communication', label: 'Marketing Communication' },
   { value: 'Media/Konten', label: 'Media/Konten' },
   { value: 'Event', label: 'Event' },
   { value: 'Program', label: 'Program' },
   { value: 'Keuangan', label: 'Keuangan' },
+  { value: 'Direksi', label: 'Direksi' },
 ];
 
 export const divisionLabel = (value) => DIVISIONS.find((d) => d.value === value)?.label || value;

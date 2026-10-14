@@ -17,11 +17,13 @@
       "enum": [
         "CRM",
         "Digital Marketing",
-        "Partnership & Canvassing",
+        "Partnership",
+        "Marketing Communication",
         "Media/Konten",
         "Program",
         "Event",
-        "Keuangan"
+        "Keuangan",
+        "Direksi"
       ]
     },
     "previous_activities": {
