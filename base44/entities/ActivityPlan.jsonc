@@ -27,6 +27,20 @@
     "target_result": {
       "type": "string",
       "title": "Target Hasil"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "rencana",
+        "selesai"
+      ],
+      "default": "rencana"
+    },
+    "report_id": {
+      "type": "string",
+      "title": "ID Laporan Aktivitas",
+      "description": "Referensi tunggal ke record laporan hasil penyelesaian rencana ini"
     }
   },
   "required": [

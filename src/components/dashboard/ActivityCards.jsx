@@ -1,36 +1,41 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { activityReportItems } from '@/lib/activityReports';
 import { activityPlanItems } from '@/lib/activityPlans';
 import ActivityReportList from '@/components/dashboard/ActivityReportList';
 import ActivityPlanList from '@/components/dashboard/ActivityPlanList';
+import CompletePlanDialog from '@/components/activities/CompletePlanDialog';
 
 // Dua card dashboard (hanya baca): Laporan Aktivitas dan Rencana Aktivitas.
 // Data baru (ActivityReport / ActivityPlan) digabung dengan data laporan mingguan lama
-// agar record lama tetap tampil tanpa diubah.
+// agar record lama tetap tampil tanpa diubah. Rencana yang sudah selesai keluar dari
+// card Rencana Aktivitas dan laporannya tampil di card Laporan Aktivitas.
 export default function ActivityCards() {
   const [reports, setReports] = useState([]);
   const [plans, setPlans] = useState([]);
   const [legacy, setLegacy] = useState([]);
+  const [staffList, setStaffList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [completePlan, setCompletePlan] = useState(null);
+
+  const load = useCallback(async () => {
+    const [r, p, l, s] = await Promise.all([
+      base44.entities.ActivityReport.filter({}, { sort: '-date', limit: 200 }),
+      base44.entities.ActivityPlan.filter({ status: { $ne: 'selesai' } }, { sort: 'deadline', limit: 200 }),
+      base44.entities.WeeklyActivity.filter({}, { sort: '-week_start', limit: 200 }),
+      base44.entities.Staff.filter({}, { sort: 'name', limit: 200 }),
+    ]);
+    setReports(r.items || []);
+    setPlans(p.items || []);
+    setLegacy(l.items || []);
+    setStaffList(s.items || []);
+  }, []);
 
   useEffect(() => {
-    (async () => {
-      try {
-        const [r, p, l] = await Promise.all([
-          base44.entities.ActivityReport.filter({}, { sort: '-date', limit: 200 }),
-          base44.entities.ActivityPlan.filter({}, { sort: 'planned_date', limit: 200 }),
-          base44.entities.WeeklyActivity.filter({}, { sort: '-week_start', limit: 200 }),
-        ]);
-        setReports(r.items || []);
-        setPlans(p.items || []);
-        setLegacy(l.items || []);
-      } catch (e) {
-        console.error(e);
-      }
-      setLoading(false);
-    })();
-  }, []);
+    load()
+      .catch((e) => console.error(e))
+      .finally(() => setLoading(false));
+  }, [load]);
 
   if (loading) {
     return (
@@ -41,9 +46,22 @@ export default function ActivityCards() {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <ActivityReportList items={activityReportItems({ reports, legacy })} />
-      <ActivityPlanList items={activityPlanItems({ plans, legacy })} />
-    </div>
+    <>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <ActivityReportList items={activityReportItems({ reports, legacy })} />
+        <ActivityPlanList
+          items={activityPlanItems({ plans, legacy })}
+          onComplete={(plan) => setCompletePlan(plan)}
+        />
+      </div>
+
+      <CompletePlanDialog
+        open={!!completePlan}
+        plan={completePlan}
+        staffList={staffList}
+        onClose={() => setCompletePlan(null)}
+        onSaved={load}
+      />
+    </>
   );
 }

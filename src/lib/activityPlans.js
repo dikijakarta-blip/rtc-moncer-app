@@ -22,24 +22,30 @@ export const sortPlansByDeadline = (items = []) => [...items].sort(comparePlans)
 export const activityPlanItems = ({ plans = [], legacy = [] } = {}) => {
   const fromPlans = plans.map((p) => ({
     key: p.id,
+    id: p.id,
     planned_date: p.planned_date || '',
     deadline: p.deadline || '',
     activity: p.activity || '',
     staff: p.staff_name || '',
     team: p.team || '',
     target: p.target_result || '',
+    status: p.status || 'rencana',
+    report_id: p.report_id || '',
     legacy: false,
   }));
 
   const fromLegacy = legacy.flatMap((r) =>
     (r.planned_activities || []).map((a, i) => ({
       key: `${r.id}-${i}`,
+      id: '',
       planned_date: '',
       deadline: '',
       activity: a.activity || '',
       staff: r.staff_name || '',
       team: r.team || '',
       target: '',
+      status: '',
+      report_id: '',
       legacy: true,
     }))
   );

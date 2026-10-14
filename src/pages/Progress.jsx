@@ -10,6 +10,7 @@ import ActivityReportRow from '@/components/activities/ActivityReportRow';
 import ActivityPlanRow from '@/components/activities/ActivityPlanRow';
 import LegacyWeeklyReports from '@/components/progress/LegacyWeeklyReports';
 import { sortPlansByDeadline } from '@/lib/activityPlans';
+import CompletePlanDialog from '@/components/activities/CompletePlanDialog';
 
 export default function Progress() {
   const { user } = useAuth();
@@ -20,6 +21,7 @@ export default function Progress() {
   const [loading, setLoading] = useState(true);
   const [reportDialog, setReportDialog] = useState({ open: false, record: null });
   const [planDialog, setPlanDialog] = useState({ open: false, record: null });
+  const [completePlan, setCompletePlan] = useState(null);
 
   const load = async () => {
     const [staff, reportRes, planRes] = await Promise.all([
@@ -132,6 +134,7 @@ export default function Progress() {
                       canDelete={isAdmin}
                       onEdit={(p) => setPlanDialog({ open: true, record: p })}
                       onDelete={handleDeletePlan}
+                      onComplete={(p) => setCompletePlan(p)}
                     />
                   ))}
                 </ul>
@@ -156,6 +159,14 @@ export default function Progress() {
         record={planDialog.record}
         staffList={staffList}
         onClose={() => setPlanDialog({ open: false, record: null })}
+        onSaved={load}
+      />
+
+      <CompletePlanDialog
+        open={!!completePlan}
+        plan={completePlan}
+        staffList={staffList}
+        onClose={() => setCompletePlan(null)}
         onSaved={load}
       />
     </div>

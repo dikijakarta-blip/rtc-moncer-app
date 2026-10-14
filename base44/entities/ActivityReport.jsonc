@@ -33,6 +33,11 @@
         "dihentikan"
       ],
       "default": "selesai"
+    },
+    "source_plan_id": {
+      "type": "string",
+      "title": "ID Rencana Sumber",
+      "description": "Diisi bila laporan berasal dari penyelesaian rencana aktivitas"
     }
   },
   "required": [
