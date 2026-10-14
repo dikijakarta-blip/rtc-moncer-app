@@ -16,6 +16,7 @@ import ResetPassword from '@/pages/ResetPassword';
 import Layout from '@/components/Layout';
 import Home from '@/pages/Home';
 import Accounts from '@/pages/Accounts';
+import CollectionInput from '@/pages/CollectionInput';
 import WorkPlans from '@/pages/WorkPlans';
 import KPIs from '@/pages/KPIs';
 import Digital from '@/pages/Digital';
@@ -62,6 +63,7 @@ const AuthenticatedApp = () => {
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/accounts" element={<Accounts />} />
+          <Route path="/collection-input" element={<CollectionInput />} />
           <Route path="/work-plans" element={<WorkPlans />} />
           <Route path="/kpis" element={<KPIs />} />
           <Route path="/progress" element={<Progress />} />
