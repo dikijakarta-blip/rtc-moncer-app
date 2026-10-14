@@ -8,6 +8,7 @@ import { Image } from '@/components/ui/image';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import GalleryPhotoDialog from '@/components/gallery/GalleryPhotoDialog';
 import { formatDate } from '@/lib/format';
+import { withRetry } from '@/lib/apiRetry';
 
 export default function ActivityGalleryCard() {
   const { user } = useAuth();
@@ -18,7 +19,7 @@ export default function ActivityGalleryCard() {
 
   const load = async () => {
     setLoading(true);
-    const res = await base44.entities.GalleryPhoto.filter({}, { sort: '-date', limit: 50 });
+    const res = await withRetry(() => base44.entities.GalleryPhoto.filter({}, { sort: '-date', limit: 50 }));
     const items = res.items || [];
     const withUrls = await Promise.all(
       items.map(async (p) => {

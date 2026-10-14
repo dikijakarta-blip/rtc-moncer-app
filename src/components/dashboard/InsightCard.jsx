@@ -4,6 +4,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import InsightSection from '@/components/dashboard/InsightSection';
 import InsightDialog from '@/components/dashboard/InsightDialog';
+import { withRetry } from '@/lib/apiRetry';
 
 export default function InsightCard() {
   const { user } = useAuth();
@@ -15,10 +16,10 @@ export default function InsightCard() {
 
   const load = async () => {
     setLoading(true);
-    const [a, b] = await Promise.all([
+    const [a, b] = await withRetry(() => Promise.all([
       base44.entities.Insight.filter({ type: 'temuan' }, { sort: '-date', limit: 50 }),
       base44.entities.Insight.filter({ type: 'tantangan_peluang' }, { sort: '-date', limit: 50 }),
-    ]);
+    ]));
     setTemuan(a.items || []);
     setTantangan(b.items || []);
     setLoading(false);

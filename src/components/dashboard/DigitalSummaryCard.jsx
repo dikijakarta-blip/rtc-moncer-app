@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { ArrowRight, Globe } from 'lucide-react';
 import { channelLabel } from '@/components/digital/DigitalCollectionDialog';
 import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
+import { withRetry } from '@/lib/apiRetry';
 
 const ZIS = [
   { category: 'zakat', label: 'Zakat' },
@@ -25,7 +26,7 @@ export default function DigitalSummaryCard() {
         const monthEnd = format(endOfMonth(now), 'yyyy-MM-dd');
         const monthRange = { $gte: monthStart, $lte: monthEnd };
 
-        const [zakat, infak, sedekah, crowd, metaAgg, metaLatest] = await Promise.all([
+        const [zakat, infak, sedekah, crowd, metaAgg, metaLatest] = await withRetry(() => Promise.all([
           base44.entities.DigitalCollection.filter({ channel: 'byond', category: 'zakat' }, { sort: '-date', limit: 1 }),
           base44.entities.DigitalCollection.filter({ channel: 'byond', category: 'infak' }, { sort: '-date', limit: 1 }),
           base44.entities.DigitalCollection.filter({ channel: 'byond', category: 'sedekah' }, { sort: '-date', limit: 1 }),
@@ -41,7 +42,7 @@ export default function DigitalSummaryCard() {
             { type: 'iklan', start_date: monthRange },
             { sort: '-start_date', limit: 1 }
           ),
-        ]);
+        ]));
 
         setData({
           zis: {

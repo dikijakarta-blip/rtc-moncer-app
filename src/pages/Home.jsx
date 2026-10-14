@@ -16,6 +16,7 @@ import ActivityGalleryCard from '@/components/gallery/ActivityGalleryCard';
 import InsightCard from '@/components/dashboard/InsightCard';
 import TilawahCard from '@/components/tilawah/TilawahCard';
 import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
+import { withRetry } from '@/lib/apiRetry';
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -33,13 +34,13 @@ export default function Home() {
         const monthEnd = format(endOfMonth(now), 'yyyy-MM-dd');
 
         const monthRange = { date: { $gte: monthStart, $lte: monthEnd } };
-        const [accountsRes, monthlyAgg, targetRes, topRes, dailyAgg] = await Promise.all([
+        const [accountsRes, monthlyAgg, targetRes, topRes, dailyAgg] = await withRetry(() => Promise.all([
           base44.entities.Account.filter({}, { limit: 100 }),
           base44.entities.DailyTransaction.aggregate({ query: monthRange, groupBy: 'account', sum: ['collection_amount', 'transaction_count'] }),
           base44.entities.MonthlyTarget.filter({ month: format(now, 'yyyy-MM') }, { limit: 1 }),
           base44.entities.DailyTransaction.filter(monthRange, { sort: '-collection_amount', limit: 5 }),
           base44.entities.DailyTransaction.aggregate({ query: monthRange, dateBucket: { field: 'date', unit: 'day' }, sum: ['collection_amount', 'transaction_count'] }),
-        ]);
+        ]));
 
         const accounts = accountsRes.items || [];
         const monthlyMap = {};

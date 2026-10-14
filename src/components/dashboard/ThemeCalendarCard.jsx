@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { ArrowRight } from 'lucide-react';
 import MonthCalendar from '@/components/dashboard/MonthCalendar';
 import { formatMonthLong, formatRupiah } from '@/lib/format';
+import { withRetry } from '@/lib/apiRetry';
 
 export default function ThemeCalendarCard() {
   const [items, setItems] = useState({});
@@ -15,7 +16,7 @@ export default function ThemeCalendarCard() {
     (async () => {
       try {
         const now = new Date();
-        const res = await base44.entities.DigitalCollection.filter(
+        const res = await withRetry(() => base44.entities.DigitalCollection.filter(
           {
             date: {
               $gte: format(startOfMonth(now), 'yyyy-MM-dd'),
@@ -23,7 +24,7 @@ export default function ThemeCalendarCard() {
             },
           },
           { sort: 'date', limit: 200 }
-        );
+        ));
         const map = {};
         (res.items || []).forEach((c) => {
           if (!c.date) return;

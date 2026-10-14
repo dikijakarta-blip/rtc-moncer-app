@@ -5,13 +5,14 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import JuzAssignment from '@/components/tilawah/JuzAssignment';
 import WaqiahList from '@/components/tilawah/WaqiahList';
 import { formatDate } from '@/lib/format';
+import { withRetry } from '@/lib/apiRetry';
 
 export default function TilawahCard() {
   const [staff, setStaff] = useState([]);
 
   useEffect(() => {
     const load = async () => {
-      const res = await base44.entities.Staff.filter({ active: true }, { sort: 'name', limit: 100 });
+      const res = await withRetry(() => base44.entities.Staff.filter({ active: true }, { sort: 'name', limit: 100 }));
       setStaff(res.items || []);
     };
     load();

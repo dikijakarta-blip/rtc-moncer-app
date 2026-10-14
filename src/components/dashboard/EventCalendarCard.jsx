@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { ArrowRight } from 'lucide-react';
 import MonthCalendar from '@/components/dashboard/MonthCalendar';
 import { formatMonthLong } from '@/lib/format';
+import { withRetry } from '@/lib/apiRetry';
 
 export default function EventCalendarCard() {
   const [items, setItems] = useState({});
@@ -15,7 +16,7 @@ export default function EventCalendarCard() {
     (async () => {
       try {
         const now = new Date();
-        const res = await base44.entities.WorkPlan.filter(
+        const res = await withRetry(() => base44.entities.WorkPlan.filter(
           {
             team: { $in: ['Event', 'Event & Komunitas'] },
             due_date: {
@@ -24,7 +25,7 @@ export default function EventCalendarCard() {
             },
           },
           { sort: 'due_date', limit: 200 }
-        );
+        ));
         const map = {};
         (res.items || []).forEach((w) => {
           if (!w.due_date) return;

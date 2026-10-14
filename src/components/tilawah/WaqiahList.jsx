@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { format } from 'date-fns';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
+import { withRetry } from '@/lib/apiRetry';
 
 export default function WaqiahList({ staff }) {
   const today = format(new Date(), 'yyyy-MM-dd');
@@ -13,7 +14,7 @@ export default function WaqiahList({ staff }) {
 
   const load = async () => {
     setLoading(true);
-    const res = await base44.entities.TilawahTask.filter({ type: 'waqiah', date: today }, { limit: 200 });
+    const res = await withRetry(() => base44.entities.TilawahTask.filter({ type: 'waqiah', date: today }, { limit: 200 }));
     const map = {};
     (res.items || []).forEach((r) => { map[r.staff_name] = r; });
     setRecords(map);

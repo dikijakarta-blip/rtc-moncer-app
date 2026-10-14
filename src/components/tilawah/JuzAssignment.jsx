@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { RefreshCcw, UserX, MessageCircle } from 'lucide-react';
 import KhatamBanner from '@/components/tilawah/KhatamBanner';
 import { buildTilawahMessage, openWhatsApp } from '@/lib/whatsapp';
+import { withRetry } from '@/lib/apiRetry';
 
 export default function JuzAssignment({ staff }) {
   const today = format(new Date(), 'yyyy-MM-dd');
@@ -29,15 +30,20 @@ export default function JuzAssignment({ staff }) {
 
   const load = async () => {
     setLoading(true);
-    const res = await base44.entities.TilawahTask.filter({ type: 'juz' }, { sort: '-date', limit: 60 });
-    const total = await base44.entities.TilawahTask.count({ type: 'juz', status: 'selesai' });
-    setCompleted(total || 0);
-    const items = res.items || [];
-    const todayItems = items.filter((i) => i.date === today);
-    setRecord(todayItems.find((i) => !i.declined) || null);
-    setDeclined(todayItems.filter((i) => i.declined));
-    setLastStaff(items.find((i) => i.date < today && !i.declined)?.staff_name || null);
-    setLoading(false);
+    try {
+      const [res, total] = await withRetry(() => Promise.all([
+        base44.entities.TilawahTask.filter({ type: 'juz' }, { sort: '-date', limit: 60 }),
+        base44.entities.TilawahTask.count({ type: 'juz', status: 'selesai' }),
+      ]));
+      setCompleted(total || 0);
+      const items = res.items || [];
+      const todayItems = items.filter((i) => i.date === today);
+      setRecord(todayItems.find((i) => !i.declined) || null);
+      setDeclined(todayItems.filter((i) => i.declined));
+      setLastStaff(items.find((i) => i.date < today && !i.declined)?.staff_name || null);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
