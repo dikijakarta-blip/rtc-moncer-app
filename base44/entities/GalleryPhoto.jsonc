@@ -15,6 +15,23 @@
       "type": "string",
       "format": "date",
       "title": "Tanggal Kegiatan"
+    },
+    "crop_position": {
+      "type": "string",
+      "title": "Area Cropping",
+      "description": "Bagian foto yang ditampilkan pada bingkai (rasio foto tidak berubah)",
+      "enum": [
+        "kiri_atas",
+        "atas",
+        "kanan_atas",
+        "kiri",
+        "tengah",
+        "kanan",
+        "kiri_bawah",
+        "bawah",
+        "kanan_bawah"
+      ],
+      "default": "tengah"
     }
   },
   "required": [

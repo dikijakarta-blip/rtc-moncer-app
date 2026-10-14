@@ -5,11 +5,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Image } from '@/components/ui/image';
+import CropPositionPicker from '@/components/gallery/CropPositionPicker';
+import { getCropProps } from '@/lib/imageCrop';
 
 export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
   const [caption, setCaption] = useState('');
   const [date, setDate] = useState('');
   const [file, setFile] = useState(null);
+  const [cropPosition, setCropPosition] = useState('tengah');
+  const [previewSrc, setPreviewSrc] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -19,7 +24,18 @@ export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
     setFile(null);
     setCaption(record?.caption || '');
     setDate(record?.date || format(new Date(), 'yyyy-MM-dd'));
+    setCropPosition(record?.crop_position || 'tengah');
   }, [open, record]);
+
+  useEffect(() => {
+    if (!file) {
+      setPreviewSrc(record?.url || null);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setPreviewSrc(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file, record]);
 
   const handleSave = async () => {
     setError('');
@@ -32,7 +48,7 @@ export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
         const uploaded = await base44.integrations.Core.UploadPrivateFile({ file });
         file_uri = uploaded.file_uri;
       }
-      const payload = { caption: caption.trim(), date, file_uri };
+      const payload = { caption: caption.trim(), date, file_uri, crop_position: cropPosition };
       if (record) await base44.entities.GalleryPhoto.update(record.id, payload);
       else await base44.entities.GalleryPhoto.create(payload);
       onSaved();
@@ -67,6 +83,30 @@ export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
           <div className="space-y-1.5">
             <Label htmlFor="gallery-date">Tanggal Kegiatan</Label>
             <Input id="gallery-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label>Area Cropping</Label>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative aspect-[16/9] w-40 shrink-0 overflow-hidden rounded-md bg-slate-100">
+                {previewSrc ? (
+                  <Image
+                    src={previewSrc}
+                    alt="Pratinjau area cropping"
+                    className="h-full w-full"
+                    fittingType="fill"
+                    {...getCropProps(cropPosition)}
+                  />
+                ) : (
+                  <span className="flex h-full items-center justify-center text-[11px] text-slate-400">
+                    Pratinjau foto
+                  </span>
+                )}
+              </div>
+              <CropPositionPicker value={cropPosition} onChange={setCropPosition} />
+            </div>
+            <p className="text-xs text-slate-400">
+              Rasio foto tetap; pilihan ini hanya menggeser bagian foto yang tampil di bingkai.
+            </p>
           </div>
           {error && <p className="text-sm text-red-600">{error}</p>}
         </div>

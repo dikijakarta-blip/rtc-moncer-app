@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Image } from '@/components/ui/image';
 import { Pencil, Trash2 } from 'lucide-react';
 import { formatDate } from '@/lib/format';
+import { getCropProps } from '@/lib/imageCrop';
 
 export default function GalleryPhotoList({ photos, loading, isAdmin, onEdit, onDelete }) {
   if (loading) {
@@ -29,7 +30,13 @@ export default function GalleryPhotoList({ photos, loading, isAdmin, onEdit, onD
         <Card key={photo.id} className="overflow-hidden">
           <div className="relative aspect-[4/3] bg-slate-100">
             {photo.url ? (
-              <Image src={photo.url} alt={photo.caption || 'Foto kegiatan'} className="h-full w-full" fittingType="fill" />
+              <Image
+                src={photo.url}
+                alt={photo.caption || 'Foto kegiatan'}
+                className="h-full w-full"
+                fittingType="fill"
+                {...getCropProps(photo.crop_position)}
+              />
             ) : (
               <div className="flex h-full items-center justify-center text-sm text-slate-400">Foto tidak dapat dimuat.</div>
             )}

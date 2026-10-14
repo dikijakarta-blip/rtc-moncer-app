@@ -4,6 +4,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
 import { Image } from '@/components/ui/image';
 import { formatDate } from '@/lib/format';
+import { getCropProps } from '@/lib/imageCrop';
 import { withRetry } from '@/lib/apiRetry';
 
 // Dashboard hanya menampilkan slide galeri; input foto dilakukan di halaman Galeri Foto.
@@ -66,6 +67,7 @@ export default function ActivityGalleryCard() {
                           alt={photo.caption || 'Foto kegiatan tim'}
                           className="h-full w-full"
                           fittingType="fill"
+                          {...getCropProps(photo.crop_position)}
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center text-sm text-slate-400">
