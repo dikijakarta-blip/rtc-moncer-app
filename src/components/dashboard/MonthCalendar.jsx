@@ -2,7 +2,7 @@ import { startOfMonth, endOfMonth, eachDayOfInterval, getDay, format, isToday } 
 
 const DAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
-export default function MonthCalendar({ monthDate = new Date(), itemsByDate = {}, emptyText = 'Belum ada data bulan ini.' }) {
+export default function MonthCalendar({ monthDate = new Date(), itemsByDate = {}, emptyText = 'Belum ada data bulan ini.', maxItems = 2 }) {
   const start = startOfMonth(monthDate);
   const days = eachDayOfInterval({ start, end: endOfMonth(monthDate) });
   const lead = (getDay(start) + 6) % 7;
@@ -28,7 +28,7 @@ export default function MonthCalendar({ monthDate = new Date(), itemsByDate = {}
             >
               <p className={`text-[11px] font-semibold ${today ? 'text-amber-700' : 'text-slate-500'}`}>{format(d, 'd')}</p>
               <div className="mt-0.5 space-y-0.5">
-                {items.slice(0, 2).map((it, i) => (
+                {items.slice(0, maxItems).map((it, i) => (
                   <p
                     key={i}
                     title={it.title || it.label}
@@ -37,7 +37,7 @@ export default function MonthCalendar({ monthDate = new Date(), itemsByDate = {}
                     {it.label}
                   </p>
                 ))}
-                {items.length > 2 && <p className="px-1 text-[10px] text-slate-400">+{items.length - 2} lagi</p>}
+                {items.length > maxItems && <p className="px-1 text-[10px] text-slate-400">+{items.length - maxItems} lagi</p>}
               </div>
             </div>
           );

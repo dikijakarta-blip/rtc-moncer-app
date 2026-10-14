@@ -1,0 +1,91 @@
+import { useState, useEffect } from 'react';
+import { format } from 'date-fns';
+import { base44 } from '@/api/base44Client';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+
+export default function CalendarEntryDialog({ open, onClose, type = 'event', defaultDate, onSaved }) {
+  const isEvent = type === 'event';
+  const [title, setTitle] = useState('');
+  const [date, setDate] = useState('');
+  const [notes, setNotes] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!open) return;
+    setError('');
+    setTitle('');
+    setNotes('');
+    setDate(defaultDate || format(new Date(), 'yyyy-MM-dd'));
+  }, [open, defaultDate]);
+
+  const handleSave = async () => {
+    setError('');
+    if (!title.trim()) {
+      setError(isEvent ? 'Nama event wajib diisi.' : 'Tema fundraising wajib diisi.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await base44.entities.CalendarEntry.create({
+        date,
+        type,
+        title: title.trim(),
+        notes: notes.trim(),
+      });
+      onSaved();
+      onClose();
+    } catch (err) {
+      setError(err.message || 'Gagal menyimpan data.');
+    }
+    setSaving(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{isEvent ? 'Tambah Event Manual' : 'Tambah Tema Fundraising'}</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 py-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="entry-date">Tanggal</Label>
+            <Input id="entry-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="entry-title">{isEvent ? 'Nama Event' : 'Tema Fundraising'}</Label>
+            <Input
+              id="entry-title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder={isEvent ? 'mis. Bazar Ramadhan Korporat' : 'mis. Peduli Palestina'}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="entry-notes">Catatan (opsional)</Label>
+            <Textarea
+              id="entry-notes"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={3}
+              placeholder="Lokasi, penanggung jawab, atau keterangan singkat"
+            />
+          </div>
+          {error && <p className="text-sm text-red-600">{error}</p>}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={saving}>
+            Batal
+          </Button>
+          <Button onClick={handleSave} disabled={saving}>
+            {saving ? 'Menyimpan...' : 'Simpan'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

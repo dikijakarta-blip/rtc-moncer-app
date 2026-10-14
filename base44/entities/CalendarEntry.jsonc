@@ -1,0 +1,51 @@
+{
+  "name": "CalendarEntry",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    },
+    "type": {
+      "type": "string",
+      "title": "Jenis",
+      "enum": [
+        "event",
+        "tema"
+      ],
+      "default": "event"
+    },
+    "title": {
+      "type": "string",
+      "title": "Judul / Tema"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "date",
+    "type",
+    "title"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
