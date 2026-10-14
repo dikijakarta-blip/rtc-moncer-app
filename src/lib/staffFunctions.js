@@ -1,28 +1,30 @@
-// Struktur fungsi/organisasi pada halaman Komposisi Tim
-export const STAFF_FUNCTIONS = [
-  'Direktur',
-  'Fundraising Supervisor',
-  'CRM',
+// Struktur Jabatan & Bidang/Divisi pada halaman Komposisi Tim
+export const STAFF_POSITIONS = ['Direktur', 'Manager', 'Supervisor', 'Staf', 'Relawan'];
+
+export const STAFF_DIVISIONS = [
+  'Manajemen',
+  'Fundraising',
+  'Retail & CRM',
+  'Korporat',
+  'Event & Komunitas',
   'Konten & Media Sosial',
   'Program',
-  'Keuangan & General Affairs',
+  'Finance & General Affairs',
 ];
 
-// Sub-bidang di bawah Fundraising Supervisor
-export const FUNDRAISING_UNITS = ['Korporat', 'Kanal Digital', 'Event'];
-
-// Pemetaan nilai divisi lama ke fungsi baru (data lama tetap kompatibel)
-export const LEGACY_TEAM_MAP = {
-  Direksi: 'Direktur',
-  Partnership: 'Fundraising Supervisor',
-  'Partnership & Canvassing': 'Fundraising Supervisor',
-  'Digital Marketing': 'Fundraising Supervisor',
-  Event: 'Fundraising Supervisor',
-  CRM: 'CRM',
+// Pemetaan nilai bidang/divisi lama (field team) ke daftar baru
+export const LEGACY_DIVISION_MAP = {
+  'CRM': 'Retail & CRM',
+  'Fundraising Supervisor': 'Fundraising',
+  'Direktur': 'Manajemen',
+  'Direksi': 'Manajemen',
+  'Partnership': 'Korporat',
+  'Partnership & Canvassing': 'Korporat',
+  'Digital Marketing': 'Fundraising',
+  'Event': 'Event & Komunitas',
   'Media/Konten': 'Konten & Media Sosial',
   'Marketing Communication': 'Konten & Media Sosial',
-  Program: 'Program',
-  Keuangan: 'Keuangan & General Affairs',
+  'Keuangan': 'Finance & General Affairs',
 };
 
-export const toFunction = (team) => LEGACY_TEAM_MAP[team] || team || '';
+export const toDivision = (team) => LEGACY_DIVISION_MAP[team] || team || '';

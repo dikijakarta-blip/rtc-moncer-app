@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Plus, Pencil, Trash2, Users } from 'lucide-react';
 import StaffDialog from '@/components/staff/StaffDialog';
-import { STAFF_FUNCTIONS, toFunction } from '@/lib/staffFunctions';
+import { STAFF_DIVISIONS, toDivision } from '@/lib/staffFunctions';
 
 export default function Staff() {
   const { user } = useAuth();
@@ -42,7 +42,7 @@ export default function Staff() {
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
 
   const activeRows = rows.filter((s) => s.active !== false);
-  const countFor = (fn) => activeRows.filter((s) => toFunction(s.team) === fn).length;
+  const countFor = (div) => activeRows.filter((s) => toDivision(s.team) === div).length;
 
   return (
     <div className="space-y-6">
@@ -58,11 +58,11 @@ export default function Staff() {
         )}
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        {STAFF_FUNCTIONS.map((t) => (
-          <Card key={t}><CardContent className="p-4">
-            <p className="text-xs text-slate-500 leading-tight min-h-[2rem]">{t}</p>
-            <p className="text-xl font-bold text-slate-900 mt-1">{countFor(t)}</p>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {STAFF_DIVISIONS.map((d) => (
+          <Card key={d}><CardContent className="p-4">
+            <p className="text-xs text-slate-500 leading-tight min-h-[2rem]">{d}</p>
+            <p className="text-xl font-bold text-slate-900 mt-1">{countFor(d)}</p>
           </CardContent></Card>
         ))}
       </div>
@@ -79,8 +79,8 @@ export default function Staff() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Nama</TableHead>
-                  <TableHead>Fungsi</TableHead>
                   <TableHead>Jabatan</TableHead>
+                  <TableHead>Bidang/Divisi</TableHead>
                   <TableHead>Nomor WhatsApp</TableHead>
                   <TableHead>Status</TableHead>
                   {isAdmin && <TableHead className="text-right">Aksi</TableHead>}
@@ -90,11 +90,8 @@ export default function Staff() {
                 {rows.map((s) => (
                   <TableRow key={s.id}>
                     <TableCell className="font-medium text-slate-900">{s.name}</TableCell>
-                    <TableCell className="text-slate-600">
-                      {toFunction(s.team) || '-'}
-                      {s.sub_unit ? <span className="block text-xs text-slate-400">{s.sub_unit}</span> : null}
-                    </TableCell>
                     <TableCell className="text-slate-600">{s.position || '-'}</TableCell>
+                    <TableCell className="text-slate-600">{toDivision(s.team) || '-'}</TableCell>
                     <TableCell className="text-slate-600">{s.phone || '-'}</TableCell>
                     <TableCell className="text-slate-600">{s.active === false ? 'Nonaktif' : 'Aktif'}</TableCell>
                     {isAdmin && (

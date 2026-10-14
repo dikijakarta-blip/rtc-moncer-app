@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Users } from 'lucide-react';
-import { TEAMS } from '@/components/workplans/WorkPlanDialog';
+import { STAFF_DIVISIONS } from '@/lib/staffFunctions';
 import MessageComposer from '@/components/notifications/MessageComposer';
 import RecipientList from '@/components/notifications/RecipientList';
 import NotificationHistory from '@/components/notifications/NotificationHistory';
@@ -73,10 +73,10 @@ export default function Notifications() {
             <div className="space-y-3">
               <div className="flex flex-wrap gap-3">
                 <Select value={team} onValueChange={setTeam}>
-                  <SelectTrigger className="w-48"><SelectValue placeholder="Semua Tim" /></SelectTrigger>
+                  <SelectTrigger className="w-48"><SelectValue placeholder="Semua Bidang/Divisi" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Semua Tim</SelectItem>
-                    {TEAMS.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                    <SelectItem value="all">Semua Bidang/Divisi</SelectItem>
+                    {STAFF_DIVISIONS.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
                   </SelectContent>
                 </Select>
                 <Input className="flex-1 min-w-[160px]" placeholder="Cari nama staf..." value={search} onChange={(e) => setSearch(e.target.value)} />

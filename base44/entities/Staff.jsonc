@@ -11,23 +11,34 @@
       "title": "Nomor WhatsApp",
       "description": "Format internasional tanpa tanda +, mis. 6281234567890"
     },
+    "position": {
+      "type": "string",
+      "title": "Jabatan",
+      "description": "Direktur, Manager, Supervisor, Staf, Relawan"
+    },
     "team": {
       "type": "string",
-      "title": "Fungsi",
+      "title": "Bidang/Divisi",
       "enum": [
+        "Manajemen",
+        "Fundraising",
+        "Retail & CRM",
+        "Korporat",
+        "Event & Komunitas",
+        "Konten & Media Sosial",
+        "Program",
+        "Finance & General Affairs",
         "Direktur",
         "Fundraising Supervisor",
         "CRM",
-        "Konten & Media Sosial",
-        "Program",
-        "Keuangan & General Affairs",
-        "Direksi",
-        "Partnership",
         "Digital Marketing",
+        "Partnership",
         "Marketing Communication",
         "Media/Konten",
         "Event",
-        "Keuangan"
+        "Keuangan",
+        "Keuangan & General Affairs",
+        "Direksi"
       ]
     },
     "sub_unit": {
@@ -38,10 +49,6 @@
         "Kanal Digital",
         "Event"
       ]
-    },
-    "position": {
-      "type": "string",
-      "title": "Jabatan"
     },
     "active": {
       "type": "boolean",

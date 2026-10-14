@@ -5,10 +5,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { base44 } from '@/api/base44Client';
-import { STAFF_FUNCTIONS, FUNDRAISING_UNITS, toFunction } from '@/lib/staffFunctions';
+import { STAFF_POSITIONS, STAFF_DIVISIONS, toDivision } from '@/lib/staffFunctions';
 import { normalizePhone } from '@/lib/whatsapp';
 
-const emptyForm = { name: '', phone: '', team: STAFF_FUNCTIONS[0], sub_unit: '', position: '', active: true };
+const emptyForm = { name: '', phone: '', position: STAFF_POSITIONS[3], team: STAFF_DIVISIONS[0], active: true };
 
 export default function StaffDialog({ open, onClose, staff, onSaved }) {
   const [form, setForm] = useState(emptyForm);
@@ -21,17 +21,14 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
         ? {
           name: staff.name || '',
           phone: staff.phone || '',
-          team: toFunction(staff.team) || STAFF_FUNCTIONS[0],
-          sub_unit: staff.sub_unit || '',
-          position: staff.position || '',
+          position: staff.position || STAFF_POSITIONS[3],
+          team: toDivision(staff.team) || STAFF_DIVISIONS[0],
           active: staff.active !== false,
         }
         : { ...emptyForm });
       setError('');
     }
   }, [open, staff]);
-
-  const setFunction = (value) => setForm((f) => ({ ...f, team: value, sub_unit: value === 'Fundraising Supervisor' ? f.sub_unit : '' }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -40,7 +37,7 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
     setSaving(true);
     setError('');
     try {
-      const payload = { ...form, phone, sub_unit: form.team === 'Fundraising Supervisor' ? form.sub_unit : '' };
+      const payload = { ...form, phone };
       if (staff) await base44.entities.Staff.update(staff.id, payload);
       else await base44.entities.Staff.create(payload);
       onSaved?.();
@@ -67,26 +64,20 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>Fungsi</Label>
-              <Select value={form.team} onValueChange={setFunction}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{STAFF_FUNCTIONS.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
+              <Label>Jabatan</Label>
+              <Select value={form.position} onValueChange={(v) => setForm({ ...form, position: v })}>
+                <SelectTrigger><SelectValue placeholder="Pilih jabatan" /></SelectTrigger>
+                <SelectContent>{STAFF_POSITIONS.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Jabatan</Label>
-              <Input value={form.position} onChange={(e) => setForm({ ...form, position: e.target.value })} placeholder="mis. Staf CRM" />
+              <Label>Bidang/Divisi</Label>
+              <Select value={form.team} onValueChange={(v) => setForm({ ...form, team: v })}>
+                <SelectTrigger><SelectValue placeholder="Pilih bidang/divisi" /></SelectTrigger>
+                <SelectContent>{STAFF_DIVISIONS.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent>
+              </Select>
             </div>
           </div>
-          {form.team === 'Fundraising Supervisor' && (
-            <div className="space-y-1.5">
-              <Label>Sub-Bidang</Label>
-              <Select value={form.sub_unit || ''} onValueChange={(v) => setForm({ ...form, sub_unit: v })}>
-                <SelectTrigger><SelectValue placeholder="Pilih sub-bidang" /></SelectTrigger>
-                <SelectContent>{FUNDRAISING_UNITS.map((u) => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-          )}
           {error && <p className="text-sm text-red-600">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>Batal</Button>
