@@ -7,11 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ChevronLeft, ChevronRight, Save, Info } from 'lucide-react';
-import { formatMonth } from '@/lib/format';
+import { formatMonth, formatRupiah } from '@/lib/format';
 import { withRetry } from '@/lib/apiRetry';
-import CollectionInputTable from '@/components/collection/CollectionInputTable';
 
 const CURRENT_MONTH = format(new Date(), 'yyyy-MM');
+
+// Label tunggal untuk data bulanan (tanpa rincian rekening)
+const MONTHLY_LABEL = 'Total Semua Rekening';
 
 const monthBounds = (m) => ({
   start: `${m}-01`,
@@ -22,7 +24,8 @@ export default function CollectionInput() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const [month, setMonth] = useState(CURRENT_MONTH);
-  const [rows, setRows] = useState([]);
+  const [form, setForm] = useState({ amount: '', count: '' });
+  const [saved, setSaved] = useState({ amount: 0, count: 0 });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
@@ -32,49 +35,22 @@ export default function CollectionInput() {
     setMessage('');
     try {
       const { start, end } = monthBounds(m);
-      const [accRes, agg] = await Promise.all([
-        withRetry(() => base44.entities.Account.filter({}, { sort: 'name', limit: 100 })),
-        withRetry(() =>
-          base44.entities.DailyTransaction.aggregate({
-            query: { date: { $gte: start, $lte: end } },
-            groupBy: 'account',
-            sum: ['collection_amount', 'transaction_count'],
-            limit: 1000,
-          })
-        ),
-      ]);
-
-      const accounts = (accRes.items || []).filter((a) => a.active !== false);
-      const existing = {};
-      (agg.rows || []).forEach((r) => {
-        if (!r.account) return;
-        existing[r.account] = {
-          amount: r.sum_collection_amount || 0,
-          count: r.sum_transaction_count || 0,
-        };
-      });
-
-      const names = [
-        ...accounts.map((a) => a.name),
-        ...Object.keys(existing).filter((n) => !accounts.some((a) => a.name === n)),
-      ];
-
-      setRows(
-        names.map((name) => {
-          const saved = existing[name] || { amount: 0, count: 0 };
-          return {
-            name,
-            account_id: accounts.find((a) => a.name === name)?.id || '',
-            amount: saved.amount,
-            count: saved.count,
-            savedAmount: saved.amount,
-            savedCount: saved.count,
-          };
+      const agg = await withRetry(() =>
+        base44.entities.DailyTransaction.aggregate({
+          query: { date: { $gte: start, $lte: end } },
+          sum: ['collection_amount', 'transaction_count'],
         })
       );
+
+      const row = (agg.rows || [])[0] || {};
+      const total = row.sum_collection_amount || 0;
+      const count = row.sum_transaction_count || 0;
+      setSaved({ amount: total, count });
+      setForm({ amount: total ? String(total) : '', count: count ? String(count) : '' });
     } catch (err) {
       console.error(err);
-      setRows([]);
+      setSaved({ amount: 0, count: 0 });
+      setForm({ amount: '', count: '' });
     }
     setLoading(false);
   };
@@ -91,19 +67,18 @@ export default function CollectionInput() {
     setMonth(next);
   };
 
-  const handleChange = (name, patch) => {
-    setRows((prev) => prev.map((r) => (r.name === name ? { ...r, ...patch } : r)));
-  };
+  const amount = Math.max(0, Number(form.amount) || 0);
+  const count = Math.max(0, Number(form.count) || 0);
+  const changed = amount !== saved.amount || count !== saved.count;
 
   const handleSave = async () => {
-    const changed = rows.filter((r) => Number(r.amount) !== r.savedAmount || Number(r.count) !== r.savedCount);
-    if (changed.length === 0) {
+    if (!changed) {
       setMessage('Tidak ada perubahan untuk disimpan.');
       return;
     }
     if (
       !confirm(
-        `Simpan penghimpunan bulan ${formatMonth(month)}? Rincian transaksi harian pada bulan ini untuk rekening yang diubah akan diganti dengan satu nilai bulanan.`
+        `Simpan total penghimpunan ${formatMonth(month)}? Rincian transaksi harian pada bulan ini akan diganti dengan satu nilai bulanan.`
       )
     )
       return;
@@ -112,18 +87,15 @@ export default function CollectionInput() {
     setMessage('');
     try {
       const { start, end } = monthBounds(month);
-      for (const r of changed) {
-        await base44.entities.DailyTransaction.deleteMany({ account: r.name, date: { $gte: start, $lte: end } });
-        await base44.entities.DailyTransaction.create({
-          account: r.name,
-          account_id: r.account_id,
-          date: end,
-          collection_amount: Math.max(0, Number(r.amount) || 0),
-          transaction_count: Math.max(0, Number(r.count) || 0),
-          notes: `Input bulanan ${formatMonth(month)}`,
-        });
-      }
-      setMessage(`Penghimpunan ${formatMonth(month)} tersimpan untuk ${changed.length} rekening.`);
+      await base44.entities.DailyTransaction.deleteMany({ date: { $gte: start, $lte: end } });
+      await base44.entities.DailyTransaction.create({
+        account: MONTHLY_LABEL,
+        date: end,
+        collection_amount: amount,
+        transaction_count: count,
+        notes: `Input bulanan ${formatMonth(month)}`,
+      });
+      setMessage(`Total penghimpunan ${formatMonth(month)} tersimpan.`);
       await load(month);
     } catch (err) {
       setMessage(err.message || 'Gagal menyimpan data bulanan.');
@@ -144,8 +116,8 @@ export default function CollectionInput() {
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Input Penghimpunan Bulanan</h1>
         <p className="text-slate-500 text-sm mt-1">
-          Isi penghimpunan per rekening untuk setiap bulan. Angka ini langsung mengisi kartu Perbandingan Penghimpunan
-          Bulanan pada dashboard.
+          Cukup isi total penghimpunan seluruh rekening untuk bulan tersebut. Angka ini langsung mengisi kartu
+          Perbandingan Penghimpunan Bulanan pada dashboard.
         </p>
       </div>
 
@@ -180,7 +152,7 @@ export default function CollectionInput() {
           </div>
           <CardTitle className="text-base">Penghimpunan {formatMonth(month)}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-5">
           {message && <p className="text-sm text-slate-600 bg-slate-50 rounded-lg px-3 py-2">{message}</p>}
 
           {!isAdmin && (
@@ -189,12 +161,44 @@ export default function CollectionInput() {
             </p>
           )}
 
-          <CollectionInputTable rows={rows} onChange={handleChange} disabled={!isAdmin || saving} />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="total">Total Penghimpunan Seluruh Rekening (Rp)</Label>
+              <Input
+                id="total"
+                type="number"
+                min={0}
+                inputMode="numeric"
+                placeholder="0"
+                disabled={!isAdmin || saving}
+                value={form.amount}
+                onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                className="h-12 text-lg font-semibold tabular-nums"
+              />
+              <p className="text-xs text-slate-400">{formatRupiah(amount)}</p>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="jumlah">Jumlah Transaksi (opsional)</Label>
+              <Input
+                id="jumlah"
+                type="number"
+                min={0}
+                inputMode="numeric"
+                placeholder="0"
+                disabled={!isAdmin || saving}
+                value={form.count}
+                onChange={(e) => setForm({ ...form, count: e.target.value })}
+                className="h-12 text-lg font-semibold tabular-nums"
+              />
+              <p className="text-xs text-slate-400">Dipakai untuk rata-rata donasi</p>
+            </div>
+          </div>
 
           <div className="flex items-start gap-2 text-xs text-slate-400">
             <Info className="h-4 w-4 shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <p>Kosongkan rincian harian tidak diperlukan: cukup isi total penghimpunan rekening untuk bulan ini.</p>
+              <p>Tersimpan saat ini: {formatRupiah(saved.amount)}</p>
+              <p>Rincian per rekening bank tidak diperlukan — cukup satu angka total untuk bulan ini.</p>
               {month === CURRENT_MONTH && (
                 <p>Bulan berjalan baru muncul pada kartu Perbandingan Penghimpunan Bulanan setelah bulan ini berakhir.</p>
               )}
