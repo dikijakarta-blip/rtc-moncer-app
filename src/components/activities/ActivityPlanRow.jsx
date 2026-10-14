@@ -11,6 +11,9 @@ export default function ActivityPlanRow({ item, canEdit, canDelete, onEdit, onDe
           {item.planned_date ? formatDate(item.planned_date) : 'Tanggal belum diisi'} · {item.staff}
           {item.team ? ` · ${item.team}` : ''}
         </p>
+        <p className={`text-xs ${item.deadline ? 'text-slate-500' : 'text-amber-600'}`}>
+          Deadline: {item.deadline ? formatDate(item.deadline) : 'Deadline belum ditentukan'}
+        </p>
         {item.target_result && (
           <p className="mt-1 whitespace-pre-line text-xs text-slate-500">{item.target_result}</p>
         )}

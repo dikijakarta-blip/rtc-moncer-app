@@ -9,6 +9,7 @@ import ActivityPlanFormDialog from '@/components/activities/ActivityPlanFormDial
 import ActivityReportRow from '@/components/activities/ActivityReportRow';
 import ActivityPlanRow from '@/components/activities/ActivityPlanRow';
 import LegacyWeeklyReports from '@/components/progress/LegacyWeeklyReports';
+import { sortPlansByDeadline } from '@/lib/activityPlans';
 
 export default function Progress() {
   const { user } = useAuth();
@@ -28,7 +29,7 @@ export default function Progress() {
     ]);
     setStaffList(staff.items || []);
     setReports(reportRes.items || []);
-    setPlans(planRes.items || []);
+    setPlans(sortPlansByDeadline(planRes.items || []));
   };
 
   useEffect(() => {
@@ -113,7 +114,7 @@ export default function Progress() {
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Rencana Aktivitas</CardTitle>
-              <p className="text-xs text-slate-400">{plans.length} rencana · tanggal terdekat lebih dahulu</p>
+              <p className="text-xs text-slate-400">{plans.length} rencana · deadline terdekat lebih dahulu</p>
             </CardHeader>
             <CardContent>
               {plans.length === 0 ? (

@@ -7,6 +7,11 @@
       "format": "date",
       "title": "Tanggal Rencana"
     },
+    "deadline": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Deadline"
+    },
     "activity": {
       "type": "string",
       "title": "Rencana Kegiatan"

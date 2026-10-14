@@ -6,7 +6,7 @@ export default function ActivityPlanList({ items = [] }) {
     <Card>
       <CardHeader>
         <CardTitle className="text-base">Rencana Aktivitas</CardTitle>
-        <p className="text-xs text-slate-400">{items.length} rencana · tanggal terdekat lebih dahulu</p>
+        <p className="text-xs text-slate-400">{items.length} rencana · deadline terdekat lebih dahulu</p>
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (

@@ -9,6 +9,9 @@ export default function ActivityPlanItem({ item }) {
         {item.team ? ` · ${item.team}` : ''}
         {item.legacy ? ' · Data lama' : ''}
       </p>
+      <p className={`text-xs ${item.deadline ? 'font-medium text-slate-600' : 'text-amber-600'}`}>
+        Deadline: {item.deadline ? formatDate(item.deadline) : 'Deadline belum ditentukan'}
+      </p>
       {item.target && (
         <div className="mt-1 rounded-md bg-slate-50 px-2 py-1.5">
           <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">Target Hasil</p>
