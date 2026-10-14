@@ -18,6 +18,7 @@ const EMPTY = {
   title: '',
   technique: '',
   target: '',
+  description: '',
   period: 'bulanan',
   status: 'belum',
 };
@@ -38,6 +39,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
             title: plan.title || '',
             technique: plan.technique || '',
             target: plan.target || '',
+            description: plan.description || '',
             period: plan.period || 'bulanan',
             status: plan.status || 'belum',
           }
@@ -92,6 +94,10 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
           <div className="space-y-1.5">
             <Label>Target</Label>
             <Input value={form.target} onChange={(e) => setForm({ ...form, target: e.target.value })} placeholder="mis. 50 donatur baru / Rp 100 juta" />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Penjelasan</Label>
+            <Textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Penjelasan singkat strategi ini" />
           </div>
           {error && <p className="text-sm text-red-600">{error}</p>}
           <DialogFooter>

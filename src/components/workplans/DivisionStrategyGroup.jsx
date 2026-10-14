@@ -1,7 +1,9 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Plus, Users } from 'lucide-react';
-import WorkPlanCard from '@/components/workplans/WorkPlanCard';
+import { Plus, Pencil, Trash2, Users } from 'lucide-react';
+import ReminderButton from '@/components/reminders/ReminderButton';
+
+const HEADERS = ['Divisi', 'Strategi', 'Teknik', 'Target', 'Penjelasan'];
 
 export default function DivisionStrategyGroup({ label, items, isAdmin, onAdd, onEdit, onDelete }) {
   return (
@@ -14,14 +16,46 @@ export default function DivisionStrategyGroup({ label, items, isAdmin, onAdd, on
         </div>
         {isAdmin && <Button variant="outline" size="sm" onClick={onAdd}><Plus className="h-3.5 w-3.5 mr-1" /> Tambah</Button>}
       </div>
+
       {items.length === 0 ? (
         <Card><CardContent className="py-6 text-center text-sm text-slate-400">Belum ada strategi untuk divisi ini pada periode ini.</CardContent></Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {items.map((p) => (
-            <WorkPlanCard key={p.id} plan={p} division={label} isAdmin={isAdmin} onEdit={onEdit} onDelete={onDelete} />
-          ))}
-        </div>
+        <Card className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-sm">
+              <thead>
+                <tr className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+                  {HEADERS.map((h) => <th key={h} className="px-4 py-3 font-medium whitespace-nowrap">{h}</th>)}
+                  {isAdmin && <th className="px-4 py-3 font-medium text-right">Aksi</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((p) => (
+                  <tr key={p.id} className="border-t border-slate-100 align-top">
+                    <td className="px-4 py-3 text-slate-500">{label}</td>
+                    <td className="px-4 py-3 font-medium text-slate-900">{p.title}</td>
+                    <td className="px-4 py-3 text-slate-600">{p.technique || '-'}</td>
+                    <td className="px-4 py-3 text-slate-600">{p.target || '-'}</td>
+                    <td className="px-4 py-3 text-slate-600 whitespace-pre-line">{p.description || '-'}</td>
+                    {isAdmin && (
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-1">
+                          <ReminderButton item={p} kind="Strategi" className="h-8 text-xs" />
+                          <Button variant="ghost" size="icon" onClick={() => onEdit(p)}>
+                            <Pencil className="h-4 w-4 text-slate-400" />
+                          </Button>
+                          <Button variant="ghost" size="icon" onClick={() => onDelete(p.id)}>
+                            <Trash2 className="h-4 w-4 text-red-400" />
+                          </Button>
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       )}
     </div>
   );
