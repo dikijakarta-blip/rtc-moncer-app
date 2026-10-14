@@ -1,0 +1,43 @@
+{
+  "name": "RumahTahfizh",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Nama Rumah Tahfizh"
+    },
+    "province": {
+      "type": "string",
+      "title": "Provinsi"
+    },
+    "teachers": {
+      "type": "number",
+      "title": "Jumlah Guru",
+      "default": 0
+    },
+    "santri_mukim": {
+      "type": "number",
+      "title": "Santri Mukim",
+      "default": 0
+    },
+    "santri_nonmukim": {
+      "type": "number",
+      "title": "Santri Nonmukim",
+      "default": 0
+    }
+  },
+  "required": [
+    "name",
+    "province"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
