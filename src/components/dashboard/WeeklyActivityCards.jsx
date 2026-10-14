@@ -9,18 +9,17 @@ export default function WeeklyActivityCards() {
   const [week, setWeek] = useState('');
   const [loading, setLoading] = useState(true);
 
+  const load = async () => {
+    const res = await base44.entities.WeeklyActivity.filter({}, { sort: '-week_start', limit: 200 });
+    const items = res.items || [];
+    setRows(items);
+    setWeek(items[0]?.week_start || '');
+  };
+
   useEffect(() => {
-    (async () => {
-      try {
-        const res = await base44.entities.WeeklyActivity.filter({}, { sort: '-week_start', limit: 200 });
-        const items = res.items || [];
-        setRows(items);
-        setWeek(items[0]?.week_start || '');
-      } catch (e) {
-        console.error(e);
-      }
-      setLoading(false);
-    })();
+    load()
+      .catch((e) => console.error(e))
+      .finally(() => setLoading(false));
   }, []);
 
   const weekRows = rows.filter((r) => r.week_start === week);
@@ -38,7 +37,7 @@ export default function WeeklyActivityCards() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <ActivityReportList rows={rows} />
+      <ActivityReportList rows={rows} onSaved={load} />
 
       <Card>
         <CardHeader>

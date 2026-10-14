@@ -9,13 +9,16 @@ export const activityReportItems = (rows = []) => {
 
   return rows
     .flatMap((r) =>
-      (r.previous_activities || []).map((a) => ({
+      (r.previous_activities || []).map((a, index) => ({
+        reportId: r.id,
+        index,
         activity: a.activity || '',
         date: a.date || '',
         reference: a.date || r.week_start || '',
         staff: r.staff_name || '',
         team: r.team || '',
         remark: a.remark,
+        output: a.output || '',
       }))
     )
     .filter(

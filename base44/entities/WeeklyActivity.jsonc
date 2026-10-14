@@ -51,6 +51,10 @@
               "dihentikan"
             ],
             "default": "selesai"
+          },
+          "output": {
+            "type": "string",
+            "title": "Output Aktivitas"
           }
         }
       }

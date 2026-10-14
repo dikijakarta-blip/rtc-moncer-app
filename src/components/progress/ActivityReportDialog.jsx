@@ -11,7 +11,7 @@ import { base44 } from '@/api/base44Client';
 import { weekStartISO } from '@/lib/format';
 import { REMARK_OPTIONS, remarkLabel } from '@/components/progress/RemarkBadge';
 
-const emptyPrevious = () => ({ activity: '', date: '', remark: 'selesai' });
+const emptyPrevious = () => ({ activity: '', date: '', remark: 'selesai', output: '' });
 const emptyPlanned = () => ({ activity: '' });
 
 export default function ActivityReportDialog({ open, record, staffList, onClose, onSaved }) {
@@ -37,7 +37,7 @@ export default function ActivityReportDialog({ open, record, staffList, onClose,
         staff_id: staffList.find((s) => s.name === record.staff_name)?.id || '',
         staff_name: record.staff_name || '',
         team: record.team || '',
-        previous_activities: (record.previous_activities || []).map((r) => ({ activity: r.activity || '', date: r.date || '', remark: r.remark || 'selesai' })),
+        previous_activities: (record.previous_activities || []).map((r) => ({ activity: r.activity || '', date: r.date || '', remark: r.remark || 'selesai', output: r.output || '' })),
         planned_activities: (record.planned_activities || []).map((r) => ({ activity: r.activity || '' })),
         notes: record.notes || '',
       });
@@ -105,7 +105,7 @@ export default function ActivityReportDialog({ open, record, staffList, onClose,
         staff_name: form.staff_name,
         team: form.team,
         previous_activities: form.previous_activities
-          .map((r) => ({ activity: r.activity.trim(), date: r.date || '', remark: r.remark }))
+          .map((r) => ({ activity: r.activity.trim(), date: r.date || '', remark: r.remark, output: (r.output || '').trim() }))
           .filter((r) => r.activity),
         planned_activities: form.planned_activities
           .map((r) => ({ activity: r.activity.trim() }))
@@ -149,35 +149,43 @@ export default function ActivityReportDialog({ open, record, staffList, onClose,
           <div className="space-y-2">
             <Label>1. Laporan Progres Aktivitas Pekan Sebelumnya</Label>
             {form.previous_activities.map((row, i) => (
-              <div key={i} className="flex flex-col sm:flex-row gap-2">
-                <Input
-                  type="date"
-                  value={row.date || ''}
-                  onChange={(e) => updatePrevious(i, { date: e.target.value })}
-                  className="sm:w-40"
-                />
-                <Input
-                  value={row.activity}
-                  onChange={(e) => updatePrevious(i, { activity: e.target.value })}
-                  placeholder="Uraian aktivitas pekan lalu"
-                  className="flex-1"
-                />
-                <div className="flex gap-2">
-                  <Select value={row.remark} onValueChange={(v) => updatePrevious(i, { remark: v })}>
-                    <SelectTrigger className="flex-1 sm:w-40"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {REMARK_OPTIONS.map((r) => <SelectItem key={r} value={r}>{remarkLabel(r)}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setForm({ ...form, previous_activities: form.previous_activities.filter((_, idx) => idx !== i) })}
-                  >
-                    <Trash2 className="h-4 w-4 text-red-500" />
-                  </Button>
+              <div key={i} className="space-y-2 rounded-lg border border-slate-100 p-2">
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <Input
+                    type="date"
+                    value={row.date || ''}
+                    onChange={(e) => updatePrevious(i, { date: e.target.value })}
+                    className="sm:w-40"
+                  />
+                  <Input
+                    value={row.activity}
+                    onChange={(e) => updatePrevious(i, { activity: e.target.value })}
+                    placeholder="Uraian aktivitas pekan lalu"
+                    className="flex-1"
+                  />
+                  <div className="flex gap-2">
+                    <Select value={row.remark} onValueChange={(v) => updatePrevious(i, { remark: v })}>
+                      <SelectTrigger className="flex-1 sm:w-40"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {REMARK_OPTIONS.map((r) => <SelectItem key={r} value={r}>{remarkLabel(r)}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setForm({ ...form, previous_activities: form.previous_activities.filter((_, idx) => idx !== i) })}
+                    >
+                      <Trash2 className="h-4 w-4 text-red-500" />
+                    </Button>
+                  </div>
                 </div>
+                <Textarea
+                  value={row.output || ''}
+                  onChange={(e) => updatePrevious(i, { output: e.target.value })}
+                  placeholder="Output Aktivitas (hasil nyata dari aktivitas ini)"
+                  rows={2}
+                />
               </div>
             ))}
             <Button type="button" variant="outline" size="sm" onClick={() => setForm({ ...form, previous_activities: [...form.previous_activities, emptyPrevious()] })}>
