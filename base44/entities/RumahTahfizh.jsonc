@@ -6,9 +6,23 @@
       "type": "string",
       "title": "Nama Rumah Tahfizh"
     },
+    "city": {
+      "type": "string",
+      "title": "Kota/Kabupaten"
+    },
     "province": {
       "type": "string",
       "title": "Provinsi"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "mukim",
+        "nonmukim",
+        "keduanya"
+      ],
+      "default": "mukim"
     },
     "teachers": {
       "type": "number",
@@ -24,6 +38,20 @@
       "type": "number",
       "title": "Santri Nonmukim",
       "default": 0
+    },
+    "joined_since": {
+      "type": "string",
+      "title": "Bergabung Sejak",
+      "description": "Format YYYY-MM, mis. 2026-10"
+    },
+    "monthly_report": {
+      "type": "string",
+      "title": "Laporan Bulan Ini",
+      "enum": [
+        "sudah",
+        "belum"
+      ],
+      "default": "belum"
     }
   },
   "required": [
