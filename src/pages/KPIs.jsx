@@ -10,6 +10,8 @@ import PriorityBadge from '@/components/PriorityBadge';
 import ReminderButton from '@/components/reminders/ReminderButton';
 import KPIDialog from '@/components/kpis/KPIDialog';
 import { TEAMS } from '@/components/workplans/WorkPlanDialog';
+import { toDivision } from '@/lib/staffFunctions';
+import { currentPeriod } from '@/lib/workPlanPeriods';
 import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
 
 const STATUSES = ['belum', 'sedang_dijadwalkan', 'selesai'];
@@ -23,6 +25,7 @@ export default function KPIs() {
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterPriority, setFilterPriority] = useState('all');
   const [dialog, setDialog] = useState({ open: false, kpi: null });
+  const [strategies, setStrategies] = useState({});
 
   const load = async () => {
     setLoading(true);
@@ -39,6 +42,12 @@ export default function KPIs() {
 
   useEffect(() => { load(); }, [filterTeam, filterStatus, filterPriority]);
 
+  useEffect(() => {
+    base44.entities.WorkPlan.filter({ month: currentPeriod() }, { limit: 200 })
+      .then((res) => setStrategies(Object.fromEntries((res.items || []).map((s) => [s.id, s]))))
+      .catch(() => setStrategies({}));
+  }, []);
+
   const handleDelete = async (id) => {
     if (!confirm('Hapus KPI ini?')) return;
     try { await base44.entities.KPI.delete(id); load(); } catch (err) { console.error(err); }
@@ -51,7 +60,7 @@ export default function KPIs() {
           <h1 className="text-2xl font-bold text-slate-900">KPI & Tugas</h1>
           <p className="text-slate-500 text-sm mt-1">{isAdmin ? 'Tugaskan KPI ke staf dan pantau progress' : 'Pantau dan update progress KPI Anda'}</p>
         </div>
-        {isAdmin && <Button onClick={() => setDialog({ open: true, kpi: null })}><Plus className="h-4 w-4 mr-1" /> Tambah KPI</Button>}
+        <Button onClick={() => setDialog({ open: true, kpi: null })}><Plus className="h-4 w-4 mr-1" /> Tambah KPI / Tugas</Button>
       </div>
 
       <div className="flex flex-wrap gap-3">
@@ -83,7 +92,7 @@ export default function KPIs() {
       {loading ? (
         <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>
       ) : kpis.length === 0 ? (
-        <Card><CardContent className="py-12 text-center"><Target className="h-10 w-10 text-slate-300 mx-auto mb-2" /><p className="text-slate-400">Belum ada KPI. {isAdmin && 'Klik "Tambah KPI" untuk menugaskan.'}</p></CardContent></Card>
+        <Card><CardContent className="py-12 text-center"><Target className="h-10 w-10 text-slate-300 mx-auto mb-2" /><p className="text-slate-400">Belum ada KPI / Tugas. Klik "Tambah KPI / Tugas" untuk mengisi rincian.</p></CardContent></Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {kpis.map((k) => {
@@ -97,6 +106,9 @@ export default function KPIs() {
                   <div className="min-w-0">
                     <p className="font-semibold text-slate-900 leading-tight">{k.title}</p>
                     <p className="text-xs text-slate-400 mt-0.5">{k.team}</p>
+                    {strategies[k.strategy_id] && (
+                      <p className="text-xs text-amber-600 mt-1">🎯 {toDivision(strategies[k.strategy_id].team)} — {strategies[k.strategy_id].title}</p>
+                    )}
                   </div>
                   <div className="flex gap-1 shrink-0">
                     <Button variant="ghost" size="icon" onClick={() => setDialog({ open: true, kpi: k })}><Pencil className="h-4 w-4 text-slate-400" /></Button>

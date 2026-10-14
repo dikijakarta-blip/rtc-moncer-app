@@ -7,6 +7,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { base44 } from '@/api/base44Client';
 import { TEAMS } from '@/components/workplans/WorkPlanDialog';
+import { toDivision } from '@/lib/staffFunctions';
+import { currentPeriod } from '@/lib/workPlanPeriods';
 
 const STATUSES = [
   { value: 'belum', label: 'Belum' },
@@ -20,17 +22,23 @@ const PRIORITIES = [
 ];
 
 export default function KPIDialog({ open, onClose, kpi, onSaved }) {
-  const [form, setForm] = useState({ title: '', description: '', team: TEAMS[0], assigned_to: '', target: 0, current_value: 0, unit: 'Rp', deadline: '', status: 'belum', priority: 'sedang', progress_notes: '' });
+  const [form, setForm] = useState({ strategy_id: '', title: '', description: '', team: TEAMS[0], assigned_to: '', target: 0, current_value: 0, unit: 'Rp', deadline: '', status: 'belum', priority: 'sedang', progress_notes: '' });
+  const [strategies, setStrategies] = useState([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (open) {
-      if (kpi) setForm({ title: kpi.title || '', description: kpi.description || '', team: kpi.team || TEAMS[0], assigned_to: kpi.assigned_to || '', target: kpi.target || 0, current_value: kpi.current_value || 0, unit: kpi.unit || 'Rp', deadline: kpi.deadline || '', status: kpi.status || 'belum', priority: kpi.priority || 'sedang', progress_notes: kpi.progress_notes || '' });
-      else setForm({ title: '', description: '', team: TEAMS[0], assigned_to: '', target: 0, current_value: 0, unit: 'Rp', deadline: '', status: 'belum', priority: 'sedang', progress_notes: '' });
+      base44.entities.WorkPlan.filter({ month: currentPeriod() }, { limit: 200 })
+        .then((res) => setStrategies(res.items || []))
+        .catch(() => setStrategies([]));
+      if (kpi) setForm({ strategy_id: kpi.strategy_id || '', title: kpi.title || '', description: kpi.description || '', team: kpi.team || TEAMS[0], assigned_to: kpi.assigned_to || '', target: kpi.target || 0, current_value: kpi.current_value || 0, unit: kpi.unit || 'Rp', deadline: kpi.deadline || '', status: kpi.status || 'belum', priority: kpi.priority || 'sedang', progress_notes: kpi.progress_notes || '' });
+      else setForm({ strategy_id: '', title: '', description: '', team: TEAMS[0], assigned_to: '', target: 0, current_value: 0, unit: 'Rp', deadline: '', status: 'belum', priority: 'sedang', progress_notes: '' });
       setError('');
     }
   }, [open, kpi]);
+
+  const strategy = strategies.find((s) => s.id === form.strategy_id);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -53,6 +61,23 @@ export default function KPIDialog({ open, onClose, kpi, onSaved }) {
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>{kpi ? 'Update KPI / Tugas' : 'Tambah KPI / Tugas'}</DialogTitle></DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label>Strategi Utama (rujukan)</Label>
+            <Select value={form.strategy_id || 'none'} onValueChange={(v) => setForm({ ...form, strategy_id: v === 'none' ? '' : v })}>
+              <SelectTrigger><SelectValue placeholder="Pilih strategi divisi" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Tanpa rujukan strategi</SelectItem>
+                {strategies.map((s) => <SelectItem key={s.id} value={s.id}>{toDivision(s.team)} — {s.title}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            {strategy && (
+              <div className="rounded-md border bg-slate-50 p-3 text-xs text-slate-600 space-y-0.5">
+                <p><span className="font-medium text-slate-500">Divisi:</span> {toDivision(strategy.team)}</p>
+                {strategy.technique && <p><span className="font-medium text-slate-500">Teknik:</span> {strategy.technique}</p>}
+                {strategy.target && <p><span className="font-medium text-slate-500">Target:</span> {strategy.target}</p>}
+              </div>
+            )}
+          </div>
           <div className="space-y-1.5">
             <Label>Judul KPI / Tugas</Label>
             <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />

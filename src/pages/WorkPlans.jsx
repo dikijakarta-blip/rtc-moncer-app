@@ -52,7 +52,7 @@ export default function WorkPlans() {
         </div>
         <div className="flex items-end gap-3">
           <PeriodPicker value={period} onChange={setPeriod} />
-          <Button onClick={() => setDialog({ open: true, plan: null, team: null })}><Plus className="h-4 w-4 mr-1" /> Tambah Strategi</Button>
+          {isAdmin && <Button onClick={() => setDialog({ open: true, plan: null, team: null })}><Plus className="h-4 w-4 mr-1" /> Tambah Strategi</Button>}
         </div>
       </div>
 
