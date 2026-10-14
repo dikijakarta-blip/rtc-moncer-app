@@ -5,22 +5,33 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { base44 } from '@/api/base44Client';
-import { TEAMS } from '@/components/workplans/WorkPlanDialog';
+import { STAFF_FUNCTIONS, FUNDRAISING_UNITS, toFunction } from '@/lib/staffFunctions';
 import { normalizePhone } from '@/lib/whatsapp';
 
+const emptyForm = { name: '', phone: '', team: STAFF_FUNCTIONS[0], sub_unit: '', position: '', active: true };
+
 export default function StaffDialog({ open, onClose, staff, onSaved }) {
-  const [form, setForm] = useState({ name: '', phone: '', team: TEAMS[0], position: '', active: true });
+  const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (open) {
       setForm(staff
-        ? { name: staff.name || '', phone: staff.phone || '', team: staff.team || TEAMS[0], position: staff.position || '', active: staff.active !== false }
-        : { name: '', phone: '', team: TEAMS[0], position: '', active: true });
+        ? {
+          name: staff.name || '',
+          phone: staff.phone || '',
+          team: toFunction(staff.team) || STAFF_FUNCTIONS[0],
+          sub_unit: staff.sub_unit || '',
+          position: staff.position || '',
+          active: staff.active !== false,
+        }
+        : { ...emptyForm });
       setError('');
     }
   }, [open, staff]);
+
+  const setFunction = (value) => setForm((f) => ({ ...f, team: value, sub_unit: value === 'Fundraising Supervisor' ? f.sub_unit : '' }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -29,7 +40,7 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
     setSaving(true);
     setError('');
     try {
-      const payload = { ...form, phone };
+      const payload = { ...form, phone, sub_unit: form.team === 'Fundraising Supervisor' ? form.sub_unit : '' };
       if (staff) await base44.entities.Staff.update(staff.id, payload);
       else await base44.entities.Staff.create(payload);
       onSaved?.();
@@ -56,10 +67,10 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>Tim</Label>
-              <Select value={form.team} onValueChange={(v) => setForm({ ...form, team: v })}>
+              <Label>Fungsi</Label>
+              <Select value={form.team} onValueChange={setFunction}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{TEAMS.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
+                <SelectContent>{STAFF_FUNCTIONS.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
@@ -67,6 +78,15 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
               <Input value={form.position} onChange={(e) => setForm({ ...form, position: e.target.value })} placeholder="mis. Staf CRM" />
             </div>
           </div>
+          {form.team === 'Fundraising Supervisor' && (
+            <div className="space-y-1.5">
+              <Label>Sub-Bidang</Label>
+              <Select value={form.sub_unit || ''} onValueChange={(v) => setForm({ ...form, sub_unit: v })}>
+                <SelectTrigger><SelectValue placeholder="Pilih sub-bidang" /></SelectTrigger>
+                <SelectContent>{FUNDRAISING_UNITS.map((u) => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+          )}
           {error && <p className="text-sm text-red-600">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>Batal</Button>

@@ -13,17 +13,30 @@
     },
     "team": {
       "type": "string",
-      "title": "Tim",
+      "title": "Fungsi",
       "enum": [
+        "Direktur",
+        "Fundraising Supervisor",
         "CRM",
-        "Digital Marketing",
+        "Konten & Media Sosial",
+        "Program",
+        "Keuangan & General Affairs",
+        "Direksi",
         "Partnership",
+        "Digital Marketing",
         "Marketing Communication",
         "Media/Konten",
-        "Program",
         "Event",
-        "Keuangan",
-        "Direksi"
+        "Keuangan"
+      ]
+    },
+    "sub_unit": {
+      "type": "string",
+      "title": "Sub-Bidang Fundraising",
+      "enum": [
+        "Korporat",
+        "Kanal Digital",
+        "Event"
       ]
     },
     "position": {
