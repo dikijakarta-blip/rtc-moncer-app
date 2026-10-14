@@ -10,6 +10,7 @@ import DailyCollectionChart from '@/components/DailyCollectionChart';
 import DigitalSummaryCard from '@/components/dashboard/DigitalSummaryCard';
 import ProgramSummaryCard from '@/components/dashboard/ProgramSummaryCard';
 import MonthlyCollectionComparison from '@/components/dashboard/MonthlyCollectionComparison';
+import YearTargetVsCollectionCard from '@/components/dashboard/YearTargetVsCollectionCard';
 import ActivityCards from '@/components/dashboard/ActivityCards';
 import NewDonorsField from '@/components/dashboard/NewDonorsField';
 import EventCalendarCard from '@/components/dashboard/EventCalendarCard';
@@ -37,12 +38,16 @@ export default function Home() {
         const monthEnd = format(endOfMonth(now), 'yyyy-MM-dd');
 
         const monthRange = { date: { $gte: monthStart, $lte: monthEnd } };
-        const [accountsRes, monthlyAgg, targetRes, topRes, dailyAgg] = await withRetry(() => Promise.all([
+        const year = now.getFullYear();
+        const today = format(now, 'yyyy-MM-dd');
+        const [accountsRes, monthlyAgg, targetRes, topRes, dailyAgg, yearTargetRes, yearAgg] = await withRetry(() => Promise.all([
           base44.entities.Account.filter({}, { limit: 100 }),
           base44.entities.DailyTransaction.aggregate({ query: monthRange, groupBy: 'account', sum: ['collection_amount', 'transaction_count'] }),
           base44.entities.MonthlyTarget.filter({ month: format(now, 'yyyy-MM') }, { limit: 1 }),
           base44.entities.DailyTransaction.filter(monthRange, { sort: '-collection_amount', limit: 5 }),
           base44.entities.DailyTransaction.aggregate({ query: monthRange, dateBucket: { field: 'date', unit: 'day' }, sum: ['collection_amount', 'transaction_count'] }),
+          base44.entities.MonthlyTarget.filter({ month: { $gte: `${year}-01`, $lte: `${year}-12` } }, { limit: 100 }),
+          base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: `${year}-01-01`, $lte: today } }, sum: ['collection_amount'] }),
         ]));
 
         const accounts = accountsRes.items || [];
@@ -69,7 +74,10 @@ export default function Home() {
           return { day, label: String(day), date: iso, amount: entry.amount, count: entry.count, isFriday: date.getDay() === 5 };
         });
 
-        setData({ chartData, dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth: format(now, 'yyyy-MM'), monthName: MONTHS[now.getMonth()], year: now.getFullYear() });
+        const yearTarget = (yearTargetRes.items || []).reduce((s, t) => s + (t.amount || 0), 0);
+        const yearCollection = (yearAgg.rows || [])[0]?.sum_collection_amount || 0;
+
+        setData({ chartData, dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth: format(now, 'yyyy-MM'), monthName: MONTHS[now.getMonth()], year, yearTarget, yearCollection });
       } catch (err) {
         console.error(err);
       }
@@ -81,7 +89,7 @@ export default function Home() {
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
   if (!data) return <p className="text-slate-500">Gagal memuat data.</p>;
 
-  const { dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth, monthName, year } = data;
+  const { dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth, monthName, year, yearTarget, yearCollection } = data;
   const pct = totalTarget > 0 ? Math.min(100, Math.round((totalCollection / totalTarget) * 100)) : 0;
 
   return (
@@ -91,10 +99,11 @@ export default function Home() {
         <p className="text-slate-500 text-sm mt-1">Ringkasan penghimpunan & rencana kerja — {monthName} {year}</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard label="Target Bulan Ini" value={formatCompact(totalTarget)} icon={Target} />
         <StatCard label="Penghimpunan" value={formatCompact(totalCollection)} sublabel={`${pct}% dari target`} icon={TrendingUp} tone="green" />
         <StatCard label={deficit > 0 ? 'Balance' : 'Surplus'} value={formatCompact(Math.abs(deficit))} tone={deficit > 0 ? 'red' : 'green'} icon={deficit > 0 ? TrendingDown : TrendingUp} />
+        <YearTargetVsCollectionCard year={year} target={yearTarget} collected={yearCollection} />
       </div>
 
       <CollectionPositionCard target={totalTarget} collected={totalCollection} />

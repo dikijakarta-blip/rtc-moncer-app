@@ -4,7 +4,6 @@ import { base44 } from '@/api/base44Client';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { formatCompact, formatRupiah } from '@/lib/format';
 import YearlyCollectionSummary from '@/components/dashboard/YearlyCollectionSummary';
-import TargetVsCollectionCard from '@/components/dashboard/TargetVsCollectionCard';
 import { withRetry } from '@/lib/apiRetry';
 
 // Rumah Tahfizh Center berdiri Juli 2022
@@ -44,7 +43,6 @@ const toYearRows = (rows) => {
 
 export default function MonthlyCollectionComparison() {
   const [rows, setRows] = useState(null);
-  const [targets, setTargets] = useState({});
 
   useEffect(() => {
     (async () => {
@@ -61,28 +59,19 @@ export default function MonthlyCollectionComparison() {
           'yyyy-MM-dd'
         );
 
-        const [agg, targetRes] = await Promise.all([
-          withRetry(() =>
-            base44.entities.DailyTransaction.aggregate({
-              query: { date: { $gte: start, $lte: end } },
-              dateBucket: { field: 'date', unit: 'month' },
-              sum: ['collection_amount'],
-              limit: 1000,
-            })
-          ),
-          withRetry(() => base44.entities.MonthlyTarget.filter({}, { sort: 'month', limit: 500 })),
-        ]);
+        const agg = await withRetry(() =>
+          base44.entities.DailyTransaction.aggregate({
+            query: { date: { $gte: start, $lte: end } },
+            dateBucket: { field: 'date', unit: 'month' },
+            sum: ['collection_amount'],
+            limit: 1000,
+          })
+        );
 
         const totals = {};
         (agg.rows || []).forEach((r) => {
           totals[String(r.date).slice(0, 7)] = r.sum_collection_amount || 0;
         });
-
-        const targetMap = {};
-        (targetRes.items || []).forEach((t) => {
-          if (t.month) targetMap[t.month] = t.amount || 0;
-        });
-        setTargets(targetMap);
 
         setRows(keys.map((k) => ({ key: k, month: monthLabel(k), short: shortLabel(k), amount: totals[k] || 0 })));
       } catch (err) {
@@ -158,8 +147,6 @@ export default function MonthlyCollectionComparison() {
         <p className="text-xs text-slate-400">Nilai dalam rupiah ringkas (rb = ribu, jt = juta, M = miliar). Arahkan kursor ke sel untuk nilai penuh.</p>
       </CardContent>
     </Card>
-
-    <TargetVsCollectionCard rows={rows} targets={targets} />
     </div>
   );
 }
