@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Wallet, ClipboardList, Target, LogOut, X, MessageCircle, Smartphone, Globe, Megaphone, PiggyBank, Users, Activity } from 'lucide-react';
+import { LayoutDashboard, Wallet, ClipboardList, Target, LogOut, X, MessageCircle, Smartphone, Globe, Megaphone, PiggyBank, Users, Activity, Image as ImageIcon, Lightbulb } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/AuthContext';
@@ -14,6 +14,8 @@ const NAV = [
   { to: '/kpis', label: 'KPI & Tugas', icon: Target },
   { to: '/promotions', label: 'Promosi & KOL', icon: Megaphone },
   { to: '/progress', label: 'Laporan & Rencana Aktivitas', icon: Activity },
+  { to: '/gallery', label: 'Galeri Foto', icon: ImageIcon },
+  { to: '/insights', label: 'Analisis & Rekomendasi', icon: Lightbulb },
   { to: '/notifications', label: 'Notifikasi WhatsApp', icon: MessageCircle },
   { to: '/staff', label: 'Komposisi Tim', icon: Users },
   { to: '/budget', label: 'Anggaran Belanja', icon: PiggyBank },
