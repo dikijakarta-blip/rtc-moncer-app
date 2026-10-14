@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { format, startOfMonth, subMonths, endOfMonth } from 'date-fns';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { base44 } from '@/api/base44Client';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { formatCompact, formatRupiah } from '@/lib/format';
 import YearlyCollectionSummary from '@/components/dashboard/YearlyCollectionSummary';
+import TargetVsCollectionCard from '@/components/dashboard/TargetVsCollectionCard';
 import { withRetry } from '@/lib/apiRetry';
 
 // Rumah Tahfizh Center berdiri Juli 2022
@@ -44,6 +44,7 @@ const toYearRows = (rows) => {
 
 export default function MonthlyCollectionComparison() {
   const [rows, setRows] = useState(null);
+  const [targets, setTargets] = useState({});
 
   useEffect(() => {
     (async () => {
@@ -60,19 +61,28 @@ export default function MonthlyCollectionComparison() {
           'yyyy-MM-dd'
         );
 
-        const agg = await withRetry(() =>
-          base44.entities.DailyTransaction.aggregate({
-            query: { date: { $gte: start, $lte: end } },
-            dateBucket: { field: 'date', unit: 'month' },
-            sum: ['collection_amount'],
-            limit: 1000,
-          })
-        );
+        const [agg, targetRes] = await Promise.all([
+          withRetry(() =>
+            base44.entities.DailyTransaction.aggregate({
+              query: { date: { $gte: start, $lte: end } },
+              dateBucket: { field: 'date', unit: 'month' },
+              sum: ['collection_amount'],
+              limit: 1000,
+            })
+          ),
+          withRetry(() => base44.entities.MonthlyTarget.filter({}, { sort: 'month', limit: 500 })),
+        ]);
 
         const totals = {};
         (agg.rows || []).forEach((r) => {
           totals[String(r.date).slice(0, 7)] = r.sum_collection_amount || 0;
         });
+
+        const targetMap = {};
+        (targetRes.items || []).forEach((t) => {
+          if (t.month) targetMap[t.month] = t.amount || 0;
+        });
+        setTargets(targetMap);
 
         setRows(keys.map((k) => ({ key: k, month: monthLabel(k), short: shortLabel(k), amount: totals[k] || 0 })));
       } catch (err) {
@@ -96,6 +106,7 @@ export default function MonthlyCollectionComparison() {
   const yearRows = toYearRows(rows);
 
   return (
+    <div className="space-y-6">
     <Card>
       <CardHeader className="space-y-0">
         <CardTitle className="text-base">Perbandingan Penghimpunan Bulanan</CardTitle>
@@ -111,24 +122,6 @@ export default function MonthlyCollectionComparison() {
         )}
 
         <YearlyCollectionSummary yearRows={yearRows} />
-
-        <div className="overflow-x-auto">
-          <div style={{ minWidth: Math.max(640, rows.length * 22), height: 300 }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={rows} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                <XAxis dataKey="short" tick={{ fontSize: 10 }} stroke="#94a3b8" interval={2} height={40} />
-                <YAxis tickFormatter={(v) => formatCompact(v).replace('Rp ', '')} tick={{ fontSize: 11 }} stroke="#94a3b8" width={60} />
-                <Tooltip
-                  formatter={(v) => formatRupiah(v)}
-                  labelFormatter={(label, payload) => payload?.[0]?.payload?.month || label}
-                  contentStyle={{ borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12 }}
-                />
-                <Bar dataKey="amount" name="Penghimpunan" fill="#0f172a" radius={[3, 3, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-sm border-collapse">
@@ -165,5 +158,8 @@ export default function MonthlyCollectionComparison() {
         <p className="text-xs text-slate-400">Nilai dalam rupiah ringkas (rb = ribu, jt = juta, M = miliar). Arahkan kursor ke sel untuk nilai penuh.</p>
       </CardContent>
     </Card>
+
+    <TargetVsCollectionCard rows={rows} targets={targets} />
+    </div>
   );
 }
