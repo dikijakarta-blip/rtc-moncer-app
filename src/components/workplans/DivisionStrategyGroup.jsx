@@ -12,14 +12,14 @@ export default function DivisionStrategyGroup({ label, items, isAdmin, onAdd, on
           <h2 className="font-semibold text-slate-700">{label}</h2>
           <span className="text-xs text-slate-400">({items.length})</span>
         </div>
-        <Button variant="outline" size="sm" onClick={onAdd}><Plus className="h-3.5 w-3.5 mr-1" /> Tambah</Button>
+        {isAdmin && <Button variant="outline" size="sm" onClick={onAdd}><Plus className="h-3.5 w-3.5 mr-1" /> Tambah</Button>}
       </div>
       {items.length === 0 ? (
         <Card><CardContent className="py-6 text-center text-sm text-slate-400">Belum ada strategi untuk divisi ini pada periode ini.</CardContent></Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {items.map((p) => (
-            <WorkPlanCard key={p.id} plan={p} isAdmin={isAdmin} onEdit={onEdit} onDelete={onDelete} />
+            <WorkPlanCard key={p.id} plan={p} division={label} isAdmin={isAdmin} onEdit={onEdit} onDelete={onDelete} />
           ))}
         </div>
       )}

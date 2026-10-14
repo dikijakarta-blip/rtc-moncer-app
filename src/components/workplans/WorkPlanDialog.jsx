@@ -8,57 +8,24 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { base44 } from '@/api/base44Client';
 import { STAFF_DIVISIONS, toDivision } from '@/lib/staffFunctions';
 import { currentPeriod, isValidPeriod } from '@/lib/workPlanPeriods';
-import PeriodPicker from '@/components/workplans/PeriodPicker';
 
+// Daftar tim lama — masih dipakai halaman KPI & Laporan Aktivitas
 export const TEAMS = ['CRM', 'Digital Marketing', 'Partnership', 'Marketing Communication', 'Media/Konten', 'Program', 'Event', 'Keuangan', 'Direksi'];
-
-export const DIVISIONS = [
-  { value: 'all', label: 'All Divisi' },
-  { value: 'CRM', label: 'CRM' },
-  { value: 'Digital Marketing', label: 'Digital Marketing' },
-  { value: 'Partnership', label: 'Partnership' },
-  { value: 'Marketing Communication', label: 'Marketing Communication' },
-  { value: 'Media/Konten', label: 'Media/Konten' },
-  { value: 'Event', label: 'Event' },
-  { value: 'Program', label: 'Program' },
-  { value: 'Keuangan', label: 'Keuangan' },
-  { value: 'Direksi', label: 'Direksi' },
-];
-
-export const divisionLabel = (value) => DIVISIONS.find((d) => d.value === value)?.label || value;
-
-const PRIORITIES = [
-  { value: 'tinggi', label: 'High' },
-  { value: 'sedang', label: 'Medium' },
-  { value: 'rendah', label: 'Low' },
-];
 
 const EMPTY = {
   month: currentPeriod(),
   team: STAFF_DIVISIONS[0],
   title: '',
-  goal: '',
-  description: '',
+  technique: '',
+  target: '',
   period: 'bulanan',
   status: 'belum',
-  priority: 'sedang',
-  assigned_to: '',
-  due_date: '',
-  progress_notes: '',
 };
 
 export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTeam, defaultMonth }) {
   const [form, setForm] = useState(EMPTY);
-  const [staffNames, setStaffNames] = useState([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (!open) return;
-    base44.entities.Staff.filter({ active: true }, { sort: 'name', limit: 200 })
-      .then((res) => setStaffNames((res.items || []).map((s) => s.name)))
-      .catch((err) => { console.error(err); setStaffNames([]); });
-  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -69,14 +36,10 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
             month: plan.month || defaultMonth || currentPeriod(),
             team: toDivision(plan.team) || defaultTeam || STAFF_DIVISIONS[0],
             title: plan.title || '',
-            goal: plan.goal || '',
-            description: plan.description || '',
+            technique: plan.technique || '',
+            target: plan.target || '',
             period: plan.period || 'bulanan',
             status: plan.status || 'belum',
-            priority: plan.priority || 'sedang',
-            assigned_to: plan.assigned_to || '',
-            due_date: plan.due_date || '',
-            progress_notes: plan.progress_notes || '',
           }
         : { ...EMPTY, month: defaultMonth || EMPTY.month, team: defaultTeam || EMPTY.team }
     );
@@ -86,16 +49,12 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
     ? [form.team, ...STAFF_DIVISIONS]
     : STAFF_DIVISIONS;
 
-  const assigneeOptions = form.assigned_to && !staffNames.includes(form.assigned_to)
-    ? [form.assigned_to, ...staffNames]
-    : staffNames;
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
     setError('');
     if (!isValidPeriod(form.month)) {
-      setError('Isi bulan dan tahun periode strategi');
+      setError('Periode bulan & tahun tidak valid');
       setSaving(false);
       return;
     }
@@ -113,53 +72,26 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>{plan ? 'Edit Strategi' : 'Tambah Strategi'}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{plan ? 'Edit Strategi Divisi' : 'Tambah Strategi Divisi'}</DialogTitle></DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label>Judul Strategi</Label>
-            <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+            <Label>Strategi</Label>
+            <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="mis. Penguatan kanal digital" required />
           </div>
           <div className="space-y-1.5">
-            <Label>Goal</Label>
-            <Textarea rows={2} value={form.goal} onChange={(e) => setForm({ ...form, goal: e.target.value })} placeholder="mis. Menambah 50 donatur baru bulan ini" />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label>Divisi</Label>
-              <Select value={form.team} onValueChange={(v) => setForm({ ...form, team: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{divisionOptions.map((d) => <SelectItem key={d} value={d}>{d === 'all' ? 'Semua Divisi' : d}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label>Prioritas</Label>
-              <Select value={form.priority} onValueChange={(v) => setForm({ ...form, priority: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{PRIORITIES.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <Label>Periode (Bulan &amp; Tahun)</Label>
-            <PeriodPicker value={form.month} onChange={(v) => setForm({ ...form, month: v })} />
-          </div>
-          <div className="space-y-1.5">
-            <Label>Target Penyelesaian</Label>
-            <Input type="date" value={form.due_date || ''} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
-          </div>
-          <div className="space-y-1.5">
-            <Label>Penanggung Jawab</Label>
-            <Select value={form.assigned_to} onValueChange={(v) => setForm({ ...form, assigned_to: v })}>
-              <SelectTrigger><SelectValue placeholder="Pilih staf" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Semua Staf">Semua Staf</SelectItem>
-                {assigneeOptions.map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}
-              </SelectContent>
+            <Label>Divisi</Label>
+            <Select value={form.team} onValueChange={(v) => setForm({ ...form, team: v })}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>{divisionOptions.map((d) => <SelectItem key={d} value={d}>{d === 'all' ? 'Semua Divisi' : d}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label>Deskripsi</Label>
-            <Textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+            <Label>Teknik</Label>
+            <Textarea rows={2} value={form.technique} onChange={(e) => setForm({ ...form, technique: e.target.value })} placeholder="mis. Kolaborasi KOL dan iklan berbayar" />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Target</Label>
+            <Input value={form.target} onChange={(e) => setForm({ ...form, target: e.target.value })} placeholder="mis. 50 donatur baru / Rp 100 juta" />
           </div>
           {error && <p className="text-sm text-red-600">{error}</p>}
           <DialogFooter>

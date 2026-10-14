@@ -32,7 +32,15 @@
     },
     "title": {
       "type": "string",
-      "title": "Judul Strategi"
+      "title": "Strategi"
+    },
+    "technique": {
+      "type": "string",
+      "title": "Teknik"
+    },
+    "target": {
+      "type": "string",
+      "title": "Target"
     },
     "goal": {
       "type": "string",
@@ -94,8 +102,16 @@
   ],
   "rls": {
     "read": {},
-    "create": {},
-    "update": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
     "delete": {
       "user_condition": {
         "role": "admin"
