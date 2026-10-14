@@ -7,16 +7,28 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { base44 } from '@/api/base44Client';
 import { STAFF_POSITIONS, STAFF_DIVISIONS, toDivision } from '@/lib/staffFunctions';
 import { normalizePhone } from '@/lib/whatsapp';
+import StaffPhotoField from '@/components/staff/StaffPhotoField';
 
-const emptyForm = { name: '', phone: '', position: STAFF_POSITIONS[3], team: STAFF_DIVISIONS[0], active: true };
+const emptyForm = {
+  name: '',
+  phone: '',
+  position: STAFF_POSITIONS[3],
+  team: STAFF_DIVISIONS[0],
+  active: true,
+  photo_uri: '',
+  birth_date: '',
+  join_date: '',
+};
 
 export default function StaffDialog({ open, onClose, staff, onSaved }) {
   const [form, setForm] = useState(emptyForm);
+  const [file, setFile] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (open) {
+      setFile(null);
       setForm(staff
         ? {
           name: staff.name || '',
@@ -24,6 +36,9 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
           position: staff.position || STAFF_POSITIONS[3],
           team: toDivision(staff.team) || STAFF_DIVISIONS[0],
           active: staff.active !== false,
+          photo_uri: staff.photo_uri || '',
+          birth_date: staff.birth_date || '',
+          join_date: staff.join_date || '',
         }
         : { ...emptyForm });
       setError('');
@@ -37,7 +52,12 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
     setSaving(true);
     setError('');
     try {
-      const payload = { ...form, phone };
+      let photo_uri = form.photo_uri;
+      if (file) {
+        const uploaded = await base44.integrations.Core.UploadPrivateFile({ file });
+        photo_uri = uploaded.file_uri;
+      }
+      const payload = { ...form, phone, photo_uri };
       if (staff) await base44.entities.Staff.update(staff.id, payload);
       else await base44.entities.Staff.create(payload);
       onSaved?.();
@@ -53,6 +73,13 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>{staff ? 'Ubah Data Staf' : 'Tambah Staf'}</DialogTitle></DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
+          <StaffPhotoField
+            name={form.name}
+            photoUri={form.photo_uri}
+            file={file}
+            onFileChange={setFile}
+            onRemove={() => { setFile(null); setForm({ ...form, photo_uri: '' }); }}
+          />
           <div className="space-y-1.5">
             <Label>Nama Staf</Label>
             <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
@@ -76,6 +103,16 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
                 <SelectTrigger><SelectValue placeholder="Pilih bidang/divisi" /></SelectTrigger>
                 <SelectContent>{STAFF_DIVISIONS.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent>
               </Select>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label>Tanggal Lahir</Label>
+              <Input type="date" value={form.birth_date} onChange={(e) => setForm({ ...form, birth_date: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Awal Bergabung</Label>
+              <Input type="date" value={form.join_date} onChange={(e) => setForm({ ...form, join_date: e.target.value })} />
             </div>
           </div>
           {error && <p className="text-sm text-red-600">{error}</p>}

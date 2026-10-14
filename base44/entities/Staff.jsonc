@@ -50,6 +50,21 @@
         "Event"
       ]
     },
+    "photo_uri": {
+      "type": "string",
+      "title": "Foto Anggota",
+      "description": "File privat hasil unggahan (file_uri)"
+    },
+    "birth_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Lahir"
+    },
+    "join_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Awal Bergabung"
+    },
     "active": {
       "type": "boolean",
       "title": "Aktif",

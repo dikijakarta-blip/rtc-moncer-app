@@ -6,7 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Plus, Pencil, Trash2, Users } from 'lucide-react';
 import StaffDialog from '@/components/staff/StaffDialog';
+import StaffAvatar from '@/components/staff/StaffAvatar';
 import { STAFF_DIVISIONS, toDivision, sortByPosition } from '@/lib/staffFunctions';
+import { formatDate } from '@/lib/format';
 
 export default function Staff() {
   const { user } = useAuth();
@@ -76,13 +78,17 @@ export default function Staff() {
               <p className="text-slate-400">Belum ada anggota tim terdaftar.</p>
             </div>
           ) : (
-            <Table>
+            <div className="overflow-x-auto">
+            <Table className="min-w-[860px]">
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-16">Foto</TableHead>
                   <TableHead>Nama</TableHead>
                   <TableHead>Jabatan</TableHead>
                   <TableHead>Bidang/Divisi</TableHead>
                   <TableHead>Nomor WhatsApp</TableHead>
+                  <TableHead>Tanggal Lahir</TableHead>
+                  <TableHead>Awal Bergabung</TableHead>
                   <TableHead>Status</TableHead>
                   {isAdmin && <TableHead className="text-right">Aksi</TableHead>}
                 </TableRow>
@@ -90,10 +96,15 @@ export default function Staff() {
               <TableBody>
                 {orderedRows.map((s) => (
                   <TableRow key={s.id}>
+                    <TableCell>
+                      <StaffAvatar file_uri={s.photo_uri} name={s.name} />
+                    </TableCell>
                     <TableCell className="font-medium text-slate-900">{s.name}</TableCell>
                     <TableCell className="text-slate-600">{s.position || '-'}</TableCell>
                     <TableCell className="text-slate-600">{toDivision(s.team) || '-'}</TableCell>
                     <TableCell className="text-slate-600">{s.phone || '-'}</TableCell>
+                    <TableCell className="text-slate-600">{s.birth_date ? formatDate(s.birth_date) : '-'}</TableCell>
+                    <TableCell className="text-slate-600">{s.join_date ? formatDate(s.join_date) : '-'}</TableCell>
                     <TableCell className="text-slate-600">{s.active === false ? 'Nonaktif' : 'Aktif'}</TableCell>
                     {isAdmin && (
                       <TableCell className="text-right whitespace-nowrap">
@@ -109,6 +120,7 @@ export default function Staff() {
                 ))}
               </TableBody>
             </Table>
+            </div>
           )}
         </CardContent>
       </Card>
