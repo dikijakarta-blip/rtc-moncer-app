@@ -28,6 +28,19 @@ const monthKeys = () => {
 const monthLabel = (key) => `${LONG[Number(key.slice(5)) - 1]} ${key.slice(0, 4)}`;
 const shortLabel = (key) => `${SHORT[Number(key.slice(5)) - 1]} ${key.slice(2, 4)}`;
 
+// Ubah data bulanan menjadi baris per tahun (kolom Jan–Des + total setahun)
+const toYearRows = (rows) => {
+  const byYear = {};
+  rows.forEach((r) => {
+    const year = Number(r.key.slice(0, 4));
+    const month = Number(r.key.slice(5)) - 1;
+    if (!byYear[year]) byYear[year] = { year, months: Array(12).fill(null), total: 0 };
+    byYear[year].months[month] = r.amount;
+    byYear[year].total += r.amount;
+  });
+  return Object.values(byYear);
+};
+
 export default function MonthlyCollectionComparison() {
   const [rows, setRows] = useState(null);
 
@@ -79,6 +92,7 @@ export default function MonthlyCollectionComparison() {
   }
 
   const total = rows.reduce((s, r) => s + r.amount, 0);
+  const yearRows = toYearRows(rows);
 
   return (
     <Card>
@@ -113,26 +127,39 @@ export default function MonthlyCollectionComparison() {
           </div>
         </div>
 
-        <div className="max-h-80 overflow-y-auto rounded-lg border border-slate-100">
-          <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-slate-50">
-              <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
-                <th className="px-4 py-2.5 font-medium">Bulan</th>
-                <th className="px-4 py-2.5 font-medium text-right">Penghimpunan</th>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[900px] text-sm border-collapse">
+            <thead>
+              <tr className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                <th className="px-3 py-2.5 text-left font-medium sticky left-0 bg-slate-50">Tahun</th>
+                {SHORT.map((m) => (
+                  <th key={m} className="px-2 py-2.5 text-right font-medium">{m}</th>
+                ))}
+                <th className="px-3 py-2.5 text-right font-medium">Total</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
-                <tr key={r.key} className="border-t border-slate-100">
-                  <td className="px-4 py-2 text-slate-600">{r.month}</td>
-                  <td className="px-4 py-2 text-right font-medium text-slate-900">
-                    {r.amount ? formatRupiah(r.amount) : '-'}
+              {yearRows.map((y) => (
+                <tr key={y.year} className="border-t border-slate-100">
+                  <td className="px-3 py-2 font-semibold text-slate-700 sticky left-0 bg-white">{y.year}</td>
+                  {y.months.map((amount, idx) => (
+                    <td
+                      key={idx}
+                      title={amount ? `${LONG[idx]} ${y.year}: ${formatRupiah(amount)}` : undefined}
+                      className={`px-2 py-2 text-right tabular-nums ${amount ? 'text-slate-700' : 'text-slate-300'}`}
+                    >
+                      {amount ? formatCompact(amount).replace('Rp ', '') : '-'}
+                    </td>
+                  ))}
+                  <td className="px-3 py-2 text-right font-semibold text-slate-900 tabular-nums">
+                    {y.total ? formatCompact(y.total).replace('Rp ', '') : '-'}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        <p className="text-xs text-slate-400">Nilai dalam rupiah ringkas (rb = ribu, jt = juta, M = miliar). Arahkan kursor ke sel untuk nilai penuh.</p>
       </CardContent>
     </Card>
   );
