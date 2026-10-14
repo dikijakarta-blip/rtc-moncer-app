@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import RemarkBadge from '@/components/progress/RemarkBadge';
-import { formatWeekRange, formatDate } from '@/lib/format';
+import { formatWeekRange } from '@/lib/format';
+import ActivityReportList from '@/components/dashboard/ActivityReportList';
 
 export default function WeeklyActivityCards() {
   const [rows, setRows] = useState([]);
@@ -14,9 +14,8 @@ export default function WeeklyActivityCards() {
       try {
         const res = await base44.entities.WeeklyActivity.filter({}, { sort: '-week_start', limit: 200 });
         const items = res.items || [];
-        const latest = items[0]?.week_start || '';
-        setWeek(latest);
-        setRows(items.filter((r) => r.week_start === latest));
+        setRows(items);
+        setWeek(items[0]?.week_start || '');
       } catch (e) {
         console.error(e);
       }
@@ -24,10 +23,8 @@ export default function WeeklyActivityCards() {
     })();
   }, []);
 
-  const previous = rows.flatMap((r) =>
-    (r.previous_activities || []).map((a) => ({ staff: r.staff_name, team: r.team, ...a }))
-  );
-  const planned = rows.flatMap((r) =>
+  const weekRows = rows.filter((r) => r.week_start === week);
+  const planned = weekRows.flatMap((r) =>
     (r.planned_activities || []).map((a) => ({ staff: r.staff_name, team: r.team, activity: a.activity }))
   );
 
@@ -41,29 +38,7 @@ export default function WeeklyActivityCards() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Laporan Aktivitas</CardTitle>
-          {rows.length > 0 && <p className="text-xs text-slate-400">{rows.length} laporan</p>}
-        </CardHeader>
-        <CardContent>
-          {previous.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-400">Belum ada laporan progres aktivitas.</p>
-          ) : (
-            <ul className="max-h-96 space-y-2 overflow-y-auto pr-1">
-              {previous.map((a, i) => (
-                <li key={i} className="flex items-start justify-between gap-3 border-b border-slate-50 pb-2 last:border-0">
-                  <div className="min-w-0">
-                    <p className="text-sm text-slate-700">{a.activity}</p>
-                    <p className="text-xs text-slate-400">{a.date ? `${formatDate(a.date)} · ` : ''}{a.staff} · {a.team}</p>
-                  </div>
-                  <RemarkBadge remark={a.remark} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+      <ActivityReportList rows={rows} />
 
       <Card>
         <CardHeader>

@@ -47,6 +47,7 @@
             "enum": [
               "selesai",
               "belum_selesai",
+              "diatur_ulang",
               "dihentikan"
             ],
             "default": "selesai"
