@@ -28,3 +28,16 @@ export const LEGACY_DIVISION_MAP = {
 };
 
 export const toDivision = (team) => LEGACY_DIVISION_MAP[team] || team || '';
+
+// Urutan baris tabel: hierarki jabatan, lalu nama A-Z bila jabatannya sama
+const positionRank = (position) => {
+  const index = STAFF_POSITIONS.indexOf(position);
+  return index === -1 ? STAFF_POSITIONS.length : index;
+};
+
+export const sortByPosition = (rows = []) =>
+  [...rows].sort((a, b) => {
+    const diff = positionRank(a.position) - positionRank(b.position);
+    if (diff !== 0) return diff;
+    return (a.name || '').localeCompare(b.name || '', 'id', { sensitivity: 'base' });
+  });

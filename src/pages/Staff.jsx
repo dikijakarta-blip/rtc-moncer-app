@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Plus, Pencil, Trash2, Users } from 'lucide-react';
 import StaffDialog from '@/components/staff/StaffDialog';
-import { STAFF_DIVISIONS, toDivision } from '@/lib/staffFunctions';
+import { STAFF_DIVISIONS, toDivision, sortByPosition } from '@/lib/staffFunctions';
 
 export default function Staff() {
   const { user } = useAuth();
@@ -43,6 +43,7 @@ export default function Staff() {
 
   const activeRows = rows.filter((s) => s.active !== false);
   const countFor = (div) => activeRows.filter((s) => toDivision(s.team) === div).length;
+  const orderedRows = sortByPosition(rows);
 
   return (
     <div className="space-y-6">
@@ -87,7 +88,7 @@ export default function Staff() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rows.map((s) => (
+                {orderedRows.map((s) => (
                   <TableRow key={s.id}>
                     <TableCell className="font-medium text-slate-900">{s.name}</TableCell>
                     <TableCell className="text-slate-600">{s.position || '-'}</TableCell>
