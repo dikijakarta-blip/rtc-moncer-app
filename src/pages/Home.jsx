@@ -8,6 +8,7 @@ import StatCard from '@/components/StatCard';
 import CollectionPositionCard from '@/components/dashboard/CollectionPositionCard';
 import DailyCollectionChart from '@/components/DailyCollectionChart';
 import DigitalSummaryCard from '@/components/dashboard/DigitalSummaryCard';
+import MonthlyCollectionComparison from '@/components/dashboard/MonthlyCollectionComparison';
 import ActivityCards from '@/components/dashboard/ActivityCards';
 import NewDonorsField from '@/components/dashboard/NewDonorsField';
 import EventCalendarCard from '@/components/dashboard/EventCalendarCard';
@@ -152,6 +153,8 @@ export default function Home() {
           </CardContent>
         </Card>
       </div>
+
+      <DeferredSection minHeight={480}><MonthlyCollectionComparison /></DeferredSection>
 
       <DeferredSection minHeight={220}><ActivityCards /></DeferredSection>
 
