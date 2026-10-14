@@ -43,8 +43,8 @@ export default function WeeklyActivityCards() {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Progres Aktivitas Pekan Lalu</CardTitle>
-          {week && <p className="text-xs text-slate-400">{formatWeekRange(week)} · {rows.length} laporan</p>}
+          <CardTitle className="text-base">Laporan Aktivitas</CardTitle>
+          {rows.length > 0 && <p className="text-xs text-slate-400">{rows.length} laporan</p>}
         </CardHeader>
         <CardContent>
           {previous.length === 0 ? (
