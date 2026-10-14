@@ -9,6 +9,32 @@ import { unlockAudio, playChime, playAlarm, playAdhanChime, playAudioUrl } from 
 
 const clock = (date) => (date ? `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}` : '-');
 
+// Cache pengaturan agar tidak memanggil API berulang setiap komponen dimuat ulang
+let cachedSetting;
+let pendingSetting = null;
+let cachedAdhan = { uri: null, url: null };
+
+const fetchSetting = (force = false) => {
+  if (force) {
+    cachedSetting = undefined;
+    pendingSetting = null;
+  }
+  if (cachedSetting !== undefined) return Promise.resolve(cachedSetting);
+  if (!pendingSetting) {
+    pendingSetting = base44.entities.PrayerSetting.filter({}, { limit: 1 })
+      .then((res) => {
+        cachedSetting = (res.items || [])[0] || null;
+        pendingSetting = null;
+        return cachedSetting;
+      })
+      .catch((err) => {
+        pendingSetting = null;
+        throw err;
+      });
+  }
+  return pendingSetting;
+};
+
 export default function PrayerMarquee() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
@@ -24,18 +50,23 @@ export default function PrayerMarquee() {
 
   const reminderMinutes = setting?.reminder_minutes ?? 10;
 
-  const loadSetting = async () => {
-    const res = await base44.entities.PrayerSetting.filter({}, { limit: 1 });
-    const record = (res.items || [])[0] || null;
+  const loadSetting = async (force = false) => {
+    const record = await fetchSetting(force);
     setSetting(record);
     if (record?.adhan_file_uri) {
-      try {
-        const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: record.adhan_file_uri, expires_in: 21600 });
-        setAdhanUrl(signed_url);
-      } catch {
-        setAdhanUrl(null);
+      if (cachedAdhan.uri === record.adhan_file_uri) {
+        setAdhanUrl(cachedAdhan.url);
+      } else {
+        try {
+          const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: record.adhan_file_uri, expires_in: 21600 });
+          cachedAdhan = { uri: record.adhan_file_uri, url: signed_url };
+          setAdhanUrl(signed_url);
+        } catch {
+          setAdhanUrl(null);
+        }
       }
     } else {
+      cachedAdhan = { uri: null, url: null };
       setAdhanUrl(null);
     }
     return record;
@@ -43,7 +74,12 @@ export default function PrayerMarquee() {
 
   useEffect(() => {
     const load = async () => {
-      const record = await loadSetting();
+      let record = null;
+      try {
+        record = await loadSetting();
+      } catch (err) {
+        console.error(err);
+      }
       if (record?.latitude != null && record?.longitude != null) {
         setCoords({ latitude: record.latitude, longitude: record.longitude });
         return;
@@ -183,7 +219,7 @@ export default function PrayerMarquee() {
         setting={setting}
         onClose={() => setDialogOpen(false)}
         onSaved={async () => {
-          const record = await loadSetting();
+          const record = await loadSetting(true);
           if (record?.latitude != null && record?.longitude != null) {
             setCoords({ latitude: record.latitude, longitude: record.longitude });
           }
