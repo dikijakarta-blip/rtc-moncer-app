@@ -4,6 +4,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { base44 } from '@/api/base44Client';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { formatCompact, formatRupiah } from '@/lib/format';
+import YearlyCollectionSummary from '@/components/dashboard/YearlyCollectionSummary';
 import { withRetry } from '@/lib/apiRetry';
 
 // Rumah Tahfizh Center berdiri Juli 2022
@@ -108,6 +109,8 @@ export default function MonthlyCollectionComparison() {
             Belum ada transaksi penghimpunan pada periode ini. Data bulanan akan terisi otomatis dari transaksi harian rekening.
           </p>
         )}
+
+        <YearlyCollectionSummary yearRows={yearRows} />
 
         <div className="overflow-x-auto">
           <div style={{ minWidth: Math.max(640, rows.length * 22), height: 300 }}>
