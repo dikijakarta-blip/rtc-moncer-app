@@ -13,7 +13,7 @@ const NAV = [
   { to: '/work-plans', label: 'Strategi Bulan Ini', icon: ClipboardList },
   { to: '/kpis', label: 'KPI & Tugas', icon: Target },
   { to: '/promotions', label: 'Promosi & KOL', icon: Megaphone },
-  { to: '/progress', label: 'Progress Aktivitas', icon: Activity },
+  { to: '/progress', label: 'Laporan & Rencana Aktivitas', icon: Activity },
   { to: '/notifications', label: 'Notifikasi WhatsApp', icon: MessageCircle },
   { to: '/staff', label: 'Komposisi Tim', icon: Users },
   { to: '/budget', label: 'Anggaran Belanja', icon: PiggyBank },

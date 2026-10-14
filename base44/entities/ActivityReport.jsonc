@@ -1,0 +1,65 @@
+{
+  "name": "ActivityReport",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    },
+    "activity": {
+      "type": "string",
+      "title": "Kegiatan"
+    },
+    "staff_name": {
+      "type": "string",
+      "title": "Pelaksana"
+    },
+    "team": {
+      "type": "string",
+      "title": "Bidang/Divisi"
+    },
+    "result": {
+      "type": "string",
+      "title": "Hasil"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "selesai",
+        "belum_selesai",
+        "diatur_ulang",
+        "dihentikan"
+      ],
+      "default": "selesai"
+    }
+  },
+  "required": [
+    "date",
+    "activity",
+    "staff_name",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

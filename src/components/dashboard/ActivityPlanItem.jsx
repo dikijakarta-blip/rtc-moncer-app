@@ -1,0 +1,20 @@
+import { formatDate } from '@/lib/format';
+
+export default function ActivityPlanItem({ item }) {
+  return (
+    <li className="border-b border-slate-50 pb-2 last:border-0">
+      <p className="text-sm text-slate-700">{item.activity}</p>
+      <p className="text-xs text-slate-400">
+        {item.planned_date ? formatDate(item.planned_date) : 'Tanggal belum diisi'} · {item.staff}
+        {item.team ? ` · ${item.team}` : ''}
+        {item.legacy ? ' · Data lama' : ''}
+      </p>
+      {item.target && (
+        <div className="mt-1 rounded-md bg-slate-50 px-2 py-1.5">
+          <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">Target Hasil</p>
+          <p className="whitespace-pre-line text-xs text-slate-600">{item.target}</p>
+        </div>
+      )}
+    </li>
+  );
+}

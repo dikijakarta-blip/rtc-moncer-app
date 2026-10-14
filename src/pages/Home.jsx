@@ -8,7 +8,7 @@ import StatCard from '@/components/StatCard';
 import CollectionPositionCard from '@/components/dashboard/CollectionPositionCard';
 import DailyCollectionChart from '@/components/DailyCollectionChart';
 import DigitalSummaryCard from '@/components/dashboard/DigitalSummaryCard';
-import WeeklyActivityCards from '@/components/dashboard/WeeklyActivityCards';
+import ActivityCards from '@/components/dashboard/ActivityCards';
 import NewDonorsField from '@/components/dashboard/NewDonorsField';
 import EventCalendarCard from '@/components/dashboard/EventCalendarCard';
 import ThemeCalendarCard from '@/components/dashboard/ThemeCalendarCard';
@@ -151,7 +151,7 @@ export default function Home() {
         </Card>
       </div>
 
-      <WeeklyActivityCards />
+      <ActivityCards />
 
       <DigitalSummaryCard />
 
