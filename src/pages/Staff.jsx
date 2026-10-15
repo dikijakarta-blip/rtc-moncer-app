@@ -103,7 +103,11 @@ export default function Staff() {
                     <TableCell className="font-medium text-slate-900">{s.name}</TableCell>
                     <TableCell className="text-slate-600">{s.position || '-'}</TableCell>
                     <TableCell className="text-slate-600">{toDivision(s.team) || '-'}</TableCell>
-                    <TableCell className="text-slate-600">{s.work_area || '-'}</TableCell>
+                    <TableCell className="text-slate-600">
+                      {(Array.isArray(s.work_area) ? s.work_area : s.work_area ? [s.work_area] : []).length
+                        ? (Array.isArray(s.work_area) ? s.work_area : [s.work_area]).join(', ')
+                        : '-'}
+                    </TableCell>
                     <TableCell className="text-slate-600">{s.phone || '-'}</TableCell>
                     <TableCell className="text-slate-600">{s.birth_date ? formatDate(s.birth_date) : '-'}</TableCell>
                     <TableCell className="text-slate-600">{s.join_date ? formatDate(s.join_date) : '-'}</TableCell>

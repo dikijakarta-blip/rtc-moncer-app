@@ -51,8 +51,11 @@
       ]
     },
     "work_area": {
-      "type": "string",
-      "title": "Wilayah Tugas"
+      "type": "array",
+      "title": "Wilayah Tugas",
+      "items": {
+        "type": "string"
+      }
     },
     "photo_uri": {
       "type": "string",

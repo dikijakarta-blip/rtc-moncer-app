@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { base44 } from '@/api/base44Client';
+import { Plus, Trash2 } from 'lucide-react';
 import { STAFF_POSITIONS, STAFF_DIVISIONS, toDivision } from '@/lib/staffFunctions';
 import { normalizePhone } from '@/lib/whatsapp';
 import StaffPhotoField from '@/components/staff/StaffPhotoField';
@@ -14,7 +15,7 @@ const emptyForm = {
   phone: '',
   position: STAFF_POSITIONS[3],
   team: STAFF_DIVISIONS[0],
-  work_area: '',
+  work_area: [''],
   active: true,
   photo_uri: '',
   birth_date: '',
@@ -36,7 +37,9 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
           phone: staff.phone || '',
           position: staff.position || STAFF_POSITIONS[3],
           team: toDivision(staff.team) || STAFF_DIVISIONS[0],
-          work_area: staff.work_area || '',
+          work_area: Array.isArray(staff.work_area)
+            ? (staff.work_area.length ? staff.work_area : [''])
+            : (staff.work_area ? [staff.work_area] : ['']),
           active: staff.active !== false,
           photo_uri: staff.photo_uri || '',
           birth_date: staff.birth_date || '',
@@ -59,7 +62,7 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
         const uploaded = await base44.integrations.Core.UploadPrivateFile({ file });
         photo_uri = uploaded.file_uri;
       }
-      const payload = { ...form, phone, photo_uri };
+      const payload = { ...form, phone, photo_uri, work_area: (form.work_area || []).map((a) => a.trim()).filter(Boolean) };
       if (staff) await base44.entities.Staff.update(staff.id, payload);
       else await base44.entities.Staff.create(payload);
       onSaved?.();
@@ -109,7 +112,27 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
           </div>
           <div className="space-y-1.5">
             <Label>Wilayah Tugas</Label>
-            <Input value={form.work_area} onChange={(e) => setForm({ ...form, work_area: e.target.value })} placeholder="mis. Jabodetabek, Jawa Barat" />
+            {form.work_area.map((area, idx) => (
+              <div key={idx} className="flex gap-2">
+                <Input
+                  value={area}
+                  onChange={(e) => {
+                    const next = [...form.work_area];
+                    next[idx] = e.target.value;
+                    setForm({ ...form, work_area: next });
+                  }}
+                  placeholder="mis. Jabodetabek, Jawa Barat"
+                />
+                {form.work_area.length > 1 && (
+                  <Button type="button" variant="ghost" size="icon" onClick={() => setForm({ ...form, work_area: form.work_area.filter((_, i) => i !== idx) })}>
+                    <Trash2 className="h-4 w-4 text-red-500" />
+                  </Button>
+                )}
+              </div>
+            ))}
+            <Button type="button" variant="outline" size="sm" onClick={() => setForm({ ...form, work_area: [...form.work_area, ''] })}>
+              <Plus className="h-4 w-4 mr-1" /> Tambah Wilayah
+            </Button>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
