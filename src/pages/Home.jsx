@@ -3,7 +3,8 @@ import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Target, TrendingUp, TrendingDown } from 'lucide-react';
+import { Target, TrendingUp, TrendingDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import StatCard from '@/components/StatCard';
 import CollectionPositionCard from '@/components/dashboard/CollectionPositionCard';
 import DailyCollectionChart from '@/components/DailyCollectionChart';
@@ -27,6 +28,7 @@ const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 
 
 export default function Home() {
   const { user } = useAuth();
+  const [viewDate, setViewDate] = useState(new Date());
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
 
@@ -34,13 +36,13 @@ export default function Home() {
     const load = async () => {
       setLoading(true);
       try {
-        const now = new Date();
+        const now = viewDate;
         const monthStart = format(startOfMonth(now), 'yyyy-MM-dd');
         const monthEnd = format(endOfMonth(now), 'yyyy-MM-dd');
 
         const monthRange = { date: { $gte: monthStart, $lte: monthEnd } };
         const year = now.getFullYear();
-        const today = format(now, 'yyyy-MM-dd');
+        const today = format(new Date(), 'yyyy-MM-dd');
         const [accountsRes, monthlyAgg, targetRes, topRes, dailyAgg, yearTargetRes, yearAgg, yearlyTargetRes] = await withRetry(() => Promise.all([
           base44.entities.Account.filter({}, { limit: 100 }),
           base44.entities.DailyTransaction.aggregate({ query: monthRange, groupBy: 'account', sum: ['collection_amount', 'transaction_count'] }),
@@ -80,26 +82,37 @@ export default function Home() {
         const yearTarget = (yearlyTargetRes.items || [])[0]?.amount || monthlyYearTarget;
         const yearCollection = (yearAgg.rows || [])[0]?.sum_collection_amount || 0;
 
-        setData({ chartData, dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth: format(now, 'yyyy-MM'), monthName: MONTHS[now.getMonth()], year, yearTarget, yearCollection });
+        setData({ chartData, dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth: format(now, 'yyyy-MM'), monthName: MONTHS[now.getMonth()], year, yearTarget, yearCollection, isCurrentMonth: format(now, 'yyyy-MM') === format(new Date(), 'yyyy-MM') });
       } catch (err) {
         console.error(err);
       }
       setLoading(false);
     };
     load();
-  }, []);
+  }, [viewDate]);
 
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
   if (!data) return <p className="text-slate-500">Gagal memuat data.</p>;
 
-  const { dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth, monthName, year, yearTarget, yearCollection } = data;
+  const { dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth, monthName, year, yearTarget, yearCollection, isCurrentMonth } = data;
   const pct = totalTarget > 0 ? Math.min(100, Math.round((totalCollection / totalTarget) * 100)) : 0;
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Dashboard Eksekutif Harian</h1>
-        <p className="text-slate-500 text-sm mt-1">Ringkasan penghimpunan & rencana kerja — {monthName} {year}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Dashboard Eksekutif Harian</h1>
+          <p className="text-slate-500 text-sm mt-1">Ringkasan penghimpunan & rencana kerja</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="icon" aria-label="Bulan Sebelumnya" onClick={() => setViewDate((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1))}>
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="min-w-[130px] text-center text-sm font-semibold text-slate-900">{monthName} {year}</span>
+          <Button variant="outline" size="icon" aria-label="Bulan Berikutnya" disabled={isCurrentMonth} onClick={() => setViewDate((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))}>
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -123,7 +136,7 @@ export default function Home() {
           </Card>
         </div>
         <Card>
-          <CardHeader><CardTitle className="text-base">Progress Bulan Berjalan</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">Progress Bulan Ini</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             <div>
               <div className="flex justify-between text-sm mb-1.5">
