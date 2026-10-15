@@ -86,6 +86,7 @@ export default function Staff() {
                   <TableHead>Nama</TableHead>
                   <TableHead>Jabatan</TableHead>
                   <TableHead>Bidang/Divisi</TableHead>
+                  <TableHead>Wilayah Tugas</TableHead>
                   <TableHead>Nomor WhatsApp</TableHead>
                   <TableHead>Tanggal Lahir</TableHead>
                   <TableHead>Awal Bergabung</TableHead>
@@ -102,6 +103,7 @@ export default function Staff() {
                     <TableCell className="font-medium text-slate-900">{s.name}</TableCell>
                     <TableCell className="text-slate-600">{s.position || '-'}</TableCell>
                     <TableCell className="text-slate-600">{toDivision(s.team) || '-'}</TableCell>
+                    <TableCell className="text-slate-600">{s.work_area || '-'}</TableCell>
                     <TableCell className="text-slate-600">{s.phone || '-'}</TableCell>
                     <TableCell className="text-slate-600">{s.birth_date ? formatDate(s.birth_date) : '-'}</TableCell>
                     <TableCell className="text-slate-600">{s.join_date ? formatDate(s.join_date) : '-'}</TableCell>

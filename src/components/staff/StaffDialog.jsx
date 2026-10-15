@@ -14,6 +14,7 @@ const emptyForm = {
   phone: '',
   position: STAFF_POSITIONS[3],
   team: STAFF_DIVISIONS[0],
+  work_area: '',
   active: true,
   photo_uri: '',
   birth_date: '',
@@ -35,6 +36,7 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
           phone: staff.phone || '',
           position: staff.position || STAFF_POSITIONS[3],
           team: toDivision(staff.team) || STAFF_DIVISIONS[0],
+          work_area: staff.work_area || '',
           active: staff.active !== false,
           photo_uri: staff.photo_uri || '',
           birth_date: staff.birth_date || '',
@@ -104,6 +106,10 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
                 <SelectContent>{STAFF_DIVISIONS.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent>
               </Select>
             </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Wilayah Tugas</Label>
+            <Input value={form.work_area} onChange={(e) => setForm({ ...form, work_area: e.target.value })} placeholder="mis. Jabodetabek, Jawa Barat" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">

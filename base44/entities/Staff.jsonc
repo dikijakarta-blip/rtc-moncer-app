@@ -50,6 +50,10 @@
         "Event"
       ]
     },
+    "work_area": {
+      "type": "string",
+      "title": "Wilayah Tugas"
+    },
     "photo_uri": {
       "type": "string",
       "title": "Foto Anggota",
