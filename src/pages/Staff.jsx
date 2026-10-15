@@ -96,7 +96,7 @@ export default function Staff() {
                   <TableHead>Nama</TableHead>
                   <TableHead>Jabatan</TableHead>
                   <TableHead>Bidang/Divisi</TableHead>
-                  <TableHead>Wilayah Tugas</TableHead>
+                  <TableHead>Penugasan</TableHead>
                   <TableHead>Nomor WhatsApp</TableHead>
                   <TableHead>Tanggal Lahir</TableHead>
                   <TableHead>Awal Bergabung</TableHead>

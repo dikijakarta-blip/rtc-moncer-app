@@ -111,7 +111,7 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label>Wilayah Tugas</Label>
+            <Label>Penugasan</Label>
             {form.work_area.map((area, idx) => (
               <div key={idx} className="flex gap-2">
                 <Input
