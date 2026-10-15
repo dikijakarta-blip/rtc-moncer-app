@@ -9,24 +9,42 @@ import { base44 } from '@/api/base44Client';
 import { todayISO } from '@/lib/format';
 
 export const BUDGET_CATEGORIES = [
-  'operasional',
+  'manajemen',
+  'fundraising',
+  'retail_crm',
+  'korporat',
+  'event_komunitas',
+  'konten_media_sosial',
   'program',
+  'finance_general_affairs',
+  'crm',
   'digital_marketing',
   'partnership',
+  'marketing_communication',
   'media_konten',
   'event',
-  'honorarium',
+  'keuangan',
+  'direksi',
   'lainnya',
 ];
 
 export const BUDGET_CATEGORY_LABELS = {
-  operasional: 'Operasional',
+  manajemen: 'Manajemen',
+  fundraising: 'Fundraising',
+  retail_crm: 'Retail & CRM',
+  korporat: 'Korporat',
+  event_komunitas: 'Event & Komunitas',
+  konten_media_sosial: 'Konten & Media Sosial',
   program: 'Program',
+  finance_general_affairs: 'Finance & General Affairs',
+  crm: 'CRM',
   digital_marketing: 'Digital Marketing',
-  partnership: 'Partnership & Canvassing',
+  partnership: 'Partnership',
+  marketing_communication: 'Marketing Communication',
   media_konten: 'Media/Konten',
   event: 'Event',
-  honorarium: 'Honorarium',
+  keuangan: 'Keuangan',
+  direksi: 'Direksi',
   lainnya: 'Lainnya',
 };
 

@@ -11,16 +11,25 @@
       "type": "string",
       "title": "Kategori Belanja",
       "enum": [
-        "operasional",
+        "manajemen",
+        "fundraising",
+        "retail_crm",
+        "korporat",
+        "event_komunitas",
+        "konten_media_sosial",
         "program",
+        "finance_general_affairs",
+        "crm",
         "digital_marketing",
         "partnership",
+        "marketing_communication",
         "media_konten",
         "event",
-        "honorarium",
+        "keuangan",
+        "direksi",
         "lainnya"
       ],
-      "default": "operasional"
+      "default": "manajemen"
     },
     "description": {
       "type": "string",
