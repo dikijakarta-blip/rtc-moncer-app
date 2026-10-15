@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Plus, Pencil, Trash2, Users } from 'lucide-react';
 import StaffDialog from '@/components/staff/StaffDialog';
-import StaffAvatar from '@/components/staff/StaffAvatar';
 import OrgChart from '@/components/staff/OrgChart';
 import { STAFF_DIVISIONS, toDivision, sortByPosition } from '@/lib/staffFunctions';
 import { formatDate } from '@/lib/format';
@@ -94,7 +93,6 @@ export default function Staff() {
             <Table className="min-w-[860px]">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-16">Foto</TableHead>
                   <TableHead>Nama</TableHead>
                   <TableHead>Jabatan</TableHead>
                   <TableHead>Bidang/Divisi</TableHead>
@@ -109,9 +107,6 @@ export default function Staff() {
               <TableBody>
                 {orderedRows.map((s) => (
                   <TableRow key={s.id}>
-                    <TableCell>
-                      <StaffAvatar file_uri={s.photo_uri} name={s.name} />
-                    </TableCell>
                     <TableCell className="font-medium text-slate-900">{s.name}</TableCell>
                     <TableCell className="text-slate-600">{s.position || '-'}</TableCell>
                     <TableCell className="text-slate-600">{toDivision(s.team) || '-'}</TableCell>
