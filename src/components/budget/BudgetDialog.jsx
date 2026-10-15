@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { base44 } from '@/api/base44Client';
 import { todayISO } from '@/lib/format';
 
+// Sesuai daftar Bidang/Divisi pada halaman Komposisi Tim (src/lib/staffFunctions.js)
 export const BUDGET_CATEGORIES = [
   'manajemen',
   'fundraising',
@@ -17,14 +18,6 @@ export const BUDGET_CATEGORIES = [
   'konten_media_sosial',
   'program',
   'finance_general_affairs',
-  'crm',
-  'digital_marketing',
-  'partnership',
-  'marketing_communication',
-  'media_konten',
-  'event',
-  'keuangan',
-  'direksi',
   'lainnya',
 ];
 
@@ -37,14 +30,6 @@ export const BUDGET_CATEGORY_LABELS = {
   konten_media_sosial: 'Konten & Media Sosial',
   program: 'Program',
   finance_general_affairs: 'Finance & General Affairs',
-  crm: 'CRM',
-  digital_marketing: 'Digital Marketing',
-  partnership: 'Partnership',
-  marketing_communication: 'Marketing Communication',
-  media_konten: 'Media/Konten',
-  event: 'Event',
-  keuangan: 'Keuangan',
-  direksi: 'Direksi',
   lainnya: 'Lainnya',
 };
 
