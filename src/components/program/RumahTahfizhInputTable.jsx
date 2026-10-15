@@ -8,6 +8,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Plus, Check, Trash2, Building2 } from 'lucide-react';
 import { PROVINCES } from '@/lib/provinces';
 
+const PARTNERSHIP_OPTIONS = [
+  { value: 'binaan', label: 'Binaan' },
+  { value: 'mandiri', label: 'Mandiri' },
+];
+
 const STATUS_OPTIONS = [
   { value: 'mukim', label: 'Mukim' },
   { value: 'nonmukim', label: 'Nonmukim' },
@@ -24,6 +29,7 @@ const newDraft = () => ({
   name: '',
   city: '',
   province: PROVINCES[0],
+  partnership: 'binaan',
   status: 'mukim',
   santri_mukim: 0,
   santri_nonmukim: 0,
@@ -38,6 +44,7 @@ const toDraft = (r) => ({
   name: r.name || '',
   city: r.city || '',
   province: r.province || PROVINCES[0],
+  partnership: r.partnership || 'binaan',
   status: r.status || 'mukim',
   santri_mukim: r.santri_mukim ?? 0,
   santri_nonmukim: r.santri_nonmukim ?? 0,
@@ -79,6 +86,7 @@ export default function RumahTahfizhInputTable({ records, isAdmin, onChanged }) 
         name: draft.name.trim(),
         city: draft.city.trim(),
         province: draft.province,
+        partnership: draft.partnership,
         status: draft.status,
         santri_mukim: Math.max(0, Number(draft.santri_mukim) || 0),
         santri_nonmukim: Math.max(0, Number(draft.santri_nonmukim) || 0),
@@ -131,6 +139,7 @@ export default function RumahTahfizhInputTable({ records, isAdmin, onChanged }) 
               <TableHeader>
                 <TableRow>
                   <TableHead className="min-w-[200px]">Nama Rumah Tahfizh</TableHead>
+                  <TableHead className="min-w-[120px]">Binaan/Mandiri</TableHead>
                   <TableHead className="min-w-[150px]">Kota/Kabupaten</TableHead>
                   <TableHead className="min-w-[180px]">Provinsi</TableHead>
                   <TableHead className="min-w-[140px]">Status</TableHead>
@@ -162,6 +171,20 @@ export default function RumahTahfizhInputTable({ records, isAdmin, onChanged }) 
                           placeholder="Kota/Kabupaten"
                           onChange={(e) => update(key, 'city', e.target.value)}
                         />
+                      </TableCell>
+                      <TableCell>
+                        <Select value={d.partnership} onValueChange={(v) => update(key, 'partnership', v)}>
+                          <SelectTrigger className="h-8">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {PARTNERSHIP_OPTIONS.map((o) => (
+                              <SelectItem key={o.value} value={o.value}>
+                                {o.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </TableCell>
                       <TableCell>
                         <Select value={d.province} onValueChange={(v) => update(key, 'province', v)}>

@@ -6,6 +6,15 @@
       "type": "string",
       "title": "Nama Rumah Tahfizh"
     },
+    "partnership": {
+      "type": "string",
+      "title": "Binaan/Mandiri",
+      "enum": [
+        "binaan",
+        "mandiri"
+      ],
+      "default": "binaan"
+    },
     "city": {
       "type": "string",
       "title": "Kota/Kabupaten"

@@ -14,7 +14,15 @@ export default function Program() {
     setLoading(true);
     try {
       const res = await base44.entities.RumahTahfizh.filter({}, { sort: 'province', limit: 500 });
-      setRecords(res.items || []);
+      const items = res.items || [];
+      items.sort((a, b) => {
+        const pa = a.partnership === 'mandiri' ? 1 : 0;
+        const pb = b.partnership === 'mandiri' ? 1 : 0;
+        if (pa !== pb) return pa - pb;
+        if ((a.province || '') !== (b.province || '')) return (a.province || '').localeCompare(b.province || '');
+        return (a.name || '').localeCompare(b.name || '');
+      });
+      setRecords(items);
     } catch (err) {
       console.error(err);
     }
