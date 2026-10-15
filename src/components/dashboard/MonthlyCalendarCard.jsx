@@ -44,7 +44,14 @@ export default function MonthlyCalendarCard() {
           { sort: 'due_date', limit: 200 }
         )),
         withRetry(() => base44.entities.CalendarEntry.filter(
-          { date: { $gte: start, $lte: end } },
+          {
+            date: { $lte: end },
+            $or: [
+              { end_date: { $gte: start } },
+              { end_date: { $exists: false } },
+              { end_date: null },
+            ],
+          },
           { sort: 'date', limit: 200 }
         )),
         loadHolidays(now.getFullYear()),
@@ -61,13 +68,28 @@ export default function MonthlyCalendarCard() {
       });
 
       const entries = entryRes.items || [];
+      const isEvent = (e) => e.type === 'event';
+      const entryLabel = (e) => {
+        const base = e.end_date && e.end_date !== e.date ? `${e.title} (${format(e.date, 'd')}–${format(e.end_date, 'd MMM')})` : e.title;
+        return base;
+      };
       entries.forEach((e) => {
-        const isEvent = e.type === 'event';
-        (map[e.date] = map[e.date] || []).push({
-          label: e.title,
-          title: `${e.title} — ${isEvent ? 'Event manual' : 'Tema fundraising'}${e.notes ? `: ${e.notes}` : ''}`,
-          tone: isEvent ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700',
-        });
+        if (!e.end_date && e.date < start) return;
+        const tone = isEvent(e) ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700';
+        const label = entryLabel(e);
+        const from = e.date < start ? start : e.date;
+        const to = e.end_date && e.end_date > end ? end : (e.end_date || e.date);
+        let cursor = from;
+        while (cursor <= to) {
+          (map[cursor] = map[cursor] || []).push({
+            label,
+            title: `${e.title} — ${isEvent(e) ? 'Event manual' : 'Tema fundraising'}${e.notes ? `: ${e.notes}` : ''}`,
+            tone,
+          });
+          const d = new Date(cursor);
+          d.setDate(d.getDate() + 1);
+          cursor = format(d, 'yyyy-MM-dd');
+        }
       });
 
       appendHolidays(map, holidaysInMonth(holidays, now));

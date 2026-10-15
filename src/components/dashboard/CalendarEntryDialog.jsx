@@ -11,6 +11,7 @@ export default function CalendarEntryDialog({ open, onClose, type = 'event', def
   const isEvent = type === 'event';
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -20,6 +21,7 @@ export default function CalendarEntryDialog({ open, onClose, type = 'event', def
     setError('');
     setTitle('');
     setNotes('');
+    setEndDate('');
     setDate(defaultDate || format(new Date(), 'yyyy-MM-dd'));
   }, [open, defaultDate]);
 
@@ -33,6 +35,7 @@ export default function CalendarEntryDialog({ open, onClose, type = 'event', def
     try {
       await base44.entities.CalendarEntry.create({
         date,
+        end_date: endDate || date,
         type,
         title: title.trim(),
         notes: notes.trim(),
@@ -53,8 +56,17 @@ export default function CalendarEntryDialog({ open, onClose, type = 'event', def
         </DialogHeader>
         <div className="space-y-4 py-2">
           <div className="space-y-1.5">
-            <Label htmlFor="entry-date">Tanggal</Label>
-            <Input id="entry-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <Label htmlFor="entry-date">Rentang Tanggal</Label>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <p className="mb-1 text-[11px] text-slate-500">Mulai</p>
+                <Input id="entry-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              </div>
+              <div>
+                <p className="mb-1 text-[11px] text-slate-500">Selesai</p>
+                <Input id="entry-end-date" type="date" value={endDate} min={date} onChange={(e) => setEndDate(e.target.value)} />
+              </div>
+            </div>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="entry-title">{isEvent ? 'Nama Event' : 'Tema Fundraising'}</Label>

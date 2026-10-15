@@ -27,7 +27,9 @@ export default function CalendarEntryList({ entries, isAdmin, onDelete, heading 
                 <span className="truncate text-slate-700">{e.title}</span>
               </span>
               <span className="block text-[11px] text-slate-400">
-                {formatDate(e.date)}
+                {e.end_date && e.end_date !== e.date
+                  ? `${formatDate(e.date)} – ${formatDate(e.end_date)}`
+                  : formatDate(e.date)}
                 {e.notes ? ` — ${e.notes}` : ''}
               </span>
             </span>

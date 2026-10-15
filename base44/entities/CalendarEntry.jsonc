@@ -5,7 +5,12 @@
     "date": {
       "type": "string",
       "format": "date",
-      "title": "Tanggal"
+      "title": "Tanggal Mulai"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Selesai"
     },
     "type": {
       "type": "string",
