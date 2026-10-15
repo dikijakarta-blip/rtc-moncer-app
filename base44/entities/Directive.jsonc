@@ -1,0 +1,68 @@
+{
+  "name": "Directive",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "title": "Jenis",
+      "enum": [
+        "arahan",
+        "follow_up"
+      ],
+      "default": "arahan"
+    },
+    "title": {
+      "type": "string",
+      "title": "Judul"
+    },
+    "detail": {
+      "type": "string",
+      "title": "Uraian"
+    },
+    "pic": {
+      "type": "string",
+      "title": "Penanggung Jawab"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tenggat"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "belum",
+        "selesai"
+      ],
+      "default": "belum"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    }
+  },
+  "required": [
+    "type",
+    "title"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

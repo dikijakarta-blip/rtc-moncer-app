@@ -17,6 +17,7 @@ import MonthlyCalendarCard from '@/components/dashboard/MonthlyCalendarCard';
 import ActivityGalleryCard from '@/components/gallery/ActivityGalleryCard';
 import InsightCard from '@/components/dashboard/InsightCard';
 import TilawahCard from '@/components/tilawah/TilawahCard';
+import DirectiveCard from '@/components/dashboard/DirectiveCard';
 import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
 import { withRetry } from '@/lib/apiRetry';
 import DeferredSection from '@/components/DeferredSection';
@@ -180,6 +181,8 @@ export default function Home() {
       <DeferredSection minHeight={240}><InsightCard /></DeferredSection>
 
       <DeferredSection minHeight={220}><TilawahCard /></DeferredSection>
+
+      <DeferredSection minHeight={260}><DirectiveCard /></DeferredSection>
 
     </div>
   );
