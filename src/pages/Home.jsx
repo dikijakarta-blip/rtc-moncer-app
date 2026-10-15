@@ -82,7 +82,7 @@ export default function Home() {
         const yearTarget = (yearlyTargetRes.items || [])[0]?.amount || monthlyYearTarget;
         const yearCollection = (yearAgg.rows || [])[0]?.sum_collection_amount || 0;
 
-        setData({ chartData, dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth: format(now, 'yyyy-MM'), monthName: MONTHS[now.getMonth()], year, yearTarget, yearCollection, isCurrentMonth: format(now, 'yyyy-MM') === format(new Date(), 'yyyy-MM') });
+        setData({ chartData, dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth: format(now, 'yyyy-MM'), monthName: MONTHS[now.getMonth()], year, yearTarget, yearCollection });
       } catch (err) {
         console.error(err);
       }
@@ -94,7 +94,7 @@ export default function Home() {
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
   if (!data) return <p className="text-slate-500">Gagal memuat data.</p>;
 
-  const { dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth, monthName, year, yearTarget, yearCollection, isCurrentMonth } = data;
+  const { dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth, monthName, year, yearTarget, yearCollection } = data;
   const pct = totalTarget > 0 ? Math.min(100, Math.round((totalCollection / totalTarget) * 100)) : 0;
 
   return (
@@ -109,7 +109,7 @@ export default function Home() {
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <span className="min-w-[130px] text-center text-sm font-semibold text-slate-900">{monthName} {year}</span>
-          <Button variant="outline" size="icon" aria-label="Bulan Berikutnya" disabled={isCurrentMonth} onClick={() => setViewDate((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))}>
+          <Button variant="outline" size="icon" aria-label="Bulan Berikutnya" onClick={() => setViewDate((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))}>
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
@@ -188,7 +188,7 @@ export default function Home() {
 
       <DeferredSection minHeight={420}><RetailCrmCard /></DeferredSection>
 
-      <DeferredSection minHeight={420}><MonthlyCalendarCard /></DeferredSection>
+      <DeferredSection minHeight={420}><MonthlyCalendarCard viewDate={viewDate} /></DeferredSection>
 
       <DeferredSection minHeight={360}><ProgramSummaryCard /></DeferredSection>
 

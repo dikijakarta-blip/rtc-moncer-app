@@ -22,7 +22,7 @@ const LEGEND = [
   { label: 'Hari besar internasional', tone: 'bg-violet-100 text-violet-700' },
 ];
 
-export default function MonthlyCalendarCard() {
+export default function MonthlyCalendarCard({ viewDate = new Date() }) {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const [items, setItems] = useState({});
@@ -32,7 +32,7 @@ export default function MonthlyCalendarCard() {
 
   const load = useCallback(async () => {
     try {
-      const now = new Date();
+      const now = viewDate;
       const start = format(startOfMonth(now), 'yyyy-MM-dd');
       const end = format(endOfMonth(now), 'yyyy-MM-dd');
       const [planRes, entryRes, holidays] = await Promise.all([
@@ -100,7 +100,7 @@ export default function MonthlyCalendarCard() {
       console.error(e);
     }
     setLoading(false);
-  }, []);
+  }, [viewDate]);
 
   useEffect(() => {
     load();
@@ -118,7 +118,7 @@ export default function MonthlyCalendarCard() {
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
         <div>
           <CardTitle className="text-base">Kalender Event &amp; Tema Fundraising</CardTitle>
-          <p className="text-xs text-slate-400 mt-1">{formatMonthLong()}</p>
+          <p className="text-xs text-slate-400 mt-1">{formatMonthLong(viewDate)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {isAdmin && (
@@ -146,6 +146,7 @@ export default function MonthlyCalendarCard() {
             <MonthCalendar
               itemsByDate={items}
               maxItems={3}
+              monthDate={viewDate}
               emptyText="Belum ada event, tema, atau hari besar bulan ini."
             />
             <CalendarLegend items={LEGEND} />
@@ -157,6 +158,7 @@ export default function MonthlyCalendarCard() {
         open={!!dialogType}
         onClose={() => setDialogType(null)}
         type={dialogType || 'event'}
+        defaultDate={format(viewDate, 'yyyy-MM-01')}
         onSaved={load}
       />
     </Card>
