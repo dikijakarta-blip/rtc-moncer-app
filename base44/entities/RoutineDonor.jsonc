@@ -1,0 +1,36 @@
+{
+  "name": "RoutineDonor",
+  "type": "object",
+  "properties": {
+    "program": {
+      "type": "string",
+      "title": "Program Donatur Rutin"
+    },
+    "person_count": {
+      "type": "number",
+      "title": "Jumlah",
+      "default": 0
+    }
+  },
+  "required": [
+    "program"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

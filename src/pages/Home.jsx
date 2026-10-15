@@ -9,6 +9,7 @@ import CollectionPositionCard from '@/components/dashboard/CollectionPositionCar
 import DailyCollectionChart from '@/components/DailyCollectionChart';
 import DigitalSummaryCard from '@/components/dashboard/DigitalSummaryCard';
 import ProgramSummaryCard from '@/components/dashboard/ProgramSummaryCard';
+import RetailCrmCard from '@/components/retail/RetailCrmCard';
 import MonthlyCollectionComparison from '@/components/dashboard/MonthlyCollectionComparison';
 import YearTargetVsCollectionCard from '@/components/dashboard/YearTargetVsCollectionCard';
 import ActivityCards from '@/components/dashboard/ActivityCards';
@@ -171,6 +172,8 @@ export default function Home() {
       <DeferredSection minHeight={220}><ActivityCards /></DeferredSection>
 
       <DeferredSection minHeight={200}><DigitalSummaryCard /></DeferredSection>
+
+      <DeferredSection minHeight={420}><RetailCrmCard /></DeferredSection>
 
       <DeferredSection minHeight={360}><ProgramSummaryCard /></DeferredSection>
 

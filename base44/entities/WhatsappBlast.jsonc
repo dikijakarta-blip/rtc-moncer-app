@@ -1,0 +1,52 @@
+{
+  "name": "WhatsappBlast",
+  "type": "object",
+  "properties": {
+    "channel": {
+      "type": "string",
+      "title": "Kanal Pengiriman",
+      "enum": [
+        "innovasia",
+        "personal"
+      ],
+      "default": "innovasia"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    },
+    "theme": {
+      "type": "string",
+      "title": "Tema"
+    },
+    "contact_count": {
+      "type": "number",
+      "title": "Jumlah Kontak",
+      "default": 0
+    }
+  },
+  "required": [
+    "channel",
+    "date",
+    "theme"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
