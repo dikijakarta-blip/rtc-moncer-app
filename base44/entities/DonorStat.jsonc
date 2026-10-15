@@ -1,0 +1,39 @@
+{
+  "name": "DonorStat",
+  "type": "object",
+  "properties": {
+    "total_donors": {
+      "type": "number",
+      "title": "Jumlah Total Donatur",
+      "default": 0
+    },
+    "active_donors": {
+      "type": "number",
+      "title": "Jumlah Donatur Aktif",
+      "default": 0
+    },
+    "new_donors": {
+      "type": "number",
+      "title": "Jumlah Donatur Baru",
+      "default": 0
+    }
+  },
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

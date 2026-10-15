@@ -4,6 +4,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import WhatsappBlastTable from '@/components/retail/WhatsappBlastTable';
 import RoutineDonorTable from '@/components/retail/RoutineDonorTable';
+import DonorStatTiles from '@/components/retail/DonorStatTiles';
 import { withRetry } from '@/lib/apiRetry';
 
 export default function RetailCrmCard() {
@@ -60,6 +61,8 @@ export default function RetailCrmCard() {
                 onChanged={load}
               />
             </div>
+
+            <DonorStatTiles isAdmin={isAdmin} />
 
             <RoutineDonorTable records={donors} isAdmin={isAdmin} onChanged={load} />
           </>
