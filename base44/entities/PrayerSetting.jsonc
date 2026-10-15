@@ -23,6 +23,11 @@
       "type": "string",
       "title": "File Azan",
       "description": "File audio azan yang diunggah secara privat"
+    },
+    "reminder_file_uri": {
+      "type": "string",
+      "title": "File Alarm Pengingat",
+      "description": "File audio shalawat Tarhim yang diputar sebagai alarm pengingat sebelum waktu sholat"
     }
   },
   "rls": {

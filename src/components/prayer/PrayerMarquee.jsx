@@ -13,6 +13,7 @@ const clock = (date) => (date ? `${String(date.getHours()).padStart(2, '0')}:${S
 let cachedSetting;
 let pendingSetting = null;
 let cachedAdhan = { uri: null, url: null };
+let cachedReminder = { uri: null, url: null };
 
 const fetchSetting = (force = false) => {
   if (force) {
@@ -42,6 +43,7 @@ export default function PrayerMarquee() {
   const [coords, setCoords] = useState(null);
   const [setting, setSetting] = useState(null);
   const [adhanUrl, setAdhanUrl] = useState(null);
+  const [reminderUrl, setReminderUrl] = useState(null);
   const [error, setError] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [now, setNow] = useState(new Date());
@@ -68,6 +70,22 @@ export default function PrayerMarquee() {
     } else {
       cachedAdhan = { uri: null, url: null };
       setAdhanUrl(null);
+    }
+    if (record?.reminder_file_uri) {
+      if (cachedReminder.uri === record.reminder_file_uri) {
+        setReminderUrl(cachedReminder.url);
+      } else {
+        try {
+          const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: record.reminder_file_uri, expires_in: 21600 });
+          cachedReminder = { uri: record.reminder_file_uri, url: signed_url };
+          setReminderUrl(signed_url);
+        } catch {
+          setReminderUrl(null);
+        }
+      }
+    } else {
+      cachedReminder = { uri: null, url: null };
+      setReminderUrl(null);
     }
     return record;
   };
@@ -139,7 +157,7 @@ export default function PrayerMarquee() {
         if (soundOn && !firedRef.current[remindKey] && current >= new Date(prayerTime.getTime() - reminderMinutes * 60000) && current < prayerTime) {
           firedRef.current[remindKey] = true;
           notify(`${PRAYER_LABELS[key]} ${reminderMinutes} menit lagi`, `Waktu sholat ${PRAYER_LABELS[key]} pukul ${timings[key]}.`);
-          playAlarm();
+          if (!playAudioUrl(reminderUrl)) playAlarm();
         }
 
         if (soundOn && !firedRef.current[azanKey] && current >= prayerTime && current - prayerTime < 5 * 60000) {
@@ -153,7 +171,7 @@ export default function PrayerMarquee() {
     tick();
     const id = setInterval(tick, 15000);
     return () => clearInterval(id);
-  }, [timings, reminderMinutes, soundOn, adhanUrl]);
+  }, [timings, reminderMinutes, soundOn, adhanUrl, reminderUrl]);
 
   const toggleSound = async () => {
     unlockAudio();

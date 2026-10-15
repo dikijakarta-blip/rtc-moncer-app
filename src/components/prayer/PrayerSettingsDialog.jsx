@@ -9,6 +9,7 @@ import { MapPin } from 'lucide-react';
 export default function PrayerSettingsDialog({ open, onClose, setting, onSaved }) {
   const [form, setForm] = useState({ location_name: '', latitude: '', longitude: '', reminder_minutes: 10 });
   const [file, setFile] = useState(null);
+  const [reminderFile, setReminderFile] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -16,6 +17,7 @@ export default function PrayerSettingsDialog({ open, onClose, setting, onSaved }
     if (!open) return;
     setError('');
     setFile(null);
+    setReminderFile(null);
     setForm({
       location_name: setting?.location_name || '',
       latitude: setting?.latitude ?? '',
@@ -48,12 +50,18 @@ export default function PrayerSettingsDialog({ open, onClose, setting, onSaved }
         const uploaded = await base44.integrations.Core.UploadPrivateFile({ file });
         adhan_file_uri = uploaded.file_uri;
       }
+      let reminder_file_uri = setting?.reminder_file_uri || '';
+      if (reminderFile) {
+        const uploaded = await base44.integrations.Core.UploadPrivateFile({ file: reminderFile });
+        reminder_file_uri = uploaded.file_uri;
+      }
       const payload = {
         location_name: form.location_name.trim(),
         latitude: form.latitude === '' ? null : Number(form.latitude),
         longitude: form.longitude === '' ? null : Number(form.longitude),
         reminder_minutes: Number(form.reminder_minutes) || 10,
         adhan_file_uri,
+        reminder_file_uri,
       };
       if (setting?.id) await base44.entities.PrayerSetting.update(setting.id, payload);
       else await base44.entities.PrayerSetting.create(payload);
@@ -115,6 +123,14 @@ export default function PrayerSettingsDialog({ open, onClose, setting, onSaved }
             <Input id="prayer-adhan" type="file" accept="audio/*" onChange={(e) => setFile(e.target.files?.[0] || null)} />
             <p className="text-xs text-slate-400">
               {setting?.adhan_file_uri && !file ? 'File azan sudah tersimpan. Pilih file baru untuk menggantinya.' : 'Jika belum diunggah, aplikasi memutar nada pengingat saat masuk waktu sholat.'}
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="prayer-reminder-file">File Shalawat Tarhim (mp3)</Label>
+            <Input id="prayer-reminder-file" type="file" accept="audio/*" onChange={(e) => setReminderFile(e.target.files?.[0] || null)} />
+            <p className="text-xs text-slate-400">
+              {setting?.reminder_file_uri && !reminderFile ? 'File alarm pengingat sudah tersimpan. Pilih file baru untuk menggantinya.' : 'Diputar sebagai alarm pengingat menjelang waktu sholat. Jika belum diunggah, diputar nada pengingat biasa.'}
             </p>
           </div>
 
