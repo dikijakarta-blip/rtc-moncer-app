@@ -175,9 +175,9 @@ export default function Home() {
 
       <DeferredSection minHeight={420}><RetailCrmCard /></DeferredSection>
 
-      <DeferredSection minHeight={360}><ProgramSummaryCard /></DeferredSection>
-
       <DeferredSection minHeight={420}><MonthlyCalendarCard /></DeferredSection>
+
+      <DeferredSection minHeight={360}><ProgramSummaryCard /></DeferredSection>
 
       <DeferredSection minHeight={280}><ActivityGalleryCard /></DeferredSection>
 
