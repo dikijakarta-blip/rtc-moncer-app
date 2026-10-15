@@ -2,10 +2,11 @@ import { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { Button } from '@/components/ui/button';
-import { Bell, BellRing, Settings, Moon } from 'lucide-react';
+import { Bell, BellRing, Settings, Moon, Play, Square } from 'lucide-react';
 import PrayerSettingsDialog from '@/components/prayer/PrayerSettingsDialog';
 import { fetchTimings, prayerList, nextPrayer, countdownText, timeToDate, PRAYER_KEYS, PRAYER_LABELS } from '@/lib/prayerTimes';
-import { unlockAudio, playChime, playAlarm, playAdhanChime, playAudioUrl } from '@/lib/prayerAudio';
+import { unlockAudio, playChime, playAlarm, playAdhanChime, playAudioLoop, playAzanThenTarhimLoop } from '@/lib/prayerAudio';
+import { useToast } from '@/components/ui/use-toast';
 
 const clock = (date) => (date ? `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}` : '-');
 
@@ -48,7 +49,10 @@ export default function PrayerMarquee() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [now, setNow] = useState(new Date());
   const [soundOn, setSoundOn] = useState(() => localStorage.getItem('moncer-prayer-sound') === '1');
+  const [ringing, setRinging] = useState(false);
   const firedRef = useRef({});
+  const alarmStopRef = useRef(null);
+  const { toast } = useToast();
 
   const reminderMinutes = setting?.reminder_minutes ?? 10;
 
@@ -72,7 +76,10 @@ export default function PrayerMarquee() {
       setAdhanUrl(null);
     }
     if (record?.reminder_file_uri) {
-      if (cachedReminder.uri === record.reminder_file_uri) {
+      if (record.reminder_file_uri.startsWith('http')) {
+        cachedReminder = { uri: record.reminder_file_uri, url: record.reminder_file_uri };
+        setReminderUrl(record.reminder_file_uri);
+      } else if (cachedReminder.uri === record.reminder_file_uri) {
         setReminderUrl(cachedReminder.url);
       } else {
         try {
@@ -157,13 +164,27 @@ export default function PrayerMarquee() {
         if (soundOn && !firedRef.current[remindKey] && current >= new Date(prayerTime.getTime() - reminderMinutes * 60000) && current < prayerTime) {
           firedRef.current[remindKey] = true;
           notify(`${PRAYER_LABELS[key]} ${reminderMinutes} menit lagi`, `Waktu sholat ${PRAYER_LABELS[key]} pukul ${timings[key]}.`);
-          if (!playAudioUrl(reminderUrl)) playAlarm();
+          const stopReminder = playAudioLoop(reminderUrl, () => playAlarm());
+          if (stopReminder) {
+            alarmStopRef.current = stopReminder;
+            setRinging(true);
+          } else {
+            playAlarm();
+          }
         }
 
         if (soundOn && !firedRef.current[azanKey] && current >= prayerTime && current - prayerTime < 5 * 60000) {
           firedRef.current[azanKey] = true;
           notify(`Waktu ${PRAYER_LABELS[key]}`, `Telah masuk waktu sholat ${PRAYER_LABELS[key]}.`);
-          if (!playAudioUrl(adhanUrl)) playAdhanChime();
+          alarmStopRef.current?.();
+          alarmStopRef.current = null;
+          const stopAlarm = playAzanThenTarhimLoop(adhanUrl, reminderUrl, () => playAdhanChime());
+          if (stopAlarm) {
+            alarmStopRef.current = stopAlarm;
+            setRinging(true);
+          } else {
+            playAdhanChime();
+          }
         }
       });
     };
@@ -186,6 +207,41 @@ export default function PrayerMarquee() {
     setSoundOn(next);
     localStorage.setItem('moncer-prayer-sound', next ? '1' : '0');
     if (next) playChime();
+  };
+
+  const testAlarm = async () => {
+    unlockAudio();
+    let url = reminderUrl;
+    if (!url) {
+      try {
+        const record = await loadSetting(true);
+        url = record?.reminder_file_uri?.startsWith('http') ? record.reminder_file_uri : reminderUrl;
+      } catch {
+        // abaikan, gunakan nilai sebelumnya
+      }
+    }
+    if (!url) {
+      playAlarm();
+      toast({
+        title: 'Alarm belum siap',
+        description: 'File shalawat Tarhim belum dimuat. Coba lagi dalam beberapa detik.',
+      });
+      return;
+    }
+    alarmStopRef.current?.();
+    const stopFn = playAudioLoop(url, () => {
+      playAlarm();
+      toast({
+        title: 'Browser memblokir audio',
+        description: 'Buka aplikasi langsung di rtc-executivedashboard.base44.app (bukan pratinjau), lalu tekan tombol uji lagi.',
+      });
+    });
+    if (stopFn) {
+      alarmStopRef.current = stopFn;
+      setRinging(true);
+    } else {
+      playAlarm();
+    }
   };
 
   const next = timings ? nextPrayer(timings, now) : null;
@@ -211,6 +267,33 @@ export default function PrayerMarquee() {
         </div>
       </div>
       <div className="flex items-center gap-1 pl-3 pr-2 shrink-0">
+        {ringing && (
+          <Button
+            size="sm"
+            variant="ghost"
+            title="Hentikan Alarm"
+            className="h-7 px-2 text-xs text-red-300 hover:bg-slate-800 hover:text-red-200"
+            onClick={() => {
+              alarmStopRef.current?.();
+              alarmStopRef.current = null;
+              setRinging(false);
+            }}
+          >
+            <Square className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Berhenti Alarm</span>
+          </Button>
+        )}
+        {isAdmin && (
+          <Button
+            size="sm"
+            variant="ghost"
+            title="Uji Alarm Pengingat (Shalawat Tarhim)"
+            className="h-7 px-2 text-xs text-white hover:bg-slate-800 hover:text-white"
+            onClick={testAlarm}
+          >
+            <Play className="h-3.5 w-3.5" />
+          </Button>
+        )}
         <Button
           size="sm"
           variant="ghost"
