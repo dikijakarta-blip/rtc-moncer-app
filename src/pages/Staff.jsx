@@ -7,6 +7,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { Plus, Pencil, Trash2, Users } from 'lucide-react';
 import StaffDialog from '@/components/staff/StaffDialog';
 import StaffAvatar from '@/components/staff/StaffAvatar';
+import OrgChart from '@/components/staff/OrgChart';
 import { STAFF_DIVISIONS, toDivision, sortByPosition } from '@/lib/staffFunctions';
 import { formatDate } from '@/lib/format';
 
@@ -60,6 +61,17 @@ export default function Staff() {
           </Button>
         )}
       </div>
+
+      <Card>
+        <CardContent className="p-6">
+          <h2 className="text-lg font-semibold text-slate-900 mb-4">Struktur Organisasi</h2>
+          {activeRows.length === 0 ? (
+            <p className="text-slate-400 text-sm text-center py-6">Belum ada anggota tim aktif.</p>
+          ) : (
+            <OrgChart rows={activeRows} />
+          )}
+        </CardContent>
+      </Card>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {STAFF_DIVISIONS.map((d) => (
