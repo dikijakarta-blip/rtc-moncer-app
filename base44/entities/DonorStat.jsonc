@@ -14,7 +14,7 @@
     },
     "new_donors": {
       "type": "number",
-      "title": "Jumlah Donatur Baru",
+      "title": "Donatur Baru Tahun Ini",
       "default": 0
     }
   },

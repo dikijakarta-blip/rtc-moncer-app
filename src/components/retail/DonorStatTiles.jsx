@@ -7,7 +7,7 @@ import { Users, UserCheck, UserPlus, Check } from 'lucide-react';
 const FIELDS = [
   { key: 'total_donors', label: 'Jumlah Total Donatur', icon: Users },
   { key: 'active_donors', label: 'Jumlah Donatur Aktif', icon: UserCheck },
-  { key: 'new_donors', label: 'Jumlah Donatur Baru', icon: UserPlus },
+  { key: 'new_donors', label: 'Donatur Baru Tahun Ini', icon: UserPlus },
 ];
 
 const EMPTY = { total_donors: 0, active_donors: 0, new_donors: 0 };
