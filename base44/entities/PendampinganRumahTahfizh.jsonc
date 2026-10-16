@@ -1,0 +1,60 @@
+{
+  "type": "object",
+  "properties": {
+    "rumah_tahfizh_id": {
+      "type": "string",
+      "title": "ID Rumah Tahfizh"
+    },
+    "rumah_tahfizh_name": {
+      "type": "string",
+      "title": "Nama Rumah Tahfizh"
+    },
+    "partnership": {
+      "type": "string",
+      "title": "Kategori Pendampingan",
+      "enum": [
+        "binaan",
+        "mandiri"
+      ]
+    },
+    "period_key": {
+      "type": "string",
+      "title": "Periode Agenda",
+      "description": "Format YYYY-MM"
+    },
+    "completed": {
+      "type": "boolean",
+      "title": "Pendampingan Selesai",
+      "default": false
+    },
+    "visit_date": {
+      "type": "string",
+      "title": "Tanggal Pendampingan"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan Pendampingan"
+    },
+    "completed_by": {
+      "type": "string",
+      "title": "Petugas Pendamping"
+    }
+  },
+  "required": [
+    "rumah_tahfizh_id",
+    "rumah_tahfizh_name",
+    "partnership",
+    "period_key"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "PendampinganRumahTahfizh"
+}
