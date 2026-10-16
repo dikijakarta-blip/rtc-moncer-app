@@ -161,12 +161,12 @@ export default function CollectionInput() {
         const matches = sameDay.items || [];
         if (matches.length) {
           const first = matches[0];
-          await base44.entities.DailyTransaction.update(first.id, {
-            collection_amount: (Number(first.collection_amount) || 0) + dailyAmount,
-            transaction_count: (Number(first.transaction_count) || 0) + dailyCount,
-            notes: [first.notes, payload.notes].filter(Boolean).join(' | '),
-          });
-          setDailyMessage('Input hari ini ditambahkan ke catatan manual yang sudah ada.');
+          if (!confirm(`Sudah ada catatan manual tanggal ${dailyDate}. Ganti nominal dan jumlah transaksi pada catatan tersebut dengan nilai yang baru diinput?`)) {
+            setSaving(false);
+            return;
+          }
+          await base44.entities.DailyTransaction.update(first.id, payload);
+          setDailyMessage('Catatan harian tanggal ini diperbarui; nilai tidak ditambahkan dua kali.');
         } else {
           await base44.entities.DailyTransaction.create(payload);
           setDailyMessage('Penghimpunan harian berhasil disimpan.');
