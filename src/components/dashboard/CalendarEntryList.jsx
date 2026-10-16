@@ -2,10 +2,12 @@ import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/format';
 
-const TYPE_LABEL = { event: 'Event', tema: 'Tema' };
+const TYPE_LABEL = { event: 'Event', tema: 'Tema', broadcast: 'Broadcast', program: 'Program' };
 const TYPE_TONE = {
   event: 'bg-emerald-100 text-emerald-700',
   tema: 'bg-amber-100 text-amber-700',
+  broadcast: 'bg-violet-100 text-violet-700',
+  program: 'bg-teal-100 text-teal-700',
 };
 
 export default function CalendarEntryList({ entries, isAdmin, onDelete, heading = 'Input Manual Bulan Ini' }) {
