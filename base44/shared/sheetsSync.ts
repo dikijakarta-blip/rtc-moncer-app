@@ -46,10 +46,15 @@ function parseDashboardSheet(name, values, errors) {
 
   const records = [];
   let dayRows = 0;
+  let started = false;
   for (let r = headerIdx + 2; r < values.length; r++) {
     const row = values[r];
-    const day = Number(row ? row[0] : null);
-    if (!Number.isInteger(day) || day < 1 || day > 31) continue; // lewati baris total/secton
+    const first = row ? row[0] : null;
+    // Baris total (kolom TGL kosong) menandai akhir tabel harian; bagian di bawahnya bukan data penghimpunan
+    if (started && (first == null || String(first).trim() === '')) break;
+    const day = Number(first);
+    if (!Number.isInteger(day) || day < 1 || day > 31) continue;
+    started = true;
     dayRows++;
     const mm = String(monthNum).padStart(2, '0');
     const dd = String(day).padStart(2, '0');
