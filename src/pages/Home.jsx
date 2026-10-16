@@ -50,11 +50,11 @@ export default function Home() {
           base44.entities.DailyTransaction.filter({ ...monthRange, account: { $ne: 'Total Semua Rekening' } }, { sort: '-collection_amount', limit: 5 }),
           base44.entities.DailyTransaction.aggregate({ query: { ...monthRange, account: { $ne: 'Total Semua Rekening' } }, dateBucket: { field: 'date', unit: 'day' }, sum: ['collection_amount', 'transaction_count'] }),
           base44.entities.MonthlyTarget.filter({ month: { $gte: `${year}-01`, $lte: `${year}-12` } }, { limit: 100 }),
-          base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: `${year}-01-01`, $lte: today }, account: { $ne: 'Total Semua Rekening' } }, sum: ['collection_amount'] }),
+          base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: `${year}-01-01`, $lte: today }, account: { $ne: 'Total Semua Rekening' } }, dateBucket: { field: 'date', unit: 'month' }, sum: ['collection_amount'] }),
           base44.entities.YearlyTarget.filter({ year: String(year) }, { limit: 1 }),
           base44.entities.DailyTransaction.aggregate({ query: { ...monthRange, account: 'Total Semua Rekening' }, sum: ['collection_amount', 'transaction_count'] }),
           base44.entities.DailyTransaction.filter({ ...monthRange, account: 'Total Semua Rekening' }, { sort: 'date', limit: 100 }),
-          base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: `${year}-01-01`, $lte: today }, account: 'Total Semua Rekening' }, sum: ['collection_amount'] }),
+          base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: `${year}-01-01`, $lte: today }, account: 'Total Semua Rekening' }, dateBucket: { field: 'date', unit: 'month' }, sum: ['collection_amount'] }),
         ]));
 
         const accounts = accountsRes.items || [];
@@ -97,9 +97,18 @@ export default function Home() {
 
         const monthlyYearTarget = (yearTargetRes.items || []).reduce((s, t) => s + (t.amount || 0), 0);
         const yearTarget = (yearlyTargetRes.items || [])[0]?.amount || monthlyYearTarget;
-        const yearOperationalTotal = (yearAgg.rows || [])[0]?.sum_collection_amount || 0;
-        const yearFallbackTotal = (yearFallback.rows || [])[0]?.sum_collection_amount || 0;
-        const yearCollection = yearOperationalTotal > 0 ? yearOperationalTotal : yearFallbackTotal;
+        const operationalByMonth = {};
+        (yearAgg.rows || []).forEach((r) => { operationalByMonth[String(r.date).slice(0, 7)] = Number(r.sum_collection_amount) || 0; });
+        const fallbackByMonth = {};
+        (yearFallback.rows || []).forEach((r) => { fallbackByMonth[String(r.date).slice(0, 7)] = Number(r.sum_collection_amount) || 0; });
+        const allYearMonths = new Set([...Object.keys(operationalByMonth), ...Object.keys(fallbackByMonth)]);
+        let yearCollection = 0;
+        allYearMonths.forEach((key) => {
+          // Per bulan gunakan transaksi reguler jika tersedia; jika tidak, gunakan ringkasan bulanan.
+          yearCollection += Object.prototype.hasOwnProperty.call(operationalByMonth, key)
+            ? operationalByMonth[key]
+            : (fallbackByMonth[key] || 0);
+        });
 
         setData({ chartData, dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth: format(now, 'yyyy-MM'), monthName: MONTHS[now.getMonth()], year, yearTarget, yearCollection });
       } catch (err) {
