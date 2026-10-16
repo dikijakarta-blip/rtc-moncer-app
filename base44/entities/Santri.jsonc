@@ -1,0 +1,92 @@
+{
+  "type": "object",
+  "properties": {
+    "rumah_tahfizh_id": {
+      "type": "string",
+      "title": "ID Rumah Tahfizh"
+    },
+    "rumah_tahfizh_name": {
+      "type": "string",
+      "title": "Asal Rumah Tahfizh"
+    },
+    "full_name": {
+      "type": "string",
+      "title": "Nama Lengkap Santri"
+    },
+    "gender": {
+      "type": "string",
+      "title": "Jenis Kelamin",
+      "enum": [
+        "Laki-laki",
+        "Perempuan"
+      ]
+    },
+    "parent_status": {
+      "type": "string",
+      "title": "Status Orangtua",
+      "enum": [
+        "Yatim",
+        "Non Yatim"
+      ],
+      "default": "Non Yatim"
+    },
+    "residence_status": {
+      "type": "string",
+      "title": "Status Mukim",
+      "enum": [
+        "Mukim",
+        "Nonmukim"
+      ]
+    },
+    "ziyadah_month": {
+      "type": "string",
+      "title": "Bulan Progress Ziyadah"
+    },
+    "ziyadah_juz": {
+      "type": "array",
+      "title": "Progress Ziyadah Bulan Ini",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 30
+      }
+    },
+    "mutqin_month": {
+      "type": "string",
+      "title": "Bulan Progress Mutqin"
+    },
+    "mutqin_juz": {
+      "type": "array",
+      "title": "Progress Mutqin Bulan Ini",
+      "items": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 30
+      }
+    },
+    "ziyadah_complete": {
+      "type": "boolean",
+      "title": "Selesai Ziyadah 30 Juz",
+      "default": false
+    }
+  },
+  "required": [
+    "rumah_tahfizh_id",
+    "rumah_tahfizh_name",
+    "full_name",
+    "gender",
+    "parent_status",
+    "residence_status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "Santri"
+}
