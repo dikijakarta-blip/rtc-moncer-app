@@ -472,6 +472,19 @@ export async function runSync({ base44, trigger = 'manual' }) {
       summary.push(`Sheet "${name}": ${targets.map((t) => (t === 'DT' ? 'penghimpunan' : 'digital')).join(' + ')} (${rows} baris)`);
     }
 
+    // Penghimpunan BYOND dihitung terpisah pada modul Penghimpunan Digital,
+    // jadi tidak diikutkan sebagai bagian dari Total Penghimpunan (rekap bulanan seluruh rekening)
+    const byondByMonth: Record<string, number> = {};
+    for (const rec of dcRecords) {
+      if (rec.channel === 'byond') byondByMonth[rec.date] = (byondByMonth[rec.date] || 0) + rec.amount;
+    }
+    for (const rec of dtRecords) {
+      const byond = byondByMonth[rec.date];
+      if (rec.account === 'Total Semua Rekening' && byond) {
+        rec.collection_amount = Math.max(0, rec.collection_amount - byond);
+      }
+    }
+
     // Proteksi data historis: hanya create/update berdasarkan source_key, tanpa delete
     const upsertTo = async (entity, records) => {
       const uniq = dedupeByKey(records);
