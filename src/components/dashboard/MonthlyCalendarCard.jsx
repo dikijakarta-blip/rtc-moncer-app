@@ -18,6 +18,8 @@ const LEGEND = [
   { label: 'Event terjadwal', tone: 'bg-blue-100 text-blue-700' },
   { label: 'Event manual', tone: 'bg-emerald-100 text-emerald-700' },
   { label: 'Tema fundraising', tone: 'bg-amber-100 text-amber-700' },
+  { label: 'Jadwal broadcast', tone: 'bg-violet-100 text-violet-700' },
+  { label: 'Jadwal program', tone: 'bg-teal-100 text-teal-700' },
   { label: 'Hari besar nasional', tone: 'bg-red-100 text-red-700' },
   { label: 'Hari besar internasional', tone: 'bg-violet-100 text-violet-700' },
 ];
@@ -75,7 +77,7 @@ export default function MonthlyCalendarCard({ viewDate = new Date() }) {
       };
       entries.forEach((e) => {
         if (!e.end_date && e.date < start) return;
-        const tone = isEvent(e) ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700';
+        const tone = e.type === 'event' ? 'bg-emerald-100 text-emerald-700' : e.type === 'tema' ? 'bg-amber-100 text-amber-700' : e.type === 'broadcast' ? 'bg-violet-100 text-violet-700' : 'bg-teal-100 text-teal-700';
         const label = entryLabel(e);
         const from = e.date < start ? start : e.date;
         const to = e.end_date && e.end_date > end ? end : (e.end_date || e.date);
@@ -83,7 +85,7 @@ export default function MonthlyCalendarCard({ viewDate = new Date() }) {
         while (cursor <= to) {
           (map[cursor] = map[cursor] || []).push({
             label,
-            title: `${e.title} — ${isEvent(e) ? 'Event manual' : 'Tema fundraising'}${e.notes ? `: ${e.notes}` : ''}`,
+            title: `${e.title} — ${{ event: 'Event manual', tema: 'Tema fundraising', broadcast: 'Jadwal broadcast', program: 'Jadwal program' }[e.type] || 'Agenda'}${e.notes ? `: ${e.notes}` : ''}`,
             tone,
           });
           const d = new Date(cursor);
@@ -128,6 +130,12 @@ export default function MonthlyCalendarCard({ viewDate = new Date() }) {
               </Button>
               <Button size="sm" variant="outline" onClick={() => setDialogType('tema')}>
                 <Plus className="h-3.5 w-3.5 mr-1" /> Tambah Tema
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setDialogType('broadcast')}>
+                <Plus className="h-3.5 w-3.5 mr-1" /> Jadwal Broadcast
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setDialogType('program')}>
+                <Plus className="h-3.5 w-3.5 mr-1" /> Jadwal Program
               </Button>
             </>
           )}
