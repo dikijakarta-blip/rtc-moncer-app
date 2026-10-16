@@ -15,7 +15,7 @@ export default function Layout() {
         <PrayerMarquee />
         <header className="lg:hidden sticky top-0 z-30 flex items-center gap-3 bg-gradient-to-r from-emerald-800 via-emerald-700 to-amber-600 border-b border-amber-400/40 px-4 h-14 shadow-md">
           <Button variant="ghost" size="icon" onClick={() => setOpen(true)}>
-            <Menu className="h-5 w-5 text-emerald-800" />
+            <Menu className="h-5 w-5 text-white" />
           </Button>
           <Image src={LOGO_URL} className="h-8 w-8 rounded-md shrink-0" fittingType="fit" />
           <span className="font-bold text-white text-sm truncate">RTC Monitor Center (MONCER)</span>
