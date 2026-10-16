@@ -13,6 +13,22 @@
       "type": "string",
       "title": "Nama Lengkap Santri"
     },
+    "birth_date": {
+      "type": "string",
+      "title": "Tanggal Lahir"
+    },
+    "education_level": {
+      "type": "string",
+      "title": "Level Pendidikan",
+      "enum": [
+        "TK",
+        "SD",
+        "SMP",
+        "Kuliah",
+        "Lainnya"
+      ],
+      "default": "Lainnya"
+    },
     "gender": {
       "type": "string",
       "title": "Jenis Kelamin",
