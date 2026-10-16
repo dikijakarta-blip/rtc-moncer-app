@@ -5,6 +5,7 @@ import RumahTahfizhInputTable from '@/components/program/RumahTahfizhInputTable'
 import ProgramSummaryCard from '@/components/dashboard/ProgramSummaryCard';
 import SantriManager from '@/components/program/SantriManager';
 import SantriAchievementCards from '@/components/program/SantriAchievementCards';
+import PendampinganChecklistCard from '@/components/program/PendampinganChecklistCard';
 
 export default function Program() {
   const { user } = useAuth();
@@ -57,6 +58,8 @@ export default function Program() {
       <SantriManager />
 
       <SantriAchievementCards />
+
+      <PendampinganChecklistCard houses={records} />
 
       <RumahTahfizhInputTable records={records} isAdmin={isAdmin} onChanged={load} />
     </div>
