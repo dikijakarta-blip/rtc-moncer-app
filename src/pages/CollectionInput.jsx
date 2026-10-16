@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { ChevronLeft, ChevronRight, Save, Info } from 'lucide-react';
 import { formatMonth, formatRupiah } from '@/lib/format';
 import YearlyTargetPanel from '@/components/accounts/YearlyTargetPanel';
+import SyncPanel from '@/components/sync/SyncPanel';
 import { withRetry } from '@/lib/apiRetry';
 
 const CURRENT_MONTH = format(new Date(), 'yyyy-MM');
@@ -207,6 +208,8 @@ export default function CollectionInput() {
           </div>
         </CardContent>
       </Card>
+
+      <SyncPanel />
 
       <YearlyTargetPanel isAdmin={isAdmin} />
     </div>
