@@ -17,13 +17,15 @@
       "title": "Jenis",
       "enum": [
         "event",
-        "tema"
+        "tema",
+        "broadcast",
+        "program"
       ],
       "default": "event"
     },
     "title": {
       "type": "string",
-      "title": "Judul / Tema"
+      "title": "Judul / Tema / Jadwal"
     },
     "notes": {
       "type": "string",
