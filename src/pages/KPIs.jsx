@@ -24,7 +24,9 @@ export default function KPIs() {
   const [filterTeam, setFilterTeam] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterPriority, setFilterPriority] = useState('all');
-  const [dialog, setDialog] = useState({ open: false, kpi: null });
+  const [filterStaff, setFilterStaff] = useState('all');
+  const [staff, setStaff] = useState([]);
+  const [dialog, setDialog] = useState({ open: false, kpi: null, mode: 'kpi' });
   const [strategies, setStrategies] = useState({});
 
   const load = async () => {
@@ -33,6 +35,7 @@ export default function KPIs() {
     if (filterTeam !== 'all') query.team = filterTeam;
     if (filterStatus !== 'all') query.status = filterStatus;
     if (filterPriority !== 'all') query.priority = filterPriority;
+    if (filterStaff !== 'all') query.assigned_to = filterStaff;
     try {
       const res = await base44.entities.KPI.filter(query, { sort: '-created_date', limit: 100 });
       setKpis(res.items || []);
@@ -40,7 +43,13 @@ export default function KPIs() {
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, [filterTeam, filterStatus, filterPriority]);
+  useEffect(() => { load(); }, [filterTeam, filterStatus, filterPriority, filterStaff]);
+
+  useEffect(() => {
+    base44.entities.Staff.filter({ active: true }, { sort: 'name', limit: 300 })
+      .then((res) => setStaff(res.items || []))
+      .catch(() => setStaff([]));
+  }, []);
 
   useEffect(() => {
     base44.entities.WorkPlan.filter({ month: currentPeriod() }, { limit: 200 })
@@ -60,7 +69,7 @@ export default function KPIs() {
           <h1 className="text-2xl font-bold text-slate-900">KPI & Tugas</h1>
           <p className="text-slate-500 text-sm mt-1">{isAdmin ? 'Tugaskan KPI ke staf dan pantau progress' : 'Pantau dan update progress KPI Anda'}</p>
         </div>
-        <Button onClick={() => setDialog({ open: true, kpi: null })}><Plus className="h-4 w-4 mr-1" /> Tambah KPI / Tugas</Button>
+        {isAdmin && <div className="flex flex-wrap gap-2"><Button onClick={() => setDialog({ open: true, kpi: null, mode: 'kpi' })}><Plus className="h-4 w-4 mr-1" /> Input KPI</Button><Button variant="outline" onClick={() => setDialog({ open: true, kpi: null, mode: 'task' })}><Plus className="h-4 w-4 mr-1" /> Input Tugas</Button></div>}
       </div>
 
       <div className="flex flex-wrap gap-3">
@@ -86,6 +95,10 @@ export default function KPIs() {
             <SelectItem value="sedang">Sedang</SelectItem>
             <SelectItem value="rendah">Rendah</SelectItem>
           </SelectContent>
+        </Select>
+        <Select value={filterStaff} onValueChange={setFilterStaff}>
+          <SelectTrigger className="w-56"><SelectValue placeholder="Semua Staf" /></SelectTrigger>
+          <SelectContent><SelectItem value="all">Semua Staf</SelectItem>{staff.map((s) => <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>)}</SelectContent>
         </Select>
       </div>
 
@@ -141,7 +154,7 @@ export default function KPIs() {
         </div>
       )}
 
-      <KPIDialog open={dialog.open} onClose={() => setDialog({ open: false, kpi: null })} kpi={dialog.kpi} onSaved={load} />
+      <KPIDialog open={dialog.open} onClose={() => setDialog({ open: false, kpi: null, mode: 'kpi' })} kpi={dialog.kpi} mode={dialog.mode} staff={staff} onSaved={load} />
     </div>
   );
 }
