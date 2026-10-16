@@ -37,7 +37,7 @@ export default function SantriAchievementCards() {
   const Empty = ({ children }) => <div className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-sm text-slate-500">{children}</div>;
   const StudentLine = ({ student, index, completedMode = false }) => <div className="flex items-start gap-3 rounded-xl border border-slate-100 bg-white p-3" key={student.id}>
     <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-bold ${index === 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>{index === 0 ? <Trophy className="h-4 w-4" /> : index + 1}</div>
-    <div className="min-w-0 flex-1"><p className="font-semibold text-slate-900 break-words">{student.full_name || 'Tanpa nama'}</p><p className="text-xs text-slate-500 mt-0.5 break-words">{student.rumah_tahfizh_name || 'Rumah Tahfizh belum tercatat'}</p></div>
+    <div className="min-w-0 flex-1"><p className="font-semibold text-slate-900 break-words">{student.full_name || 'Tanpa nama'}</p><p className="mt-1 text-xs text-slate-600 break-words"><span className="font-medium text-slate-500">Asal Rumah Tahfizh:</span> {student.rumah_tahfizh_name || 'Belum tercatat'}</p></div>
     {completedMode ? <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100">30 Juz</Badge> : <div className="shrink-0 text-right"><p className="font-bold text-emerald-800">{student.juzCount} juz</p><p className="text-[11px] text-slate-500">dipilih bulan ini</p></div>}
   </div>;
 
