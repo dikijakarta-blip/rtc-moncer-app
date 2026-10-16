@@ -78,15 +78,25 @@ export default function MonthlyCollectionComparison() {
         });
         // Gunakan ringkasan manual hanya untuk bulan yang tidak memiliki transaksi reguler.
         const fallbackByMonth = {};
-        (monthlyFallback.items || []).forEach((r) => {
-          const key = String(r.date || '').slice(0, 7);
-          if (key && totals[key] == null) fallbackByMonth[key] = (fallbackByMonth[key] || 0) + (Number(r.collection_amount) || 0);
-        });
+        // Ringkasan bulanan adalah snapshot total, bukan transaksi yang boleh dijumlahkan.
+        // Jika ada record duplikat historis pada bulan yang sama, pakai satu record terbaru saja.
+        (monthlyFallback.items || [])
+          .filter((r) => (r.notes || '').startsWith('Input bulanan '))
+          .forEach((r) => {
+            const key = String(r.date || '').slice(0, 7);
+            if (!key || totals[key] != null) return;
+            const previous = fallbackByMonth[key];
+            const currentStamp = String(r.updated_date || r.created_date || r.date || '');
+            const previousStamp = String(previous?.updated_date || previous?.created_date || previous?.date || '');
+            if (!previous || currentStamp > previousStamp) fallbackByMonth[key] = r;
+          });
         setRows(keys.map((k) => ({
           key: k,
           month: monthLabel(k),
           short: shortLabel(k),
-          amount: totals[k] != null ? totals[k] : (fallbackByMonth[k] || 0),
+          amount: totals[k] != null
+            ? (Number(totals[k]) || 0)
+            : (Number(fallbackByMonth[k]?.collection_amount) || 0),
         })));
       } catch (err) {
         console.error(err);
