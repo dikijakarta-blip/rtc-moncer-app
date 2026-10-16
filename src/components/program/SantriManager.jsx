@@ -38,7 +38,7 @@ export default function SantriManager() {
   };
   useEffect(() => { load(); }, []);
 
-  const visible = useMemo(() => santri.filter(s => `${s.full_name} ${s.rumah_tahfizh_name}`.toLowerCase().includes(search.toLowerCase())), [santri, search]);
+  const visible = useMemo(() => santri.filter(s => (!tableHouseId || s.rumah_tahfizh_id === tableHouseId) && `${s.full_name} ${s.rumah_tahfizh_name}`.toLowerCase().includes(search.toLowerCase())), [santri, search, tableHouseId]);
   const setField = (k, v) => setForm(p => ({ ...p, [k]: v }));
   const toggleJuz = (field, juz) => setForm(p => ({ ...p, [field]: p[field].includes(juz) ? p[field].filter(n => n !== juz) : [...p[field], juz].sort((a,b)=>a-b) }));
   const reset = () => { setForm(emptyForm()); setError(''); };
