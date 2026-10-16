@@ -37,7 +37,10 @@ function parseDashboardSheet(name, values, errors) {
     const nextLabel = norm(headerRow[i + 1]);
     if (!label || nextLabel !== '') continue;
     if (norm(labelRow[i]) !== 'rp') continue;
-    banks.push({ col: i, label: label.replace(/\(.*?\)/, '').trim() });
+    // Lewati kolom total (JUMLAH/TOTAL/GRAND TOTAL) — bukan rekening
+    const clean = label.replace(/\(.*?\)/, '').trim();
+    if (/^(jumlah|total|grand total|total semua rekening)$/.test(norm(clean))) continue;
+    banks.push({ col: i, label: clean });
   }
   if (!banks.length) {
     errors.push(`[${name}] tidak ada kolom rekening RP/TX terdeteksi`);
@@ -124,6 +127,46 @@ function parseByondSheet(values, errors) {
     }
   }
   if (!cols.length) errors.push('[BYOND] kolom bulan/tahun tidak terdeteksi');
+  return { records };
+}
+
+// ---- Lembar REKAP TAHUNAN: total bulanan per tahun (hanya tahun tanpa detail harian) ----
+function parseRekapTahunan(values, errors) {
+  const headerIdx = values.findIndex((row) => row && norm(row[0]) === 'bulan');
+  if (headerIdx === -1) {
+    errors.push('[REKAP TAHUNAN] header BULAN tidak ditemukan');
+    return { records: [] };
+  }
+  const header = values[headerIdx];
+  const yearCols = [];
+  for (let i = 1; i < header.length; i++) {
+    const yl = norm(header[i]).match(/^tahun\s*20(\d{2})$/);
+    // Hanya tahun lampau; tahun berjalan sudah tercakup detail harian (hindari hitung ganda)
+    if (yl && Number(yl[1]) < 26) yearCols.push({ col: i, year: `20${yl[1]}` });
+  }
+  if (!yearCols.length) {
+    errors.push('[REKAP TAHUNAN] kolom tahun lampau tidak terdeteksi');
+    return { records: [] };
+  }
+  const records = [];
+  for (let r = headerIdx + 1; r < values.length; r++) {
+    const row = values[r];
+    const label = norm(row ? row[0] : '');
+    if (!label || label === 'jumlah') break; // akhir tabel pertama; tabel TARGET di bawahnya diabaikan
+    const monthNum = MONTH_NUM[label.toUpperCase()];
+    if (!monthNum) continue;
+    for (const c of yearCols) {
+      const v = row[c.col];
+      if (typeof v !== 'number' || !isFinite(v) || v < 0) continue;
+      const ym = `${c.year}-${String(monthNum).padStart(2, '0')}`;
+      records.push({
+        source_key: `${SPREADSHEET_ID}|REKAP TAHUNAN|${ym}|Total Semua Rekening`,
+        account: 'Total Semua Rekening',
+        date: `${ym}-01`,
+        collection_amount: v,
+      });
+    }
+  }
   return { records };
 }
 
@@ -369,6 +412,16 @@ export async function runSync({ base44, trigger = 'manual' }) {
         if (byond.records.length) {
           dcRecords.push(...byond.records);
           summary.push(`Sheet "BYOND": penghimpunan digital bulanan (${byond.records.length} catatan)`);
+        }
+        continue;
+      }
+
+      // 0b) Lembar REKAP TAHUNAN: riwayat bulanan 2022-2025 (agregat semua rekening)
+      if (norm(name) === 'rekap tahunan') {
+        const rekap = parseRekapTahunan(values, errors);
+        if (rekap.records.length) {
+          dtRecords.push(...rekap.records);
+          summary.push(`Sheet "REKAP TAHUNAN": riwayat bulanan (${rekap.records.length} catatan)`);
         }
         continue;
       }
