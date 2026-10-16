@@ -1,12 +1,76 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
-
-// Sinkronisasi Google Sheets -> DailyTransaction & DigitalCollection.
+// Sinkronisasi Google Sheets "DASHBOARD RTC" -> DailyTransaction & DigitalCollection.
 // Prinsip: hanya create/update berdasarkan kunci idempotensi (source_key).
 // Tidak pernah menghapus apa pun agar data historis selalu terjaga.
 // Baris yang gagal validasi dilewati dan dicatat pada log, tidak ditulis.
 
-const SPREADSHEET_ID = '1yo5-ahN7--l4ELuhjyo7Emb5XnS-4FnF';
+const SPREADSHEET_ID = '1aHNH-_SoW4QEJ7orYCxRk0GXX0E4A1zSAS309ltr9fo';
 
+// ---- Lembar bulanan "DASHBOARD PENGHIMPUNAN" (JAN 2026, ...): TGL + pasangan kolom RP/TX per rekening ----
+const MONTH_NUM = {
+  JAN: 1, JANUARI: 1, FEB: 2, PEB: 2, FEBRUARI: 2, MAR: 3, MARET: 3, APR: 4, APRIL: 4,
+  MEI: 5, JUN: 6, JUNI: 6, JUL: 7, JULI: 7, AGU: 8, AGUSTUS: 8, SEP: 9, SEPTEMBER: 9,
+  OKT: 10, OKTOBER: 10, NOV: 11, NOVEMBER: 11, DES: 12, DESEMBER: 12,
+};
+
+const norm = (v) => String(v == null ? '' : v).toLowerCase().trim();
+
+// Mengembalikan { records } bila sheet cocok format dasbor bulanan, null bila bukan
+function parseDashboardSheet(name, values, errors) {
+  const m = norm(name).match(/^([a-z]+)\s*20(\d{2})$/);
+  if (!m) return null;
+  const monthNum = MONTH_NUM[m[1].toUpperCase()];
+  if (!monthNum) return null;
+  const year = `20${m[2]}`;
+
+  const headerIdx = values.findIndex((row) => row && norm(row[0]) === 'tgl');
+  if (headerIdx === -1) {
+    errors.push(`[${name}] baris header TGL tidak ditemukan`);
+    return { records: [] };
+  }
+  const headerRow = values[headerIdx];
+  const labelRow = values[headerIdx + 1] || [];
+
+  // Rekening = pasangan kolom RP/TX: label di header, "" di kolom berikutnya, "RP" di baris label
+  const banks = [];
+  for (let i = 1; i < headerRow.length - 1; i++) {
+    const label = String(headerRow[i] ?? '').trim();
+    const nextLabel = norm(headerRow[i + 1]);
+    if (!label || nextLabel !== '') continue;
+    if (norm(labelRow[i]) !== 'rp') continue;
+    banks.push({ col: i, label: label.replace(/\(.*?\)/, '').trim() });
+  }
+  if (!banks.length) {
+    errors.push(`[${name}] tidak ada kolom rekening RP/TX terdeteksi`);
+    return { records: [] };
+  }
+
+  const records = [];
+  let dayRows = 0;
+  for (let r = headerIdx + 2; r < values.length; r++) {
+    const row = values[r];
+    const day = Number(row ? row[0] : null);
+    if (!Number.isInteger(day) || day < 1 || day > 31) continue; // lewati baris total/secton
+    dayRows++;
+    const mm = String(monthNum).padStart(2, '0');
+    const dd = String(day).padStart(2, '0');
+    for (const b of banks) {
+      const rp = row[b.col];
+      if (typeof rp !== 'number' || !isFinite(rp)) continue; // kosong = tidak ada transaksi
+      const rec = {
+        source_key: `${SPREADSHEET_ID}|${name}|${year}-${mm}-${dd}|${b.label}`,
+        account: b.label,
+        date: `${year}-${mm}-${dd}`,
+        collection_amount: rp,
+      };
+      const tx = row[b.col + 1];
+      if (typeof tx === 'number' && isFinite(tx) && tx >= 0) rec.transaction_count = Math.round(tx);
+      records.push(rec);
+    }
+  }
+  return { records, dayRows, bankCount: banks.length };
+}
+
+// ---- Deteksi umum untuk sheet lain (keyword header) ----
 const DATE_KEYS = ['tanggal', 'date', 'tgl'];
 const ACCOUNT_KEYS = ['rekening', 'account', 'bank'];
 const AMOUNT_KEYS = ['penghimpunan', 'nominal', 'amount', 'jumlah dana', 'dana masuk'];
@@ -22,8 +86,6 @@ const DC_SPEC = {
   date: DATE_KEYS, channel: CHANNEL_KEYS, channel_name: CHANNEL_NAME_KEYS,
   category: CATEGORY_KEYS, theme: THEME_KEYS, amount: AMOUNT_KEYS, count: COUNT_KEYS, notes: NOTES_KEYS,
 };
-
-const norm = (v) => String(v == null ? '' : v).toLowerCase().trim();
 
 function matchField(header, keys) {
   const n = norm(header);
@@ -217,13 +279,12 @@ export async function runSync({ base44, trigger = 'manual' }) {
       settled.forEach((res, idx) => {
         const name = batch[idx];
         if (res.status === 'fulfilled' && res.value.ok) {
-          sheetsData.push({ name, values: res.value.json ? null : null, promise: res.value });
+          sheetsData.push({ name, values: null, promise: res.value });
         } else {
           sheetsData.push({ name, values: null, error: res.status === 'rejected' ? 'timeout/gagal fetch' : `HTTP ${res.value.status}` });
         }
       });
     }
-    // Ambil body json dari hasil fetch yang berhasil
     for (const item of sheetsData) {
       if (item.promise) {
         try {
@@ -244,13 +305,21 @@ export async function runSync({ base44, trigger = 'manual' }) {
     for (const { name, values, error } of sheetsData) {
       if (error) { errors.push(`[${name}] sheet gagal dibaca: ${error}`); continue; }
       if (!values || values.length < 2) continue;
-      const cols = mapHeaders(values[0], { ...DT_SPEC, ...DC_SPEC });
-      const targets = classify(cols);
-      if (!targets.length) {
-        const colsPreview = (values[0] || []).slice(0, 8).map((c) => String(c)).join(', ').slice(0, 120);
-        summary.push(`Sheet "${name}": struktur belum dikenali (kolom: ${colsPreview})`);
+
+      // 1) Format dasbor bulanan (TGL + kolom RP/TX per rekening)
+      const dashboard = parseDashboardSheet(name, values, errors);
+      if (dashboard) {
+        if (dashboard.records.length) {
+          dtRecords.push(...dashboard.records);
+          summary.push(`Sheet "${name}": penghimpunan ${dashboard.bankCount} rekening (${dashboard.dayRows} hari, ${dashboard.records.length} catatan)`);
+        }
         continue;
       }
+
+      // 2) Sheet berheader standar
+      const cols = mapHeaders(values[0], { ...DT_SPEC, ...DC_SPEC });
+      const targets = classify(cols);
+      if (!targets.length) continue;
       let rows = 0;
       for (let r = 1; r < values.length; r++) {
         const row = values[r];
