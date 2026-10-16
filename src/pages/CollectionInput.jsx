@@ -44,13 +44,17 @@ export default function CollectionInput() {
         base44.entities.DailyTransaction.filter({ date: { $gte: start, $lte: end } }, { sort: 'date', limit: 500 })
       );
       const rows = result.items || [];
-      // Hanya transaksi bulanan khusus yang tampil di form bulanan; baris harian tetap utuh.
+      // Total bulanan adalah ringkasan, bukan tambahan ke transaksi harian.
+      // Bila sudah ada transaksi non-ringkasan, gunakan agregat transaksi itu agar tidak menggandakan total.
       const monthlyRows = rows.filter((r) => r.account === MONTHLY_LABEL && (r.notes || '').startsWith('Input bulanan '));
-      const total = monthlyRows.reduce((sum, r) => sum + (Number(r.collection_amount) || 0), 0);
-      const count = monthlyRows.reduce((sum, r) => sum + (Number(r.transaction_count) || 0), 0);
+      const dailyRowsOnly = rows.filter((r) => r.account !== MONTHLY_LABEL);
+      const manualDaily = dailyRowsOnly.filter((r) => r.account === DAILY_LABEL);
+      const sourceRows = dailyRowsOnly.length ? dailyRowsOnly : monthlyRows;
+      const total = sourceRows.reduce((sum, r) => sum + (Number(r.collection_amount) || 0), 0);
+      const count = sourceRows.reduce((sum, r) => sum + (Number(r.transaction_count) || 0), 0);
       setSaved({ amount: total, count });
       setForm({ amount: total ? String(total) : '', count: count ? String(count) : '' });
-      setDailyRows(rows.filter((r) => r.account === DAILY_LABEL).sort((a, b) => b.date.localeCompare(a.date)));
+      setDailyRows(manualDaily.sort((a, b) => b.date.localeCompare(a.date)));
     } catch (err) {
       console.error(err);
       setMessage(err.message || 'Gagal memuat data penghimpunan.');
@@ -80,10 +84,10 @@ export default function CollectionInput() {
     }
     setSaving(true); setMessage('');
     try {
-      const { start, end } = monthBounds(month);
+      const { end } = monthBounds(month);
       const result = await withRetry(() =>
         base44.entities.DailyTransaction.filter({
-          date: { $gte: start, $lte: end },
+          date: end,
           account: MONTHLY_LABEL,
           notes: `Input bulanan ${formatMonth(month)}`
         }, { limit: 100 })
@@ -148,9 +152,25 @@ export default function CollectionInput() {
         await base44.entities.DailyTransaction.update(editingId, payload);
         setDailyMessage('Catatan penghimpunan harian berhasil diperbarui.');
       } else {
-        // Cegah salah klik ganda dengan mengunci tombol selama permintaan berlangsung.
-        await base44.entities.DailyTransaction.create(payload);
-        setDailyMessage('Penghimpunan harian berhasil disimpan.');
+        // Gunakan satu record per tanggal untuk input manual; tanggal yang sudah ada ditambahkan
+        // agar klik ulang tidak membuat record duplikat yang terhitung ganda.
+        const sameDay = await base44.entities.DailyTransaction.filter(
+          { date: dailyDate, account: DAILY_LABEL },
+          { limit: 100 }
+        );
+        const matches = sameDay.items || [];
+        if (matches.length) {
+          const first = matches[0];
+          await base44.entities.DailyTransaction.update(first.id, {
+            collection_amount: (Number(first.collection_amount) || 0) + dailyAmount,
+            transaction_count: (Number(first.transaction_count) || 0) + dailyCount,
+            notes: [first.notes, payload.notes].filter(Boolean).join(' | '),
+          });
+          setDailyMessage('Input hari ini ditambahkan ke catatan manual yang sudah ada.');
+        } else {
+          await base44.entities.DailyTransaction.create(payload);
+          setDailyMessage('Penghimpunan harian berhasil disimpan.');
+        }
       }
       resetDailyForm();
       await load(month);
