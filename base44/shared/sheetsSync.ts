@@ -75,6 +75,58 @@ function parseDashboardSheet(name, values, errors) {
   return { records, dayRows, bankCount: banks.length };
 }
 
+// ---- Lembar BYOND: rekap bulanan penghimpunan digital per sumber ----
+function byondCategory(source) {
+  const s = norm(source);
+  if (s.includes('zakat')) return { category: 'zakat', theme: 'Zakat' };
+  if (s.includes('rutin')) return { category: 'infak', theme: 'Infaq Rutin' };
+  if (s.includes('infaq') || s.includes('infak')) return { category: 'infak', theme: 'Infak' };
+  if (s.includes('tematik')) return { category: 'lainnya', theme: 'Donasi Tematik' };
+  return { category: 'lainnya', theme: source.slice(0, 60) };
+}
+
+// Hanya tabel pertama (rekap penghimpunan); tabel perbandingan di bawahnya diabaikan
+function parseByondSheet(values, errors) {
+  const headerIdx = values.findIndex((row) => row && norm(row[0]) === 'sumber' && norm(row[1]) === 'akumulasi');
+  if (headerIdx === -1) {
+    errors.push('[BYOND] header SUMBER/AKUMULASI tidak ditemukan');
+    return { records: [] };
+  }
+  const yearRow = values[headerIdx];
+  const monthRow = values[headerIdx + 1] || [];
+  const cols = [];
+  let currentYear = null;
+  for (let i = 2; i < monthRow.length; i++) {
+    const yearLabel = norm(yearRow[i]).match(/^tahun\s*20(\d{2})/);
+    if (yearLabel) currentYear = `20${yearLabel[1]}`;
+    const monthNum = MONTH_NUM[norm(monthRow[i]).toUpperCase()];
+    if (monthNum && currentYear) cols.push({ col: i, year: currentYear, month: monthNum });
+  }
+  const records = [];
+  for (let r = headerIdx + 2; r < values.length; r++) {
+    const row = values[r];
+    const source = String((row ? row[0] : '') ?? '').trim();
+    if (!source) break; // baris total (JUMLAH) menandai akhir tabel rekap
+    const cat = byondCategory(source);
+    for (const c of cols) {
+      const v = row[c.col];
+      if (typeof v !== 'number' || !isFinite(v) || v < 0) continue;
+      const ym = `${c.year}-${String(c.month).padStart(2, '0')}`;
+      records.push({
+        source_key: `${SPREADSHEET_ID}|BYOND|${ym}|byond|${cat.category}`,
+        channel: 'byond',
+        channel_name: 'BYOND',
+        date: `${ym}-01`,
+        category: cat.category,
+        theme: cat.theme,
+        amount: v,
+      });
+    }
+  }
+  if (!cols.length) errors.push('[BYOND] kolom bulan/tahun tidak terdeteksi');
+  return { records };
+}
+
 // ---- Deteksi umum untuk sheet lain (keyword header) ----
 const DATE_KEYS = ['tanggal', 'date', 'tgl'];
 const ACCOUNT_KEYS = ['rekening', 'account', 'bank'];
@@ -310,6 +362,16 @@ export async function runSync({ base44, trigger = 'manual' }) {
     for (const { name, values, error } of sheetsData) {
       if (error) { errors.push(`[${name}] sheet gagal dibaca: ${error}`); continue; }
       if (!values || values.length < 2) continue;
+
+      // 0) Lembar BYOND: rekap bulanan penghimpunan digital
+      if (norm(name) === 'byond') {
+        const byond = parseByondSheet(values, errors);
+        if (byond.records.length) {
+          dcRecords.push(...byond.records);
+          summary.push(`Sheet "BYOND": penghimpunan digital bulanan (${byond.records.length} catatan)`);
+        }
+        continue;
+      }
 
       // 1) Format dasbor bulanan (TGL + kolom RP/TX per rekening)
       const dashboard = parseDashboardSheet(name, values, errors);
