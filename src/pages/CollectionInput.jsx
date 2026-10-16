@@ -6,7 +6,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ChevronLeft, ChevronRight, Save, Info, Plus, Pencil, CalendarDays } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Save, Info, Plus, Pencil, Trash2, CalendarDays } from 'lucide-react';
 import { formatMonth, formatRupiah } from '@/lib/format';
 import YearlyTargetPanel from '@/components/accounts/YearlyTargetPanel';
 import { withRetry } from '@/lib/apiRetry';
@@ -27,8 +27,9 @@ export default function CollectionInput() {
   const [form, setForm] = useState({ amount: '', count: '' });
   const [saved, setSaved] = useState({ amount: 0, count: 0 });
   const [dailyDate, setDailyDate] = useState(format(new Date(), 'yyyy-MM-dd'));
-  const [dailyForm, setDailyForm] = useState({ amount: '', count: '', notes: '' });
+  const [dailyForm, setDailyForm] = useState({ account: DAILY_LABEL, amount: '', count: '', notes: '' });
   const [dailyRows, setDailyRows] = useState([]);
+  const [accounts, setAccounts] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -44,6 +45,8 @@ export default function CollectionInput() {
         base44.entities.DailyTransaction.filter({ date: { $gte: start, $lte: end } }, { sort: 'date', limit: 500 })
       );
       const rows = result.items || [];
+      const accountResult = await withRetry(() => base44.entities.Account.filter({}, { sort: 'name', limit: 200 }));
+      setAccounts((accountResult.items || []).filter((a) => a.active !== false));
       // Form bulanan membaca ringkasan bulanan saja. Catatan harian dipisahkan
       // supaya mengedit total bulanan tidak mengubah atau menimpa data harian.
       const monthlyRows = rows.filter((r) => r.account === MONTHLY_LABEL && (r.notes || '').startsWith('Input bulanan '));
@@ -51,7 +54,7 @@ export default function CollectionInput() {
       const count = monthlyRows.reduce((sum, r) => sum + (Number(r.transaction_count) || 0), 0);
       setSaved({ amount: total, count });
       setForm({ amount: total ? String(total) : '', count: count ? String(count) : '' });
-      setDailyRows(rows.filter((r) => r.account === DAILY_LABEL).sort((a, b) => b.date.localeCompare(a.date)));
+      setDailyRows(rows.filter((r) => !(r.account === MONTHLY_LABEL && (r.notes || '').startsWith('Input bulanan '))).sort((a, b) => b.date.localeCompare(a.date)));
     } catch (err) {
       console.error(err);
       setMessage(err.message || 'Gagal memuat data penghimpunan.');
@@ -116,7 +119,7 @@ export default function CollectionInput() {
   };
 
   const resetDailyForm = () => {
-    setDailyForm({ amount: '', count: '', notes: '' });
+    setDailyForm({ account: DAILY_LABEL, amount: '', count: '', notes: '' });
     setEditingId(null);
   };
 
@@ -139,7 +142,8 @@ export default function CollectionInput() {
     setSaving(true); setDailyMessage('');
     try {
       const payload = {
-        account: DAILY_LABEL,
+        account: dailyForm.account || DAILY_LABEL,
+        account_id: accounts.find((a) => a.name === dailyForm.account)?.id || '',
         date: dailyDate,
         collection_amount: dailyAmount,
         transaction_count: dailyCount,
@@ -152,7 +156,7 @@ export default function CollectionInput() {
         // Gunakan satu record per tanggal untuk input manual; tanggal yang sudah ada ditambahkan
         // agar klik ulang tidak membuat record duplikat yang terhitung ganda.
         const sameDay = await base44.entities.DailyTransaction.filter(
-          { date: dailyDate, account: DAILY_LABEL },
+          { date: dailyDate, account: dailyForm.account || DAILY_LABEL },
           { limit: 100 }
         );
         const matches = sameDay.items || [];
@@ -177,10 +181,25 @@ export default function CollectionInput() {
     setSaving(false);
   };
 
+  const handleDeleteDaily = async (row) => {
+    if (!isAdmin || !confirm(`Hapus catatan penghimpunan rekening “${row.account}” tanggal ${row.date}? Tindakan ini tidak dapat dibatalkan.`)) return;
+    setSaving(true); setDailyMessage('');
+    try {
+      await base44.entities.DailyTransaction.delete(row.id);
+      if (editingId === row.id) resetDailyForm();
+      setDailyMessage('Catatan penghimpunan berhasil dihapus.');
+      await load(month);
+    } catch (err) {
+      setDailyMessage(err.message || 'Gagal menghapus catatan penghimpunan.');
+    }
+    setSaving(false);
+  };
+
   const startEditDaily = (row) => {
     setEditingId(row.id);
     setDailyDate(row.date);
     setDailyForm({
+      account: row.account || DAILY_LABEL,
       amount: String(row.collection_amount ?? ''),
       count: String(row.transaction_count ?? ''),
       notes: row.notes === 'Input penghimpunan harian manual' ? '' : (row.notes || ''),
@@ -245,6 +264,13 @@ export default function CollectionInput() {
           {!isAdmin && <p className="text-sm text-amber-700 bg-amber-50 rounded-lg px-3 py-2">Hanya admin yang dapat menginput catatan harian.</p>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
+              <Label htmlFor="daily-account">Rekening Bank</Label>
+              <select id="daily-account" value={dailyForm.account} disabled={!isAdmin || saving} onChange={(e) => setDailyForm({ ...dailyForm, account: e.target.value })} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                <option value={DAILY_LABEL}>Input Harian Manual</option>
+                {accounts.map((account) => <option key={account.id} value={account.name}>{account.name}</option>)}
+              </select>
+            </div>
+            <div className="space-y-1.5">
               <Label htmlFor="daily-date">Tanggal Penghimpunan</Label>
               <Input id="daily-date" type="date" min={monthBounds(month).start} max={monthBounds(month).end} value={dailyDate} disabled={!isAdmin || saving} onChange={(e) => setDailyDate(e.target.value)} />
             </div>
@@ -264,11 +290,11 @@ export default function CollectionInput() {
           {isAdmin && <div className="flex flex-wrap gap-2"><Button onClick={handleSaveDaily} disabled={saving}><Plus className="h-4 w-4 mr-1" />{saving ? 'Menyimpan...' : editingId ? 'Perbarui Catatan' : 'Simpan Penghimpunan Harian'}</Button>{editingId && <Button type="button" variant="outline" onClick={resetDailyForm} disabled={saving}>Batal Edit</Button>}</div>}
           <div className="space-y-2">
             <h3 className="font-semibold text-sm">Riwayat Penghimpunan Harian · {formatMonth(month)}</h3>
-            {dailyRows.length === 0 ? <p className="text-sm text-slate-400">Belum ada catatan input harian manual untuk bulan ini.</p> : (
+            {dailyRows.length === 0 ? <p className="text-sm text-slate-400">Belum ada catatan penghimpunan untuk bulan ini.</p> : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead><tr className="border-b text-left text-slate-500"><th className="py-2 pr-3">Tanggal</th><th className="py-2 pr-3 text-right">Nominal</th><th className="py-2 pr-3 text-right">Transaksi</th><th className="py-2 pr-3">Catatan</th><th className="py-2">Aksi</th></tr></thead>
-                  <tbody>{dailyRows.map((row) => <tr className="border-b border-slate-100" key={row.id}><td className="py-2 pr-3 whitespace-nowrap">{row.date}</td><td className="py-2 pr-3 text-right tabular-nums">{formatRupiah(row.collection_amount)}</td><td className="py-2 pr-3 text-right tabular-nums">{Number(row.transaction_count || 0).toLocaleString('id-ID')}</td><td className="py-2 pr-3">{row.notes}</td><td className="py-2"><Button size="sm" variant="outline" disabled={!isAdmin || saving} onClick={() => startEditDaily(row)}><Pencil className="h-3 w-3 mr-1" />Edit</Button></td></tr>)}</tbody>
+                  <thead><tr className="border-b text-left text-slate-500"><th className="py-2 pr-3">Tanggal</th><th className="py-2 pr-3">Rekening</th><th className="py-2 pr-3 text-right">Nominal</th><th className="py-2 pr-3 text-right">Transaksi</th><th className="py-2 pr-3">Catatan</th><th className="py-2">Aksi</th></tr></thead>
+                  <tbody>{dailyRows.map((row) => <tr className="border-b border-slate-100" key={row.id}><td className="py-2 pr-3 whitespace-nowrap">{row.date}</td><td className="py-2 pr-3">{row.account}</td><td className="py-2 pr-3 text-right tabular-nums">{formatRupiah(row.collection_amount)}</td><td className="py-2 pr-3 text-right tabular-nums">{Number(row.transaction_count || 0).toLocaleString('id-ID')}</td><td className="py-2 pr-3">{row.notes}</td><td className="py-2"><div className="flex gap-1"><Button size="sm" variant="outline" disabled={!isAdmin || saving} onClick={() => startEditDaily(row)}><Pencil className="h-3 w-3 mr-1" />Edit</Button><Button size="sm" variant="destructive" disabled={!isAdmin || saving} onClick={() => handleDeleteDaily(row)} aria-label="Hapus catatan"><Trash2 className="h-3 w-3" /></Button></div></td></tr>)}</tbody>
                 </table>
               </div>
             )}
