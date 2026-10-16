@@ -24,6 +24,7 @@ export default function SantriManager() {
   const [open, setOpen] = useState(false);
   const [tableOpen, setTableOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [tableHouseId, setTableHouseId] = useState('');
   const month = currentMonth();
 
   const load = async () => {
