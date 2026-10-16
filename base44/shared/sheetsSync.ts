@@ -277,11 +277,13 @@ const cell = (row, i) => (i === undefined ? undefined : (row || [])[i]);
 // Label rekening pada Sheets dipetakan ke nama Rekening yang terdaftar di aplikasi,
 // agar dashboard (yang mengelompokkan berdasarkan daftar Rekening) tidak kehilangan angka.
 const ACCOUNT_ALIASES: Record<string, string> = {
-  'GSI 3004002627': 'BSI GSI',
+  'GSI 3004002627': 'BSI GSI ',
   'BANK MEGA SYARIAH': 'MEGA SYARIAH',
   'BSI MALANG 3': 'BSI MALANG 3 (SPP)',
   'BSI 2 MLG': 'BSI MALANG 2',
   'CIMB': 'CIMB NIAGA SYARIAH',
+  'BRI MALANG': 'BRI MALANG ',
+  'BSI MALANG 1': 'BSI MALANG 1 ',
 };
 function canonicalAccount(raw: unknown): string {
   const label = String(raw ?? '').trim();
