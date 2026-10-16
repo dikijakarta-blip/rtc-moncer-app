@@ -59,32 +59,37 @@ export default function MonthlyCollectionComparison() {
           'yyyy-MM-dd'
         );
 
-        const [agg, monthlyFallback] = await Promise.all([
-          withRetry(() => base44.entities.DailyTransaction.aggregate({
-            query: { date: { $gte: start, $lte: end }, account: { $ne: 'Total Semua Rekening' } },
-            dateBucket: { field: 'date', unit: 'month' },
-            sum: ['collection_amount'],
-            limit: 1000,
-          })),
+        // Ambil data mentah lalu hitung per bulan di sisi aplikasi agar hasil tidak
+        // bergantung pada perilaku agregasi/filter operator untuk data historis.
+        const [transactionsRes, monthlyFallback] = await Promise.all([
+          withRetry(() => base44.entities.DailyTransaction.filter({
+            date: { $gte: start, $lte: end },
+          }, { sort: 'date', limit: 10000 })),
           withRetry(() => base44.entities.DailyTransaction.filter({
             date: { $gte: start, $lte: end },
             account: 'Total Semua Rekening',
-          }, { sort: '-date', limit: 1000 })),
+          }, { sort: '-date', limit: 10000 })),
         ]);
 
         const totals = {};
-        (agg.rows || []).forEach((r) => {
-          totals[String(r.date).slice(0, 7)] = r.sum_collection_amount || 0;
+        const operationalMonths = new Set();
+        (transactionsRes.items || []).forEach((r) => {
+          // Record ringkasan bulanan tidak boleh dijumlahkan dengan transaksi rekening.
+          if (r.account === 'Total Semua Rekening' || (r.notes || '').startsWith('Input bulanan ')) return;
+          const key = String(r.date || '').slice(0, 7);
+          if (!key) return;
+          operationalMonths.add(key);
+          totals[key] = (totals[key] || 0) + (Number(r.collection_amount) || 0);
         });
-        // Gunakan ringkasan manual hanya untuk bulan yang tidak memiliki transaksi reguler.
+
+        // Ringkasan manual adalah snapshot total; gunakan satu nilai saja hanya jika
+        // bulan tersebut sama sekali tidak memiliki transaksi operasional.
         const fallbackByMonth = {};
-        // Ringkasan bulanan adalah snapshot total, bukan transaksi yang boleh dijumlahkan.
-        // Jika ada record duplikat historis pada bulan yang sama, pakai satu record terbaru saja.
         (monthlyFallback.items || [])
           .filter((r) => (r.notes || '').startsWith('Input bulanan '))
           .forEach((r) => {
             const key = String(r.date || '').slice(0, 7);
-            if (!key || totals[key] != null) return;
+            if (!key || operationalMonths.has(key)) return;
             const previous = fallbackByMonth[key];
             const currentStamp = String(r.updated_date || r.created_date || r.date || '');
             const previousStamp = String(previous?.updated_date || previous?.created_date || previous?.date || '');
@@ -94,7 +99,7 @@ export default function MonthlyCollectionComparison() {
           key: k,
           month: monthLabel(k),
           short: shortLabel(k),
-          amount: totals[k] != null
+          amount: operationalMonths.has(k)
             ? (Number(totals[k]) || 0)
             : (Number(fallbackByMonth[k]?.collection_amount) || 0),
         })));
