@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import RumahTahfizhInputTable from '@/components/program/RumahTahfizhInputTable';
 import ProgramSummaryCard from '@/components/dashboard/ProgramSummaryCard';
+import SantriManager from '@/components/program/SantriManager';
 
 export default function Program() {
   const { user } = useAuth();
@@ -51,6 +52,8 @@ export default function Program() {
       </div>
 
       <ProgramSummaryCard />
+
+      <SantriManager />
 
       <RumahTahfizhInputTable records={records} isAdmin={isAdmin} onChanged={load} />
     </div>
