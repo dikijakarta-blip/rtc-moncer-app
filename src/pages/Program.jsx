@@ -4,6 +4,7 @@ import { useAuth } from '@/lib/AuthContext';
 import RumahTahfizhInputTable from '@/components/program/RumahTahfizhInputTable';
 import ProgramSummaryCard from '@/components/dashboard/ProgramSummaryCard';
 import SantriManager from '@/components/program/SantriManager';
+import SantriAchievementCards from '@/components/program/SantriAchievementCards';
 
 export default function Program() {
   const { user } = useAuth();
@@ -54,6 +55,8 @@ export default function Program() {
       <ProgramSummaryCard />
 
       <SantriManager />
+
+      <SantriAchievementCards />
 
       <RumahTahfizhInputTable records={records} isAdmin={isAdmin} onChanged={load} />
     </div>
