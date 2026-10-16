@@ -477,7 +477,7 @@ export async function runSync({ base44, trigger = 'manual' }) {
     // Penghimpunan BYOND dihitung terpisah pada modul Penghimpunan Digital,
     // jadi tidak diikutkan sebagai bagian dari Total Penghimpunan (rekap bulanan seluruh rekening)
     const byondByMonth: Record<string, number> = {};
-    for (const rec of dcRecords) {
+    for (const rec of dedupeByKey(dcRecords)) {
       if (rec.channel === 'byond') byondByMonth[rec.date] = (byondByMonth[rec.date] || 0) + rec.amount;
     }
     for (const rec of dtRecords) {
