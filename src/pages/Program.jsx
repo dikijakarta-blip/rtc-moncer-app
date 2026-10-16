@@ -55,13 +55,13 @@ export default function Program() {
 
       <ProgramSummaryCard />
 
+      <RumahTahfizhInputTable records={records} isAdmin={isAdmin} onChanged={load} />
+
       <SantriManager />
 
       <SantriAchievementCards />
 
       <PendampinganChecklistCard houses={records} />
-
-      <RumahTahfizhInputTable records={records} isAdmin={isAdmin} onChanged={load} />
     </div>
   );
 }
