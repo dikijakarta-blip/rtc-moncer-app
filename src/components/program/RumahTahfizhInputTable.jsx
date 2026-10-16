@@ -34,6 +34,7 @@ const newDraft = () => ({
   santri_mukim: 0,
   santri_nonmukim: 0,
   teachers: 0,
+  wisudawan_30_juz: 0,
   joined_since: '',
   monthly_report: 'belum',
   dirty: true,
@@ -49,6 +50,7 @@ const toDraft = (r) => ({
   santri_mukim: r.santri_mukim ?? 0,
   santri_nonmukim: r.santri_nonmukim ?? 0,
   teachers: r.teachers ?? 0,
+  wisudawan_30_juz: r.wisudawan_30_juz ?? 0,
   joined_since: r.joined_since || '',
   monthly_report: r.monthly_report || 'belum',
   dirty: false,
@@ -91,6 +93,7 @@ export default function RumahTahfizhInputTable({ records, isAdmin, onChanged }) 
         santri_mukim: Math.max(0, Number(draft.santri_mukim) || 0),
         santri_nonmukim: Math.max(0, Number(draft.santri_nonmukim) || 0),
         teachers: Math.max(0, Number(draft.teachers) || 0),
+        wisudawan_30_juz: Math.max(0, Number(draft.wisudawan_30_juz) || 0),
         joined_since: draft.joined_since || '',
         monthly_report: draft.monthly_report,
       };
@@ -146,6 +149,7 @@ export default function RumahTahfizhInputTable({ records, isAdmin, onChanged }) 
                   <TableHead className="min-w-[110px]">Santri Mukim</TableHead>
                   <TableHead className="min-w-[130px]">Santri Nonmukim</TableHead>
                   <TableHead className="min-w-[110px]">Jumlah Guru</TableHead>
+                  <TableHead className="min-w-[160px]">Wisudawan 30 Juz</TableHead>
                   <TableHead className="min-w-[150px]">Bergabung Sejak</TableHead>
                   <TableHead className="min-w-[130px]">Laporan Bulan Ini</TableHead>
                   <TableHead className="min-w-[110px] text-right">Aksi</TableHead>
@@ -239,6 +243,16 @@ export default function RumahTahfizhInputTable({ records, isAdmin, onChanged }) 
                           min={0}
                           value={d.teachers}
                           onChange={(e) => update(key, 'teachers', e.target.value)}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Input
+                          className="h-8 w-24"
+                          type="number"
+                          min={0}
+                          value={d.wisudawan_30_juz}
+                          onChange={(e) => update(key, 'wisudawan_30_juz', e.target.value)}
+                          aria-label="Jumlah Wisudawan 30 Juz"
                         />
                       </TableCell>
                       <TableCell>
