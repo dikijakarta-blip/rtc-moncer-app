@@ -8,6 +8,7 @@ import SantriAchievementCards from '@/components/program/SantriAchievementCards'
 import PendampinganChecklistCard from '@/components/program/PendampinganChecklistCard';
 import BirthdayThisMonthCard from '@/components/program/BirthdayThisMonthCard';
 import UstadzRumahTahfizhCard from '@/components/program/UstadzRumahTahfizhCard';
+import SantriJuzDistributionChart from '@/components/program/SantriJuzDistributionChart';
 
 export default function Program() {
   const { user } = useAuth();
@@ -66,6 +67,8 @@ export default function Program() {
       <SantriManager />
 
       <SantriAchievementCards />
+
+      <SantriJuzDistributionChart />
 
       <PendampinganChecklistCard houses={records} />
     </div>
