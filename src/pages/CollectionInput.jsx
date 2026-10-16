@@ -44,17 +44,14 @@ export default function CollectionInput() {
         base44.entities.DailyTransaction.filter({ date: { $gte: start, $lte: end } }, { sort: 'date', limit: 500 })
       );
       const rows = result.items || [];
-      // Total bulanan adalah ringkasan, bukan tambahan ke transaksi harian.
-      // Bila sudah ada transaksi non-ringkasan, gunakan agregat transaksi itu agar tidak menggandakan total.
+      // Form bulanan membaca ringkasan bulanan saja. Catatan harian dipisahkan
+      // supaya mengedit total bulanan tidak mengubah atau menimpa data harian.
       const monthlyRows = rows.filter((r) => r.account === MONTHLY_LABEL && (r.notes || '').startsWith('Input bulanan '));
-      const dailyRowsOnly = rows.filter((r) => r.account !== MONTHLY_LABEL);
-      const manualDaily = dailyRowsOnly.filter((r) => r.account === DAILY_LABEL);
-      const sourceRows = dailyRowsOnly.length ? dailyRowsOnly : monthlyRows;
-      const total = sourceRows.reduce((sum, r) => sum + (Number(r.collection_amount) || 0), 0);
-      const count = sourceRows.reduce((sum, r) => sum + (Number(r.transaction_count) || 0), 0);
+      const total = monthlyRows.reduce((sum, r) => sum + (Number(r.collection_amount) || 0), 0);
+      const count = monthlyRows.reduce((sum, r) => sum + (Number(r.transaction_count) || 0), 0);
       setSaved({ amount: total, count });
       setForm({ amount: total ? String(total) : '', count: count ? String(count) : '' });
-      setDailyRows(manualDaily.sort((a, b) => b.date.localeCompare(a.date)));
+      setDailyRows(rows.filter((r) => r.account === DAILY_LABEL).sort((a, b) => b.date.localeCompare(a.date)));
     } catch (err) {
       console.error(err);
       setMessage(err.message || 'Gagal memuat data penghimpunan.');
