@@ -14,6 +14,7 @@ import RetailCrmCard from '@/components/retail/RetailCrmCard';
 import MonthlyCollectionComparison from '@/components/dashboard/MonthlyCollectionComparison';
 import YearTargetVsCollectionCard from '@/components/dashboard/YearTargetVsCollectionCard';
 import ActivityCards from '@/components/dashboard/ActivityCards';
+import KpiTaskProgressCard from '@/components/dashboard/KpiTaskProgressCard';
 import NewDonorsField from '@/components/dashboard/NewDonorsField';
 import MonthlyCalendarCard from '@/components/dashboard/MonthlyCalendarCard';
 import ActivityGalleryCard from '@/components/gallery/ActivityGalleryCard';
@@ -209,6 +210,8 @@ export default function Home() {
       </div>
 
       <DeferredSection minHeight={480}><MonthlyCollectionComparison /></DeferredSection>
+
+      <DeferredSection minHeight={260}><KpiTaskProgressCard month={currentMonth} /></DeferredSection>
 
       <DeferredSection minHeight={220}><ActivityCards /></DeferredSection>
 
