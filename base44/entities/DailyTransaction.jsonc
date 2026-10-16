@@ -29,11 +29,6 @@
     "notes": {
       "type": "string",
       "title": "Catatan"
-    },
-    "source_key": {
-      "type": "string",
-      "title": "Kunci Sumber",
-      "description": "Kunci idempotensi dari Google Sheets (spreadsheet|sheet|tanggal|rekening). Diisi otomatis saat sinkronisasi"
     }
   },
   "required": [
