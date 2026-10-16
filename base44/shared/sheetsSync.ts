@@ -65,8 +65,8 @@ function parseDashboardSheet(name, values, errors) {
       const rp = row[b.col];
       if (typeof rp !== 'number' || !isFinite(rp)) continue; // kosong = tidak ada transaksi
       const rec = {
-        source_key: `${SPREADSHEET_ID}|${name}|${year}-${mm}-${dd}|${b.label}`,
-        account: b.label,
+        source_key: `${SPREADSHEET_ID}|${name}|${year}-${mm}-${dd}|${canonicalAccount(b.label)}`,
+        account: canonicalAccount(b.label),
         date: `${year}-${mm}-${dd}`,
         collection_amount: rp,
       };
@@ -274,12 +274,27 @@ function normalizeCategory(raw) {
 
 const cell = (row, i) => (i === undefined ? undefined : (row || [])[i]);
 
+// Label rekening pada Sheets dipetakan ke nama Rekening yang terdaftar di aplikasi,
+// agar dashboard (yang mengelompokkan berdasarkan daftar Rekening) tidak kehilangan angka.
+const ACCOUNT_ALIASES: Record<string, string> = {
+  'GSI 3004002627': 'BSI GSI',
+  'BANK MEGA SYARIAH': 'MEGA SYARIAH',
+  'BSI MALANG 3': 'BSI MALANG 3 (SPP)',
+  'BSI 2 MLG': 'BSI MALANG 2',
+  'CIMB': 'CIMB NIAGA SYARIAH',
+};
+function canonicalAccount(raw: unknown): string {
+  const label = String(raw ?? '').trim();
+  if (!label) return 'Tidak Diketahui';
+  return ACCOUNT_ALIASES[label.toUpperCase()] || label;
+}
+
 function buildDt(row, cols, rowNum, sheetName, errors) {
   const date = parseDate(cell(row, cols.date));
   if (!date) { errors.push(`[${sheetName}] baris ${rowNum}: tanggal tidak valid`); return null; }
   const amount = parseAmount(cell(row, cols.amount));
   if (amount === null || amount < 0) { errors.push(`[${sheetName}] baris ${rowNum}: nominal penghimpunan tidak valid`); return null; }
-  const account = String(cell(row, cols.account) ?? '').trim() || 'Tidak Diketahui';
+  const account = canonicalAccount(cell(row, cols.account));
   const rec = {
     source_key: `${SPREADSHEET_ID}|${sheetName}|${date}|${account}`,
     account,
