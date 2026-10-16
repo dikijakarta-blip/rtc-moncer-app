@@ -1,0 +1,47 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/15 * * * *",
+      "one_time_date": null,
+      "timezone": "Asia/Jakarta",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "sheets_auto_sync",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "tarik_data": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sheetsSync",
+            "args": {
+              "trigger": "otomatis"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Tarik data Sheets",
+            "description": "Sinkronisasi penghimpunan dan transaksi"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Sinkronisasi Google Sheets",
+  "description": "Menarik data penghimpunan dan transaksi dari Google Sheets setiap 15 menit; hasil tercatat pada log sinkronisasi"
+}
