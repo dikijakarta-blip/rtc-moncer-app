@@ -6,15 +6,14 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ChevronLeft, ChevronRight, Save, Info } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Save, Info, Plus, Pencil, CalendarDays } from 'lucide-react';
 import { formatMonth, formatRupiah } from '@/lib/format';
 import YearlyTargetPanel from '@/components/accounts/YearlyTargetPanel';
 import { withRetry } from '@/lib/apiRetry';
 
 const CURRENT_MONTH = format(new Date(), 'yyyy-MM');
-
-// Label tunggal untuk data bulanan (tanpa rincian rekening)
 const MONTHLY_LABEL = 'Total Semua Rekening';
+const DAILY_LABEL = 'Input Harian Manual';
 
 const monthBounds = (m) => ({
   start: `${m}-01`,
@@ -27,38 +26,39 @@ export default function CollectionInput() {
   const [month, setMonth] = useState(CURRENT_MONTH);
   const [form, setForm] = useState({ amount: '', count: '' });
   const [saved, setSaved] = useState({ amount: 0, count: 0 });
+  const [dailyDate, setDailyDate] = useState(format(new Date(), 'yyyy-MM-dd'));
+  const [dailyForm, setDailyForm] = useState({ amount: '', count: '', notes: '' });
+  const [dailyRows, setDailyRows] = useState([]);
+  const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
+  const [dailyMessage, setDailyMessage] = useState('');
 
   const load = async (m) => {
     setLoading(true);
     setMessage('');
     try {
       const { start, end } = monthBounds(m);
-      const agg = await withRetry(() =>
-        base44.entities.DailyTransaction.aggregate({
-          query: { date: { $gte: start, $lte: end } },
-          sum: ['collection_amount', 'transaction_count'],
-        })
+      const result = await withRetry(() =>
+        base44.entities.DailyTransaction.filter({ date: { $gte: start, $lte: end } }, { sort: 'date', limit: 500 })
       );
-
-      const row = (agg.rows || [])[0] || {};
-      const total = row.sum_collection_amount || 0;
-      const count = row.sum_transaction_count || 0;
+      const rows = result.items || [];
+      // Hanya transaksi bulanan khusus yang tampil di form bulanan; baris harian tetap utuh.
+      const monthlyRows = rows.filter((r) => r.account === MONTHLY_LABEL && (r.notes || '').startsWith('Input bulanan '));
+      const total = monthlyRows.reduce((sum, r) => sum + (Number(r.collection_amount) || 0), 0);
+      const count = monthlyRows.reduce((sum, r) => sum + (Number(r.transaction_count) || 0), 0);
       setSaved({ amount: total, count });
       setForm({ amount: total ? String(total) : '', count: count ? String(count) : '' });
+      setDailyRows(rows.filter((r) => r.account === DAILY_LABEL).sort((a, b) => b.date.localeCompare(a.date)));
     } catch (err) {
       console.error(err);
-      setSaved({ amount: 0, count: 0 });
-      setForm({ amount: '', count: '' });
+      setMessage(err.message || 'Gagal memuat data penghimpunan.');
     }
     setLoading(false);
   };
 
-  useEffect(() => {
-    load(month);
-  }, [month]);
+  useEffect(() => { load(month); }, [month]);
 
   const shiftMonth = (delta) => {
     const d = parseISO(`${month}-01`);
@@ -72,31 +72,41 @@ export default function CollectionInput() {
   const count = Math.max(0, Number(form.count) || 0);
   const changed = amount !== saved.amount || count !== saved.count;
 
-  const handleSave = async () => {
-    if (!changed) {
-      setMessage('Tidak ada perubahan untuk disimpan.');
-      return;
+  const handleSaveMonthly = async () => {
+    if (!isAdmin) return;
+    if (!changed) { setMessage('Tidak ada perubahan untuk disimpan.'); return; }
+    if (!Number.isFinite(amount) || !Number.isFinite(count) || amount < 0 || count < 0) {
+      setMessage('Nominal dan jumlah transaksi harus berupa angka nol atau lebih.'); return;
     }
-    if (
-      !confirm(
-        `Simpan total penghimpunan ${formatMonth(month)}? Rincian transaksi harian pada bulan ini akan diganti dengan satu nilai bulanan.`
-      )
-    )
-      return;
-
-    setSaving(true);
-    setMessage('');
+    setSaving(true); setMessage('');
     try {
       const { start, end } = monthBounds(month);
-      await base44.entities.DailyTransaction.deleteMany({ date: { $gte: start, $lte: end } });
-      await base44.entities.DailyTransaction.create({
+      const result = await withRetry(() =>
+        base44.entities.DailyTransaction.filter({
+          date: { $gte: start, $lte: end },
+          account: MONTHLY_LABEL,
+          notes: `Input bulanan ${formatMonth(month)}`
+        }, { limit: 100 })
+      );
+      const existing = result.items || [];
+      const payload = {
         account: MONTHLY_LABEL,
         date: end,
         collection_amount: amount,
         transaction_count: count,
         notes: `Input bulanan ${formatMonth(month)}`,
-      });
-      setMessage(`Total penghimpunan ${formatMonth(month)} tersimpan.`);
+      };
+      // Update satu record bulanan jika ada; jangan menghapus record harian/transaksi lain.
+      if (existing.length) {
+        await base44.entities.DailyTransaction.update(existing[0].id, payload);
+        for (const duplicate of existing.slice(1)) {
+          // Catatan duplikat bulanan tidak dihapus otomatis demi menjaga data historis.
+          console.warn('Ada lebih dari satu record input bulanan; record tambahan dipertahankan.', duplicate.id);
+        }
+      } else {
+        await base44.entities.DailyTransaction.create(payload);
+      }
+      setMessage(`Total penghimpunan ${formatMonth(month)} tersimpan. Data harian dan transaksi lain tidak dihapus.`);
       await load(month);
     } catch (err) {
       setMessage(err.message || 'Gagal menyimpan data bulanan.');
@@ -104,12 +114,65 @@ export default function CollectionInput() {
     setSaving(false);
   };
 
+  const resetDailyForm = () => {
+    setDailyForm({ amount: '', count: '', notes: '' });
+    setEditingId(null);
+  };
+
+  const handleSaveDaily = async () => {
+    if (!isAdmin) return;
+    const dailyAmount = Number(dailyForm.amount);
+    const dailyCount = Number(dailyForm.count || 0);
+    if (!dailyDate || !/^\\d{4}-\\d{2}-\\d{2}$/.test(dailyDate)) {
+      setDailyMessage('Pilih tanggal yang valid.'); return;
+    }
+    if (dailyForm.amount === '' || !Number.isFinite(dailyAmount) || dailyAmount < 0) {
+      setDailyMessage('Nominal penghimpunan wajib diisi dengan angka nol atau lebih.'); return;
+    }
+    if (!Number.isFinite(dailyCount) || dailyCount < 0 || !Number.isInteger(dailyCount)) {
+      setDailyMessage('Jumlah transaksi harus bilangan bulat nol atau lebih.'); return;
+    }
+    if (dailyDate.slice(0, 7) !== month) {
+      setDailyMessage('Tanggal input harian harus berada pada bulan yang sedang dipilih.'); return;
+    }
+    setSaving(true); setDailyMessage('');
+    try {
+      const payload = {
+        account: DAILY_LABEL,
+        date: dailyDate,
+        collection_amount: dailyAmount,
+        transaction_count: dailyCount,
+        notes: (dailyForm.notes || '').trim() || 'Input penghimpunan harian manual',
+      };
+      if (editingId) {
+        await base44.entities.DailyTransaction.update(editingId, payload);
+        setDailyMessage('Catatan penghimpunan harian berhasil diperbarui.');
+      } else {
+        // Cegah salah klik ganda dengan mengunci tombol selama permintaan berlangsung.
+        await base44.entities.DailyTransaction.create(payload);
+        setDailyMessage('Penghimpunan harian berhasil disimpan.');
+      }
+      resetDailyForm();
+      await load(month);
+    } catch (err) {
+      setDailyMessage(err.message || 'Gagal menyimpan penghimpunan harian.');
+    }
+    setSaving(false);
+  };
+
+  const startEditDaily = (row) => {
+    setEditingId(row.id);
+    setDailyDate(row.date);
+    setDailyForm({
+      amount: String(row.collection_amount ?? ''),
+      count: String(row.transaction_count ?? ''),
+      notes: row.notes === 'Input penghimpunan harian manual' ? '' : (row.notes || ''),
+    });
+    setDailyMessage('');
+  };
+
   if (loading) {
-    return (
-      <div className="flex justify-center py-20">
-        <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" />
-      </div>
-    );
+    return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
   }
 
   return (
@@ -117,8 +180,7 @@ export default function CollectionInput() {
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Input Penghimpunan Bulanan</h1>
         <p className="text-slate-500 text-sm mt-1">
-          Cukup isi total penghimpunan seluruh rekening untuk bulan tersebut. Angka ini langsung mengisi kartu
-          Perbandingan Penghimpunan Bulanan pada dashboard.
+          Input dan kelola penghimpunan bulanan maupun harian secara manual. Data disimpan pada database RTC MONCER.
         </p>
       </div>
 
@@ -128,82 +190,71 @@ export default function CollectionInput() {
             <div className="space-y-1.5">
               <Label htmlFor="bulan">Pilih Bulan</Label>
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="icon" onClick={() => shiftMonth(-1)} disabled={month <= '2022-07'}>
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
-                <Input
-                  id="bulan"
-                  type="month"
-                  value={month}
-                  min="2022-07"
-                  max={CURRENT_MONTH}
-                  onChange={(e) => e.target.value && setMonth(e.target.value)}
-                  className="w-44"
-                />
-                <Button variant="outline" size="icon" onClick={() => shiftMonth(1)} disabled={month >= CURRENT_MONTH}>
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
+                <Button variant="outline" size="icon" onClick={() => shiftMonth(-1)} disabled={month <= '2022-07'}><ChevronLeft className="h-4 w-4" /></Button>
+                <Input id="bulan" type="month" value={month} min="2022-07" max={CURRENT_MONTH} onChange={(e) => e.target.value && setMonth(e.target.value)} className="w-44" />
+                <Button variant="outline" size="icon" onClick={() => shiftMonth(1)} disabled={month >= CURRENT_MONTH}><ChevronRight className="h-4 w-4" /></Button>
               </div>
             </div>
-            {isAdmin && (
-              <Button onClick={handleSave} disabled={saving}>
-                <Save className="h-4 w-4 mr-1" /> {saving ? 'Menyimpan...' : 'Simpan'}
-              </Button>
-            )}
+            {isAdmin && <Button onClick={handleSaveMonthly} disabled={saving}><Save className="h-4 w-4 mr-1" />{saving ? 'Menyimpan...' : 'Simpan Bulanan'}</Button>}
           </div>
-          <CardTitle className="text-base">Penghimpunan {formatMonth(month)}</CardTitle>
+          <CardTitle className="text-base">Ringkasan Bulanan · {formatMonth(month)}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
           {message && <p className="text-sm text-slate-600 bg-slate-50 rounded-lg px-3 py-2">{message}</p>}
-
-          {!isAdmin && (
-            <p className="text-sm text-amber-700 bg-amber-50 rounded-lg px-3 py-2">
-              Hanya admin yang dapat mengubah data penghimpunan bulanan.
-            </p>
-          )}
-
+          {!isAdmin && <p className="text-sm text-amber-700 bg-amber-50 rounded-lg px-3 py-2">Hanya admin yang dapat mengubah data penghimpunan.</p>}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="total">Total Penghimpunan Seluruh Rekening (Rp)</Label>
-              <Input
-                id="total"
-                type="number"
-                min={0}
-                inputMode="numeric"
-                placeholder="0"
-                disabled={!isAdmin || saving}
-                value={form.amount}
-                onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                className="h-12 text-lg font-semibold tabular-nums"
-              />
+              <Label htmlFor="total">Total Penghimpunan Bulanan (Rp)</Label>
+              <Input id="total" type="number" min={0} inputMode="numeric" placeholder="0" disabled={!isAdmin || saving} value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="h-12 text-lg font-semibold tabular-nums" />
               <p className="text-xs text-slate-400">{formatRupiah(amount)}</p>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="jumlah">Jumlah Transaksi (opsional)</Label>
-              <Input
-                id="jumlah"
-                type="number"
-                min={0}
-                inputMode="numeric"
-                placeholder="0"
-                disabled={!isAdmin || saving}
-                value={form.count}
-                onChange={(e) => setForm({ ...form, count: e.target.value })}
-                className="h-12 text-lg font-semibold tabular-nums"
-              />
+              <Input id="jumlah" type="number" min={0} inputMode="numeric" placeholder="0" disabled={!isAdmin || saving} value={form.count} onChange={(e) => setForm({ ...form, count: e.target.value })} className="h-12 text-lg font-semibold tabular-nums" />
               <p className="text-xs text-slate-400">Dipakai untuk rata-rata donasi</p>
             </div>
           </div>
+          <div className="flex items-start gap-2 text-xs text-slate-400"><Info className="h-4 w-4 shrink-0 mt-0.5" /><div className="space-y-1"><p>Total bulanan tersimpan: {formatRupiah(saved.amount)}</p><p>Menyimpan nilai bulanan tidak menghapus catatan harian atau transaksi lain.</p></div></div>
+        </CardContent>
+      </Card>
 
-          <div className="flex items-start gap-2 text-xs text-slate-400">
-            <Info className="h-4 w-4 shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <p>Tersimpan saat ini: {formatRupiah(saved.amount)}</p>
-              <p>Rincian per rekening bank tidak diperlukan — cukup satu angka total untuk bulan ini.</p>
-              {month === CURRENT_MONTH && (
-                <p>Bulan berjalan baru muncul pada kartu Perbandingan Penghimpunan Bulanan setelah bulan ini berakhir.</p>
-              )}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2"><CalendarDays className="h-5 w-5" /><CardTitle className="text-base">Input Penghimpunan Harian</CardTitle></div>
+          <p className="text-sm text-slate-500">Tanggal harus berada pada bulan yang dipilih. Catatan harian akan masuk ke grafik penghimpunan dan transaksi harian.</p>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {dailyMessage && <p className="text-sm text-slate-600 bg-slate-50 rounded-lg px-3 py-2">{dailyMessage}</p>}
+          {!isAdmin && <p className="text-sm text-amber-700 bg-amber-50 rounded-lg px-3 py-2">Hanya admin yang dapat menginput catatan harian.</p>}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="daily-date">Tanggal Penghimpunan</Label>
+              <Input id="daily-date" type="date" min={monthBounds(month).start} max={monthBounds(month).end} value={dailyDate} disabled={!isAdmin || saving} onChange={(e) => setDailyDate(e.target.value)} />
             </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="daily-amount">Nominal Penghimpunan (Rp)</Label>
+              <Input id="daily-amount" type="number" min={0} step="1" inputMode="numeric" placeholder="Contoh: 1500000" value={dailyForm.amount} disabled={!isAdmin || saving} onChange={(e) => setDailyForm({ ...dailyForm, amount: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="daily-count">Jumlah Transaksi</Label>
+              <Input id="daily-count" type="number" min={0} step="1" inputMode="numeric" placeholder="0" value={dailyForm.count} disabled={!isAdmin || saving} onChange={(e) => setDailyForm({ ...dailyForm, count: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="daily-notes">Catatan (opsional)</Label>
+              <Input id="daily-notes" value={dailyForm.notes} disabled={!isAdmin || saving} onChange={(e) => setDailyForm({ ...dailyForm, notes: e.target.value })} placeholder="Sumber/kanal atau keterangan" />
+            </div>
+          </div>
+          {isAdmin && <div className="flex flex-wrap gap-2"><Button onClick={handleSaveDaily} disabled={saving}><Plus className="h-4 w-4 mr-1" />{saving ? 'Menyimpan...' : editingId ? 'Perbarui Catatan' : 'Simpan Penghimpunan Harian'}</Button>{editingId && <Button type="button" variant="outline" onClick={resetDailyForm} disabled={saving}>Batal Edit</Button>}</div>}
+          <div className="space-y-2">
+            <h3 className="font-semibold text-sm">Riwayat Penghimpunan Harian · {formatMonth(month)}</h3>
+            {dailyRows.length === 0 ? <p className="text-sm text-slate-400">Belum ada catatan input harian manual untuk bulan ini.</p> : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead><tr className="border-b text-left text-slate-500"><th className="py-2 pr-3">Tanggal</th><th className="py-2 pr-3 text-right">Nominal</th><th className="py-2 pr-3 text-right">Transaksi</th><th className="py-2 pr-3">Catatan</th><th className="py-2">Aksi</th></tr></thead>
+                  <tbody>{dailyRows.map((row) => <tr className="border-b border-slate-100" key={row.id}><td className="py-2 pr-3 whitespace-nowrap">{row.date}</td><td className="py-2 pr-3 text-right tabular-nums">{formatRupiah(row.collection_amount)}</td><td className="py-2 pr-3 text-right tabular-nums">{Number(row.transaction_count || 0).toLocaleString('id-ID')}</td><td className="py-2 pr-3">{row.notes}</td><td className="py-2"><Button size="sm" variant="outline" disabled={!isAdmin || saving} onClick={() => startEditDaily(row)}><Pencil className="h-3 w-3 mr-1" />Edit</Button></td></tr>)}</tbody>
+                </table>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
