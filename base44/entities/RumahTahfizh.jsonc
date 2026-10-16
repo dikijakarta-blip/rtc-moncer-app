@@ -1,5 +1,4 @@
 {
-  "name": "RumahTahfizh",
   "type": "object",
   "properties": {
     "name": {
@@ -48,6 +47,11 @@
       "title": "Santri Nonmukim",
       "default": 0
     },
+    "wisudawan_30_juz": {
+      "type": "number",
+      "title": "Jumlah Wisudawan 30 Juz",
+      "default": 0
+    },
     "joined_since": {
       "type": "string",
       "title": "Bergabung Sejak",
@@ -76,5 +80,6 @@
         "role": "admin"
       }
     }
-  }
+  },
+  "name": "RumahTahfizh"
 }
