@@ -72,7 +72,9 @@ export default function Home() {
         ];
         const totalTarget = (targetRes.items || [])[0]?.amount || 0;
         const deficit = totalTarget - totalCollection;
-        const totalTransactions = (monthlyAgg.rows || []).reduce((s, r) => s + (r.sum_transaction_count || 0), 0);
+        const totalTransactions = operationalRows.length
+          ? operationalRows.reduce((s, r) => s + (Number(r.sum_transaction_count) || 0), 0)
+          : (Number(fallbackMonthRow.sum_transaction_count) || 0);
         const avgDonation = totalTransactions > 0 ? totalCollection / totalTransactions : 0;
         const topDonations = topRes.items || [];
         const monthlyTarget = (targetRes.items || [])[0] || null;
