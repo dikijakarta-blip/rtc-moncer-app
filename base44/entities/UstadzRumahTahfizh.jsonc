@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "title": "Data Ustadz/Ustadzah Rumah Tahfizh",
+  "properties": {
+    "rumah_tahfizh_id": {
+      "type": "string",
+      "title": "ID Rumah Tahfizh"
+    },
+    "rumah_tahfizh_name": {
+      "type": "string",
+      "title": "Nama Rumah Tahfizh"
+    },
+    "name": {
+      "type": "string",
+      "title": "Nama Ustadz/Ustadzah"
+    },
+    "birth_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Lahir"
+    }
+  },
+  "required": [
+    "rumah_tahfizh_id",
+    "rumah_tahfizh_name",
+    "name",
+    "birth_date"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "UstadzRumahTahfizh"
+}
