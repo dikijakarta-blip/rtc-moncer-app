@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 
 export default function CalendarEntryDialog({ open, onClose, type = 'event', defaultDate, onSaved }) {
   const isEvent = type === 'event';
+  const typeLabel = { event: 'Event', tema: 'Tema Fundraising', broadcast: 'Jadwal Broadcast', program: 'Jadwal Program' }[type] || 'Agenda';
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -28,7 +29,7 @@ export default function CalendarEntryDialog({ open, onClose, type = 'event', def
   const handleSave = async () => {
     setError('');
     if (!title.trim()) {
-      setError(isEvent ? 'Nama event wajib diisi.' : 'Tema fundraising wajib diisi.');
+      setError(`${typeLabel} wajib diisi.`);
       return;
     }
     setSaving(true);
@@ -52,7 +53,7 @@ export default function CalendarEntryDialog({ open, onClose, type = 'event', def
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEvent ? 'Tambah Event Manual' : 'Tambah Tema Fundraising'}</DialogTitle>
+          <DialogTitle>Input {typeLabel}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4 py-2">
           <div className="space-y-1.5">
@@ -69,12 +70,12 @@ export default function CalendarEntryDialog({ open, onClose, type = 'event', def
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="entry-title">{isEvent ? 'Nama Event' : 'Tema Fundraising'}</Label>
+            <Label htmlFor="entry-title">{typeLabel}</Label>
             <Input
               id="entry-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder={isEvent ? 'mis. Bazar Ramadhan Korporat' : 'mis. Peduli Palestina'}
+              placeholder={type === 'event' ? 'mis. Bazar Ramadhan Korporat' : type === 'tema' ? 'mis. Peduli Palestina' : type === 'broadcast' ? 'mis. Broadcast Sedekah Beras' : 'mis. Penyaluran bantuan santri'}
             />
           </div>
           <div className="space-y-1.5">
