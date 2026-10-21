@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Image } from '@/components/ui/image';
 import Sidebar, { LOGO_URL } from '@/components/Sidebar';
 import PrayerMarquee from '@/components/prayer/PrayerMarquee';
+import AttendanceFloatingButton from '@/components/staff/AttendanceFloatingButton';
 
 export default function Layout() {
   const [open, setOpen] = useState(false);
@@ -23,6 +24,7 @@ export default function Layout() {
         <main className="p-4 lg:p-8 max-w-7xl mx-auto">
           <Outlet />
         </main>
+        <AttendanceFloatingButton />
       </div>
     </div>
   );
