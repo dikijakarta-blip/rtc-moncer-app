@@ -21,8 +21,8 @@ export default function StaffBirthdayMarquee() {
   const birthdays = staff
     .filter((person) => person.active !== false && person.birth_date)
     .map((person) => {
-      const match = String(person.birth_date).match(/^\\d{4}-(\\d{2})-(\\d{2})/);
-      return match ? { ...person, birthdayMonth: Number(match[1]), birthdayDay: Number(match[2]) } : null;
+      const match = String(person.birth_date).match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})/);
+      return match ? { ...person, birthdayMonth: Number(match[2]), birthdayDay: Number(match[3]) } : null;
     })
     .filter((person) => person && person.birthdayMonth === month)
     .sort((a, b) => a.birthdayDay - b.birthdayDay || String(a.name || '').localeCompare(String(b.name || '')));
