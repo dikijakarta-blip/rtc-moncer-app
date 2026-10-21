@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
-import { ChevronLeft, ChevronRight, Save, Info, RefreshCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Save, Info, RefreshCw, Pencil, X } from 'lucide-react';
 import { formatMonth, formatRupiah, formatDate } from '@/lib/format';
 import YearlyTargetPanel from '@/components/accounts/YearlyTargetPanel';
 import { withRetry } from '@/lib/apiRetry';
@@ -45,6 +45,11 @@ export default function CollectionInput() {
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState('');
   const [summaryRefresh, setSummaryRefresh] = useState(0);
+  const [transactionRows, setTransactionRows] = useState([]);
+  const [editingTransaction, setEditingTransaction] = useState(null);
+  const [editForm, setEditForm] = useState({ date: '', account: '', amount: '', count: '', notes: '' });
+  const [editSaving, setEditSaving] = useState(false);
+  const [editMessage, setEditMessage] = useState('');
 
   const load = async (m) => {
     setLoading(true);
@@ -93,6 +98,7 @@ export default function CollectionInput() {
         t.account !== MONTHLY_LABEL &&
         (Number(t.collection_amount) || 0) >= 0
       );
+      setTransactionRows(monthTransactions.slice().sort((a, b) => b.date.localeCompare(a.date) || String(a.account || '').localeCompare(String(b.account || ''), 'id')));
 
       const accountById = new Map(accounts.map((a) => [a.id, a]));
       const dailyAmounts = new Map();
@@ -147,6 +153,50 @@ export default function CollectionInput() {
   const amount = form.amount === '' ? 0 : Number(form.amount);
   const count = form.count === '' ? 0 : Number(form.count);
   const changed = amount !== saved.amount || count !== saved.count;
+
+  const startEditTransaction = (transaction) => {
+    setEditingTransaction(transaction);
+    setEditForm({
+      date: transaction.date || '',
+      account: transaction.account || '',
+      amount: String(Number(transaction.collection_amount) || 0),
+      count: String(Number(transaction.transaction_count) || 0),
+      notes: transaction.notes || '',
+    });
+    setEditMessage('');
+  };
+
+  const handleEditTransaction = async () => {
+    if (!isAdmin || !editingTransaction?.id) return;
+    const editAmount = Number(editForm.amount);
+    const editCount = Number(editForm.count || 0);
+    if (!editForm.date || !editForm.account.trim() || editForm.amount === '' || !Number.isFinite(editAmount) || editAmount < 0) {
+      setEditMessage('Tanggal, rekening, dan nominal wajib diisi dengan benar.');
+      return;
+    }
+    if (!Number.isInteger(editCount) || editCount < 0) {
+      setEditMessage('Jumlah transaksi harus bilangan bulat nol atau lebih.');
+      return;
+    }
+    setEditSaving(true);
+    setEditMessage('');
+    try {
+      await withRetry(() => base44.entities.DailyTransaction.update(editingTransaction.id, {
+        date: editForm.date,
+        account: editForm.account.trim(),
+        account_id: editingTransaction.account_id || undefined,
+        collection_amount: editAmount,
+        transaction_count: editCount,
+        notes: editForm.notes.trim(),
+      }));
+      setEditingTransaction(null);
+      setEditMessage('Transaksi berhasil diperbarui.');
+      setSummaryRefresh((v) => v + 1);
+    } catch (err) {
+      setEditMessage(err.message || 'Gagal memperbarui transaksi. Silakan coba lagi.');
+    }
+    setEditSaving(false);
+  };
 
   const handleSave = async () => {
     if (!isAdmin) return;
@@ -301,6 +351,47 @@ export default function CollectionInput() {
                 </Table>
               </div>
               <p className="text-xs text-slate-500 mt-3">Hari tanpa transaksi tetap ditampilkan dengan nilai Rp0. Catatan total bulanan manual tidak dihitung lagi agar tidak terjadi penghitungan ganda.</p>
+
+              <div className="mt-8 space-y-3">
+                <div>
+                  <h3 className="font-semibold text-slate-900">Detail Transaksi untuk Diedit</h3>
+                  <p className="text-sm text-slate-500 mt-1">Edit transaksi sumber satu per satu. Setelah disimpan, rekap harian dan kumulatif dihitung ulang otomatis.</p>
+                </div>
+                {editMessage && <p className="text-sm text-slate-700 bg-slate-50 rounded-lg px-3 py-2">{editMessage}</p>}
+                {editingTransaction && (
+                  <div className="rounded-lg border bg-slate-50 p-4 space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="font-semibold">Edit Transaksi Penghimpunan</h4>
+                      <Button variant="ghost" size="icon" onClick={() => setEditingTransaction(null)} disabled={editSaving} aria-label="Tutup edit"><X className="h-4 w-4" /></Button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1"><Label htmlFor="edit-date">Tanggal</Label><Input id="edit-date" type="date" value={editForm.date} onChange={(e) => setEditForm({ ...editForm, date: e.target.value })} disabled={editSaving} /></div>
+                      <div className="space-y-1"><Label htmlFor="edit-account">Rekening</Label><Input id="edit-account" value={editForm.account} onChange={(e) => setEditForm({ ...editForm, account: e.target.value })} disabled={editSaving} /></div>
+                      <div className="space-y-1"><Label htmlFor="edit-amount">Nominal (Rp)</Label><Input id="edit-amount" type="number" min="0" inputMode="numeric" value={editForm.amount} onChange={(e) => setEditForm({ ...editForm, amount: e.target.value })} disabled={editSaving} /></div>
+                      <div className="space-y-1"><Label htmlFor="edit-count">Jumlah Transaksi</Label><Input id="edit-count" type="number" min="0" step="1" value={editForm.count} onChange={(e) => setEditForm({ ...editForm, count: e.target.value })} disabled={editSaving} /></div>
+                      <div className="space-y-1 sm:col-span-2"><Label htmlFor="edit-notes">Catatan</Label><Input id="edit-notes" value={editForm.notes} onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })} disabled={editSaving} /></div>
+                    </div>
+                    <div className="flex flex-wrap gap-2"><Button onClick={handleEditTransaction} disabled={editSaving || !isAdmin}><Save className="h-4 w-4 mr-1" />{editSaving ? 'Menyimpan...' : 'Simpan Perubahan'}</Button><Button variant="outline" onClick={() => setEditingTransaction(null)} disabled={editSaving}>Batal</Button></div>
+                  </div>
+                )}
+                <div className="overflow-x-auto rounded-lg border">
+                  <Table>
+                    <TableHeader><TableRow><TableHead>Tanggal</TableHead><TableHead>Rekening</TableHead><TableHead className="text-right">Nominal</TableHead><TableHead className="text-right">Jumlah Transaksi</TableHead><TableHead>Catatan</TableHead><TableHead>Aksi</TableHead></TableRow></TableHeader>
+                    <TableBody>
+                      {transactionRows.length === 0 ? <TableRow><TableCell colSpan={6} className="text-center text-slate-500 py-6">Belum ada transaksi pada bulan berjalan.</TableCell></TableRow> : transactionRows.map((transaction) => (
+                        <TableRow key={transaction.id}>
+                          <TableCell className="whitespace-nowrap">{formatDate(transaction.date)}</TableCell>
+                          <TableCell className="whitespace-nowrap">{transaction.account || '—'}</TableCell>
+                          <TableCell className="text-right whitespace-nowrap tabular-nums">{formatRupiah(Number(transaction.collection_amount) || 0)}</TableCell>
+                          <TableCell className="text-right tabular-nums">{Number(transaction.transaction_count) || 0}</TableCell>
+                          <TableCell className="min-w-32">{transaction.notes || '—'}</TableCell>
+                          <TableCell>{isAdmin ? <Button variant="outline" size="sm" onClick={() => startEditTransaction(transaction)}><Pencil className="h-4 w-4 mr-1" />Edit</Button> : <span className="text-xs text-slate-400">Admin saja</span>}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
             </>
           )}
         </CardContent>
