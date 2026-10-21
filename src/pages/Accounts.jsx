@@ -8,6 +8,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { Plus, Pencil, Wallet, Trash2 } from 'lucide-react';
 import AccountDialog from '@/components/accounts/AccountDialog';
 import TransactionDialog from '@/components/accounts/TransactionDialog';
+import BatchTransactionDialog from '@/components/accounts/BatchTransactionDialog';
 import MonthlyTargetPanel from '@/components/accounts/MonthlyTargetPanel';
 import ReportActions from '@/components/ReportActions';
 import { formatRupiah, formatDate } from '@/lib/format';
@@ -30,6 +31,7 @@ export default function Accounts() {
   const [loading, setLoading] = useState(true);
   const [accountDialog, setAccountDialog] = useState({ open: false, account: null });
   const [txnDialog, setTxnDialog] = useState({ open: false, transaction: null });
+  const [batchDialogOpen, setBatchDialogOpen] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -123,7 +125,7 @@ export default function Accounts() {
               columns={TXN_COLUMNS}
               rows={transactions}
             />
-            <Button onClick={() => setTxnDialog({ open: true, transaction: null })}><Plus className="h-4 w-4 mr-1" /> Input Transaksi</Button>
+            <Button onClick={() => setBatchDialogOpen(true)}><Plus className="h-4 w-4 mr-1" /> Input Penghimpunan per Tanggal</Button>
           </div>
           <Card>
             <CardContent className="p-0">
@@ -181,6 +183,7 @@ export default function Accounts() {
         transaction={txnDialog.transaction}
         onSaved={load}
       />
+      <BatchTransactionDialog open={batchDialogOpen} onClose={() => setBatchDialogOpen(false)} accounts={accounts} transactions={transactions} onSaved={load} />
     </div>
   );
 }
