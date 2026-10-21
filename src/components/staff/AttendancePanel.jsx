@@ -146,8 +146,7 @@ Silakan buka aplikasi untuk meninjau pengajuan: ${appUrl}`;
   }, [month]);
   const monthRecords = records.filter(r => r.date >= monthPeriod.start && r.date <= monthPeriod.end && (isAdmin ? (!selectedStaff || r.staff_id === selectedStaff) : r.staff_id === currentStaff?.id));
   const buildStaffSummary = (rows) => {
-    const presentStatuses = ['hadir','izin_terlambat','wfh_wfa','tugas_luar'];
-    const present = rows.filter(r => r.check_in_at || presentStatuses.includes(r.status));
+    const present = rows.filter(r => r.check_in_at || ['wfh_wfa','tugas_luar'].includes(r.status));
     const countStatus = (value) => rows.filter(r => r.status === value && r.approval_status !== 'ditolak').length;
     const lateMinutes = present.reduce((sum, r) => {
       if (!r.check_in_at) return sum;
@@ -176,8 +175,12 @@ Silakan buka aplikasi untuk meninjau pengajuan: ${appUrl}`;
       if (!grouped.has(key)) grouped.set(key, []);
       grouped.get(key).push(r);
     });
+    const eligibleStaff = isAdmin
+      ? allStaff.filter(s => !selectedStaff || s.id === selectedStaff)
+      : allStaff.filter(s => s.id === currentStaff?.id);
+    eligibleStaff.forEach(s => { if (!grouped.has(s.id)) grouped.set(s.id, [{ staff_id:s.id, staff_name:s.name, date:monthPeriod.start, status:'', approval_status:'', check_in_at:null, check_out_at:null }]); });
     return [...grouped.values()].map(buildStaffSummary).sort((a,b) => a.name.localeCompare(b.name, 'id'));
-  }, [monthRecords]);
+  }, [monthRecords, allStaff, isAdmin, selectedStaff, currentStaff?.id, monthPeriod.start]);
   const summary = useMemo(() => {
     const data = buildStaffSummary(monthRecords);
     const present = monthRecords.filter(r => r.check_in_at && !['izin_tidak_masuk','sakit','cuti'].includes(r.status));
