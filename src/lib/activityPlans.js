@@ -32,6 +32,7 @@ export const activityPlanItems = ({ plans = [], legacy = [] } = {}) => {
     status: p.status || 'rencana',
     report_id: p.report_id || '',
     legacy: false,
+    sourceRecord: p,
   }));
 
   const fromLegacy = legacy.flatMap((r) =>
