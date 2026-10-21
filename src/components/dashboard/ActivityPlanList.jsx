@@ -1,7 +1,7 @@
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import ActivityPlanItem from '@/components/dashboard/ActivityPlanItem';
 
-export default function ActivityPlanList({ items = [], onComplete }) {
+export default function ActivityPlanList({ items = [], onComplete, onEdit }) {
   return (
     <Card>
       <CardHeader>
@@ -14,7 +14,7 @@ export default function ActivityPlanList({ items = [], onComplete }) {
         ) : (
           <ul className="max-h-96 space-y-2 overflow-y-auto pr-1">
             {items.map((p) => (
-              <ActivityPlanItem key={p.key} item={p} onComplete={onComplete} />
+              <ActivityPlanItem key={p.key} item={p} onComplete={onComplete} onEdit={onEdit} />
             ))}
           </ul>
         )}
