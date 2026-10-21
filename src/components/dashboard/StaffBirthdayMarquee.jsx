@@ -42,7 +42,7 @@ export default function StaffBirthdayMarquee() {
       <span className="h-5 w-px shrink-0 bg-amber-300" />
       <div className="min-w-0 flex-1 overflow-hidden" aria-label="Daftar staf berulang tahun bulan ini">
         <div className="birthday-marquee whitespace-nowrap text-sm font-medium text-slate-700" title={message}>
-          {message}
+          <span className="mr-2" aria-hidden="true">🎂</span>{message}
         </div>
       </div>
       <style>{`
