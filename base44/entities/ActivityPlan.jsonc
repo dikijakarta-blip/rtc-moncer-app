@@ -33,6 +33,9 @@
       "title": "Status",
       "enum": [
         "rencana",
+        "sedang_proses",
+        "ditunda",
+        "dihentikan",
         "selesai"
       ],
       "default": "rencana"
@@ -41,6 +44,22 @@
       "type": "string",
       "title": "ID Laporan Aktivitas",
       "description": "Referensi tunggal ke record laporan hasil penyelesaian rencana ini"
+    },
+    "result_note": {
+      "type": "string",
+      "title": "Catatan Hasil/Progres"
+    },
+    "continuation_decision": {
+      "type": "string",
+      "title": "Keputusan Bulan Berikutnya",
+      "enum": [
+        "dilanjutkan",
+        "dihentikan"
+      ]
+    },
+    "carryover_from_id": {
+      "type": "string",
+      "title": "ID Rencana Asal"
     }
   },
   "required": [
