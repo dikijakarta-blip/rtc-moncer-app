@@ -131,7 +131,7 @@ export default function AttendancePanel({ staffRows = [] }) {
     return { days: workdays, present: present.length, lateMinutes, overtimeMinutesWeekday, overtimeMinutesWeekend, absent: absentApproved.length, wfh: wfh.length, records: inPeriod };
   }, [monthRecords]);
 
-  return <div className="space-y-5">
+  return <div id="rtc-attendance-panel" className="space-y-5">
     <div className="flex flex-wrap items-end justify-between gap-2"><div><h2 className="text-xl font-bold text-slate-900">Absensi & Kehadiran</h2><p className="text-sm text-slate-500">Geotagging GPS, waktu sampai detik, izin, dan rekap periode tanggal 16–15.</p></div><Button variant="outline" onClick={load} disabled={loading}><RefreshCw className="h-4 w-4 mr-1"/>Muat ulang</Button></div>
     {error && <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}{notice && <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</div>}
     <Card><CardHeader><CardTitle className="text-base">Absensi Hari Ini</CardTitle></CardHeader><CardContent className="space-y-4">
