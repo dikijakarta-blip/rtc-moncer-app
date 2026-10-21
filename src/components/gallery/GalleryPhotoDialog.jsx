@@ -54,7 +54,11 @@ export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
       onSaved();
       onClose();
     } catch (err) {
-      setError(err.message || 'Gagal menyimpan foto.');
+      const message = String(err?.message || err?.detail || err || '');
+      const quotaError = /credit limit|reached your credit|monthly credit|upgrade your plan|quota exceeded/i.test(message);
+      setError(quotaError
+        ? 'Kuota kredit bulanan Base44 telah habis. Foto belum terunggah dan belum tersimpan. Silakan tunggu kuota diperbarui atau tingkatkan paket Base44, lalu tekan Simpan kembali. Foto yang dipilih tetap dipertahankan selama dialog ini tidak ditutup.'
+        : `Gagal menyimpan foto${message ? `: ${message}` : '. Periksa koneksi lalu coba kembali.'}`);
     }
     setSaving(false);
   };
