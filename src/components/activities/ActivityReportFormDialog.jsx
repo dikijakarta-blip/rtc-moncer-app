@@ -38,8 +38,9 @@ export default function ActivityReportFormDialog({ open, record, staffList = [],
     e.preventDefault();
     if (!form.date) { setError('Tanggal wajib diisi.'); return; }
     if (!form.activity.trim()) { setError('Kegiatan wajib diisi.'); return; }
+    const allTeams = form.staff_id === '__all_teams__';
     const staff = staffList.find((s) => s.id === form.staff_id);
-    if (!staff) { setError('Pilih pelaksana terlebih dahulu.'); return; }
+    if (!allTeams && !staff) { setError('Pilih pelaksana terlebih dahulu.'); return; }
 
     setSaving(true);
     setError('');
@@ -47,8 +48,8 @@ export default function ActivityReportFormDialog({ open, record, staffList = [],
       const payload = {
         date: form.date,
         activity: form.activity.trim(),
-        staff_name: staff.name,
-        team: staff.team || '',
+        staff_name: allTeams ? 'Semua Tim' : staff.name,
+        team: allTeams ? 'Semua Tim' : (staff.team || ''),
         result: form.result.trim(),
         status: form.status,
       };
