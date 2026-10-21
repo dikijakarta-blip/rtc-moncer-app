@@ -25,7 +25,6 @@ import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
 import { withRetry } from '@/lib/apiRetry';
 import DeferredSection from '@/components/DeferredSection';
 import StaffBirthdayMarquee from '@/components/dashboard/StaffBirthdayMarquee';
-import ImportantInfoCard from '@/components/dashboard/ImportantInfoCard';
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -154,8 +153,6 @@ export default function Home() {
       </div>
 
       <StaffBirthdayMarquee />
-
-      <ImportantInfoCard />
 
       <CollectionPositionCard target={totalTarget} collected={totalCollection} />
 
