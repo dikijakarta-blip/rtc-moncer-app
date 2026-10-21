@@ -41,7 +41,7 @@ export default function CollectionInput() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
-  const [dailySummary, setDailySummary] = useState({ accounts: [], rows: [], total: 0 });
+  const [dailySummary, setDailySummary] = useState({ accounts: [], rows: [], total: 0, transactionCount: 0 });
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState('');
   const [summaryRefresh, setSummaryRefresh] = useState(0);
@@ -131,7 +131,8 @@ export default function CollectionInput() {
         runningTotal += dayTotal;
         return { date, values, dayTotal, runningTotal };
       });
-      setDailySummary({ accounts: summaryAccounts, rows, total: runningTotal });
+      const transactionCount = monthTransactions.reduce((sum, t) => sum + (Number(t.transaction_count) || 0), 0);
+      setDailySummary({ accounts: summaryAccounts, rows, total: runningTotal, transactionCount });
     } catch (err) {
       console.error(err);
       setSummaryError(err.message || 'Rekap penghimpunan harian gagal dimuat.');
@@ -141,6 +142,16 @@ export default function CollectionInput() {
 
   useEffect(() => { load(month); }, [month]);
   useEffect(() => { loadDailySummary(); }, [summaryRefresh]);
+
+  // Untuk bulan berjalan, isi otomatis total dan jumlah transaksi dari seluruh transaksi sumber.
+  useEffect(() => {
+    const currentMonth = format(new Date(), 'yyyy-MM');
+    if (month !== currentMonth || summaryLoading || summaryError) return;
+    const autoAmount = Number(dailySummary.total) || 0;
+    const autoCount = Number(dailySummary.transactionCount) || 0;
+    setForm({ amount: String(autoAmount), count: String(autoCount) });
+    setSaved({ amount: autoAmount, count: autoCount });
+  }, [month, dailySummary, summaryLoading, summaryError]);
 
   const shiftMonth = (delta) => {
     const d = parseISO(`${month}-01`);
@@ -288,7 +299,7 @@ export default function CollectionInput() {
             <div className="space-y-1.5">
               <Label htmlFor="jumlah">Jumlah Transaksi</Label>
               <Input id="jumlah" type="number" min={0} step="1" inputMode="numeric" placeholder="0" disabled={!isAdmin || saving} value={form.count} onChange={(e) => setForm({ ...form, count: e.target.value })} className="h-12 text-lg font-semibold tabular-nums" />
-              <p className="text-xs text-slate-400">Masukkan jumlah transaksi bulanan jika tersedia.</p>
+              <p className="text-xs text-slate-500">Terisi otomatis dari total transaksi pada rekap bulan berjalan.</p>
             </div>
           </div>
           <div className="flex items-start gap-2 text-xs text-slate-500"><Info className="h-4 w-4 shrink-0 mt-0.5" /><div className="space-y-1"><p>Data tersimpan saat ini: {formatRupiah(saved.amount)} · {saved.count.toLocaleString('id-ID')} transaksi.</p><p>Input ini menyimpan satu total per bulan dan tidak menghapus catatan historis lainnya.</p></div></div>
