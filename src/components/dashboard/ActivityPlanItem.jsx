@@ -1,10 +1,10 @@
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/format';
 import { isPlanDone, isPlanOverdue } from '@/lib/planStatus';
 import PlanDeadlineAlarm from '@/components/activities/PlanDeadlineAlarm';
 
-export default function ActivityPlanItem({ item, onComplete }) {
+export default function ActivityPlanItem({ item, onComplete, onEdit }) {
   const canComplete = !!item.id && !isPlanDone(item) && !!onComplete;
 
   return (
@@ -24,9 +24,14 @@ export default function ActivityPlanItem({ item, onComplete }) {
           <p className="whitespace-pre-line text-xs text-slate-600">{item.target}</p>
         </div>
       )}
-      {(isPlanOverdue(item) || canComplete) && (
+      {(isPlanOverdue(item) || canComplete || (!!item.id && !!onEdit)) && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {isPlanOverdue(item) && <PlanDeadlineAlarm />}
+          {!!item.id && !!onEdit && (
+            <Button variant="outline" size="sm" onClick={() => onEdit(item)}>
+              <Pencil className="h-3.5 w-3.5 mr-1" /> Edit
+            </Button>
+          )}
           {canComplete && (
             <Button variant="outline" size="sm" onClick={() => onComplete(item)}>
               <CheckCircle2 className="h-3.5 w-3.5 mr-1" /> Tandai Selesai
