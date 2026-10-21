@@ -6,6 +6,8 @@ import ActivityReportList from '@/components/dashboard/ActivityReportList';
 import ActivityPlanList from '@/components/dashboard/ActivityPlanList';
 import CompletePlanDialog from '@/components/activities/CompletePlanDialog';
 import ActivityPlanFormDialog from '@/components/activities/ActivityPlanFormDialog';
+import { Pencil, Trash2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { withRetry } from '@/lib/apiRetry';
 
 // Dua card dashboard (hanya baca): Laporan Aktivitas dan Rencana Aktivitas.
@@ -20,6 +22,7 @@ export default function ActivityCards() {
   const [loading, setLoading] = useState(true);
   const [completePlan, setCompletePlan] = useState(null);
   const [editPlan, setEditPlan] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   const load = useCallback(async () => {
     const [r, p, l, s] = await withRetry(() => Promise.all([
@@ -33,6 +36,23 @@ export default function ActivityCards() {
     setLegacy(l.items || []);
     setStaffList(s.items || []);
   }, []);
+
+  const handleDeletePlan = async (item) => {
+    if (!confirm('Hapus rencana aktivitas ' + item.activity + ' dari Dashboard?')) return;
+    setDeleteBusy(true);
+    try {
+      if (item.legacy && item.legacyRecord) {
+        const record = item.legacyRecord;
+        const remaining = (record.planned_activities || []).filter((_, index) => index !== item.legacyIndex);
+        await base44.entities.WeeklyActivity.update(record.id, { planned_activities: remaining });
+      } else if (item.id) {
+        await base44.entities.ActivityPlan.delete(item.id);
+      }
+      await load();
+    } catch (e) {
+      alert('Gagal menghapus rencana: ' + (e?.message || 'Periksa hak akses admin.'));
+    } finally { setDeleteBusy(false); }
+  };
 
   useEffect(() => {
     load()
@@ -56,6 +76,8 @@ export default function ActivityCards() {
           items={activityPlanItems({ plans, legacy })}
           onComplete={(plan) => setCompletePlan(plan)}
           onEdit={(plan) => setEditPlan(plan)}
+          onDelete={handleDeletePlan}
+          deleteBusy={deleteBusy}
         />
       </div>
 
