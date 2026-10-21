@@ -158,7 +158,7 @@ export default function Progress() {
 
       <LegacyWeeklyReports />
 
-      {!loading && <MonthlyActivityPlans plans={plans} reports={reports} onRefresh={load} />
+      {!loading && <MonthlyActivityPlans plans={plans} reports={reports} onRefresh={load} />}
 
       <ActivityReportFormDialog
         open={reportDialog.open}
