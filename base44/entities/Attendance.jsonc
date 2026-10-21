@@ -1,0 +1,96 @@
+{
+  "name": "Attendance",
+  "type": "object",
+  "properties": {
+    "staff_id": {
+      "type": "string",
+      "title": "ID Staf"
+    },
+    "staff_name": {
+      "type": "string",
+      "title": "Nama Staf"
+    },
+    "staff_email": {
+      "type": "string",
+      "title": "Email Akun"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Absensi"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "hadir",
+        "izin_terlambat",
+        "izin_tidak_masuk",
+        "sakit",
+        "cuti",
+        "tugas_luar",
+        "wfh_wfa"
+      ],
+      "title": "Status Kehadiran"
+    },
+    "check_in_at": {
+      "type": "string",
+      "title": "Waktu Absen Masuk"
+    },
+    "check_in_latitude": {
+      "type": "number",
+      "title": "Latitude Masuk"
+    },
+    "check_in_longitude": {
+      "type": "number",
+      "title": "Longitude Masuk"
+    },
+    "check_in_accuracy": {
+      "type": "number",
+      "title": "Akurasi GPS Masuk (meter)"
+    },
+    "check_out_at": {
+      "type": "string",
+      "title": "Waktu Absen Pulang"
+    },
+    "check_out_latitude": {
+      "type": "number",
+      "title": "Latitude Pulang"
+    },
+    "check_out_longitude": {
+      "type": "number",
+      "title": "Longitude Pulang"
+    },
+    "check_out_accuracy": {
+      "type": "number",
+      "title": "Akurasi GPS Pulang (meter)"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Keterangan"
+    },
+    "approval_status": {
+      "type": "string",
+      "enum": [
+        "menunggu",
+        "disetujui",
+        "ditolak"
+      ],
+      "title": "Status Persetujuan"
+    }
+  },
+  "required": [
+    "staff_name",
+    "date",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
