@@ -26,6 +26,7 @@ const rupiah = (n) => new Intl.NumberFormat('id-ID').format(n || 0);
 const minutesBetween = (start, end) => { if (!start || !end) return 0; const a = new Date(start).getTime(), b = new Date(end).getTime(); return Number.isFinite(a) && Number.isFinite(b) && b > a ? Math.floor((b-a)/60000) : 0; };
 const isWeekend = (date) => [0, 6].includes(new Date(`${date}T12:00:00`).getDay());
 const formatHours = (minutes) => `${Math.floor(minutes/60)} jam ${minutes%60} menit`;
+const overtimeStatusLabel = { tidak_diajukan: 'Belum diajukan', menunggu: 'Menunggu persetujuan', disetujui: 'Disetujui', ditolak: 'Ditolak' };
 const periodFor = (d = new Date()) => {
   const y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
   const start = day >= 16 ? new Date(y, m, 16) : new Date(y, m-1, 16);
@@ -47,6 +48,7 @@ export default function AttendancePanel({ staffRows = [] }) {
   const [requestDate, setRequestDate] = useState(localDate());
   const [month, setMonth] = useState(localDate().slice(0,7));
   const [selectedStaff, setSelectedStaff] = useState('');
+  const [overtimeNotes, setOvertimeNotes] = useState('');
 
   const currentStaff = useMemo(() => {
     const email = (user?.email || '').toLowerCase();
@@ -113,6 +115,28 @@ export default function AttendancePanel({ staffRows = [] }) {
     setBusy(false);
   };
 
+  const requestOvertimeApproval = async (record) => {
+    if (!record?.check_in_at || !record?.check_out_at) { setError('Lengkapi Absen Masuk dan Absen Pulang sebelum mengajukan lembur.'); return; }
+    if (!overtimeNotes.trim()) { setError('Isi keterangan lembur terlebih dahulu.'); return; }
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await base44.entities.Attendance.update(record.id, { ...record, overtime_approval_status: 'menunggu', overtime_notes: overtimeNotes.trim() });
+      const director = allStaff.find(s => /direktur|direksi/i.test(`${s.position||''} ${s.team||''}`) && s.phone);
+      if (!director) { setNotice('Pengajuan lembur tersimpan, tetapi nomor WhatsApp direktur belum diisi pada data Komposisi Tim.'); await load(); setBusy(false); return; }
+      const appUrl = window.location.origin + '/staff';
+      const message = `Assalamu’alaikum, mohon persetujuan lembur RTC MONCER.
+Staf: ${record.staff_name}
+Tanggal: ${record.date}
+Absen masuk: ${fmtTime(record.check_in_at)}
+Absen pulang: ${fmtTime(record.check_out_at)}
+Keterangan: ${overtimeNotes.trim()}
+Silakan buka aplikasi untuk meninjau pengajuan: ${appUrl}`;
+      window.open(`https://wa.me/${String(director.phone).replace(/\D/g,'')}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+      setNotice('Pengajuan lembur tersimpan. WhatsApp direktur dibuka dengan pesan siap dikirim; pesan belum dikirim otomatis.'); setOvertimeNotes(''); await load();
+    } catch (e) { setError(e.message || 'Gagal mengajukan persetujuan lembur.'); }
+    setBusy(false);
+  };
+
   const monthPeriod = useMemo(() => {
     const [y, m] = month.split('-').map(Number);
     const ref = new Date(y, m-1, 16);
@@ -143,7 +167,8 @@ export default function AttendancePanel({ staffRows = [] }) {
     </CardContent></Card>
     <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-3"><div><CardTitle className="text-base">Rangkuman Absensi Bulanan</CardTitle><p className="text-sm text-slate-500 mt-1">Periode: {monthPeriod.label}</p></div><div className="w-44"><Input type="month" value={month} onChange={e=>setMonth(e.target.value)}/></div></div></CardHeader><CardContent className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">{[{label:'Jumlah Hari Kerja',value:summary.days+' hari'},{label:'Jumlah Jam Lembur Hari Kerja',value:formatHours(summary.overtimeMinutesWeekday)},{label:'Jumlah Jam Lembur Hari Libur/Weekend',value:formatHours(summary.overtimeMinutesWeekend)},{label:'Jumlah Menit Keterlambatan',value:summary.lateMinutes+' menit'},{label:'Jumlah Izin Tidak Masuk/Sakit/Cuti',value:summary.absent+' hari'}].map(x=><div key={x.label} className="rounded-lg border p-3"><p className="text-xs text-slate-500">{x.label}</p><p className="text-xl font-bold mt-1">{x.value}</p></div>)}</div>
-      <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-sm"><thead><tr className="border-b text-left text-slate-500"><th className="p-2">Tanggal</th><th className="p-2">Staf</th><th className="p-2">Status</th><th className="p-2">Masuk</th><th className="p-2">Pulang</th><th className="p-2">Keterangan</th><th className="p-2">GPS</th></tr></thead><tbody>{summary.records.sort((a,b)=>a.date.localeCompare(b.date)||a.staff_name.localeCompare(b.staff_name)).map(r=>{const inLate=r.check_in_at && (()=>{const d=new Date(r.check_in_at);return d.getHours()*60+d.getMinutes()>495;})();return <tr key={r.id} className="border-b last:border-0"><td className="p-2 whitespace-nowrap">{fmtDate(r.date)}</td><td className="p-2">{r.staff_name}</td><td className="p-2"><Badge variant="outline">{statusName[r.status]||r.status}{inLate?' · Terlambat':''}</Badge></td><td className="p-2 whitespace-nowrap">{fmtTime(r.check_in_at)}</td><td className="p-2 whitespace-nowrap">{fmtTime(r.check_out_at)}</td><td className="p-2 min-w-40">{r.notes||'—'}</td><td className="p-2 whitespace-nowrap">{r.check_in_latitude!=null?<a className="text-blue-700 underline" target="_blank" rel="noreferrer" href={`https://maps.google.com/?q=${r.check_in_latitude},${r.check_in_longitude}`}>Masuk</a>:'—'}{r.check_out_latitude!=null&&<> / <a className="text-blue-700 underline" target="_blank" rel="noreferrer" href={`https://maps.google.com/?q=${r.check_out_latitude},${r.check_out_longitude}`}>Pulang</a></>}</td></tr>})}{summary.records.length===0&&<tr><td className="p-5 text-center text-slate-500" colSpan={7}>Belum ada catatan pada periode ini.</td></tr>}</tbody></table></div>
+      <div className="rounded-lg border p-3 space-y-2"><Label>Keterangan pengajuan lembur</Label><Textarea value={overtimeNotes} onChange={e=>setOvertimeNotes(e.target.value)} placeholder="Tuliskan alasan dan pekerjaan lembur..."/><p className="text-xs text-slate-500">Ajukan lembur melalui baris absensi yang sudah memiliki jam masuk dan pulang. WhatsApp membuka pesan siap kirim ke nomor direktur yang tercatat di Komposisi Tim.</p></div>
+      <div className="overflow-x-auto"><table className="w-full min-w-[920px] text-sm"><thead><tr className="border-b text-left text-slate-500"><th className="p-2">Tanggal</th><th className="p-2">Staf</th><th className="p-2">Status</th><th className="p-2">Masuk</th><th className="p-2">Pulang</th><th className="p-2">Keterangan</th><th className="p-2">Persetujuan Lembur</th><th className="p-2">GPS</th><th className="p-2">Aksi</th></tr></thead><tbody>{summary.records.sort((a,b)=>a.date.localeCompare(b.date)||a.staff_name.localeCompare(b.staff_name)).map(r=>{const inLate=r.check_in_at && (()=>{const d=new Date(r.check_in_at);return d.getHours()*60+d.getMinutes()>495;})();return <tr key={r.id} className="border-b last:border-0"><td className="p-2 whitespace-nowrap">{fmtDate(r.date)}</td><td className="p-2">{r.staff_name}</td><td className="p-2"><Badge variant="outline">{statusName[r.status]||r.status}{inLate?' · Terlambat':''}</Badge></td><td className="p-2 whitespace-nowrap">{fmtTime(r.check_in_at)}</td><td className="p-2 whitespace-nowrap">{fmtTime(r.check_out_at)}</td><td className="p-2 min-w-40">{r.notes||'—'}</td><td className="p-2 min-w-36"><Badge variant="outline">{overtimeStatusLabel[r.overtime_approval_status||'tidak_diajukan']||'Belum diajukan'}</Badge>{r.overtime_notes&&<p className="text-xs text-slate-500 mt-1">{r.overtime_notes}</p>}</td><td className="p-2 whitespace-nowrap">{r.check_in_latitude!=null?<a className="text-blue-700 underline" target="_blank" rel="noreferrer" href={`https://maps.google.com/?q=${r.check_in_latitude},${r.check_in_longitude}`}>Masuk</a>:'—'}{r.check_out_latitude!=null&&<> / <a className="text-blue-700 underline" target="_blank" rel="noreferrer" href={`https://maps.google.com/?q=${r.check_out_latitude},${r.check_out_longitude}`}>Pulang</a></>}</td></tr>})}{summary.records.length===0&&<tr><td className="p-5 text-center text-slate-500" colSpan={7}>Belum ada catatan pada periode ini.</td></tr>}</tbody></table></div>
       <p className="text-xs text-slate-500">Jam masuk setelah 08.15 dihitung terlambat. Geotagging memerlukan izin lokasi browser dan koneksi HTTPS. Data GPS menyimpan koordinat dan akurasi perangkat.</p>
     </CardContent></Card>
   </div>;

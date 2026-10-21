@@ -76,6 +76,28 @@
         "ditolak"
       ],
       "title": "Status Persetujuan"
+    },
+    "overtime_approval_status": {
+      "type": "string",
+      "enum": [
+        "tidak_diajukan",
+        "menunggu",
+        "disetujui",
+        "ditolak"
+      ],
+      "title": "Persetujuan Lembur"
+    },
+    "overtime_notes": {
+      "type": "string",
+      "title": "Keterangan Lembur"
+    },
+    "overtime_approved_by": {
+      "type": "string",
+      "title": "Disetujui Oleh"
+    },
+    "overtime_approved_at": {
+      "type": "string",
+      "title": "Waktu Persetujuan Lembur"
     }
   },
   "required": [
