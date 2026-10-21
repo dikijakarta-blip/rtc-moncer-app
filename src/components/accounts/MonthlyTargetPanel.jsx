@@ -8,6 +8,7 @@ import { Plus, Pencil, Trash2, Target } from 'lucide-react';
 import { format } from 'date-fns';
 import { formatCompact, formatMonth } from '@/lib/format';
 import MonthlyTargetDialog from '@/components/accounts/MonthlyTargetDialog';
+import AccelerationStrategyCard from '@/components/accounts/AccelerationStrategyCard';
 
 export default function MonthlyTargetPanel() {
   const { user } = useAuth();
@@ -58,6 +59,8 @@ export default function MonthlyTargetPanel() {
           {current?.notes && <p className="text-xs text-slate-400 mt-1">{current.notes}</p>}
         </CardContent>
       </Card>
+
+      <AccelerationStrategyCard />
 
       <Card>
         <CardContent className="p-0">
