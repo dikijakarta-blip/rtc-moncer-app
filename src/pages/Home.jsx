@@ -24,6 +24,7 @@ import DirectiveCard from '@/components/dashboard/DirectiveCard';
 import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
 import { withRetry } from '@/lib/apiRetry';
 import DeferredSection from '@/components/DeferredSection';
+import StaffBirthdayMarquee from '@/components/dashboard/StaffBirthdayMarquee';
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -150,6 +151,8 @@ export default function Home() {
         <StatCard label={deficit > 0 ? 'Balance' : 'Surplus'} value={formatCompact(Math.abs(deficit))} tone={deficit > 0 ? 'red' : 'green'} icon={deficit > 0 ? TrendingDown : TrendingUp} />
         <YearTargetVsCollectionCard year={year} target={yearTarget} collected={yearCollection} />
       </div>
+
+      <StaffBirthdayMarquee />
 
       <CollectionPositionCard target={totalTarget} collected={totalCollection} />
 
