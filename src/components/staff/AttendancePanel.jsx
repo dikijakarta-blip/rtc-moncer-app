@@ -26,9 +26,6 @@ const rupiah = (n) => new Intl.NumberFormat('id-ID').format(n || 0);
 const minutesBetween = (start, end) => { if (!start || !end) return 0; const a = new Date(start).getTime(), b = new Date(end).getTime(); return Number.isFinite(a) && Number.isFinite(b) && b > a ? Math.floor((b-a)/60000) : 0; };
 const isWeekend = (date) => [0, 6].includes(new Date(`${date}T12:00:00`).getDay());
 const formatHours = (minutes) => `${Math.floor(minutes/60)} jam ${minutes%60} menit`;
-const minutesBetween = (start, end) => { if (!start || !end) return 0; const a = new Date(start).getTime(), b = new Date(end).getTime(); return Number.isFinite(a) && Number.isFinite(b) && b > a ? Math.floor((b-a)/60000) : 0; };
-const isWeekend = (date) => [0, 6].includes(new Date(`${date}T12:00:00`).getDay());
-const formatHours = (minutes) => `${Math.floor(minutes/60)} jam ${minutes%60} menit`;
 const periodFor = (d = new Date()) => {
   const y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
   const start = day >= 16 ? new Date(y, m, 16) : new Date(y, m-1, 16);
