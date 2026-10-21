@@ -48,6 +48,8 @@ export const activityPlanItems = ({ plans = [], legacy = [] } = {}) => {
       status: '',
       report_id: '',
       legacy: true,
+      legacyRecord: r,
+      legacyIndex: i,
     }))
   );
 
