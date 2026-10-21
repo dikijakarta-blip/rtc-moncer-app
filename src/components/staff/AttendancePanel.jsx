@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { format, subMonths } from 'date-fns';
 import { id } from 'date-fns/locale';
+import * as XLSX from 'xlsx';
+import jsPDF from 'jspdf';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -143,17 +145,78 @@ Silakan buka aplikasi untuk meninjau pengajuan: ${appUrl}`;
     return { start: localDate(ref), end: localDate(new Date(y, m, 15)), label: `${ref.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})} – ${new Date(y,m,15).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}` };
   }, [month]);
   const monthRecords = records.filter(r => r.date >= monthPeriod.start && r.date <= monthPeriod.end && (isAdmin ? (!selectedStaff || r.staff_id === selectedStaff) : r.staff_id === currentStaff?.id));
-  const summary = useMemo(() => {
-    const inPeriod = monthRecords;
-    const present = inPeriod.filter(r => r.check_in_at && !['izin_tidak_masuk','sakit','cuti'].includes(r.status));
-    const lateMinutes = present.reduce((sum, r) => { const d = new Date(r.check_in_at); return sum + Math.max(0, d.getHours()*60+d.getMinutes() - 8*60-15); }, 0);
-    const absentApproved = inPeriod.filter(r => ['izin_tidak_masuk','sakit','cuti'].includes(r.status) && r.approval_status !== 'ditolak');
-    const overtimeMinutesWeekday = inPeriod.reduce((sum, r) => sum + (!isWeekend(r.date) ? Math.max(0, minutesBetween(r.check_in_at, r.check_out_at) - 9*60) : 0), 0);
-    const overtimeMinutesWeekend = inPeriod.reduce((sum, r) => sum + (isWeekend(r.date) ? minutesBetween(r.check_in_at, r.check_out_at) : 0), 0);
-    const workdays = present.filter(r => !isWeekend(r.date)).length;
-    const wfh = inPeriod.filter(r => ['wfh_wfa','tugas_luar'].includes(r.status));
-    return { days: workdays, present: present.length, lateMinutes, overtimeMinutesWeekday, overtimeMinutesWeekend, absent: absentApproved.length, wfh: wfh.length, records: inPeriod };
+  const buildStaffSummary = (rows) => {
+    const presentStatuses = ['hadir','izin_terlambat','wfh_wfa','tugas_luar'];
+    const present = rows.filter(r => r.check_in_at || presentStatuses.includes(r.status));
+    const countStatus = (value) => rows.filter(r => r.status === value && r.approval_status !== 'ditolak').length;
+    const lateMinutes = present.reduce((sum, r) => {
+      if (!r.check_in_at) return sum;
+      const d = new Date(r.check_in_at);
+      const late = Math.max(0, d.getHours()*60+d.getMinutes() - (8*60+15));
+      return sum + (late > 0 ? Math.ceil(late / 5) * 5 : 0);
+    }, 0);
+    const overtimeMinutesWeekday = rows.reduce((sum, r) => sum + (!isWeekend(r.date) ? Math.max(0, minutesBetween(r.check_in_at, r.check_out_at) - 9*60) : 0), 0);
+    const overtimeMinutesWeekend = rows.reduce((sum, r) => sum + (isWeekend(r.date) ? minutesBetween(r.check_in_at, r.check_out_at) : 0), 0);
+    const workdays = new Set(present.filter(r => !isWeekend(r.date)).map(r => r.date)).size;
+    return {
+      name: rows[0]?.staff_name || 'Tanpa nama',
+      days: workdays,
+      izin: countStatus('izin_tidak_masuk'),
+      sakit: countStatus('sakit'),
+      cuti: countStatus('cuti'),
+      overtimeMinutesWeekday,
+      overtimeMinutesWeekend,
+      lateMinutes,
+    };
+  };
+  const exportRows = useMemo(() => {
+    const grouped = new Map();
+    monthRecords.forEach(r => {
+      const key = r.staff_id || r.staff_name || 'unknown';
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key).push(r);
+    });
+    return [...grouped.values()].map(buildStaffSummary).sort((a,b) => a.name.localeCompare(b.name, 'id'));
   }, [monthRecords]);
+  const summary = useMemo(() => {
+    const data = buildStaffSummary(monthRecords);
+    const present = monthRecords.filter(r => r.check_in_at && !['izin_tidak_masuk','sakit','cuti'].includes(r.status));
+    const absentApproved = monthRecords.filter(r => ['izin_tidak_masuk','sakit','cuti'].includes(r.status) && r.approval_status !== 'ditolak');
+    return { ...data, present: present.length, absent: absentApproved.length, wfh: monthRecords.filter(r => ['wfh_wfa','tugas_luar'].includes(r.status)).length, records: monthRecords };
+  }, [monthRecords]);
+  const exportHeaders = ['Nama Staf','Jumlah Hari Masuk Kerja','Jumlah Hari Izin Tidak Masuk','Jumlah Hari Sakit','Jumlah Hari Cuti','Jumlah Jam Lembur Hari Kerja','Jumlah Jam Lembur Hari Libur/Weekend','Jumlah Menit Keterlambatan'];
+  const exportMatrix = exportRows.map(r => [r.name, r.days, r.izin, r.sakit, r.cuti, formatHours(r.overtimeMinutesWeekday), formatHours(r.overtimeMinutesWeekend), r.lateMinutes]);
+  const exportExcel = () => {
+    const ws = XLSX.utils.aoa_to_sheet([[`Rangkuman Absensi Bulanan RTC MONCER`],[`Periode: ${monthPeriod.label}`],[],exportHeaders,...exportMatrix]);
+    ws['!cols'] = [{wch:26},{wch:24},{wch:27},{wch:18},{wch:18},{wch:30},{wch:34},{wch:27}];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Rangkuman Absensi');
+    XLSX.writeFile(wb, `Rangkuman_Absensi_${month}.xlsx`);
+  };
+  const exportPdf = () => {
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    doc.setFontSize(14); doc.text('Rangkuman Absensi Bulanan RTC MONCER', 10, 12);
+    doc.setFontSize(9); doc.text(`Periode: ${monthPeriod.label}`, 10, 18);
+    const widths = [48,25,27,19,18,35,39,28];
+    const headers = ['Nama Staf','Hari Masuk','Izin Tidak Masuk','Sakit','Cuti','Lembur Hari Kerja','Lembur Libur/Weekend','Keterlambatan (menit)'];
+    let y = 26;
+    const drawRow = (cells, header=false) => {
+      let x = 10; const height = 8;
+      doc.setFont('helvetica', header ? 'bold' : 'normal'); doc.setFontSize(header ? 7 : 8);
+      cells.forEach((cell, i) => { doc.rect(x, y, widths[i], height); const lines = doc.splitTextToSize(String(cell ?? ''), widths[i]-2); doc.text(lines.slice(0,2), x+1, y+3.2); x += widths[i]; });
+      y += height;
+    };
+    drawRow(headers, true);
+    exportMatrix.forEach(row => { if (y > 185) { doc.addPage('a4','landscape'); y=12; drawRow(headers,true); } drawRow(row); });
+    doc.save(`Rangkuman_Absensi_${month}.pdf`);
+  };
+  const printSummary = () => {
+    const rowsHtml = exportRows.map(r => `<tr>${[r.name,r.days,r.izin,r.sakit,r.cuti,formatHours(r.overtimeMinutesWeekday),formatHours(r.overtimeMinutesWeekend),r.lateMinutes].map(v=>`<td>${String(v ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</td>`).join('')}</tr>`).join('');
+    const w = window.open('', '_blank');
+    if (!w) { setError('Jendela cetak diblokir browser. Izinkan pop-up lalu coba lagi.'); return; }
+    w.document.write(`<html><head><title>Rangkuman Absensi ${month}</title><style>body{font-family:Arial,sans-serif;padding:20px}h2{font-size:18px}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #999;padding:6px;text-align:left}th{background:#eee}@media print{body{padding:0}}</style></head><body><h2>Rangkuman Absensi Bulanan RTC MONCER</h2><p>Periode: ${monthPeriod.label}</p><table><thead><tr>${exportHeaders.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);
+    w.document.close();
+  };
 
   return <div id="rtc-attendance-panel" className="space-y-5">
     <div className="flex flex-wrap items-end justify-between gap-2"><div><h2 className="text-xl font-bold text-slate-900">Absensi & Kehadiran</h2><p className="text-sm text-slate-500">Geotagging GPS, waktu sampai detik, izin, dan rekap periode tanggal 16–15.</p></div><Button variant="outline" onClick={load} disabled={loading}><RefreshCw className="h-4 w-4 mr-1"/>Muat ulang</Button></div>
@@ -166,7 +229,9 @@ Silakan buka aplikasi untuk meninjau pengajuan: ${appUrl}`;
       <div className="border-t pt-4 space-y-3"><h3 className="font-semibold">Izin / Status Kerja</h3><div className="grid grid-cols-1 sm:grid-cols-2 gap-3"><div className="space-y-1"><Label>Tanggal</Label><Input type="date" value={requestDate} onChange={e=>setRequestDate(e.target.value)}/></div><div className="space-y-1"><Label>Status</Label><Select value={status} onValueChange={setStatus}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{STATUS.map(s=><SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent></Select></div></div><div className="space-y-1"><Label>Keterangan {status!=='hadir'?'(wajib)':'(opsional)'}</Label><Textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Jelaskan alasan izin, sakit, cuti, tugas luar, atau WFH/WFA..."/></div><Button variant="outline" onClick={saveStatus} disabled={busy}><FileCheck2 className="h-4 w-4 mr-1"/>Simpan Status / Izin</Button><p className="text-xs text-slate-500">Pengajuan status oleh staf berstatus menunggu persetujuan; admin dapat mencatat status yang langsung disetujui.</p></div>
     </CardContent></Card>
     <Card><CardHeader><div className="flex flex-wrap items-center justify-between gap-3"><div><CardTitle className="text-base">Rangkuman Absensi Bulanan</CardTitle><p className="text-sm text-slate-500 mt-1">Periode: {monthPeriod.label}</p></div><div className="w-44"><Input type="month" value={month} onChange={e=>setMonth(e.target.value)}/></div></div></CardHeader><CardContent className="space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">{[{label:'Jumlah Hari Kerja',value:summary.days+' hari'},{label:'Jumlah Jam Lembur Hari Kerja',value:formatHours(summary.overtimeMinutesWeekday)},{label:'Jumlah Jam Lembur Hari Libur/Weekend',value:formatHours(summary.overtimeMinutesWeekend)},{label:'Jumlah Menit Keterlambatan',value:summary.lateMinutes+' menit'},{label:'Jumlah Izin Tidak Masuk/Sakit/Cuti',value:summary.absent+' hari'}].map(x=><div key={x.label} className="rounded-lg border p-3"><p className="text-xs text-slate-500">{x.label}</p><p className="text-xl font-bold mt-1">{x.value}</p></div>)}</div>
+      <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={exportExcel} disabled={!exportRows.length}>Simpan Excel (.xlsx)</Button><Button variant="outline" onClick={exportPdf} disabled={!exportRows.length}>Simpan PDF</Button><Button variant="outline" onClick={printSummary} disabled={!exportRows.length}>Cetak</Button></div>
+      <p className="text-xs text-slate-500">Ekspor berisi satu baris per staf. Keterlambatan dihitung setelah toleransi 08.15 dan dibulatkan ke atas per 5 menit. Periode rekap mengikuti tanggal 16–15.</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">{[{label:'Jumlah Hari Masuk Kerja',value:summary.days+' hari'},{label:'Jumlah Jam Lembur Hari Kerja',value:formatHours(summary.overtimeMinutesWeekday)},{label:'Jumlah Jam Lembur Hari Libur/Weekend',value:formatHours(summary.overtimeMinutesWeekend)},{label:'Jumlah Menit Keterlambatan',value:summary.lateMinutes+' menit'},{label:'Jumlah Izin Tidak Masuk',value:summary.izin+' hari'},{label:'Jumlah Hari Sakit',value:summary.sakit+' hari'},{label:'Jumlah Hari Cuti',value:summary.cuti+' hari'}].map(x=><div key={x.label} className="rounded-lg border p-3"><p className="text-xs text-slate-500">{x.label}</p><p className="text-xl font-bold mt-1">{x.value}</p></div>)}</div>
       <div className="rounded-lg border p-3 space-y-2"><Label>Keterangan pengajuan lembur</Label><Textarea value={overtimeNotes} onChange={e=>setOvertimeNotes(e.target.value)} placeholder="Tuliskan alasan dan pekerjaan lembur..."/><p className="text-xs text-slate-500">Ajukan lembur melalui baris absensi yang sudah memiliki jam masuk dan pulang. WhatsApp membuka pesan siap kirim ke nomor direktur yang tercatat di Komposisi Tim.</p></div>
       <div className="overflow-x-auto"><table className="w-full min-w-[920px] text-sm"><thead><tr className="border-b text-left text-slate-500"><th className="p-2">Tanggal</th><th className="p-2">Staf</th><th className="p-2">Status</th><th className="p-2">Masuk</th><th className="p-2">Pulang</th><th className="p-2">Keterangan</th><th className="p-2">Persetujuan Lembur</th><th className="p-2">GPS</th><th className="p-2">Aksi</th></tr></thead><tbody>{summary.records.sort((a,b)=>a.date.localeCompare(b.date)||a.staff_name.localeCompare(b.staff_name)).map(r=>{const inLate=r.check_in_at && (()=>{const d=new Date(r.check_in_at);return d.getHours()*60+d.getMinutes()>495;})();return <tr key={r.id} className="border-b last:border-0"><td className="p-2 whitespace-nowrap">{fmtDate(r.date)}</td><td className="p-2">{r.staff_name}</td><td className="p-2"><Badge variant="outline">{statusName[r.status]||r.status}{inLate?' · Terlambat':''}</Badge></td><td className="p-2 whitespace-nowrap">{fmtTime(r.check_in_at)}</td><td className="p-2 whitespace-nowrap">{fmtTime(r.check_out_at)}</td><td className="p-2 min-w-40">{r.notes||'—'}</td><td className="p-2 min-w-36"><Badge variant="outline">{overtimeStatusLabel[r.overtime_approval_status||'tidak_diajukan']||'Belum diajukan'}</Badge>{r.overtime_notes&&<p className="text-xs text-slate-500 mt-1">{r.overtime_notes}</p>}</td><td className="p-2 whitespace-nowrap">{r.check_in_latitude!=null?<a className="text-blue-700 underline" target="_blank" rel="noreferrer" href={`https://maps.google.com/?q=${r.check_in_latitude},${r.check_in_longitude}`}>Masuk</a>:'—'}{r.check_out_latitude!=null&&<> / <a className="text-blue-700 underline" target="_blank" rel="noreferrer" href={`https://maps.google.com/?q=${r.check_out_latitude},${r.check_out_longitude}`}>Pulang</a></>}</td></tr>})}{summary.records.length===0&&<tr><td className="p-5 text-center text-slate-500" colSpan={7}>Belum ada catatan pada periode ini.</td></tr>}</tbody></table></div>
       <p className="text-xs text-slate-500">Jam masuk setelah 08.15 dihitung terlambat. Geotagging memerlukan izin lokasi browser dan koneksi HTTPS. Data GPS menyimpan koordinat dan akurasi perangkat.</p>
