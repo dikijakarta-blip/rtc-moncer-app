@@ -40,8 +40,9 @@ export default function ActivityPlanFormDialog({ open, record, staffList = [], o
       return;
     }
     if (!form.activity.trim()) { setError('Rencana kegiatan wajib diisi.'); return; }
+    const allTeams = form.staff_id === '__all_teams__';
     const staff = staffList.find((s) => s.id === form.staff_id);
-    if (!staff) { setError('Pilih pelaksana terlebih dahulu.'); return; }
+    if (!allTeams && !staff) { setError('Pilih pelaksana terlebih dahulu.'); return; }
 
     setSaving(true);
     setError('');
@@ -50,8 +51,8 @@ export default function ActivityPlanFormDialog({ open, record, staffList = [], o
         planned_date: form.planned_date,
         deadline: form.deadline || '',
         activity: form.activity.trim(),
-        staff_name: staff.name,
-        team: staff.team || '',
+        staff_name: allTeams ? 'Semua Tim' : staff.name,
+        team: allTeams ? 'Semua Tim' : (staff.team || ''),
         target_result: form.target_result.trim(),
       };
       if (record) await base44.entities.ActivityPlan.update(record.id, payload);
