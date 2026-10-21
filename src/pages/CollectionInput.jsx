@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react';
 import { format, parseISO, endOfMonth } from 'date-fns';
+import { id } from 'date-fns/locale';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ChevronLeft, ChevronRight, Save, Info } from 'lucide-react';
-import { formatMonth, formatRupiah } from '@/lib/format';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import { ChevronLeft, ChevronRight, Save, Info, RefreshCw } from 'lucide-react';
+import { formatMonth, formatRupiah, formatDate } from '@/lib/format';
 import YearlyTargetPanel from '@/components/accounts/YearlyTargetPanel';
 import { withRetry } from '@/lib/apiRetry';
 
@@ -19,6 +21,17 @@ const monthBounds = (m) => ({
   end: format(endOfMonth(parseISO(`${m}-01`)), 'yyyy-MM-dd'),
 });
 
+const getAllPages = async (entity) => {
+  const all = [];
+  let cursor;
+  do {
+    const page = await entity.filter({}, { sort: '-date', limit: 500, cursor });
+    all.push(...(page.items || []));
+    cursor = page.has_more ? page.next_cursor : null;
+  } while (cursor);
+  return all;
+};
+
 export default function CollectionInput() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
@@ -28,6 +41,10 @@ export default function CollectionInput() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
+  const [dailySummary, setDailySummary] = useState({ accounts: [], rows: [], total: 0 });
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [summaryError, setSummaryError] = useState('');
+  const [summaryRefresh, setSummaryRefresh] = useState(0);
 
   const load = async (m) => {
     setLoading(true);
@@ -42,7 +59,6 @@ export default function CollectionInput() {
         }, { sort: '-updated_date', limit: 100 })
       );
       const rows = result.items || [];
-      // Jika terdapat catatan duplikat lama, gunakan satu catatan terbaru agar total tidak berlipat.
       const latest = rows[0];
       const amount = Number(latest?.collection_amount) || 0;
       const count = Number(latest?.transaction_count) || 0;
@@ -55,7 +71,70 @@ export default function CollectionInput() {
     setLoading(false);
   };
 
+  const loadDailySummary = async () => {
+    setSummaryLoading(true);
+    setSummaryError('');
+    try {
+      const now = new Date();
+      const year = now.getFullYear();
+      const monthIndex = now.getMonth();
+      const today = format(now, 'yyyy-MM-dd');
+      const monthStart = format(new Date(year, monthIndex, 1), 'yyyy-MM-dd');
+
+      const [accountsResult, allTransactions] = await Promise.all([
+        withRetry(() => base44.entities.Account.filter({}, { sort: 'name', limit: 500 })),
+        withRetry(() => getAllPages(base44.entities.DailyTransaction)),
+      ]);
+
+      const accounts = (accountsResult.items || []).filter((account) => account.name && account.name !== MONTHLY_LABEL);
+      const monthTransactions = allTransactions.filter((t) =>
+        t.date >= monthStart &&
+        t.date <= today &&
+        t.account !== MONTHLY_LABEL &&
+        (Number(t.collection_amount) || 0) >= 0
+      );
+
+      const accountById = new Map(accounts.map((a) => [a.id, a]));
+      const dailyAmounts = new Map();
+      monthTransactions.forEach((t) => {
+        const account = (t.account_id && accountById.get(t.account_id)) ||
+          accounts.find((a) => a.name === t.account) ||
+          { id: t.account_id || t.account, name: t.account || 'Rekening tidak diketahui' };
+        if (!account?.name || account.name === MONTHLY_LABEL) return;
+        const key = `${t.date}|${account.id || account.name}`;
+        dailyAmounts.set(key, (dailyAmounts.get(key) || 0) + (Number(t.collection_amount) || 0));
+      });
+
+      const accountMap = new Map(accounts.map((a) => [a.id || a.name, a]));
+      monthTransactions.forEach((t) => {
+        const a = (t.account_id && accountById.get(t.account_id)) || accounts.find((x) => x.name === t.account);
+        if (a) accountMap.set(a.id || a.name, a);
+        else if (t.account && t.account !== MONTHLY_LABEL) accountMap.set(t.account_id || t.account, { id: t.account_id || t.account, name: t.account });
+      });
+      const summaryAccounts = Array.from(accountMap.values()).sort((a, b) => a.name.localeCompare(b.name, 'id'));
+      let runningTotal = 0;
+      const rows = Array.from({ length: now.getDate() }, (_, i) => {
+        const date = format(new Date(year, monthIndex, i + 1), 'yyyy-MM-dd');
+        const values = {};
+        let dayTotal = 0;
+        summaryAccounts.forEach((a) => {
+          const value = dailyAmounts.get(`${date}|${a.id || a.name}`) || 0;
+          values[a.id || a.name] = value;
+          dayTotal += value;
+        });
+        runningTotal += dayTotal;
+        return { date, values, dayTotal, runningTotal };
+      });
+      setDailySummary({ accounts: summaryAccounts, rows, total: runningTotal });
+    } catch (err) {
+      console.error(err);
+      setSummaryError(err.message || 'Rekap penghimpunan harian gagal dimuat.');
+    }
+    setSummaryLoading(false);
+  };
+
   useEffect(() => { load(month); }, [month]);
+  useEffect(() => { loadDailySummary(); }, [summaryRefresh]);
 
   const shiftMonth = (delta) => {
     const d = parseISO(`${month}-01`);
@@ -110,6 +189,7 @@ export default function CollectionInput() {
       }
       setMessage(`Data penghimpunan ${formatMonth(month)} berhasil disimpan.`);
       await load(month);
+      setSummaryRefresh((v) => v + 1);
     } catch (err) {
       setMessage(err.message || 'Gagal menyimpan data penghimpunan bulanan.');
     }
@@ -120,12 +200,14 @@ export default function CollectionInput() {
     return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
   }
 
+  const currentMonthLabel = format(new Date(), 'MMMM yyyy', { locale: id });
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Input Penghimpunan Bulanan</h1>
         <p className="text-slate-500 text-sm mt-1">
-          Masukkan total penghimpunan secara manual per bulan untuk periode Agustus 2022–September 2026. Tidak ada inputan harian pada halaman ini.
+          Masukkan total penghimpunan secara manual per bulan. Rekap harian bulan berjalan ditampilkan otomatis dari transaksi semua rekening.
         </p>
       </div>
 
@@ -160,6 +242,67 @@ export default function CollectionInput() {
             </div>
           </div>
           <div className="flex items-start gap-2 text-xs text-slate-500"><Info className="h-4 w-4 shrink-0 mt-0.5" /><div className="space-y-1"><p>Data tersimpan saat ini: {formatRupiah(saved.amount)} · {saved.count.toLocaleString('id-ID')} transaksi.</p><p>Input ini menyimpan satu total per bulan dan tidak menghapus catatan historis lainnya.</p></div></div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
+          <div>
+            <CardTitle>Rekap Penghimpunan Harian · {currentMonthLabel}</CardTitle>
+            <p className="text-sm text-slate-500 mt-1">Rincian per rekening dan total kumulatif dari tanggal 1 sampai hari ini.</p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => setSummaryRefresh((v) => v + 1)} disabled={summaryLoading}><RefreshCw className={`h-4 w-4 mr-1 ${summaryLoading ? 'animate-spin' : ''}`} />Muat ulang</Button>
+        </CardHeader>
+        <CardContent>
+          {summaryError && <p className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2 mb-3">{summaryError}</p>}
+          {summaryLoading ? (
+            <div className="py-8 text-center text-sm text-slate-500">Memuat rekap harian...</div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                <div className="rounded-lg border p-4">
+                  <p className="text-sm text-slate-500">Total Penghimpunan Bulan Berjalan</p>
+                  <p className="text-xl font-bold text-emerald-700 mt-1">{formatRupiah(dailySummary.total)}</p>
+                </div>
+                <div className="rounded-lg border p-4">
+                  <p className="text-sm text-slate-500">Periode Rekap</p>
+                  <p className="font-semibold text-slate-900 mt-1">1–{format(new Date(), 'd MMMM yyyy', { locale: id })}</p>
+                </div>
+              </div>
+              <div className="overflow-x-auto rounded-lg border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="whitespace-nowrap">Tanggal</TableHead>
+                      {dailySummary.accounts.map((account) => <TableHead key={account.id || account.name} className="text-right whitespace-nowrap">{account.name}</TableHead>)}
+                      <TableHead className="text-right whitespace-nowrap">Total Harian</TableHead>
+                      <TableHead className="text-right whitespace-nowrap">Kumulatif Bulan Berjalan</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {dailySummary.rows.map((row) => (
+                      <TableRow key={row.date}>
+                        <TableCell className="whitespace-nowrap">{formatDate(row.date)}</TableCell>
+                        {dailySummary.accounts.map((account) => <TableCell key={account.id || account.name} className="text-right whitespace-nowrap tabular-nums">{formatRupiah(row.values[account.id || account.name] || 0)}</TableCell>)}
+                        <TableCell className="text-right font-medium whitespace-nowrap tabular-nums">{formatRupiah(row.dayTotal)}</TableCell>
+                        <TableCell className="text-right font-semibold whitespace-nowrap tabular-nums">{formatRupiah(row.runningTotal)}</TableCell>
+                      </TableRow>
+                    ))}
+                    <TableRow className="bg-slate-50 font-bold">
+                      <TableCell>Total Bulan Berjalan</TableCell>
+                      {dailySummary.accounts.map((account) => {
+                        const accountTotal = dailySummary.rows.reduce((sum, row) => sum + (row.values[account.id || account.name] || 0), 0);
+                        return <TableCell key={account.id || account.name} className="text-right whitespace-nowrap tabular-nums">{formatRupiah(accountTotal)}</TableCell>;
+                      })}
+                      <TableCell className="text-right whitespace-nowrap tabular-nums">{formatRupiah(dailySummary.total)}</TableCell>
+                      <TableCell className="text-right whitespace-nowrap tabular-nums">{formatRupiah(dailySummary.total)}</TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </div>
+              <p className="text-xs text-slate-500 mt-3">Hari tanpa transaksi tetap ditampilkan dengan nilai Rp0. Catatan total bulanan manual tidak dihitung lagi agar tidak terjadi penghitungan ganda.</p>
+            </>
+          )}
         </CardContent>
       </Card>
 
