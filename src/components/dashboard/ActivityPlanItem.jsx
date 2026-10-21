@@ -28,7 +28,7 @@ export default function ActivityPlanItem({ item, onComplete, onEdit }) {
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {isPlanOverdue(item) && <PlanDeadlineAlarm />}
           {!!item.id && !!onEdit && (
-            <Button variant="outline" size="sm" onClick={() => onEdit(item)}>
+            <Button variant="outline" size="sm" onClick={() => onEdit(item.sourceRecord || item)}>
               <Pencil className="h-3.5 w-3.5 mr-1" /> Edit
             </Button>
           )}
