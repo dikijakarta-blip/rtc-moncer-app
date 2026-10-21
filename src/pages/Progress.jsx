@@ -99,7 +99,7 @@ export default function Progress() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Laporan Aktivitas</CardTitle>
+              <CardTitle className="text-base">Laporan Aktivitas Bulan Berjalan</CardTitle>
               <p className="text-xs text-slate-400">{monthStart} – {monthEnd} · {monthlyReports.length} laporan · {monthName}</p>
             </CardHeader>
             <CardContent>
@@ -156,9 +156,9 @@ export default function Progress() {
         </div>
       )}
 
-      {!loading && <MonthlyActivityPlans plans={plans} reports={reports} onRefresh={load} />}
-
       <LegacyWeeklyReports />
+
+      {!loading && <MonthlyActivityPlans plans={plans} reports={reports} onRefresh={load} />
 
       <ActivityReportFormDialog
         open={reportDialog.open}
