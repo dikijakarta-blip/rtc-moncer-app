@@ -11,6 +11,7 @@ import ActivityPlanRow from '@/components/activities/ActivityPlanRow';
 import LegacyWeeklyReports from '@/components/progress/LegacyWeeklyReports';
 import { sortPlansByDeadline } from '@/lib/activityPlans';
 import CompletePlanDialog from '@/components/activities/CompletePlanDialog';
+import { format } from 'date-fns';
 
 export default function Progress() {
   const { user } = useAuth();
@@ -22,6 +23,16 @@ export default function Progress() {
   const [reportDialog, setReportDialog] = useState({ open: false, record: null });
   const [planDialog, setPlanDialog] = useState({ open: false, record: null });
   const [completePlan, setCompletePlan] = useState(null);
+  const today = new Date();
+  const monthStart = format(new Date(today.getFullYear(), today.getMonth(), 1), 'yyyy-MM-dd');
+  const monthEnd = format(new Date(today.getFullYear(), today.getMonth() + 1, 0), 'yyyy-MM-dd');
+  const monthName = format(today, 'MMMM yyyy');
+  const monthlyReports = reports.filter((item) => item.date >= monthStart && item.date <= monthEnd);
+  const monthlyPlans = plans.filter((item) => {
+    if (item.status === 'selesai' || item.report_id) return false;
+    const date = item.planned_date || item.deadline || '';
+    return date >= monthStart && date <= monthEnd;
+  });
 
   const load = async () => {
     const [staff, reportRes, planRes] = await Promise.all([
@@ -88,17 +99,17 @@ export default function Progress() {
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Laporan Aktivitas</CardTitle>
-              <p className="text-xs text-slate-400">{reports.length} laporan · terbaru lebih dahulu</p>
+              <p className="text-xs text-slate-400">{monthStart} – {monthEnd} · {monthlyReports.length} laporan · {monthName}</p>
             </CardHeader>
             <CardContent>
-              {reports.length === 0 ? (
+              {monthlyReports.length === 0 ? (
                 <div className="py-10 text-center">
                   <Activity className="h-8 w-8 text-slate-300 mx-auto mb-2" />
                   <p className="text-sm text-slate-400">Belum ada laporan aktivitas.</p>
                 </div>
               ) : (
                 <ul className="max-h-[28rem] overflow-y-auto pr-1">
-                  {reports.map((item) => (
+                  {monthlyReports.map((item) => (
                     <ActivityReportRow
                       key={item.id}
                       item={item}
@@ -116,17 +127,17 @@ export default function Progress() {
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Rencana Aktivitas</CardTitle>
-              <p className="text-xs text-slate-400">{plans.length} rencana · deadline terdekat lebih dahulu</p>
+              <p className="text-xs text-slate-400">{monthStart} – {monthEnd} · {monthlyPlans.length} rencana aktif · {monthName}</p>
             </CardHeader>
             <CardContent>
-              {plans.length === 0 ? (
+              {monthlyPlans.length === 0 ? (
                 <div className="py-10 text-center">
                   <CalendarPlus className="h-8 w-8 text-slate-300 mx-auto mb-2" />
                   <p className="text-sm text-slate-400">Belum ada rencana aktivitas.</p>
                 </div>
               ) : (
                 <ul className="max-h-[28rem] overflow-y-auto pr-1">
-                  {plans.map((item) => (
+                  {monthlyPlans.map((item) => (
                     <ActivityPlanRow
                       key={item.id}
                       item={item}
