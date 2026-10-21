@@ -13,10 +13,10 @@ const FOUNDING_MONTH = 7;
 const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const LONG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
-// Bulan berdiri hingga bulan terakhir yang telah berlalu (bulan berjalan tidak dihitung)
+// Bulan berdiri hingga bulan berjalan, termasuk bulan saat ini
 const monthKeys = () => {
   const keys = [];
-  const last = subMonths(startOfMonth(new Date()), 1);
+  const last = startOfMonth(new Date());
   const cursor = new Date(FOUNDING_YEAR, FOUNDING_MONTH - 1, 1);
   while (cursor <= last) {
     keys.push(format(cursor, 'yyyy-MM'));
