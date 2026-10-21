@@ -14,7 +14,7 @@ import YearlyTargetPanel from '@/components/accounts/YearlyTargetPanel';
 import { withRetry } from '@/lib/apiRetry';
 
 const MIN_MONTH = '2022-08';
-const MAX_MONTH = '2026-09';
+const MAX_MONTH = format(new Date(), 'yyyy-MM');
 const MONTHLY_LABEL = 'Total Semua Rekening';
 
 const monthBounds = (m) => ({
@@ -215,7 +215,7 @@ export default function CollectionInput() {
         <CardHeader className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="bulan">Pilih Bulan (Agustus 2022–September 2026)</Label>
+              <Label htmlFor="bulan">Pilih Bulan (Agustus 2022–{format(parseISO(`${MAX_MONTH}-01`), 'MMMM yyyy', { locale: id })})</Label>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="icon" onClick={() => shiftMonth(-1)} disabled={month <= MIN_MONTH}><ChevronLeft className="h-4 w-4" /></Button>
                 <Input id="bulan" type="month" value={month} min={MIN_MONTH} max={MAX_MONTH} onChange={(e) => e.target.value && e.target.value >= MIN_MONTH && e.target.value <= MAX_MONTH && setMonth(e.target.value)} className="w-44" />
