@@ -5,6 +5,7 @@ import { activityPlanItems } from '@/lib/activityPlans';
 import ActivityReportList from '@/components/dashboard/ActivityReportList';
 import ActivityPlanList from '@/components/dashboard/ActivityPlanList';
 import CompletePlanDialog from '@/components/activities/CompletePlanDialog';
+import ActivityPlanFormDialog from '@/components/activities/ActivityPlanFormDialog';
 import { withRetry } from '@/lib/apiRetry';
 
 // Dua card dashboard (hanya baca): Laporan Aktivitas dan Rencana Aktivitas.
@@ -18,6 +19,7 @@ export default function ActivityCards() {
   const [staffList, setStaffList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [completePlan, setCompletePlan] = useState(null);
+  const [editPlan, setEditPlan] = useState(null);
 
   const load = useCallback(async () => {
     const [r, p, l, s] = await withRetry(() => Promise.all([
@@ -53,8 +55,17 @@ export default function ActivityCards() {
         <ActivityPlanList
           items={activityPlanItems({ plans, legacy })}
           onComplete={(plan) => setCompletePlan(plan)}
+          onEdit={(plan) => setEditPlan(plan)}
         />
       </div>
+
+      <ActivityPlanFormDialog
+        open={!!editPlan}
+        record={editPlan}
+        staffList={staffList}
+        onClose={() => setEditPlan(null)}
+        onSaved={async () => { setEditPlan(null); await load(); }}
+      />
 
       <CompletePlanDialog
         open={!!completePlan}
