@@ -27,10 +27,11 @@ export default function ActivityGalleryCard() {
         const withUrls = await Promise.all(
           items.map(async (p) => {
             try {
-              const image = await base44.functions.invoke('rtcMoncerGallery', {
+              const imageResponse = await base44.functions.invoke('rtcMoncerGallery', {
                 action: 'get-image',
                 fileId: p.file_uri.slice('gdrive:'.length),
               });
+              const image = imageResponse?.data ?? imageResponse;
               return {
                 ...p,
                 url: image?.ok && image?.base64
