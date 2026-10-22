@@ -23,6 +23,13 @@ export default function Gallery() {
     const withUrls = await Promise.all(
       items.map(async (p) => {
         try {
+          if (typeof p.file_uri === 'string' && p.file_uri.startsWith('gdrive:')) {
+            const image = await base44.functions.invoke('rtcMoncerGallery', {
+              action: 'get-image',
+              fileId: p.file_uri.slice('gdrive:'.length),
+            });
+            return { ...p, url: image?.ok && image?.base64 ? `data:${image.mimeType || 'image/jpeg'};base64,${image.base64}` : null };
+          }
           const { signed_url } = await withRetry(() =>
             base44.integrations.Core.CreateFileSignedUrl({ file_uri: p.file_uri, expires_in: 3600 })
           );
