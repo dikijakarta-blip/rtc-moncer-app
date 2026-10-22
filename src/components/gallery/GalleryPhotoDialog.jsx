@@ -56,14 +56,15 @@ export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
           reader.onerror = () => reject(new Error('Foto tidak dapat dibaca.'));
           reader.readAsDataURL(file);
         });
-        const uploaded = await base44.functions.invoke('rtcMoncerGallery', {
+        const uploadResponse = await base44.functions.invoke('rtcMoncerGallery', {
           action: 'upload',
           name: file.name,
           mimeType,
           base64,
         });
+        const uploaded = uploadResponse?.data ?? uploadResponse;
         if (!uploaded?.ok || !uploaded?.file_uri) {
-          throw new Error(uploaded?.error || 'Google Drive tidak mengembalikan lokasi foto.');
+          throw new Error(uploaded?.error || uploadResponse?.error || 'Respons fungsi Google Drive tidak valid. Periksa log fungsi rtcMoncerGallery.');
         }
         file_uri = uploaded.file_uri;
       }
