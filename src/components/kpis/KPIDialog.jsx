@@ -73,7 +73,7 @@ export default function KPIDialog({ open, onClose, kpi, onSaved }) {
             {strategy && (
               <div className="rounded-md border bg-slate-50 p-3 text-xs text-slate-600 space-y-0.5">
                 <p><span className="font-medium text-slate-500">Divisi:</span> {toDivision(strategy.team)}</p>
-                {strategy.technique && <p><span className="font-medium text-slate-500">Teknik:</span> {strategy.technique}</p>}
+                {strategy.technique && <p className="whitespace-pre-line"><span className="font-medium text-slate-500">Teknik:</span> {strategy.technique}</p>}
                 {strategy.target && <p><span className="font-medium text-slate-500">Target:</span> {strategy.target}</p>}
               </div>
             )}
