@@ -9,13 +9,30 @@ import { Image } from '@/components/ui/image';
 import CropPositionPicker from '@/components/gallery/CropPositionPicker';
 import { getCropProps } from '@/lib/imageCrop';
 
+const DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/11Lpjj3jNGGv-YAbLyMYv98TD0ThsZaLS';
+
+function extractDriveFileId(value) {
+  const input = (value || '').trim();
+  if (/^[a-zA-Z0-9_-]{10,}$/.test(input)) return input;
+  const patterns = [
+    /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/,
+    /drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/,
+    /drive\.google\.com\/uc\?.*id=([a-zA-Z0-9_-]+)/,
+  ];
+  for (const pattern of patterns) {
+    const match = input.match(pattern);
+    if (match) return match[1];
+  }
+  return '';
+}
+
 export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
   const [caption, setCaption] = useState('');
   const [date, setDate] = useState('');
-  const [drivePhotos, setDrivePhotos] = useState([]);
-  const [selectedPhotoId, setSelectedPhotoId] = useState('');
+  const [driveFileLink, setDriveFileLink] = useState('');
   const [cropPosition, setCropPosition] = useState('tengah');
-  const [loadingPhotos, setLoadingPhotos] = useState(false);
+  const [preview, setPreview] = useState(null);
+  const [loadingPreview, setLoadingPreview] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -25,30 +42,35 @@ export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
     setCaption(record?.caption || '');
     setDate(record?.date || format(new Date(), 'yyyy-MM-dd'));
     setCropPosition(record?.crop_position || 'tengah');
-    setSelectedPhotoId(record?.file_uri?.startsWith('gdrive:') ? record.file_uri.slice(7) : '');
-    setLoadingPhotos(true);
-    base44.functions.invoke('rtcMoncerGallery', { action: 'list-images' })
-      .then((response) => {
-        const result = response?.data ?? response;
-        if (!result?.ok) throw new Error(result?.error || 'Tidak dapat membaca foto Google Drive.');
-        setDrivePhotos(result.photos || []);
-      })
-      .catch((err) => setError(err?.message || 'Gagal memuat daftar foto Google Drive.'))
-      .finally(() => setLoadingPhotos(false));
+    setDriveFileLink(record?.file_uri?.startsWith('gdrive:') ? record.file_uri.slice(7) : '');
+    setPreview(record?.url ? { url: record.url } : null);
   }, [open, record]);
 
-  const selectedPhoto = drivePhotos.find((photo) => photo.id === selectedPhotoId);
-  const previewSrc = selectedPhoto
-    ? `data:${selectedPhoto.mimeType || 'image/jpeg'};base64,${selectedPhoto.base64}`
-    : record?.url || null;
+  const loadPreview = async () => {
+    const fileId = extractDriveFileId(driveFileLink);
+    if (!fileId) return setError('Masukkan link file foto Google Drive yang valid, bukan link folder.');
+    setError('');
+    setLoadingPreview(true);
+    try {
+      const response = await base44.functions.invoke('rtcMoncerGallery', { action: 'get-image', fileId });
+      const result = response?.data ?? response;
+      if (!result?.ok || !result?.base64) throw new Error(result?.error || 'Foto tidak dapat dibaca. Pastikan file dapat diakses oleh koneksi Google Drive RTC MONCER.');
+      setPreview({ url: `data:${result.mimeType || 'image/jpeg'};base64,${result.base64}`, fileId });
+    } catch (err) {
+      setError(err?.message || 'Gagal membaca foto dari Google Drive.');
+      setPreview(null);
+    } finally {
+      setLoadingPreview(false);
+    }
+  };
 
   const handleSave = async () => {
     setError('');
-    if (!selectedPhotoId && !record?.file_uri) return setError('Pilih foto dari folder Google Drive terlebih dahulu.');
+    const fileId = preview?.fileId || (record?.file_uri?.startsWith('gdrive:') ? record.file_uri.slice(7) : '');
+    if (!fileId) return setError('Buka folder Google Drive, salin link file foto, lalu tempel dan tekan Tampilkan Pratinjau.');
     setSaving(true);
     try {
-      const file_uri = selectedPhotoId ? `gdrive:${selectedPhotoId}` : record.file_uri;
-      const payload = { caption: caption.trim(), date, file_uri, crop_position: cropPosition };
+      const payload = { caption: caption.trim(), date, file_uri: `gdrive:${fileId}`, crop_position: cropPosition };
       if (record) await base44.entities.GalleryPhoto.update(record.id, payload);
       else await base44.entities.GalleryPhoto.create(payload);
       await onSaved();
@@ -66,22 +88,16 @@ export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{record ? 'Edit Foto Kegiatan' : 'Tambah Foto Kegiatan'}</DialogTitle>
-          <p className="text-xs text-slate-500">Pilih foto yang sudah tersimpan di folder Google Drive RTC MONCER. Foto tidak diambil dari penyimpanan perangkat.</p>
+          <p className="text-xs text-slate-500">Pilih foto dari folder Google Drive RTC MONCER. Foto tidak diambil dari penyimpanan perangkat.</p>
         </DialogHeader>
         <div className="space-y-4 py-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="gallery-drive-photo">Pilih Foto dari Google Drive</Label>
-            {loadingPhotos ? (
-              <p className="text-sm text-slate-500 py-2">Memuat foto Google Drive...</p>
-            ) : drivePhotos.length ? (
-              <select id="gallery-drive-photo" value={selectedPhotoId} onChange={(e) => setSelectedPhotoId(e.target.value)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                <option value="">Pilih foto dari folder galeri...</option>
-                {drivePhotos.map((photo) => <option key={photo.id} value={photo.id}>{photo.name}</option>)}
-              </select>
-            ) : (
-              <p className="text-sm text-amber-700">Belum ada foto yang ditemukan di folder Google Drive RTC MONCER. Tambahkan foto ke folder tersebut terlebih dahulu.</p>
-            )}
-            {record && <p className="text-xs text-slate-400">Pilih foto lain untuk mengganti foto saat ini.</p>}
+          <div className="space-y-2">
+            <Label>Folder Google Drive</Label>
+            <Button type="button" variant="outline" className="w-full" onClick={() => window.open(DRIVE_FOLDER_URL, '_blank', 'noopener,noreferrer')}>Buka Folder Foto di Google Drive</Button>
+            <Label htmlFor="gallery-drive-link">Link file foto Google Drive</Label>
+            <Input id="gallery-drive-link" value={driveFileLink} onChange={(e) => { setDriveFileLink(e.target.value); setPreview(null); }} placeholder="Tempel link file foto di sini" />
+            <Button type="button" variant="secondary" className="w-full" onClick={loadPreview} disabled={loadingPreview}>{loadingPreview ? 'Memuat pratinjau...' : 'Tampilkan Pratinjau Foto'}</Button>
+            <p className="text-xs text-slate-500">Buka folder, pilih foto, salin link file foto tersebut, lalu tempel di kolom di atas. Link folder saja tidak cukup.</p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="gallery-caption">Keterangan Foto</Label>
@@ -95,7 +111,7 @@ export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
             <Label>Pratinjau dan Area Cropping</Label>
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative aspect-[16/9] w-40 shrink-0 overflow-hidden rounded-md bg-slate-100">
-                {previewSrc ? <Image src={previewSrc} alt="Pratinjau foto" className="h-full w-full" fittingType="fill" {...getCropProps(cropPosition)} /> : <span className="flex h-full items-center justify-center text-[11px] text-slate-400">Pratinjau foto</span>}
+                {preview?.url ? <Image src={preview.url} alt="Pratinjau foto" className="h-full w-full" fittingType="fill" {...getCropProps(cropPosition)} /> : <span className="flex h-full items-center justify-center text-[11px] text-slate-400">Pratinjau foto</span>}
               </div>
               <CropPositionPicker value={cropPosition} onChange={setCropPosition} />
             </div>
@@ -105,7 +121,7 @@ export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={saving}>Batal</Button>
-          <Button onClick={handleSave} disabled={saving || loadingPhotos}>{saving ? 'Menyimpan...' : 'Simpan'}</Button>
+          <Button onClick={handleSave} disabled={saving || loadingPreview}>{saving ? 'Menyimpan...' : 'Simpan'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
