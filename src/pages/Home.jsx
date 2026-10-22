@@ -17,7 +17,6 @@ import ActivityCards from '@/components/dashboard/ActivityCards';
 import KpiTaskProgressCard from '@/components/dashboard/KpiTaskProgressCard';
 import NewDonorsField from '@/components/dashboard/NewDonorsField';
 import MonthlyCalendarCard from '@/components/dashboard/MonthlyCalendarCard';
-import ActivityGalleryCard from '@/components/gallery/ActivityGalleryCard';
 import InsightCard from '@/components/dashboard/InsightCard';
 import TilawahCard from '@/components/tilawah/TilawahCard';
 import DirectiveCard from '@/components/dashboard/DirectiveCard';
@@ -225,8 +224,6 @@ export default function Home() {
       <DeferredSection minHeight={420}><MonthlyCalendarCard viewDate={viewDate} /></DeferredSection>
 
       <DeferredSection minHeight={360}><ProgramSummaryCard /></DeferredSection>
-
-      <DeferredSection minHeight={280}><ActivityGalleryCard /></DeferredSection>
 
       <DeferredSection minHeight={240}><InsightCard /></DeferredSection>
 
