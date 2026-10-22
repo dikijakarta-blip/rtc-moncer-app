@@ -99,6 +99,7 @@ export default function Staff() {
             <Table className="min-w-[860px]">
               <TableHeader>
                 <TableRow>
+                  <TableHead>Nomor Induk Karyawan</TableHead>
                   <TableHead>Nama</TableHead>
                   <TableHead>Jabatan</TableHead>
                   <TableHead>Bidang/Divisi</TableHead>
@@ -113,6 +114,7 @@ export default function Staff() {
               <TableBody>
                 {orderedRows.map((s) => (
                   <TableRow key={s.id}>
+                    <TableCell className="text-slate-600">{s.employee_number || '-'}</TableCell>
                     <TableCell className="font-medium text-slate-900">{s.name}</TableCell>
                     <TableCell className="text-slate-600">{s.position || '-'}</TableCell>
                     <TableCell className="text-slate-600">{toDivision(s.team) || '-'}</TableCell>
