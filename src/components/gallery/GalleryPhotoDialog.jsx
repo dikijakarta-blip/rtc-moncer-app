@@ -45,7 +45,26 @@ export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
     try {
       let file_uri = record?.file_uri;
       if (file) {
-        const uploaded = await base44.integrations.Core.UploadPrivateFile({ file });
+        if (file.size > 8 * 1024 * 1024) throw new Error('Ukuran foto maksimal 8 MB.');
+        const mimeType = (file.type || '').toLowerCase();
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) {
+          throw new Error('Format foto harus JPG, PNG, atau WebP.');
+        }
+        const base64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+          reader.onerror = () => reject(new Error('Foto tidak dapat dibaca.'));
+          reader.readAsDataURL(file);
+        });
+        const uploaded = await base44.functions.invoke('rtcMoncerGallery', {
+          action: 'upload',
+          name: file.name,
+          mimeType,
+          base64,
+        });
+        if (!uploaded?.ok || !uploaded?.file_uri) {
+          throw new Error(uploaded?.error || 'Google Drive tidak mengembalikan lokasi foto.');
+        }
         file_uri = uploaded.file_uri;
       }
       const payload = { caption: caption.trim(), date, file_uri, crop_position: cropPosition };
@@ -68,6 +87,7 @@ export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{record ? 'Edit Foto Kegiatan' : 'Tambah Foto Kegiatan'}</DialogTitle>
+        <p className="text-xs text-slate-500">Foto baru disimpan di Google Drive privat. Maksimal 8 MB; format JPG, PNG, atau WebP.</p>
         </DialogHeader>
         <div className="space-y-4 py-2">
           <div className="space-y-1.5">
