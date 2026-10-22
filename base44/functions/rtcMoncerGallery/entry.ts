@@ -108,7 +108,7 @@ export default async function (req: Request) {
       const listResponse = await driveFetch(accessToken, "https://www.googleapis.com/drive/v3/files?q=" + listQuery + "&pageSize=100&orderBy=createdTime%20desc&fields=files(id,name,mimeType,createdTime,parents,trashed)");
       if (!listResponse.ok) return errorJson("Tidak dapat membaca daftar foto Google Drive.", 502);
       const listData = await listResponse.json();
-      const files = (listData.files || []).slice(0, 3);
+      const files = listData.files || [];
       const photos = await Promise.all(files.map(async (file: any) => {
         const imageResponse = await driveFetch(accessToken, "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(file.id) + "?alt=media");
         if (!imageResponse.ok) return null;
