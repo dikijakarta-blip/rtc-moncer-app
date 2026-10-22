@@ -220,7 +220,7 @@ Silakan buka aplikasi untuk meninjau pengajuan: ${appUrl}`;
     doc.save(`Rangkuman_Absensi_${month}.pdf`);
   };
   const printSummary = () => {
-    const rowsHtml = exportRows.map(r => `<tr>${[r.name,r.days,r.izin,r.sakit,r.cuti,formatHours(r.overtimeMinutesWeekday),formatHours(r.overtimeMinutesWeekend),r.lateMinutes].map(v=>`<td>${String(v ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</td>`).join('')}</tr>`).join('');
+    const rowsHtml = exportRows.map(r => `<tr>${[r.name,r.days,r.izin,r.sakit,r.cuti,formatHours(r.overtimeMinutesWeekday),formatHours(r.overtimeMinutesWeekend),r.lateMinutes,r.lateDeduction].map(v=>`<td>${String(v ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</td>`).join('')}</tr>`).join('');
     const w = window.open('', '_blank');
     if (!w) { setError('Jendela cetak diblokir browser. Izinkan pop-up lalu coba lagi.'); return; }
     w.document.write(`<html><head><title>Rangkuman Absensi ${month}</title><style>body{font-family:Arial,sans-serif;padding:20px}h2{font-size:18px}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #999;padding:6px;text-align:left}th{background:#eee}@media print{body{padding:0}}</style></head><body><h2>Rangkuman Absensi Bulanan RTC MONCER</h2><p>Periode: ${monthPeriod.label}</p><table><thead><tr>${exportHeaders.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table><script>window.onload=()=>window.print()<\/script></body></html>`);
