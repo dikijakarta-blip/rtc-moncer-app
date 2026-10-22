@@ -6,6 +6,10 @@
       "type": "string",
       "title": "Nama Aset"
     },
+    "asset_number": {
+      "type": "string",
+      "title": "Nomor Inventaris Aset"
+    },
     "brand": {
       "type": "string",
       "title": "Merk"
