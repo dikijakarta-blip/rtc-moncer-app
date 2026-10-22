@@ -8,6 +8,7 @@ import { Plus, Pencil, Trash2, Users } from 'lucide-react';
 import StaffDialog from '@/components/staff/StaffDialog';
 import OrgChart from '@/components/staff/OrgChart';
 import AttendancePanel from '@/components/staff/AttendancePanel';
+import AssetInventoryPanel from '@/components/staff/AssetInventoryPanel';
 import ImportantInfoCard from '@/components/dashboard/ImportantInfoCard';
 import { STAFF_DIVISIONS, toDivision, sortByPosition } from '@/lib/staffFunctions';
 import { formatDate } from '@/lib/format';
@@ -77,6 +78,8 @@ export default function Staff() {
       <ImportantInfoCard />
 
       <AttendancePanel staffRows={rows} />
+
+      <AssetInventoryPanel isAdmin={isAdmin} staffRows={rows} />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {STAFF_DIVISIONS.map((d) => (
