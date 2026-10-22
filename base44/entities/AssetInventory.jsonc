@@ -6,6 +6,14 @@
       "type": "string",
       "title": "Nama Aset"
     },
+    "brand": {
+      "type": "string",
+      "title": "Merk"
+    },
+    "model_type": {
+      "type": "string",
+      "title": "Type"
+    },
     "item_type": {
       "type": "string",
       "title": "Jenis Barang"
