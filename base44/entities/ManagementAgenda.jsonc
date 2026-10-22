@@ -1,0 +1,74 @@
+{
+  "type": "object",
+  "title": "Agenda Manajemen",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Agenda"
+    },
+    "agenda_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    },
+    "agenda_time": {
+      "type": "string",
+      "title": "Waktu (HH:mm)"
+    },
+    "assigned_staff": {
+      "type": "array",
+      "title": "Staf yang Diingatkan",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reminder_minutes": {
+      "type": "number",
+      "title": "Pengingat sebelum agenda (menit)",
+      "default": 15
+    },
+    "alarm_enabled": {
+      "type": "boolean",
+      "title": "Aktifkan Alarm",
+      "default": true
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "terjadwal",
+        "selesai",
+        "dibatalkan"
+      ],
+      "default": "terjadwal"
+    }
+  },
+  "required": [
+    "title",
+    "agenda_date",
+    "agenda_time"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "ManagementAgenda"
+}
