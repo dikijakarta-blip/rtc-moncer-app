@@ -1,0 +1,56 @@
+{
+  "name": "AssetInventory",
+  "type": "object",
+  "properties": {
+    "asset_name": {
+      "type": "string",
+      "title": "Nama Aset"
+    },
+    "item_type": {
+      "type": "string",
+      "title": "Jenis Barang"
+    },
+    "purchase_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Pembelian"
+    },
+    "price": {
+      "type": "number",
+      "title": "Harga",
+      "minimum": 0
+    },
+    "responsible_person": {
+      "type": "string",
+      "title": "Penanggung Jawab"
+    },
+    "photo_uri": {
+      "type": "string",
+      "title": "Foto Aset",
+      "description": "File privat hasil unggahan"
+    }
+  },
+  "required": [
+    "asset_name",
+    "item_type",
+    "price"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
