@@ -2,6 +2,11 @@
   "name": "Staff",
   "type": "object",
   "properties": {
+    "employee_number": {
+      "type": "string",
+      "title": "Nomor Induk Karyawan",
+      "description": "Nomor induk diisi manual; harus unik jika diisi"
+    },
     "name": {
       "type": "string",
       "title": "Nama Staf"
