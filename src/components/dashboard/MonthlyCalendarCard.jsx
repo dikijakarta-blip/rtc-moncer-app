@@ -13,6 +13,7 @@ import CalendarLegend from '@/components/dashboard/CalendarLegend';
 import { formatMonthLong } from '@/lib/format';
 import { withRetry } from '@/lib/apiRetry';
 import { loadHolidays, holidaysInMonth, appendHolidays } from '@/lib/holidays';
+import ManagementAgendaCard from '@/components/dashboard/ManagementAgendaCard';
 
 const LEGEND = [
   { label: 'Event terjadwal', tone: 'bg-blue-100 text-blue-700' },
@@ -161,6 +162,7 @@ export default function MonthlyCalendarCard({ viewDate = new Date() }) {
             <CalendarEntryList entries={manual} isAdmin={isAdmin} onDelete={handleDelete} />
           </>
         )}
+        <div className="mt-5"><ManagementAgendaCard /></div>
       </CardContent>
       <CalendarEntryDialog
         open={!!dialogType}
