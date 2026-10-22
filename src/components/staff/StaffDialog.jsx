@@ -11,6 +11,7 @@ import { normalizePhone } from '@/lib/whatsapp';
 import StaffPhotoField from '@/components/staff/StaffPhotoField';
 
 const emptyForm = {
+  employee_number: '',
   name: '',
   phone: '',
   position: STAFF_POSITIONS[3],
@@ -33,6 +34,7 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
       setFile(null);
       setForm(staff
         ? {
+          employee_number: staff.employee_number || '',
           name: staff.name || '',
           phone: staff.phone || '',
           position: staff.position || STAFF_POSITIONS[3],
@@ -62,7 +64,13 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
         const uploaded = await base44.integrations.Core.UploadPrivateFile({ file });
         photo_uri = uploaded.file_uri;
       }
-      const payload = { ...form, phone, photo_uri, work_area: (form.work_area || []).map((a) => a.trim()).filter(Boolean) };
+      const employeeNumber = (form.employee_number || '').trim();
+      if (employeeNumber) {
+        const existing = await base44.entities.Staff.filter({ employee_number: employeeNumber }, { limit: 200 });
+        const duplicate = (existing.items || []).some((row) => row.id !== staff?.id);
+        if (duplicate) { setError('Nomor Induk Karyawan sudah digunakan anggota lain.'); setSaving(false); return; }
+      }
+      const payload = { ...form, employee_number: employeeNumber, phone, photo_uri, work_area: (form.work_area || []).map((a) => a.trim()).filter(Boolean) };
       if (staff) await base44.entities.Staff.update(staff.id, payload);
       else await base44.entities.Staff.create(payload);
       onSaved?.();
@@ -85,6 +93,11 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
             onFileChange={setFile}
             onRemove={() => { setFile(null); setForm({ ...form, photo_uri: '' }); }}
           />
+          <div className="space-y-1.5">
+            <Label>Nomor Induk Karyawan (NIK)</Label>
+            <Input value={form.employee_number} onChange={(e) => setForm({ ...form, employee_number: e.target.value })} placeholder="Masukkan NIK secara manual" />
+            <p className="text-xs text-slate-400">Opsional. Nomor diisi manual dan harus unik untuk setiap anggota.</p>
+          </div>
           <div className="space-y-1.5">
             <Label>Nama Staf</Label>
             <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
