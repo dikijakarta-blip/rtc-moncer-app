@@ -29,7 +29,7 @@ export default function Sidebar({ open, onClose }) {
   return (
     <>
       {open && <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={onClose} />}
-      <aside className={`fixed top-0 left-0 z-50 h-full w-64 bg-sidebar flex flex-col transition-transform duration-200 ${open ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
+      <aside className={`fixed top-0 left-0 z-50 h-[100dvh] max-h-[100dvh] w-64 bg-sidebar flex flex-col overflow-hidden transition-transform duration-200 ${open ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
         <div className="flex items-center justify-between p-4 bg-sidebar-accent border-b border-sidebar-border">
           <div className="flex items-center gap-3">
             <Image src={LOGO_URL} className="h-10 w-10 rounded-lg shrink-0" fittingType="fit" />
@@ -42,7 +42,7 @@ export default function Sidebar({ open, onClose }) {
             <X className="h-5 w-5" />
           </Button>
         </div>
-        <nav className="flex-1 p-3 space-y-1">
+        <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-1" style={{ WebkitOverflowScrolling: "touch" }}>
           {NAV.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end={to === '/'} onClick={onClose}
               className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-sidebar-primary text-sidebar-primary-foreground' : 'text-slate-300 hover:bg-sidebar-accent hover:text-white'}`}>
@@ -51,7 +51,7 @@ export default function Sidebar({ open, onClose }) {
             </NavLink>
           ))}
         </nav>
-        <div className="p-3 border-t border-sidebar-border">
+        <div className="shrink-0 p-3 border-t border-sidebar-border bg-sidebar">
           <div className="px-3 py-2 mb-1">
             <p className="text-sm font-medium text-white truncate">{user?.full_name || user?.email || 'Pengguna'}</p>
             <p className="text-xs text-slate-400 capitalize">{user?.role === 'admin' ? 'Superadmin' : 'Staf'}</p>
