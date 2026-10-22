@@ -34,7 +34,7 @@ export default function DivisionStrategyGroup({ label, items, isAdmin, onAdd, on
                   <tr key={p.id} className="border-t border-slate-100 align-top">
                     <td className="px-4 py-3 text-slate-500">{label}</td>
                     <td className="px-4 py-3 font-medium text-slate-900">{p.title}</td>
-                    <td className="px-4 py-3 text-slate-600">{p.technique || '-'}</td>
+                    <td className="px-4 py-3 text-slate-600 whitespace-pre-line">{p.technique || '-'}</td>
                     <td className="px-4 py-3 text-slate-600">{p.target || '-'}</td>
                     <td className="px-4 py-3 text-slate-600 whitespace-pre-line">{p.description || '-'}</td>
                     {isAdmin && (
