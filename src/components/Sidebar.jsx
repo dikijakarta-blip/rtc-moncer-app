@@ -19,7 +19,7 @@ const NAV = [
   { to: '/gallery', label: 'Galeri Foto', icon: ImageIcon },
   { to: '/insights', label: 'Analisis & Rekomendasi', icon: Lightbulb },
   { to: '/notifications', label: 'Notifikasi WhatsApp', icon: MessageCircle },
-  { to: '/staff', label: 'Our Super Team', icon: Users }
+  { to: '/staff', label: 'Our Super Team', icon: Users },
   { to: '/budget', label: 'Anggaran Belanja', icon: PiggyBank },
   { to: '/install', label: 'Instalasi Aplikasi', icon: Smartphone },
 ];
