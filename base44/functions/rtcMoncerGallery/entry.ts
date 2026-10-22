@@ -103,6 +103,19 @@ export default async function (req: Request) {
 
     const fileId = typeof payload.fileId === "string" ? payload.fileId.replace(/^gdrive:/, "") : "";
     if (!/^[a-zA-Z0-9_-]{10,}$/.test(fileId)) return errorJson("ID foto Google Drive tidak valid.");
+
+    // Allow image reads only for files stored in this app's dedicated gallery folder.
+    const folderId = await getOrCreateFolder(accessToken);
+    const metadataResponse = await driveFetch(
+      accessToken,
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,mimeType,parents,trashed`
+    );
+    if (!metadataResponse.ok) return errorJson("Foto tidak ditemukan di Google Drive.", 404);
+    const metadata = await metadataResponse.json();
+    if (metadata.trashed || !Array.isArray(metadata.parents) || !metadata.parents.includes(folderId)) {
+      return errorJson("Akses foto ditolak: file bukan bagian dari galeri RTC MONCER.", 403);
+    }
+
     const response = await driveFetch(accessToken, `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`);
     if (!response.ok) return errorJson("Foto privat tidak dapat diambil dari Google Drive.", response.status === 404 ? 404 : 502);
     const mimeType = response.headers.get("content-type")?.split(";")[0] || "image/jpeg";
