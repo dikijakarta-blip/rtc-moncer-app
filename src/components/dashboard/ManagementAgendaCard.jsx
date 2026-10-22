@@ -21,7 +21,7 @@ export default function ManagementAgendaCard() {
   const [date, setDate] = useState(today());
   const [time, setTime] = useState('09:00');
   const [assigned, setAssigned] = useState([]);
-  const [reminder, setReminder] = useState('15');
+  const reminder = 15; // Pengingat tetap H-1 dan 15 menit sebelum agenda.
   const [notes, setNotes] = useState('');
   const [alarm, setAlarm] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -84,10 +84,10 @@ export default function ManagementAgendaCard() {
     try {
       await base44.entities.ManagementAgenda.create({
         title: title.trim(), agenda_date: date, agenda_time: time,
-        assigned_staff: assigned, reminder_minutes: Number(reminder) || 0,
+        assigned_staff: assigned, reminder_minutes: 15,
         alarm_enabled: alarm, notes: notes.trim(), status: 'terjadwal'
       });
-      setTitle(''); setDate(today()); setTime('09:00'); setAssigned([]); setReminder('15'); setNotes(''); setAlarm(true); setFormOpen(false);
+      setTitle(''); setDate(today()); setTime('09:00'); setAssigned([]); setNotes(''); setAlarm(true); setFormOpen(false);
       await load();
     } catch (e) { setError(e?.message || 'Gagal menyimpan agenda.'); }
   };
@@ -112,14 +112,14 @@ export default function ManagementAgendaCard() {
       </div>
     </div>
     {formOpen && isAdmin && <div className="rounded-lg bg-white text-slate-900 p-4 space-y-3">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><Label>Nama Agenda</Label><Input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Mis. Rapat koordinasi manajemen"/></div><div><Label>Tanggal</Label><Input type="date" value={date} onChange={e=>setDate(e.target.value)}/></div><div><Label>Waktu</Label><Input type="time" value={time} onChange={e=>setTime(e.target.value)}/></div><div><Label>Pengingat sebelum agenda (menit)</Label><Input type="number" min="0" max="1440" value={reminder} onChange={e=>setReminder(e.target.value)}/></div></div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><Label>Nama Agenda</Label><Input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Mis. Rapat koordinasi manajemen"/></div><div><Label>Tanggal</Label><Input type="date" value={date} onChange={e=>setDate(e.target.value)}/></div><div><Label>Waktu</Label><Input type="time" value={time} onChange={e=>setTime(e.target.value)}/></div><div><Label>Jadwal Pengingat</Label><div className="rounded-md border bg-slate-50 p-3 text-sm text-slate-700">Otomatis: <strong>H-1</strong> dan <strong>15 menit sebelum jadwal</strong>.</div></div></div>
       <div><Label>Staf yang menerima pengingat</Label><p className="text-xs text-slate-500 mb-2">Pilih staf yang ditugaskan. Jika tidak memilih siapa pun, pengingat berlaku untuk seluruh staf yang membuka RTC MONCER dan mengaktifkan notifikasi.</p><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-36 overflow-y-auto rounded border p-2">{staff.map(s=><label key={s.id} className="flex items-center gap-2 text-sm"><Checkbox checked={assigned.includes(s.name)} onCheckedChange={v=>setAssigned(old=>v?[...old,s.name]:old.filter(n=>n!==s.name))}/><span>{s.name}</span></label>)}</div></div>
       <div><Label>Catatan (opsional)</Label><Textarea value={notes} onChange={e=>setNotes(e.target.value)} rows={2} placeholder="Agenda, lokasi, atau persiapan"/></div>
       <label className="flex items-center gap-2 text-sm"><Checkbox checked={alarm} onCheckedChange={setAlarm}/> Aktifkan alarm pengingat</label>
       <div className="flex justify-end gap-2"><Button variant="outline" onClick={()=>setFormOpen(false)}>Batal</Button><Button onClick={save}>Simpan Agenda</Button></div>
     </div>}
     {error && <p className="text-sm text-amber-200">{error}</p>}
-    {loading ? <p className="text-sm text-emerald-200">Memuat agenda...</p> : visible.length === 0 ? <p className="text-sm text-emerald-200 py-2">Belum ada agenda manajemen mendatang.</p> : <div className="grid grid-cols-1 md:grid-cols-2 gap-3">{visible.map(a=><div key={a.id} className="rounded-lg border border-emerald-800 bg-emerald-900/70 p-3 flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-medium">{a.title}</p><p className="text-xs text-emerald-200 mt-1">{a.agenda_date} · {a.agenda_time} · Pengingat {a.reminder_minutes ?? 15} menit sebelumnya</p>{a.assigned_staff?.length>0&&<p className="text-xs text-emerald-100 mt-1">Staf: {a.assigned_staff.join(', ')}</p>}{a.notes&&<p className="text-sm text-emerald-100 mt-2 whitespace-pre-line">{a.notes}</p>}</div>{isAdmin&&<div className="flex flex-col gap-1 shrink-0"><Button size="sm" variant="secondary" onClick={()=>complete(a)}>Selesai</Button><Button size="icon" variant="ghost" className="text-white hover:bg-emerald-800" onClick={()=>remove(a)} aria-label="Hapus agenda"><Trash2 className="h-4 w-4"/></Button></div>}</div>)}</div>}
+    {loading ? <p className="text-sm text-emerald-200">Memuat agenda...</p> : visible.length === 0 ? <p className="text-sm text-emerald-200 py-2">Belum ada agenda manajemen mendatang.</p> : <div className="grid grid-cols-1 md:grid-cols-2 gap-3">{visible.map(a=><div key={a.id} className="rounded-lg border border-emerald-800 bg-emerald-900/70 p-3 flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-medium">{a.title}</p><p className="text-xs text-emerald-200 mt-1">{a.agenda_date} · {a.agenda_time} · Pengingat H-1 dan 15 menit sebelumnya</p>{a.assigned_staff?.length>0&&<p className="text-xs text-emerald-100 mt-1">Staf: {a.assigned_staff.join(', ')}</p>}{a.notes&&<p className="text-sm text-emerald-100 mt-2 whitespace-pre-line">{a.notes}</p>}</div>{isAdmin&&<div className="flex flex-col gap-1 shrink-0"><Button size="sm" variant="secondary" onClick={()=>complete(a)}>Selesai</Button><Button size="icon" variant="ghost" className="text-white hover:bg-emerald-800" onClick={()=>remove(a)} aria-label="Hapus agenda"><Trash2 className="h-4 w-4"/></Button></div>}</div>)}</div>}
     {permission !== 'granted' && <p className="text-[11px] text-emerald-200">Agar alarm muncul, setiap staf perlu membuka RTC MONCER dan menekan “Aktifkan Alarm” pada perangkatnya, lalu mengizinkan notifikasi.</p>}
   </section>;
 }
