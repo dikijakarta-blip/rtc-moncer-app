@@ -58,7 +58,7 @@ export default async function (req: Request) {
     const isAdmin = user.role === "admin";
 
     if (action === "upload" && !isAdmin) return errorJson("Hanya admin yang dapat mengunggah foto.", 403);
-    if (!["upload", "get-image"].includes(action)) return errorJson("Aksi tidak dikenal.");
+    if (!["upload", "get-image", "list-images"].includes(action)) return errorJson("Aksi tidak dikenal.");
 
     const { accessToken } = await base44.asServiceRole.connectors.getConnection("googledrive");
     if (!accessToken) return errorJson("Koneksi Google Drive belum aktif.", 503);
@@ -102,6 +102,23 @@ export default async function (req: Request) {
     }
 
     const fileId = typeof payload.fileId === "string" ? payload.fileId.replace(/^gdrive:/, "") : "";
+    if (action === "list-images") {
+      const listQuery = encodeURIComponent("'" + folderId + "' in parents and trashed = false and mimeType contains 'image/'");
+      const listResponse = await driveFetch(accessToken, "https://www.googleapis.com/drive/v3/files?q=" + listQuery + "&pageSize=100&orderBy=createdTime%20desc&fields=files(id,name,mimeType,createdTime,parents,trashed)");
+      if (!listResponse.ok) return errorJson("Tidak dapat membaca daftar foto Google Drive.", 502);
+      const listData = await listResponse.json();
+      const files = (listData.files || []).slice(0, 3);
+      const photos = await Promise.all(files.map(async (file: any) => {
+        const imageResponse = await driveFetch(accessToken, "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(file.id) + "?alt=media");
+        if (!imageResponse.ok) return null;
+        const mimeType = imageResponse.headers.get("content-type")?.split(";")[0] || file.mimeType || "image/jpeg";
+        if (!ALLOWED_TYPES.has(mimeType)) return null;
+        const bytes = new Uint8Array(await imageResponse.arrayBuffer());
+        if (bytes.length > MAX_FILE_BYTES) return null;
+        return { id: file.id, name: file.name, mimeType, base64: b64(bytes), createdTime: file.createdTime };
+      }));
+      return Response.json({ ok: true, photos: photos.filter(Boolean) });
+    }
     if (!/^[a-zA-Z0-9_-]{10,}$/.test(fileId)) return errorJson("ID foto Google Drive tidak valid.");
 
     // Allow image reads only for files stored in this app's dedicated gallery folder.
