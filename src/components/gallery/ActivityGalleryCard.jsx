@@ -20,22 +20,25 @@ export default function ActivityGalleryCard() {
         const res = await withRetry(() =>
           base44.entities.GalleryPhoto.filter({}, { sort: '-date', limit: PHOTO_LIMIT })
         );
-        const items = res.items || [];
+        // Slide dashboard hanya menggunakan file foto yang tersimpan di Google Drive.
+        const items = (res.items || []).filter(
+          (p) => typeof p.file_uri === 'string' && p.file_uri.startsWith('gdrive:')
+        );
         const withUrls = await Promise.all(
           items.map(async (p) => {
             try {
-              if (typeof p.file_uri === 'string' && p.file_uri.startsWith('gdrive:')) {
-                const image = await base44.functions.invoke('rtcMoncerGallery', {
-                  action: 'get-image',
-                  fileId: p.file_uri.slice('gdrive:'.length),
-                });
-                return { ...p, url: image?.ok && image?.base64 ? `data:${image.mimeType || 'image/jpeg'};base64,${image.base64}` : null };
-              }
-              const { signed_url } = await withRetry(() =>
-                base44.integrations.Core.CreateFileSignedUrl({ file_uri: p.file_uri, expires_in: 3600 })
-              );
-              return { ...p, url: signed_url };
-            } catch {
+              const image = await base44.functions.invoke('rtcMoncerGallery', {
+                action: 'get-image',
+                fileId: p.file_uri.slice('gdrive:'.length),
+              });
+              return {
+                ...p,
+                url: image?.ok && image?.base64
+                  ? `data:${image.mimeType || 'image/jpeg'};base64,${image.base64}`
+                  : null,
+              };
+            } catch (error) {
+              console.error('Gagal memuat foto Google Drive:', error);
               return { ...p, url: null };
             }
           })
