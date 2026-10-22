@@ -62,6 +62,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
           }
         : { ...EMPTY, month: defaultMonth || EMPTY.month, team: defaultTeam || EMPTY.team }
     );
+    setTechniqueItems(parseTechniques(plan?.technique || ''));
   }, [open, plan, defaultTeam, defaultMonth]);
 
   const divisionOptions = form.team && !STAFF_DIVISIONS.includes(form.team)
