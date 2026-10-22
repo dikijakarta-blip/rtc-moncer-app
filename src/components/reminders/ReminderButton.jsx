@@ -15,11 +15,17 @@ export default function ReminderButton({ item, kind, className }) {
     }
     setSending(true);
     try {
-      const res = await base44.entities.Staff.filter({ name }, { limit: 1 });
-      const staff = (res.items || [])[0];
-      if (!staff?.phone) {
-        alert(`Nomor WhatsApp untuk "${name}" belum terdaftar. Tambahkan staf di halaman Notifikasi → Kelola Staf.`);
-        setSending(false);
+      // Match assignee names without relying on exact capitalization or whitespace.
+      const res = await base44.entities.Staff.filter({}, { limit: 500 });
+      const staffList = res.items || [];
+      const normalizedName = (value) => String(value || '').trim().toLocaleLowerCase('id-ID').replace(/\\s+/g, ' ');
+      const staff = staffList.find((person) => normalizedName(person.name) === normalizedName(name));
+      if (!staff) {
+        alert(`Staf "${name}" belum terdaftar di database RTC. Buka Notifikasi WhatsApp → Kelola Staf → Tambah, lalu gunakan nama yang sama persis dengan kolom Ditugaskan Kepada.`);
+        return;
+      }
+      if (!String(staff.phone || '').trim()) {
+        alert(`Staf "${staff.name}" sudah terdaftar, tetapi nomor WhatsApp belum diisi. Buka Notifikasi WhatsApp → Kelola Staf → Edit, lalu isi nomor WhatsApp aktif.`);
         return;
       }
       const text = buildReminderMessage({ kind, item, staffName: staff.name });
