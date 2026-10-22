@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Plus, Trash2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -23,8 +24,24 @@ const EMPTY = {
   status: 'belum',
 };
 
+// Tetap simpan teknik sebagai string agar kompatibel dengan data WorkPlan lama.
+const parseTechniques = (value = '') => {
+  const lines = String(value)
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*\d+[.)]\s*/, '').trim())
+    .filter(Boolean);
+  return lines.length ? lines : [''];
+};
+
+const serializeTechniques = (items = []) => items
+  .map((item) => item.trim())
+  .filter(Boolean)
+  .map((item, index) => `${index + 1}. ${item}`)
+  .join('\n');
+
 export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTeam, defaultMonth }) {
   const [form, setForm] = useState(EMPTY);
+  const [techniqueItems, setTechniqueItems] = useState(['']);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -61,8 +78,9 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
       return;
     }
     try {
-      if (plan) await base44.entities.WorkPlan.update(plan.id, form);
-      else await base44.entities.WorkPlan.create(form);
+      const payload = { ...form, technique: serializeTechniques(techniqueItems) };
+      if (plan) await base44.entities.WorkPlan.update(plan.id, payload);
+      else await base44.entities.WorkPlan.create(payload);
       onSaved?.();
       onClose();
     } catch (err) {
@@ -87,9 +105,40 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
               <SelectContent>{divisionOptions.map((d) => <SelectItem key={d} value={d}>{d === 'all' ? 'Semua Divisi' : d}</SelectItem>)}</SelectContent>
             </Select>
           </div>
-          <div className="space-y-1.5">
-            <Label>Teknik</Label>
-            <Textarea rows={2} value={form.technique} onChange={(e) => setForm({ ...form, technique: e.target.value })} placeholder="mis. Kolaborasi KOL dan iklan berbayar" />
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <Label>Teknik</Label>
+              <Button type="button" variant="outline" size="sm" onClick={() => setTechniqueItems((items) => [...items, ''])}>
+                <Plus className="mr-1 h-3.5 w-3.5" /> Tambah Teknik
+              </Button>
+            </div>
+            {techniqueItems.map((technique, index) => (
+              <div key={index} className="flex items-start gap-2">
+                <div className="flex h-10 min-w-10 items-center justify-center rounded-md border bg-slate-50 px-2 text-sm font-medium text-slate-600">
+                  {index + 1}.
+                </div>
+                <Textarea
+                  rows={2}
+                  value={technique}
+                  onChange={(e) => setTechniqueItems((items) => items.map((item, i) => i === index ? e.target.value : item))}
+                  placeholder={index === 0 ? 'mis. Kolaborasi KOL dan iklan berbayar' : `Masukkan teknik ${index + 1}`}
+                  aria-label={`Teknik ${index + 1}`}
+                  className="flex-1"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setTechniqueItems((items) => items.filter((_, i) => i !== index))}
+                  disabled={techniqueItems.length === 1}
+                  aria-label={`Hapus teknik ${index + 1}`}
+                  title={`Hapus teknik ${index + 1}`}
+                >
+                  <Trash2 className="h-4 w-4 text-red-400" />
+                </Button>
+              </div>
+            ))}
+            <p className="text-xs text-slate-500">Tambahkan beberapa teknik. Penomoran disusun otomatis dan tetap tersimpan bersama satu strategi.</p>
           </div>
           <div className="space-y-1.5">
             <Label>Target</Label>
