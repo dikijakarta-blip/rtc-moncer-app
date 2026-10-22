@@ -48,6 +48,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
   useEffect(() => {
     if (!open) return;
     setError('');
+    setTechniqueItems(plan ? parseTechniques(plan.technique || '') : ['']);
     setForm(
       plan
         ? {
