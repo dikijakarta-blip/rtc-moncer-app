@@ -84,14 +84,30 @@ export default function AttendancePanel({ staffRows = [] }) {
   useEffect(() => { load(); }, []);
   useEffect(() => { if (!isAdmin && currentStaff?.id) setSelectedStaff(currentStaff.id); }, [isAdmin, currentStaff?.id]);
 
-  const getPosition = () => new Promise((resolve, reject) => {
-    if (!navigator.geolocation) return reject(new Error('Perangkat tidak mendukung GPS/geotagging.'));
-    navigator.geolocation.getCurrentPosition(
-      p => resolve({ latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: Math.round(p.coords.accuracy || 0) }),
-      e => reject(new Error(e.code === 1 ? 'Izin lokasi ditolak. Aktifkan izin lokasi untuk browser dan coba lagi.' : e.code === 2 ? 'Lokasi tidak tersedia. Aktifkan GPS dan coba lagi.' : 'Lokasi terlalu lama didapatkan. Coba lagi di area terbuka.')),
-      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
-    );
-  });
+  const getPosition = async () => {
+    if (!navigator.geolocation) throw new Error('Perangkat tidak mendukung GPS/geotagging.');
+    const requestPosition = (options) => new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(
+        p => resolve({ latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: Math.round(p.coords.accuracy || 0) }),
+        reject,
+        options
+      );
+    });
+    try {
+      // Utamakan GPS akurat, tetapi jangan langsung gagal jika sinyal GPS lambat.
+      return await requestPosition({ enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+    } catch (firstError) {
+      if (firstError?.code === 1) throw new Error('Izin lokasi ditolak. Aktifkan izin lokasi untuk browser dan coba lagi.');
+      try {
+        // Fallback ke lokasi jaringan/Wi-Fi; tetap simpan koordinat dan akurasi yang dikembalikan perangkat.
+        return await requestPosition({ enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 });
+      } catch (fallbackError) {
+        if (fallbackError?.code === 1) throw new Error('Izin lokasi ditolak. Aktifkan izin lokasi untuk browser dan coba lagi.');
+        if (fallbackError?.code === 2) throw new Error('Lokasi tidak tersedia. Aktifkan GPS/lokasi perangkat dan coba lagi.');
+        throw new Error('Lokasi belum berhasil didapatkan setelah mencoba GPS dan jaringan. Aktifkan Lokasi, izinkan Chrome mengakses lokasi, lalu coba di area terbuka.');
+      }
+    }
+  };
   const saveStatus = async () => {
     if (!staff) { setError('Akun belum terhubung dengan data staf. Minta admin menyamakan nama/email akun dengan data Komposisi Tim.'); return; }
     if (['izin_terlambat','izin_tidak_masuk','sakit','cuti','tugas_luar','wfh_wfa'].includes(status) && !notes.trim()) { setError('Keterangan wajib diisi untuk izin atau kerja di luar kantor.'); return; }
