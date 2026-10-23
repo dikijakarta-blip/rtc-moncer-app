@@ -25,24 +25,34 @@ export default function Digital() {
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [selectedMonth, setSelectedMonth] = useState(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  });
   const [dialog, setDialog] = useState({ open: false, record: null });
 
   const load = async () => {
     setLoading(true);
     try {
-      const [res, agg] = await Promise.all([
-        base44.entities.DigitalCollection.filter({}, { sort: '-date', limit: 200 }),
-        base44.entities.DigitalCollection.aggregate({ query: {}, sum: ['amount'] }),
-      ]);
-      setRows(res.items || []);
-      setTotal(agg.rows?.[0]?.sum_amount || 0);
+      const [year, month] = selectedMonth.split('-').map(Number);
+      const startDate = `${selectedMonth}-01`;
+      const endDate = `${selectedMonth}-${String(new Date(year, month, 0).getDate()).padStart(2, '0')}`;
+      const res = await base44.entities.DigitalCollection.filter(
+        { date: { $gte: startDate, $lte: endDate } },
+        { sort: '-date', limit: 500 }
+      );
+      const monthlyRows = res.items || [];
+      setRows(monthlyRows);
+      setTotal(monthlyRows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0));
     } catch (err) {
       console.error(err);
+      setRows([]);
+      setTotal(0);
     }
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [selectedMonth]);
 
   const handleDelete = async (r) => {
     if (!confirm(`Hapus data penghimpunan digital ${channelLabel(r)} tanggal ${formatDate(r.date)}?`)) return;
@@ -64,25 +74,29 @@ export default function Digital() {
       <Card>
         <CardContent className="p-5 flex items-center justify-between flex-wrap gap-3">
           <div>
-            <p className="text-xs text-slate-500">Total Penghimpunan Digital</p>
+            <p className="text-xs text-slate-500">Total Penghimpunan Digital — {selectedMonth}</p>
             <p className="text-2xl font-bold text-slate-900">{formatRupiah(total)}</p>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="digital-month" className="text-sm text-slate-600">Bulan laporan</label>
+            <input id="digital-month" type="month" value={selectedMonth} onChange={(e) => setSelectedMonth(e.target.value)} className="h-10 rounded-md border border-slate-300 bg-white px-3 text-sm" />
           <Button onClick={() => setDialog({ open: true, record: null })}>
             <Plus className="h-4 w-4 mr-1" /> Input Penghimpunan
           </Button>
+          </div>
         </CardContent>
       </Card>
 
-      <DigitalSummaryGroups />
+      <DigitalSummaryGroups month={selectedMonth} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-slate-900">Riwayat Data Digital</h2>
-          <p className="text-sm text-slate-500">{rows.length} data terbaru</p>
+          <p className="text-sm text-slate-500">{rows.length} data pada bulan {selectedMonth}</p>
         </div>
         <ReportActions
           title="Laporan Penghimpunan Digital"
-          subtitle={`Total: ${formatRupiah(total)}`}
+          subtitle={`Periode ${selectedMonth} • Total: ${formatRupiah(total)}`}
           columns={COLUMNS}
           rows={rows}
         />
