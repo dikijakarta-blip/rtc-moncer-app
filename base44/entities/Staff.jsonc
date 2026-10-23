@@ -11,6 +11,11 @@
       "type": "string",
       "title": "Nama Staf"
     },
+    "email": {
+      "type": "string",
+      "title": "Email Akun Staf",
+      "description": "Email login yang dipasangkan secara unik dengan akun staf"
+    },
     "phone": {
       "type": "string",
       "title": "Nomor WhatsApp",
