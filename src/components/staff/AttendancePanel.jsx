@@ -63,7 +63,10 @@ export default function AttendancePanel({ staffRows = [] }) {
     const normalize = (value) => String(value || '').trim().toLocaleLowerCase('id-ID');
     const email = normalize(user?.email);
     const name = normalize(user?.full_name || user?.name);
-    return allStaff.find(s => (email && normalize(s.email || s.user_email) === email) || (name && normalize(s.name) === name)) || null;
+    // Prefer explicit email mapping: display names can differ from staff roster names.
+    const emailMatch = email ? allStaff.find(s => normalize(s.email || s.user_email) === email) : null;
+    if (emailMatch) return emailMatch;
+    return allStaff.find(s => name && normalize(s.name) === name) || null;
   }, [allStaff, user]);
   const staffId = isAdmin && selectedStaff ? selectedStaff : currentStaff?.id;
   const staff = allStaff.find(s => s.id === staffId) || currentStaff;
