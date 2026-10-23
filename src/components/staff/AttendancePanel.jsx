@@ -60,9 +60,10 @@ export default function AttendancePanel({ staffRows = [] }) {
   const [overtimeNotes, setOvertimeNotes] = useState('');
 
   const currentStaff = useMemo(() => {
-    const email = (user?.email || '').toLowerCase();
-    const name = user?.full_name || user?.name || '';
-    return allStaff.find(s => (email && (s.email || s.user_email || '').toLowerCase() === email) || (name && s.name === name)) || null;
+    const normalize = (value) => String(value || '').trim().toLocaleLowerCase('id-ID').replace(/\\s+/g, ' ');
+    const email = normalize(user?.email);
+    const name = normalize(user?.full_name || user?.name);
+    return allStaff.find(s => (email && normalize(s.email || s.user_email) === email) || (name && normalize(s.name) === name)) || null;
   }, [allStaff, user]);
   const staffId = isAdmin && selectedStaff ? selectedStaff : currentStaff?.id;
   const staff = allStaff.find(s => s.id === staffId) || currentStaff;
