@@ -37,6 +37,7 @@ export const channelTypeLabel = (r) => CHANNEL_LABEL[r.channel] || r.channel;
 export const categoryLabel = (r) => CATEGORY_LABEL[r.category] || 'Lainnya';
 
 const EMPTY = {
+  date: format(new Date(), 'yyyy-MM-dd'),
   channel: 'crowdfunding',
   channel_name: '',
   category: 'zakat',
@@ -56,6 +57,7 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
     setError('');
     if (!record) return setForm(EMPTY);
     setForm({
+      date: record.date || format(new Date(), 'yyyy-MM-dd'),
       channel: CHANNEL_LABEL[record.channel] ? record.channel : 'crowdfunding',
       channel_name: record.channel_name || '',
       category: record.category || 'lainnya',
@@ -79,8 +81,13 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
     setError('');
     setSaving(true);
     try {
+      if (!form.date) {
+        setError('Tanggal pencatatan wajib diisi.');
+        setSaving(false);
+        return;
+      }
       const payload = {
-        date: format(new Date(), 'yyyy-MM-dd'),
+        date: form.date,
         channel: form.channel,
         channel_name: form.channel_name,
         category: form.category,
@@ -92,14 +99,8 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
       if (record) {
         await base44.entities.DigitalCollection.update(record.id, payload);
       } else {
-        // Data lama dengan kanal, platform, dan campaign yang sama ditimpa update terbaru
-        const existing = await base44.entities.DigitalCollection.filter(
-          { channel: payload.channel, channel_name: payload.channel_name, theme: payload.theme },
-          { sort: '-date', limit: 1 }
-        );
-        const found = existing.items?.[0];
-        if (found) await base44.entities.DigitalCollection.update(found.id, payload);
-        else await base44.entities.DigitalCollection.create(payload);
+        // Setiap input menjadi catatan tersendiri agar nilai bulan sebelumnya tidak tertimpa.
+        await base44.entities.DigitalCollection.create(payload);
       }
       onSaved?.();
       onClose();
@@ -118,6 +119,11 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
           <DialogTitle>{record ? 'Edit Penghimpunan Digital' : 'Input Penghimpunan Digital'}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label>Tanggal Pencatatan</Label>
+            <Input type="date" value={form.date || ''} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
+            <p className="text-xs text-slate-500">Pilih tanggal sesuai bulan laporan yang sedang direkap.</p>
+          </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label>Kanal Digital</Label>
