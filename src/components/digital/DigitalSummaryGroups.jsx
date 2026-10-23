@@ -8,17 +8,21 @@ import { categoryLabel } from '@/components/digital/DigitalCollectionDialog';
 const BYOND_CHANNELS = ['byond', 'bank_mbanking'];
 const BYOND_ORDER = ['zakat', 'infak', 'sedekah', 'lainnya'];
 
-export default function DigitalSummaryGroups() {
+export default function DigitalSummaryGroups({ month }) {
   const [data, setData] = useState(null);
 
   useEffect(() => {
     (async () => {
       try {
+        const [year, monthNumber] = (month || new Date().toISOString().slice(0, 7)).split('-').map(Number);
+        const startDate = `${month}-01`;
+        const endDate = `${month}-${String(new Date(year, monthNumber, 0).getDate()).padStart(2, '0')}`;
+        const period = { date: { $gte: startDate, $lte: endDate } };
         const [byChannel, byCategory, cf, mp] = await Promise.all([
-          base44.entities.DigitalCollection.aggregate({ query: {}, groupBy: 'channel', sum: ['amount'] }),
-          base44.entities.DigitalCollection.aggregate({ query: { channel: { $in: BYOND_CHANNELS } }, groupBy: 'category', sum: ['amount'] }),
-          base44.entities.DigitalCollection.filter({ channel: 'crowdfunding' }, { sort: '-date', limit: 50 }),
-          base44.entities.DigitalCollection.filter({ channel: 'marketplace' }, { sort: '-date', limit: 50 }),
+          base44.entities.DigitalCollection.aggregate({ query: period, groupBy: 'channel', sum: ['amount'] }),
+          base44.entities.DigitalCollection.aggregate({ query: { ...period, channel: { $in: BYOND_CHANNELS } }, groupBy: 'category', sum: ['amount'] }),
+          base44.entities.DigitalCollection.filter({ ...period, channel: 'crowdfunding' }, { sort: '-date', limit: 500 }),
+          base44.entities.DigitalCollection.filter({ ...period, channel: 'marketplace' }, { sort: '-date', limit: 500 }),
         ]);
 
         const channelTotal = (key) => byChannel.rows?.find((r) => r.channel === key)?.sum_amount || 0;
@@ -45,7 +49,7 @@ export default function DigitalSummaryGroups() {
         setData({ crowdfunding: { total: 0, rows: [] }, marketplace: { total: 0, rows: [] }, byond: { total: 0, rows: [] } });
       }
     })();
-  }, []);
+  }, [month]);
 
   if (!data) {
     return (
