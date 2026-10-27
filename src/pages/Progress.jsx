@@ -12,6 +12,7 @@ import LegacyWeeklyReports from '@/components/progress/LegacyWeeklyReports';
 import { sortPlansByDeadline } from '@/lib/activityPlans';
 import CompletePlanDialog from '@/components/activities/CompletePlanDialog';
 import MonthlyActivityPlans from '@/components/activities/MonthlyActivityPlans';
+import EventReportSection from '@/components/activities/EventReportSection';
 import { format } from 'date-fns';
 
 export default function Progress() {
@@ -155,6 +156,8 @@ export default function Progress() {
           </Card>
         </div>
       )}
+
+      <EventReportSection />
 
       <LegacyWeeklyReports />
 
