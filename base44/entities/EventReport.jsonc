@@ -1,0 +1,99 @@
+{
+  "name": "EventReport",
+  "type": "object",
+  "properties": {
+    "source_plan_id": {
+      "type": "string",
+      "title": "ID Jadwal Rencana Aktivitas"
+    },
+    "event_name": {
+      "type": "string",
+      "title": "Nama Event"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Event"
+    },
+    "location": {
+      "type": "string",
+      "title": "Lokasi"
+    },
+    "event_type": {
+      "type": "string",
+      "title": "Jenis Event"
+    },
+    "speaker": {
+      "type": "string",
+      "title": "Pemateri"
+    },
+    "fundraising_theme": {
+      "type": "string",
+      "title": "Tema Fundraising"
+    },
+    "fundraising_technique": {
+      "type": "string",
+      "title": "Teknik Fundraising"
+    },
+    "leads_count": {
+      "type": "integer",
+      "title": "Jumlah Leads",
+      "minimum": 0,
+      "default": 0
+    },
+    "committed_participants": {
+      "type": "integer",
+      "title": "Jumlah Peserta Komitmen",
+      "minimum": 0,
+      "default": 0
+    },
+    "commitment_amount": {
+      "type": "number",
+      "title": "Jumlah Komitmen (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "collection_tunai_sorban_sunduk": {
+      "type": "number",
+      "title": "Perolehan Tunai / Gelar Sorban / Sunduk (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "collection_gerai": {
+      "type": "number",
+      "title": "Perolehan Gerai (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan Hasil Event"
+    }
+  },
+  "required": [
+    "event_name",
+    "date",
+    "source_plan_id"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
