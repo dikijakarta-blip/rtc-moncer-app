@@ -112,7 +112,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
             <div className="flex items-center justify-between gap-2">
               <Label>Aktivitas</Label>
               <Button type="button" variant="outline" size="sm" onClick={() => setTechniqueItems((items) => [...items, ''])}>
-                <Plus className="mr-1 h-3.5 w-3.5" /> Tambah Teknik
+                <Plus className="mr-1 h-3.5 w-3.5" /> Tambah Aktivitas
               </Button>
             </div>
             {techniqueItems.map((technique, index) => (
@@ -125,7 +125,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
                   value={technique}
                   onChange={(e) => setTechniqueItems((items) => items.map((item, i) => i === index ? e.target.value : item))}
                   placeholder={index === 0 ? 'Tuliskan aktivitas yang akan dilaksanakan' : `Masukkan aktivitas ${index + 1}`}
-                  aria-label={`Teknik ${index + 1}`}
+                  aria-label={`Aktivitas ${index + 1}`}
                   className="flex-1"
                 />
                 <Button
