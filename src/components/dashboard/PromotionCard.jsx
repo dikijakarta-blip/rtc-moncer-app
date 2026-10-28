@@ -23,7 +23,7 @@ export default function PromotionCard() {
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between space-y-0">
-        <CardTitle className="text-base">Promosi & Kerjasama KOL</CardTitle>
+        <CardTitle className="text-base">Content Plan dan KOL</CardTitle>
         <Link to="/promotions" className="text-xs font-medium text-slate-500 hover:text-slate-900 flex items-center gap-1">
           Kelola <ArrowRight className="h-3.5 w-3.5" />
         </Link>
