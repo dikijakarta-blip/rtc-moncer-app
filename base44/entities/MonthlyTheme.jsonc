@@ -1,0 +1,45 @@
+{
+  "name": "MonthlyTheme",
+  "type": "object",
+  "properties": {
+    "month": {
+      "type": "string",
+      "title": "Periode Bulan",
+      "description": "Format YYYY-MM"
+    },
+    "theme": {
+      "type": "string",
+      "title": "Tema Utama"
+    },
+    "focus": {
+      "type": "string",
+      "title": "Fokus Strategis"
+    },
+    "expected_outcome": {
+      "type": "string",
+      "title": "Hasil Utama yang Diharapkan"
+    }
+  },
+  "required": [
+    "month",
+    "theme"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
