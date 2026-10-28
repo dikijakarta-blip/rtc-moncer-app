@@ -39,7 +39,7 @@ const serializeTechniques = (items = []) => items
   .map((item, index) => `${index + 1}. ${item}`)
   .join('\n');
 
-export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTeam, defaultMonth }) {
+export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTeam, defaultMonth, monthlyTheme = '' }) {
   const [form, setForm] = useState(EMPTY);
   const [techniqueItems, setTechniqueItems] = useState(['']);
   const [saving, setSaving] = useState(false);
@@ -80,7 +80,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
       return;
     }
     try {
-      const payload = { ...form, technique: serializeTechniques(techniqueItems) };
+      const payload = { ...form, monthly_theme: monthlyTheme, technique: serializeTechniques(techniqueItems) };
       if (plan) await base44.entities.WorkPlan.update(plan.id, payload);
       else await base44.entities.WorkPlan.create(payload);
       onSaved?.();
@@ -96,8 +96,9 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>{plan ? 'Edit Strategi Divisi' : 'Tambah Strategi Divisi'}</DialogTitle></DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3"><p className="text-xs font-bold uppercase tracking-wide text-emerald-800">Tema Sentral Bulan Ini</p><p className="mt-1 text-sm font-semibold text-emerald-950">{monthlyTheme || 'Tema utama belum ditetapkan. Tetapkan tema pada kartu Tema Utama sebelum menyusun strategi divisi.'}</p><p className="mt-1 text-xs text-emerald-800">Strategi divisi ini harus secara langsung mendukung tema tersebut.</p></div>
           <div className="space-y-1.5">
-            <Label>Strategi</Label>
+            <Label>Strategi yang Mendukung Tema Utama</Label>
             <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="mis. Penguatan kanal digital" required />
           </div>
           <div className="space-y-1.5">
