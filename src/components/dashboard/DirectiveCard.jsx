@@ -81,6 +81,21 @@ export default function DirectiveCard({ editable = false }) {
     }
   };
 
+  const followUpFormMarkup = showForm && form.type === 'follow_up' ? (
+    <form onSubmit={saveDirective} className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 space-y-3">
+      <div className="flex items-center justify-between gap-2"><h4 className="text-sm font-bold text-emerald-950">{editingId ? 'Edit Follow Up Manajemen' : 'Input Follow Up Manajemen'}</h4><Button type="button" variant="ghost" size="sm" onClick={resetForm}><X className="mr-1 h-4 w-4" />Batal</Button></div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="space-y-1"><Label>Tanggal Follow Up</Label><Input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
+        <div className="space-y-1"><Label>Tenggat Follow Up</Label><Input type="date" value={form.due_date} onChange={e => setForm({ ...form, due_date: e.target.value })} /></div>
+        <div className="space-y-1 sm:col-span-2"><Label>Judul Follow Up</Label><Input required value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Apa tindak lanjut yang harus dilakukan?" /></div>
+        <div className="space-y-1 sm:col-span-2"><Label>Uraian / Langkah Tindak Lanjut</Label><Textarea rows={3} value={form.detail} onChange={e => setForm({ ...form, detail: e.target.value })} placeholder="Rincian pekerjaan atau target tindak lanjut" /></div>
+        <div className="space-y-1 sm:col-span-2"><Label>Penanggung Jawab (PIC)</Label><Input value={form.pic} onChange={e => setForm({ ...form, pic: e.target.value })} placeholder="Nama PIC" /></div>
+      </div>
+      {formError && <p className="text-sm text-red-600">{formError}</p>}
+      <Button type="submit" disabled={saving || !form.title.trim()}>{saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Follow Up'}</Button>
+    </form>
+  ) : null;
+
   const deleteDirective = async (item) => {
     if (!isSuperadmin || !window.confirm(`Hapus catatan "${item.title}"? Tindakan ini tidak dapat dibatalkan.`)) return;
     try {
@@ -100,21 +115,19 @@ export default function DirectiveCard({ editable = false }) {
       <CardContent className="space-y-4">
         {editable && isSuperadmin && (
           <div className="space-y-3">
-            {!showForm && <Button type="button" onClick={() => { setEditingId(null); setForm({ type: 'arahan', title: '', detail: '', pic: '', issuer: '', related_arahan_id: '', date: new Date().toISOString().slice(0, 10), due_date: '' }); setFormError(''); setShowForm(true); }}><Plus className="mr-2 h-4 w-4" />Tambah Arahan / Follow Up</Button>}
-            {showForm && <form onSubmit={saveDirective} className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+            {!showForm && <Button type="button" onClick={() => { setEditingId(null); setForm({ type: 'arahan', title: '', detail: '', pic: '', issuer: '', related_arahan_id: '', date: new Date().toISOString().slice(0, 10), due_date: '' }); setFormError(''); setShowForm(true); }}><Plus className="mr-2 h-4 w-4" />Tambah Arahan Yayasan</Button>}
+            {showForm && form.type === 'arahan' && <form onSubmit={saveDirective} className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-emerald-950">{editingId ? 'Edit Arahan / Follow Up' : 'Tambah Arahan / Follow Up'}</h3>
               <Button type="button" variant="ghost" size="sm" onClick={resetForm}><X className="mr-1 h-4 w-4" />Batal</Button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1"><Label>Jenis catatan</Label><select className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm" value={form.type} onChange={e => setForm({ ...form, type: e.target.value, related_arahan_id: e.target.value === 'follow_up' ? form.related_arahan_id : '' })}><option value="arahan">Arahan Yayasan</option><option value="follow_up">Follow Up Manajemen</option></select></div>
-              <div className="space-y-1"><Label>Tanggal</Label><Input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
-              {form.type === 'arahan' && <div className="space-y-1"><Label>Pemberi Arahan</Label><Input value={form.issuer} onChange={e => setForm({ ...form, issuer: e.target.value })} placeholder="Nama/jabatan pemberi arahan" /></div>}
-              {form.type === 'follow_up' && <div className="space-y-1 sm:col-span-2"><Label>Arahan yang Ditindaklanjuti</Label><select required className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm" value={form.related_arahan_id} onChange={e => setForm({ ...form, related_arahan_id: e.target.value })}><option value="">Pilih poin Arahan Yayasan</option>{arahan.map(item => <option key={item.id} value={item.id}>#{arahan.indexOf(item) + 1} — {item.title}{item.issuer ? ` (${item.issuer})` : ''}</option>)}</select>{arahan.length === 0 && <p className="text-xs text-amber-700">Input Arahan Yayasan terlebih dahulu agar Follow Up dapat dikaitkan.</p>}</div>}
+              <div className="space-y-1"><Label>Tanggal Arahan</Label><Input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
+              <div className="space-y-1"><Label>Pemberi Arahan</Label><Input value={form.issuer} onChange={e => setForm({ ...form, issuer: e.target.value })} placeholder="Nama/jabatan pemberi arahan" /></div>
               <div className="space-y-1 sm:col-span-2"><Label>Judul</Label><Input required value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Masukkan judul arahan atau tindak lanjut" /></div>
               <div className="space-y-1 sm:col-span-2"><Label>Uraian / Instruksi</Label><Textarea rows={3} value={form.detail} onChange={e => setForm({ ...form, detail: e.target.value })} placeholder="Rincian arahan, target, atau langkah tindak lanjut" /></div>
               <div className="space-y-1"><Label>Penanggung Jawab (PIC)</Label><Input value={form.pic} onChange={e => setForm({ ...form, pic: e.target.value })} placeholder="Nama PIC" /></div>
-              {form.type === 'follow_up' && <div className="space-y-1"><Label>Tenggat Follow Up</Label><Input type="date" value={form.due_date} onChange={e => setForm({ ...form, due_date: e.target.value })} /></div>}
+
             </div>
             {formError && <p className="text-sm text-red-600">{formError}</p>}
             <Button type="submit" disabled={saving || !form.title.trim()}>{editingId ? <Pencil className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}{saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Catatan'}</Button>
@@ -132,6 +145,8 @@ export default function DirectiveCard({ editable = false }) {
               title="Arahan Yayasan & Follow Up Manajemen"
               items={arahan}
               followUpItems={followUp}
+              followUpForm={followUpFormMarkup}
+              followUpFormArahanId={form.type === 'follow_up' ? form.related_arahan_id : null}
               readOnly={!editable || !isSuperadmin}
               onEdit={startEdit}
               onDelete={deleteDirective}
