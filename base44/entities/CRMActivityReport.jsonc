@@ -18,7 +18,10 @@
         "Kirim Reminder Donatur Rutin",
         "Kirim Impact Story",
         "Kirim Newsletter",
-        "Kirim Berita Penyaluran Bulanan"
+        "Kirim Berita Penyaluran Bulanan",
+        "Reaktivasi Donatur Dormant",
+        "Ajakan Titip Doa",
+        "Ucapan Terima Kasih Donatur Lunas Komitmen"
       ]
     },
     "theme": {
@@ -30,6 +33,14 @@
       "title": "Jumlah Kontak",
       "minimum": 0,
       "default": 0
+    },
+    "cost_amount": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "title": "Jumlah Biaya (bila ada)",
+      "minimum": 0
     }
   },
   "required": [
@@ -44,7 +55,7 @@
     "update": {
       "$or": [
         {
-          "created_by_id": "{{user.id}"
+          "created_by_id": "{{user.id}}"
         },
         {
           "user_condition": {
