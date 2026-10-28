@@ -42,8 +42,6 @@ export default function Home() {
         base44.entities.KPI.filter({}, { limit: 200 }),
         base44.entities.WorkPlan.filter({}, { sort: '-created_date', limit: 200 }),
         base44.entities.ActivityReport.filter({ date: { $gte: start, $lte: end } }, { limit: 200 }),
-        base44.entities.StrategicProgram.filter({}, { sort: '-created_date', limit: 100 }),
-        base44.entities.StrategicIssue.filter({}, { sort: '-created_date', limit: 100 }),
         base44.entities.MonthlyTheme.filter({ month: period }, { limit: 1 })
       ]);
       const target = Number(results[0].items?.[0]?.amount || 0);
@@ -77,7 +75,7 @@ export default function Home() {
       const elapsedDays = isCurrentMonth ? now.getDate() : (new Date(selectedYear, selectedMonth - 1, 1) < now ? daysInMonth : 1);
       const expectedToDate = target * elapsedDays / daysInMonth;
       const paceCompletion = expectedToDate > 0 ? collection / expectedToDate * 100 : 0;
-      setData({ target, collection, expectedToDate, elapsedDays, daysInMonth, paceCompletion, transactions, chart, annualTarget, annualActual, annualProgress, annualChart, kpiCount: (results[7].items || []).length, planCount: plans.length, donePlans, reportCount: (results[9].items || []).length, programs: results[10].items || [], issues: results[11].items || [], monthlyTheme: (results[12].items || [])[0] || null, deficit: target - collection });
+      setData({ target, collection, expectedToDate, elapsedDays, daysInMonth, paceCompletion, transactions, chart, annualTarget, annualActual, annualProgress, annualChart, kpiCount: (results[7].items || []).length, planCount: plans.length, donePlans, reportCount: (results[9].items || []).length, monthlyTheme: (results[10].items || [])[0] || null, deficit: target - collection });
     } catch (e) { console.error(e); setError('Sebagian data belum dapat dimuat. Periksa koneksi dan struktur data aplikasi.'); setData(null); }
     setLoading(false);
   };
