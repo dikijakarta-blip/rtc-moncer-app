@@ -50,6 +50,46 @@ export default function Progress() {
 
   useEffect(() => { loadRows(); }, [loadRows]);
 
+  const loadDonorReports = useCallback(async () => {
+    setDonorLoading(true);
+    try {
+      const res = await base44.entities.CRMMonthlyDonorReport.filter({}, { sort: '-month', limit: 100 });
+      const items = res.items || [];
+      setDonorReports(items);
+      const month = currentMonth();
+      const existing = items.find(item => item.month === month);
+      setDonorReport(existing ? { month, active_donors: String(existing.active_donors ?? 0), routine_donors: String(existing.routine_donors ?? 0), new_donors: String(existing.new_donors ?? 0), notes: existing.notes || '' } : { ...EMPTY_DONOR_REPORT, month });
+    } catch (e) {
+      console.error(e);
+      setDonorError('Data laporan donatur belum dapat dimuat.');
+    } finally { setDonorLoading(false); }
+  }, []);
+
+  useEffect(() => { loadDonorReports(); }, [loadDonorReports]);
+
+  const handleDonorReportSave = async (e) => {
+    e.preventDefault();
+    setDonorError('');
+    const counts = ['active_donors', 'routine_donors', 'new_donors'].map(key => Number(donorReport[key]));
+    if (!donorReport.month || counts.some(value => !Number.isInteger(value) || value < 0)) {
+      setDonorError('Periode wajib dipilih dan semua jumlah harus bilangan bulat minimal 0.');
+      return;
+    }
+    setDonorSaving(true);
+    try {
+      const payload = { month: donorReport.month, active_donors: counts[0], routine_donors: counts[1], new_donors: counts[2], notes: donorReport.notes.trim() };
+      const existing = donorReports.find(item => item.month === donorReport.month);
+      if (existing) await base44.entities.CRMMonthlyDonorReport.update(existing.id, payload);
+      else await base44.entities.CRMMonthlyDonorReport.create(payload);
+      await loadDonorReports();
+    } catch (e) {
+      console.error(e);
+      setDonorError('Gagal menyimpan laporan donatur.');
+    } finally { setDonorSaving(false); }
+  };
+
+  const selectedDonorReport = donorReports.find(item => item.month === currentMonth());
+
   const resetForm = () => { setForm({ ...EMPTY_FORM, date: today() }); setEditingId(null); setError(''); };
   const handleSave = async (e) => {
     e.preventDefault();
