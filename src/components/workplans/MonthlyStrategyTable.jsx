@@ -4,6 +4,15 @@ import { Pencil, Trash2, ClipboardList } from 'lucide-react';
 
 const DIVISIONS = ['Penghimpunan', 'Fundraising', 'Program', 'Finance & General Affairs', 'Albina Global', 'Pesantren Albina'];
 
+const displayDivision = (team) => {
+  const normalized = String(team || '').toLowerCase();
+  if (normalized.includes('penghimpunan') || normalized.includes('fundraising')) return 'Penghimpunan';
+  if (normalized.includes('program')) return 'Program';
+  if (normalized.includes('finance') || normalized.includes('general affairs')) return 'Finance & General Affairs';
+  if (normalized.includes('albina')) return 'Albina Global';
+  return team || '—';
+};
+
 const divisionOrder = (team) => {
   const normalized = String(team || '').toLowerCase();
   if (normalized.includes('penghimpunan') || normalized.includes('fundraising')) return 0;
@@ -33,7 +42,7 @@ export default function MonthlyStrategyTable({ items, isAdmin, onAdd, onEdit, on
               {isAdmin && <th className="px-4 py-3 text-right font-semibold">Aksi</th>}
             </tr></thead>
             <tbody>{ordered.map(item => <tr key={item.id} className="border-t border-slate-200 align-top even:bg-slate-50/70">
-              <td className="px-4 py-3 font-medium text-slate-700">{item.team || '—'}</td>
+              <td className="px-4 py-3 font-medium text-slate-700">{displayDivision(item.team)}</td>
               <td className="px-4 py-3 font-semibold text-slate-900">{ordered.filter(row => row.team === item.team).findIndex(row => row.id === item.id) + 1}. {item.title || '—'}</td>
               <td className="px-4 py-3 whitespace-pre-line text-slate-700">{item.technique ? item.technique.split(/\r?\n/).map(line => line.replace(/^\s*\d+[.)]\s*/, '')).filter(Boolean).map((line, index) => `${index + 1}. ${line}`).join('\n') : '—'}</td>
               <td className="px-4 py-3 whitespace-pre-line text-slate-700">{item.target || '—'}</td>
