@@ -12,15 +12,12 @@ import { todayISO } from '@/lib/format';
 import { toast } from '@/components/ui/use-toast';
 
 const CRM_ACTIVITY_OPTIONS = [
-  'Follow up/Broadcast donatur',
-  'Akuisisi donatur baru',
-  'Retensi dan donatur rutin',
-  'Follow up leads',
-  'Reaktivasi donatur rutin',
-  'Kirim laporan orang tua asuh',
-  'Kirim reminder orang tua asuh',
-  'Kirim impact story',
-  'Kirim ajakan titip doa',
+  'Broadcast donasi',
+  'Impact story',
+  'Laporan orang tua asuh',
+  'Reminder donatur rutin',
+  'Ajakan titipan doa',
+  'Penawaran donasi kepada donatur prioritas',
 ];
 
 const emptyForm = () => ({ date: todayISO(), activity: '', staff_id: '', result: '', status: 'selesai', contact_count: '', theme: '' });
@@ -36,7 +33,7 @@ export default function ActivityReportFormDialog({ open, record, staffList = [],
     if (record) {
       setForm({
         date: record.date || todayISO(),
-        activity: record.activity || '',
+        activity: record.crm_activity_type || record.activity || '',
         staff_id: staffList.find((s) => s.name === record.staff_name)?.id || '',
         result: record.result || '',
         status: record.status || 'selesai',
@@ -70,7 +67,7 @@ export default function ActivityReportFormDialog({ open, record, staffList = [],
         team: allTeams ? 'Semua Tim' : (staff.team || ''),
         result: form.result.trim(),
         status: form.status,
-        ...(isCrm ? { crm_activity_type: form.activity, contact_count: Number(form.contact_count), theme: form.theme.trim() } : {}),
+        ...(isCrm ? { crm_activity_type: form.activity, contact_count: Number(form.contact_count), theme: form.theme.trim(), activity: form.activity } : {}),
       };
       if (record) await base44.entities.ActivityReport.update(record.id, payload);
       else await base44.entities.ActivityReport.create(payload);
@@ -123,21 +120,19 @@ export default function ActivityReportFormDialog({ open, record, staffList = [],
             return isCrm ? (
               <div className="space-y-4 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4">
                 <div className="space-y-1.5">
-                  <Label>Jenis Aktivitas CRM</Label>
+                  <Label>Aktivitas</Label>
                   <Select value={form.activity} onValueChange={(v) => setForm({ ...form, activity: v })}>
                     <SelectTrigger><SelectValue placeholder="Pilih aktivitas CRM" /></SelectTrigger>
                     <SelectContent>{CRM_ACTIVITY_OPTIONS.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <Label>Jumlah Kontak</Label>
-                    <Input type="number" min="0" step="1" value={form.contact_count} onChange={(e) => setForm({ ...form, contact_count: e.target.value })} placeholder="Contoh: 150" required />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>Tema Aktivitas</Label>
-                    <Input value={form.theme} onChange={(e) => setForm({ ...form, theme: e.target.value })} placeholder="Contoh: Sedekah Beras Santri" required />
-                  </div>
+                <div className="space-y-1.5">
+                  <Label>Tema</Label>
+                  <Input value={form.theme} onChange={(e) => setForm({ ...form, theme: e.target.value })} placeholder="Contoh: Sedekah Beras Santri" required />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Jumlah Kontak</Label>
+                  <Input type="number" min="0" step="1" value={form.contact_count} onChange={(e) => setForm({ ...form, contact_count: e.target.value })} placeholder="Contoh: 150" required />
                 </div>
               </div>
             ) : (
