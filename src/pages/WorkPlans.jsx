@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ClipboardList, Plus } from 'lucide-react';
+import { ClipboardList, Plus, Target, Save } from 'lucide-react';
 import WorkPlanDialog from '@/components/workplans/WorkPlanDialog';
 import PeriodPicker from '@/components/workplans/PeriodPicker';
 import DivisionStrategyGroup from '@/components/workplans/DivisionStrategyGroup';
@@ -17,6 +17,10 @@ export default function WorkPlans() {
   const isAdmin = user?.role === 'admin';
   const [period, setPeriod] = useState(currentPeriod());
   const [plans, setPlans] = useState([]);
+  const [monthlyTheme, setMonthlyTheme] = useState(null);
+  const [themeForm, setThemeForm] = useState({ theme: '', focus: '', expected_outcome: '' });
+  const [savingTheme, setSavingTheme] = useState(false);
+  const [themeError, setThemeError] = useState('');
   const [loading, setLoading] = useState(true);
   const [dialog, setDialog] = useState({ open: false, plan: null, team: null });
 
@@ -24,8 +28,14 @@ export default function WorkPlans() {
     if (!isValidPeriod(period)) return;
     setLoading(true);
     try {
-      const res = await base44.entities.WorkPlan.filter({ month: period }, { sort: '-created_date', limit: 200 });
+      const [res, themeRes] = await Promise.all([
+        base44.entities.WorkPlan.filter({ month: period }, { sort: '-created_date', limit: 200 }),
+        base44.entities.MonthlyTheme.filter({ month: period }, { limit: 1 }),
+      ]);
       setPlans(res.items || []);
+      const savedTheme = themeRes.items?.[0] || null;
+      setMonthlyTheme(savedTheme);
+      setThemeForm({ theme: savedTheme?.theme || '', focus: savedTheme?.focus || '', expected_outcome: savedTheme?.expected_outcome || '' });
     } catch (err) { console.error(err); }
     setLoading(false);
   };
@@ -35,6 +45,19 @@ export default function WorkPlans() {
   const handleDelete = async (id) => {
     if (!confirm('Hapus strategi ini?')) return;
     try { await base44.entities.WorkPlan.delete(id); load(); } catch (err) { console.error(err); }
+  };
+
+  const saveTheme = async (e) => {
+    e.preventDefault();
+    if (!themeForm.theme.trim()) { setThemeError('Tema utama wajib diisi.'); return; }
+    setSavingTheme(true); setThemeError('');
+    try {
+      const payload = { month: period, theme: themeForm.theme.trim(), focus: themeForm.focus.trim(), expected_outcome: themeForm.expected_outcome.trim() };
+      if (monthlyTheme?.id) await base44.entities.MonthlyTheme.update(monthlyTheme.id, payload);
+      else await base44.entities.MonthlyTheme.create(payload);
+      await load();
+    } catch (err) { setThemeError(err.message || 'Gagal menyimpan tema utama.'); }
+    finally { setSavingTheme(false); }
   };
 
   const itemsFor = (division) => plans.filter((p) => toDivision(p.team) === division);
@@ -56,6 +79,21 @@ export default function WorkPlans() {
         </div>
       </div>
 
+      <Card className="border-emerald-200 bg-gradient-to-r from-emerald-50 to-amber-50 shadow-sm">
+        <CardContent className="p-5 md:p-6">
+          <div className="flex items-start gap-3 mb-4">
+            <div className="rounded-xl bg-emerald-700 p-3 text-white"><Target className="h-5 w-5" /></div>
+            <div><p className="text-xs font-bold uppercase tracking-widest text-emerald-800">Tema Utama Bulan {periodLabel(period)}</p><h2 className="mt-1 text-lg font-bold text-slate-900">Arah Sentral Seluruh Divisi</h2><p className="text-sm text-slate-600 mt-1">Semua strategi, aktivitas, dan target divisi harus mendukung tema utama ini.</p></div>
+          </div>
+          {isAdmin ? <form onSubmit={saveTheme} className="space-y-3">
+            <div><label className="mb-1 block text-sm font-medium text-slate-700">Tema Utama <span className="text-red-500">*</span></label><input value={themeForm.theme} onChange={e => setThemeForm(v => ({...v, theme:e.target.value}))} required placeholder="Contoh: Akselerasi Penghimpunan dan Penguatan Donatur Rutin" className="w-full rounded-md border border-emerald-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" /></div>
+            <div className="grid gap-3 md:grid-cols-2"><div><label className="mb-1 block text-sm font-medium text-slate-700">Fokus Strategis</label><textarea value={themeForm.focus} onChange={e => setThemeForm(v => ({...v, focus:e.target.value}))} rows={2} placeholder="Prioritas yang harus dikerjakan lintas divisi" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm" /></div><div><label className="mb-1 block text-sm font-medium text-slate-700">Hasil Utama yang Diharapkan</label><textarea value={themeForm.expected_outcome} onChange={e => setThemeForm(v => ({...v, expected_outcome:e.target.value}))} rows={2} placeholder="Hasil terukur yang ingin dicapai bulan ini" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm" /></div></div>
+            {themeError && <p className="text-sm text-red-600">{themeError}</p>}
+            <Button type="submit" disabled={savingTheme}><Save className="mr-2 h-4 w-4" />{savingTheme ? 'Menyimpan...' : 'Simpan Tema Utama'}</Button>
+          </form> : <div className="space-y-2"><p className="text-base font-semibold text-emerald-950">{monthlyTheme?.theme || 'Tema utama bulan ini belum ditetapkan.'}</p>{monthlyTheme?.focus && <p className="text-sm text-slate-700"><strong>Fokus:</strong> {monthlyTheme.focus}</p>}{monthlyTheme?.expected_outcome && <p className="text-sm text-slate-700"><strong>Hasil yang diharapkan:</strong> {monthlyTheme.expected_outcome}</p>}</div>}
+        </CardContent>
+      </Card>
+
       {loading ? (
         <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>
       ) : plans.length === 0 ? (
@@ -68,6 +106,7 @@ export default function WorkPlans() {
             key={g.value}
             label={g.label}
             items={itemsFor(g.value)}
+            monthlyTheme={monthlyTheme?.theme || ''}
             isAdmin={isAdmin}
             onAdd={() => setDialog({ open: true, plan: null, team: g.value })}
             onEdit={(p) => setDialog({ open: true, plan: p, team: null })}
@@ -82,6 +121,7 @@ export default function WorkPlans() {
         plan={dialog.plan}
         defaultTeam={dialog.team}
         defaultMonth={period}
+        monthlyTheme={monthlyTheme?.theme || ''}
         onSaved={load}
       />
     </div>
