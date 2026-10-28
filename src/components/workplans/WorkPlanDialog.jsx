@@ -68,9 +68,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
     setTechniqueItems(parseTechniques(plan?.technique || ''));
   }, [open, plan, defaultTeam, defaultMonth]);
 
-  const divisionOptions = form.team && !STAFF_DIVISIONS.includes(form.team)
-    ? [form.team, ...STAFF_DIVISIONS]
-    : STAFF_DIVISIONS;
+  const divisionOptions = ['Fundraising', 'Program', 'Finance & General Affairs', 'Pesantren Albina'];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -112,7 +110,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <Label>Teknik</Label>
+              <Label>Aktivitas</Label>
               <Button type="button" variant="outline" size="sm" onClick={() => setTechniqueItems((items) => [...items, ''])}>
                 <Plus className="mr-1 h-3.5 w-3.5" /> Tambah Teknik
               </Button>
@@ -126,7 +124,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
                   rows={2}
                   value={technique}
                   onChange={(e) => setTechniqueItems((items) => items.map((item, i) => i === index ? e.target.value : item))}
-                  placeholder={index === 0 ? 'mis. Kolaborasi KOL dan iklan berbayar' : `Masukkan teknik ${index + 1}`}
+                  placeholder={index === 0 ? 'Tuliskan aktivitas yang akan dilaksanakan' : `Masukkan aktivitas ${index + 1}`}
                   aria-label={`Teknik ${index + 1}`}
                   className="flex-1"
                 />
