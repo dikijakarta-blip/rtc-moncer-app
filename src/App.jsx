@@ -21,7 +21,6 @@ import CollectionInput from '@/pages/CollectionInput';
 import Program from '@/pages/Program';
 import WorkPlans from '@/pages/WorkPlans';
 import KPIs from '@/pages/KPIs';
-import Digital from '@/pages/Digital';
 import Budget from '@/pages/Budget';
 import Staff from '@/pages/Staff';
 import Promotions from '@/pages/Promotions';
@@ -73,7 +72,6 @@ const AuthenticatedApp = () => {
           <Route path="/progress" element={<Progress />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/insights" element={<Insights />} />
-          <Route path="/digital" element={<Digital />} />
           <Route path="/budget" element={<Budget />} />
           <Route path="/staff" element={<Staff />} />
           <Route path="/promotions" element={<Promotions />} />
