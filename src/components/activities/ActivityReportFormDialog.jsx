@@ -11,7 +11,19 @@ import { base44 } from '@/api/base44Client';
 import { todayISO } from '@/lib/format';
 import { toast } from '@/components/ui/use-toast';
 
-const emptyForm = () => ({ date: todayISO(), activity: '', staff_id: '', result: '', status: 'selesai' });
+const CRM_ACTIVITY_OPTIONS = [
+  'Follow up/Broadcast donatur',
+  'Akuisisi donatur baru',
+  'Retensi dan donatur rutin',
+  'Follow up leads',
+  'Reaktivasi donatur rutin',
+  'Kirim laporan orang tua asuh',
+  'Kirim reminder orang tua asuh',
+  'Kirim impact story',
+  'Kirim ajakan titip doa',
+];
+
+const emptyForm = () => ({ date: todayISO(), activity: '', staff_id: '', result: '', status: 'selesai', contact_count: '', theme: '' });
 
 export default function ActivityReportFormDialog({ open, record, staffList = [], onClose, onSaved }) {
   const [form, setForm] = useState(emptyForm());
@@ -28,6 +40,8 @@ export default function ActivityReportFormDialog({ open, record, staffList = [],
         staff_id: staffList.find((s) => s.name === record.staff_name)?.id || '',
         result: record.result || '',
         status: record.status || 'selesai',
+        contact_count: record.contact_count ?? '',
+        theme: record.theme || '',
       });
     } else {
       setForm(emptyForm());
@@ -41,6 +55,10 @@ export default function ActivityReportFormDialog({ open, record, staffList = [],
     const allTeams = form.staff_id === '__all_teams__';
     const staff = staffList.find((s) => s.id === form.staff_id);
     if (!allTeams && !staff) { setError('Pilih pelaksana terlebih dahulu.'); return; }
+    const isCrm = !allTeams && /crm|donor care/i.test(staff?.team || '');
+    if (isCrm && !CRM_ACTIVITY_OPTIONS.includes(form.activity)) { setError('Pilih jenis aktivitas CRM.'); return; }
+    if (isCrm && (form.contact_count === '' || Number(form.contact_count) < 0)) { setError('Jumlah kontak wajib diisi dengan angka 0 atau lebih.'); return; }
+    if (isCrm && !form.theme.trim()) { setError('Tema aktivitas wajib diisi.'); return; }
 
     setSaving(true);
     setError('');
@@ -52,6 +70,7 @@ export default function ActivityReportFormDialog({ open, record, staffList = [],
         team: allTeams ? 'Semua Tim' : (staff.team || ''),
         result: form.result.trim(),
         status: form.status,
+        ...(isCrm ? { crm_activity_type: form.activity, contact_count: Number(form.contact_count), theme: form.theme.trim() } : {}),
       };
       if (record) await base44.entities.ActivityReport.update(record.id, payload);
       else await base44.entities.ActivityReport.create(payload);
@@ -92,15 +111,42 @@ export default function ActivityReportFormDialog({ open, record, staffList = [],
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label>Kegiatan</Label>
-            <Input
-              value={form.activity}
-              onChange={(e) => setForm({ ...form, activity: e.target.value })}
-              placeholder="Uraian kegiatan"
-              required
-            />
-          </div>
+          <StaffPicker staffList={staffList} value={form.staff_id} onChange={(id) => {
+            const nextStaff = staffList.find((s) => s.id === id);
+            const nextIsCrm = /crm|donor care/i.test(nextStaff?.team || '');
+            setForm({ ...form, staff_id: id, activity: nextIsCrm && !CRM_ACTIVITY_OPTIONS.includes(form.activity) ? '' : form.activity });
+          }} />
+
+          {(() => {
+            const selectedStaff = staffList.find((s) => s.id === form.staff_id);
+            const isCrm = /crm|donor care/i.test(selectedStaff?.team || '');
+            return isCrm ? (
+              <div className="space-y-4 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4">
+                <div className="space-y-1.5">
+                  <Label>Jenis Aktivitas CRM</Label>
+                  <Select value={form.activity} onValueChange={(v) => setForm({ ...form, activity: v })}>
+                    <SelectTrigger><SelectValue placeholder="Pilih aktivitas CRM" /></SelectTrigger>
+                    <SelectContent>{CRM_ACTIVITY_OPTIONS.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label>Jumlah Kontak</Label>
+                    <Input type="number" min="0" step="1" value={form.contact_count} onChange={(e) => setForm({ ...form, contact_count: e.target.value })} placeholder="Contoh: 150" required />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Tema Aktivitas</Label>
+                    <Input value={form.theme} onChange={(e) => setForm({ ...form, theme: e.target.value })} placeholder="Contoh: Sedekah Beras Santri" required />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                <Label>Kegiatan</Label>
+                <Input value={form.activity} onChange={(e) => setForm({ ...form, activity: e.target.value })} placeholder="Uraian kegiatan" required />
+              </div>
+            );
+          })()}
 
           <StaffPicker staffList={staffList} value={form.staff_id} onChange={(id) => setForm({ ...form, staff_id: id })} />
 
