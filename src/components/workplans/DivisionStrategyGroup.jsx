@@ -1,13 +1,14 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Plus, Pencil, Trash2, Users } from 'lucide-react';
+import { Plus, Pencil, Trash2, Users, Target } from 'lucide-react';
 import ReminderButton from '@/components/reminders/ReminderButton';
 
 const HEADERS = ['Divisi', 'Strategi', 'Teknik', 'Target', 'Penjelasan'];
 
-export default function DivisionStrategyGroup({ label, items, isAdmin, onAdd, onEdit, onDelete }) {
+export default function DivisionStrategyGroup({ label, items, isAdmin, onAdd, onEdit, onDelete, monthlyTheme = '' }) {
   return (
     <div>
+      {monthlyTheme && <Card className="mb-3 border-emerald-100 bg-emerald-50/70"><CardContent className="flex items-start gap-2 p-3"><Target className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" /><div><p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Tema Utama Bulan Ini · Acuan {label}</p><p className="text-sm font-semibold text-emerald-950">{monthlyTheme}</p></div></CardContent></Card>}
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <Users className="h-4 w-4 text-slate-400" />
