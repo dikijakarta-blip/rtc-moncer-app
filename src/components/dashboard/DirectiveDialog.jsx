@@ -9,8 +9,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const LABELS = {
-  arahan: { title: 'Arahan Pengurus', titleField: 'Arahan', detailField: 'Uraian Arahan' },
-  follow_up: { title: 'Follow Up', titleField: 'Item Follow Up', detailField: 'Tindak Lanjut' },
+  arahan: { title: 'Arahan Yayasan', titleField: 'Arahan', detailField: 'Uraian Arahan' },
+  follow_up: { title: 'Follow Up Manajemen', titleField: 'Item Follow Up', detailField: 'Tindak Lanjut' },
 };
 
 export default function DirectiveDialog({ open, onClose, type, record, onSaved }) {
