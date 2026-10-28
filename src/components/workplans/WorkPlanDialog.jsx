@@ -19,6 +19,7 @@ const EMPTY = {
   title: '',
   technique: '',
   target: '',
+  assigned_to: '',
   description: '',
   period: 'bulanan',
   status: 'belum',
@@ -57,6 +58,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
             title: plan.title || '',
             technique: plan.technique || '',
             target: plan.target || '',
+            assigned_to: plan.assigned_to || '',
             description: plan.description || '',
             period: plan.period || 'bulanan',
             status: plan.status || 'belum',
@@ -143,9 +145,15 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
             ))}
             <p className="text-xs text-slate-500">Tambahkan beberapa teknik. Penomoran disusun otomatis dan tetap tersimpan bersama satu strategi.</p>
           </div>
-          <div className="space-y-1.5">
-            <Label>Target</Label>
-            <Input value={form.target} onChange={(e) => setForm({ ...form, target: e.target.value })} placeholder="mis. 50 donatur baru / Rp 100 juta" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label>Target Aktivitas</Label>
+              <Input value={form.target} onChange={(e) => setForm({ ...form, target: e.target.value })} placeholder="mis. 50 donatur baru / Rp 100 juta" />
+            </div>
+            <div className="space-y-1.5">
+              <Label>PIC</Label>
+              <Input value={form.assigned_to} onChange={(e) => setForm({ ...form, assigned_to: e.target.value })} placeholder="Nama penanggung jawab" />
+            </div>
           </div>
           <div className="space-y-1.5">
             <Label>Penjelasan</Label>
