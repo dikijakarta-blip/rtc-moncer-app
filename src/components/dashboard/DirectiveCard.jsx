@@ -35,12 +35,55 @@ export default function DirectiveCard({ editable = false }) {
       .finally(() => setLoading(false));
   }, []);
 
+  const saveDirective = async (e) => {
+    e.preventDefault();
+    if (!isSuperadmin || !form.title.trim()) return;
+    setSaving(true);
+    setFormError('');
+    try {
+      await base44.entities.Directive.create({
+        type: form.type,
+        title: form.title.trim(),
+        detail: form.detail.trim(),
+        pic: form.pic.trim(),
+        date: form.date || new Date().toISOString().slice(0, 10),
+        due_date: form.type === 'follow_up' ? (form.due_date || undefined) : undefined,
+        status: 'belum',
+      });
+      setForm({ type: 'arahan', title: '', detail: '', pic: '', date: new Date().toISOString().slice(0, 10), due_date: '' });
+      await load();
+    } catch (e) {
+      console.error(e);
+      setFormError('Gagal menyimpan. Pastikan akun Anda memiliki akses Superadmin.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <Card>
       <CardHeader className="border-b border-slate-100 bg-gradient-to-r from-emerald-50 to-white">
         <CardTitle className="text-base text-emerald-950">Arahan Yayasan &amp; Follow Up Manajemen</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
+        {editable && isSuperadmin && (
+          <form onSubmit={saveDirective} className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-emerald-950">Input Arahan / Follow Up</h3>
+              <span className="text-[11px] text-emerald-800">Khusus Superadmin</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1"><Label>Jenis catatan</Label><select className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm" value={form.type} onChange={e => setForm({ ...form, type: e.target.value })}><option value="arahan">Arahan Yayasan</option><option value="follow_up">Follow Up Manajemen</option></select></div>
+              <div className="space-y-1"><Label>Tanggal</Label><Input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
+              <div className="space-y-1 sm:col-span-2"><Label>Judul</Label><Input required value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Masukkan judul arahan atau tindak lanjut" /></div>
+              <div className="space-y-1 sm:col-span-2"><Label>Uraian / Instruksi</Label><Textarea rows={3} value={form.detail} onChange={e => setForm({ ...form, detail: e.target.value })} placeholder="Rincian arahan, target, atau langkah tindak lanjut" /></div>
+              <div className="space-y-1"><Label>Penanggung Jawab (PIC)</Label><Input value={form.pic} onChange={e => setForm({ ...form, pic: e.target.value })} placeholder="Nama PIC" /></div>
+              {form.type === 'follow_up' && <div className="space-y-1"><Label>Tenggat Follow Up</Label><Input type="date" value={form.due_date} onChange={e => setForm({ ...form, due_date: e.target.value })} /></div>}
+            </div>
+            {formError && <p className="text-sm text-red-600">{formError}</p>}
+            <Button type="submit" disabled={saving || !form.title.trim()}><Plus className="mr-2 h-4 w-4" />{saving ? 'Menyimpan...' : 'Simpan Catatan'}</Button>
+          </form>
+        )}
         {loading ? (
           <div className="flex justify-center py-10">
             <div className="w-6 h-6 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" />
