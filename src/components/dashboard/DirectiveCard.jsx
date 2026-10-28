@@ -142,7 +142,7 @@ export default function DirectiveCard({ editable = false }) {
                 setShowForm(true);
               }}
             />
-            {arahan.length === 0 && followUp.length > 0 && <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Ada Follow Up lama yang belum terhubung ke Arahan Yayasan. Edit item tersebut untuk mengaitkannya ke arahan yang sesuai.</div>}
+            {followUp.some(item => !item.related_arahan_id || !arahan.some(a => a.id === item.related_arahan_id)) && <div className="rounded-lg border border-amber-200 bg-amber-50 p-3"><p className="mb-2 text-sm font-semibold text-amber-800">Follow Up belum terhubung ke Arahan Yayasan</p><p className="mb-3 text-xs text-amber-700">Tautkan catatan lama ke arahan yang sesuai melalui menu Edit agar tampil di bawah arahan terkait.</p><DirectiveSection kind="follow_up" title="Follow Up Belum Terhubung" items={followUp.filter(item => !item.related_arahan_id || !arahan.some(a => a.id === item.related_arahan_id))} arahanItems={arahan} readOnly={!editable || !isSuperadmin} onEdit={startEdit} onDelete={deleteDirective} /></div>}
           </div>
         )}
       </CardContent>
