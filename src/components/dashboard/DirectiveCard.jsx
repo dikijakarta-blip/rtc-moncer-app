@@ -24,8 +24,8 @@ export default function DirectiveCard({ editable = false }) {
 
   const load = async () => {
     const [arahanRes, followRes] = await withRetry(() => Promise.all([
-      base44.entities.Directive.filter({ type: 'arahan' }, { sort: '-date', limit: 50 }),
-      base44.entities.Directive.filter({ type: 'follow_up' }, { sort: '-date', limit: 50 }),
+      base44.entities.Directive.filter({ type: 'arahan' }, { sort: 'created_date', limit: 50 }),
+      base44.entities.Directive.filter({ type: 'follow_up' }, { sort: 'created_date', limit: 50 }),
     ]));
     setArahan(arahanRes.items || []);
     setFollowUp(followRes.items || []);
