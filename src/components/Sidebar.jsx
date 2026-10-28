@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Wallet, ClipboardList, Target, LogOut, X, MessageCircle, Smartphone, Globe, Megaphone, PiggyBank, Users, Activity, Image as ImageIcon, Lightbulb, CalendarPlus, School, Gauge } from 'lucide-react';
+import { LayoutDashboard, Wallet, ClipboardList, Target, LogOut, X, Smartphone, Globe, Megaphone, PiggyBank, Users, Activity, CalendarPlus, School, Gauge, ChevronDown, BookOpen, Building2, Banknote, FileText, ListChecks } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/AuthContext';
@@ -7,26 +7,32 @@ import { useAuth } from '@/lib/AuthContext';
 export const LOGO_URL = 'https://media.base44.com/images/public/6aca025e0da378023296f12b/9511e648d_file_000000000e248207b8e784dbf1d6a69d.jpg';
 
 const NAV = [
-  { to: '/', label: 'Dashboard Direktur', icon: Gauge },
-  { to: '/operational-dashboard', label: 'Dashboard Operasional', icon: LayoutDashboard },
-  { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
-  { to: '/collection-input', label: 'Input Penghimpunan', icon: CalendarPlus },
-  { to: '/program', label: 'Data Program', icon: School },
-  { to: '/digital', label: 'Penghimpunan Digital', icon: Globe },
-  { to: '/work-plans', label: 'Strategi Bulan Ini', icon: ClipboardList },
-  { to: '/kpis', label: 'KPI & Tugas', icon: Target },
-  { to: '/promotions', label: 'Promosi & KOL', icon: Megaphone },
-  { to: '/progress', label: 'Laporan & Rencana Aktivitas', icon: Activity },
-  { to: '/gallery', label: 'Galeri Foto', icon: ImageIcon },
-  { to: '/insights', label: 'Analisis & Rekomendasi', icon: Lightbulb },
-  { to: '/notifications', label: 'Notifikasi WhatsApp', icon: MessageCircle },
-  { to: '/staff', label: 'Our Super Team', icon: Users },
-  { to: '/budget', label: 'Anggaran Belanja', icon: PiggyBank },
-  { to: '/install', label: 'Instalasi Aplikasi', icon: Smartphone },
+  { to: '/', label: 'Dashboard Direktur', icon: Gauge, direct: true },
+  { to: '/operational-dashboard', label: 'Dashboard Operasional', icon: LayoutDashboard, direct: true },
+  { to: '/work-plans', label: 'Strategi Bulan Ini', icon: ClipboardList, direct: true },
+  { label: 'Divisi Fundraising', icon: Wallet, children: [
+    { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
+    { to: '/collection-input', label: 'Input Penghimpunan', icon: CalendarPlus },
+    { to: '/digital', label: 'Penghimpunan Digital', icon: Globe },
+    { to: '/promotions', label: 'Promosi & KOL', icon: Megaphone },
+    { to: '/progress', label: 'Laporan & Rencana Aktivitas', icon: Activity },
+  ]},
+  { label: 'Divisi Program', icon: BookOpen, children: [
+    { to: '/program', label: 'Dashboard Program & Rumah Tahfizh', icon: School },
+    { to: '/progress', label: 'Laporan & Rencana Aktivitas', icon: Activity },
+  ]},
+  { label: 'Finance & General Affairs', icon: Building2, children: [
+    { to: '/budget', label: 'Anggaran & Pengelolaan Keuangan', icon: PiggyBank },
+    { to: '/staff', label: 'Staf & Absensi', icon: Users },
+  ]},
+  { to: '/budget', label: 'RKA dan Ajuan Anggaran', icon: FileText, direct: true },
+  { to: '/program', label: 'Pesantren Albina Global', icon: School, direct: true },
+  { to: '/install', label: 'Instalasi Aplikasi', icon: Smartphone, direct: true },
 ];
 
 export default function Sidebar({ open, onClose }) {
   const { user, logout } = useAuth();
+  const [expanded, setExpanded] = React.useState({ 'Divisi Fundraising': true });
   return (
     <>
       {open && <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={onClose} />}
