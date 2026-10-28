@@ -60,14 +60,14 @@ export default function MonthlyStrategyTable({ items, isAdmin, user, onAdd, onEd
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1000px] border-collapse text-left text-sm">
             <thead><tr className="bg-emerald-800 text-xs uppercase tracking-wide text-white">
-              {['Divisi','Strategi','Target Aktivitas','PIC','Progres Aktivitas'].map(h => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}
+              {['Divisi','Strategi','PIC','Target Aktivitas','Progres Aktivitas'].map(h => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}
               {isAdmin && <th className="px-4 py-3 text-right font-semibold">Aksi</th>}
             </tr></thead>
             <tbody>{ordered.map(item => <tr key={item.id} className="border-t border-slate-200 align-top even:bg-slate-50/70">
               <td className="px-4 py-3 font-medium text-slate-700">{displayDivision(item.team)}</td>
               <td className="px-4 py-3 font-semibold text-slate-900">{ordered.filter(row => row.team === item.team).findIndex(row => row.id === item.id) + 1}. {item.title || '—'}</td>
-              <td className="px-4 py-3 whitespace-pre-line text-slate-700">{item.target || '—'}</td>
               <td className="px-4 py-3 text-slate-700">{item.assigned_to || '—'}</td>
+              <td className="px-4 py-3 whitespace-pre-line text-slate-700">{item.target || '—'}</td>
               <td className="min-w-[240px] px-4 py-3">
                 {canEditProgress(item) ? <div className="space-y-2"><Textarea rows={3} value={progressDrafts[item.id] ?? ''} onChange={event => setProgressDrafts(previous => ({ ...previous, [item.id]: event.target.value }))} placeholder="Isi progres, capaian, atau kendala aktivitas..." aria-label={`Progres aktivitas ${item.title}`} /><Button size="sm" variant="outline" disabled={!!savingProgress[item.id]} onClick={() => saveProgress(item)}><Save className="mr-1 h-3.5 w-3.5" />{savingProgress[item.id] ? 'Menyimpan...' : 'Simpan Progres'}</Button></div> : <p className="whitespace-pre-line text-slate-600">{item.progress_notes || 'Belum ada progres'}</p>}
               </td>
