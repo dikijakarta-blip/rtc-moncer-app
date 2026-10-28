@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { ClipboardList, Plus, Target, Save } from 'lucide-react';
 import WorkPlanDialog from '@/components/workplans/WorkPlanDialog';
 import PeriodPicker from '@/components/workplans/PeriodPicker';
-import DivisionStrategyGroup from '@/components/workplans/DivisionStrategyGroup';
+import MonthlyStrategyTable from '@/components/workplans/MonthlyStrategyTable';
 import { STAFF_DIVISIONS, toDivision } from '@/lib/staffFunctions';
 import { currentPeriod, isValidPeriod, periodLabel } from '@/lib/workPlanPeriods';
 
@@ -149,20 +149,13 @@ export default function WorkPlans() {
         <Card><CardContent className="py-10 text-center"><ClipboardList className="h-10 w-10 text-slate-300 mx-auto mb-2" /><p className="text-slate-400">Belum ada strategi pada {periodLabel(period)}. Klik "Tambah" pada divisi mana pun untuk memulai.</p></CardContent></Card>
       ) : null}
 
-      <div className="space-y-6">
-        {groups.map((g) => (
-          <DivisionStrategyGroup
-            key={g.value}
-            label={g.label}
-            items={itemsFor(g.value)}
-            monthlyTheme={monthlyTheme?.theme || ''}
-            isAdmin={isAdmin}
-            onAdd={() => setDialog({ open: true, plan: null, team: g.value })}
-            onEdit={(p) => setDialog({ open: true, plan: p, team: null })}
-            onDelete={handleDelete}
-          />
-        ))}
-      </div>
+      <MonthlyStrategyTable
+        items={plans}
+        isAdmin={isAdmin}
+        onAdd={() => setDialog({ open: true, plan: null, team: 'Fundraising' })}
+        onEdit={(p) => setDialog({ open: true, plan: p, team: null })}
+        onDelete={handleDelete}
+      />
 
       <WorkPlanDialog
         open={dialog.open}
