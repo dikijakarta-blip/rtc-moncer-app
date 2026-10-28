@@ -160,13 +160,14 @@ export default function Home() {
             <p className="text-sm text-slate-400">Belum ada staf aktif yang terdaftar.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[900px] border-collapse text-sm">
+              <table className="w-full min-w-[1050px] border-collapse text-sm">
                 <thead>
                   <tr className="border-b bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
                     <th className="px-4 py-3">Nama</th>
                     <th className="px-4 py-3">Jabatan</th>
                     <th className="px-4 py-3">Divisi</th>
                     <th className="px-4 py-3">Unit Kerja</th>
+                    <th className="px-4 py-3">Ad Interim</th>
                     <th className="px-4 py-3">Penugasan Khusus</th>
                   </tr>
                 </thead>
@@ -177,6 +178,7 @@ export default function Home() {
                       <td className="px-4 py-3 text-slate-600">{staff.position || '-'}</td>
                       <td className="px-4 py-3 text-slate-600">{staff.team || '-'}</td>
                       <td className="px-4 py-3 text-slate-600">{(Array.isArray(staff.work_area) ? staff.work_area : staff.work_area ? [staff.work_area] : []).join(', ') || '-'}</td>
+                      <td className="px-4 py-3 text-slate-600">{staff.ad_interim || '-'}</td>
                       <td className="px-4 py-3 text-slate-600">{staff.special_assignment || staff.special_duty || '-'}</td>
                     </tr>
                   ))}
