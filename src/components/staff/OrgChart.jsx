@@ -5,7 +5,6 @@ const divisionCards = [
   'Divisi Conventional Fundraising',
   'Divisi Pengembangan Program dan Penyaluran',
   'Divisi Finance & General Affairs',
-  'Divisi Pengembangan Bisnis',
 ];
 
 export default function OrgChart({ rows = [] }) {
