@@ -205,7 +205,7 @@ export default function Home() {
 
       <DeferredSection minHeight={220}><TilawahCard /></DeferredSection>
 
-      <DeferredSection minHeight={260}><DirectiveCard /></DeferredSection>
+      <DeferredSection minHeight={260}><DirectiveCard editable /></DeferredSection>
 
     </div>
   );
