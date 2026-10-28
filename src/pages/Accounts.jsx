@@ -5,7 +5,8 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
-import { Plus, Pencil, Wallet, Trash2 } from 'lucide-react';
+import { Plus, Pencil, Wallet, Trash2, Globe, Smartphone, Store } from 'lucide-react';
+import DigitalCollectionDialog from '@/components/digital/DigitalCollectionDialog';
 import AccountDialog from '@/components/accounts/AccountDialog';
 import TransactionDialog from '@/components/accounts/TransactionDialog';
 import BatchTransactionDialog from '@/components/accounts/BatchTransactionDialog';
@@ -32,6 +33,9 @@ export default function Accounts() {
   const [accountDialog, setAccountDialog] = useState({ open: false, account: null });
   const [txnDialog, setTxnDialog] = useState({ open: false, transaction: null });
   const [batchDialogOpen, setBatchDialogOpen] = useState(false);
+  const [digitalRows, setDigitalRows] = useState([]);
+  const [digitalDialog, setDigitalDialog] = useState({ open: false, channel: 'byond' });
+  const [digitalMonth, setDigitalMonth] = useState(() => new Date().toISOString().slice(0, 7));
 
   const load = async () => {
     setLoading(true);
@@ -53,6 +57,25 @@ export default function Accounts() {
   };
 
   useEffect(() => { load(); }, []);
+
+  const loadDigitalRows = async () => {
+    try {
+      const [year, month] = digitalMonth.split('-').map(Number);
+      const start = `${digitalMonth}-01`;
+      const end = `${digitalMonth}-${String(new Date(year, month, 0).getDate()).padStart(2, '0')}`;
+      const res = await base44.entities.DigitalCollection.filter({ date: { $gte: start, $lte: end } }, { sort: '-date', limit: 1000 });
+      setDigitalRows(res.items || []);
+    } catch (err) { console.error(err); }
+  };
+
+  useEffect(() => { loadDigitalRows(); }, [digitalMonth]);
+
+  const digitalChannels = [
+    { key: 'byond', label: 'Mbanking / BYOND BSI', icon: Smartphone, hint: 'Input kategori zakat, infak, sedekah, dan lainnya' },
+    { key: 'crowdfunding', label: 'Crowdfunding', icon: Globe, hint: 'Kitabisa, Sedekah Online, Amal Sholeh, dan platform lain' },
+    { key: 'marketplace', label: 'Marketplace', icon: Store, hint: 'Shopee, Tokopedia, dan marketplace lain' },
+  ];
+  const digitalTotal = (channel) => digitalRows.filter((row) => channel === 'byond' ? ['byond', 'bank_mbanking'].includes(row.channel) : row.channel === channel).reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
 
   const handleDeleteAccount = async (account) => {
     if (!confirm(`Hapus rekening "${account.name}" beserta seluruh transaksinya?`)) return;
