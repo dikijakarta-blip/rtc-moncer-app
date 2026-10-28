@@ -126,24 +126,23 @@ export default function DirectiveCard({ editable = false }) {
             <div className="w-6 h-6 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" />
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="space-y-4">
             <DirectiveSection
               kind="arahan"
-              title="Arahan Yayasan"
+              title="Arahan Yayasan & Follow Up Manajemen"
               items={arahan}
+              followUpItems={followUp}
               readOnly={!editable || !isSuperadmin}
               onEdit={startEdit}
               onDelete={deleteDirective}
+              onAddFollowUp={(item) => {
+                setForm({ type: 'follow_up', title: '', detail: '', pic: '', issuer: '', related_arahan_id: item.id, date: new Date().toISOString().slice(0, 10), due_date: '' });
+                setEditingId(null);
+                setFormError('');
+                setShowForm(true);
+              }}
             />
-            <DirectiveSection
-              kind="follow_up"
-              title="Follow Up Manajemen"
-              items={followUp}
-              arahanItems={arahan}
-              readOnly={!editable || !isSuperadmin}
-              onEdit={startEdit}
-              onDelete={deleteDirective}
-            />
+            {arahan.length === 0 && followUp.length > 0 && <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Ada Follow Up lama yang belum terhubung ke Arahan Yayasan. Edit item tersebut untuk mengaitkannya ke arahan yang sesuai.</div>}
           </div>
         )}
       </CardContent>
