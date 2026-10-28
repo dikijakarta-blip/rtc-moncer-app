@@ -40,7 +40,7 @@ export default function DirectiveCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Arahan Pengurus &amp; Follow Up</CardTitle>
+        <CardTitle className="text-base">Arahan Yayasan &amp; Follow Up Manajemen</CardTitle>
       </CardHeader>
       <CardContent>
         {loading ? (
@@ -51,7 +51,7 @@ export default function DirectiveCard() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <DirectiveSection
               kind="arahan"
-              title="Arahan Pengurus"
+              title="Arahan Yayasan"
               items={arahan}
               isAdmin={isAdmin}
               onAdd={() => openDialog('arahan')}
@@ -60,7 +60,7 @@ export default function DirectiveCard() {
             />
             <DirectiveSection
               kind="follow_up"
-              title="Follow Up"
+              title="Follow Up Manajemen"
               items={followUp}
               isAdmin={isAdmin}
               onAdd={() => openDialog('follow_up')}
