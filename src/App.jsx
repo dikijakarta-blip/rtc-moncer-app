@@ -23,8 +23,8 @@ import WorkPlans from '@/pages/WorkPlans';
 import KPIs from '@/pages/KPIs';
 import Budget from '@/pages/Budget';
 import Staff from '@/pages/Staff';
-import Promotions from '@/pages/Promotions';
 import Progress from '@/pages/Progress';
+import FundraisingActivity from '@/pages/FundraisingActivity';
 import Gallery from '@/pages/Gallery';
 import Insights from '@/pages/Insights';
 import Notifications from '@/pages/Notifications';
@@ -70,11 +70,12 @@ const AuthenticatedApp = () => {
           <Route path="/work-plans" element={<WorkPlans />} />
           <Route path="/kpis" element={<KPIs />} />
           <Route path="/progress" element={<Progress />} />
+          <Route path="/fundraising-activity" element={<FundraisingActivity />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/insights" element={<Insights />} />
           <Route path="/budget" element={<Budget />} />
           <Route path="/staff" element={<Staff />} />
-          <Route path="/promotions" element={<Promotions />} />
+          <Route path="/promotions" element={<Navigate to="/fundraising-activity" replace />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/install" element={<InstallApp />} />
         </Route>
