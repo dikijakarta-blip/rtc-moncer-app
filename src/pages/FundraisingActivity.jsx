@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Plus, Pencil, Trash2, Save, X, ClipboardList, Users, Repeat, UserPlus } from 'lucide-react';
 import { formatDate } from '@/lib/format';
 import Promotions from '@/pages/Promotions';
+import DigitalSummaryGroups from '@/components/digital/DigitalSummaryGroups';
 
 const ACTIVITY_TYPES = [
   'WhatsApp Broadcast',
@@ -231,6 +232,13 @@ export default function FundraisingActivity() {
       </div>
       </section>
 
+      <section className="space-y-4 rounded-xl border border-blue-200 bg-blue-50 p-4 md:p-5">
+        <div className="border-b border-blue-100 pb-3">
+          <h2 className="text-lg font-bold text-slate-900">Laporan Unit Kerja Crowdfunding dan Digital Platform</h2>
+          <p className="mt-1 text-sm text-slate-600">Ringkasan penghimpunan melalui crowdfunding, marketplace, dan BYOND/mbanking pada bulan berjalan.</p>
+        </div>
+        <DigitalSummaryGroups month={new Date().toLocaleDateString('en-CA').slice(0, 7)} />
+      </section>
       <Promotions />
     </div>
   );
