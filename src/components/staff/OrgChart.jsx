@@ -3,7 +3,7 @@ import { toDivision } from '@/lib/staffFunctions';
 const divisionCards = [
   'Divisi Digital Fundraising',
   'Divisi Conventional Fundraising',
-  'Divisi Pengembangan Program dan Penyaluran',
+  'Divisi Program',
   'Divisi Finance & General Affairs',
   'Divisi Pengembangan Bisnis',
 ];
