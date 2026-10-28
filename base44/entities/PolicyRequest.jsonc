@@ -1,0 +1,80 @@
+{
+  "type": "object",
+  "title": "Usulan Kebijakan dan Permintaan Persetujuan",
+  "properties": {
+    "type": {
+      "type": "string",
+      "title": "Jenis Pengajuan",
+      "enum": [
+        "usulan_kebijakan",
+        "permintaan_persetujuan"
+      ],
+      "default": "usulan_kebijakan"
+    },
+    "title": {
+      "type": "string",
+      "title": "Judul Pengajuan"
+    },
+    "background": {
+      "type": "string",
+      "title": "Latar Belakang"
+    },
+    "proposal": {
+      "type": "string",
+      "title": "Usulan / Rincian Permintaan"
+    },
+    "requested_decision": {
+      "type": "string",
+      "title": "Keputusan yang Diminta"
+    },
+    "requested_by": {
+      "type": "string",
+      "title": "Pengusul"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Pengajuan"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "menunggu",
+        "disetujui",
+        "ditolak",
+        "perlu_revisi"
+      ],
+      "default": "menunggu"
+    },
+    "director_response": {
+      "type": "string",
+      "title": "Catatan / Keputusan Direktur"
+    }
+  },
+  "required": [
+    "type",
+    "title",
+    "proposal",
+    "date"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "PolicyRequest"
+}
