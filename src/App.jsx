@@ -30,6 +30,7 @@ import Gallery from '@/pages/Gallery';
 import Insights from '@/pages/Insights';
 import Notifications from '@/pages/Notifications';
 import InstallApp from '@/pages/InstallApp';
+import StrategicManagement from '@/pages/StrategicManagement';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -73,6 +74,7 @@ const AuthenticatedApp = () => {
           <Route path="/progress" element={<Progress />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/insights" element={<Insights />} />
+          <Route path="/strategic-management" element={<StrategicManagement />} />
           <Route path="/digital" element={<Digital />} />
           <Route path="/budget" element={<Budget />} />
           <Route path="/staff" element={<Staff />} />
