@@ -10,7 +10,6 @@ import OrgChart from '@/components/staff/OrgChart';
 import AttendancePanel from '@/components/staff/AttendancePanel';
 import AssetInventoryPanel from '@/components/staff/AssetInventoryPanel';
 import ImportantInfoCard from '@/components/dashboard/ImportantInfoCard';
-import StaffMonthlyKpiCards from '@/components/staff/StaffMonthlyKpiCards';
 import { STAFF_DIVISIONS, toDivision, sortByPosition } from '@/lib/staffFunctions';
 import { formatDate } from '@/lib/format';
 
@@ -78,23 +77,12 @@ export default function Staff() {
 
       <ImportantInfoCard />
 
-      <StaffMonthlyKpiCards staffRows={activeRows} />
-
-      <AttendancePanel staffRows={rows} />
-
-      <AssetInventoryPanel isAdmin={isAdmin} staffRows={rows} />
-
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {STAFF_DIVISIONS.map((d) => (
-          <Card key={d}><CardContent className="p-4">
-            <p className="text-xs text-slate-500 leading-tight min-h-[2rem]">{d}</p>
-            <p className="text-xl font-bold text-slate-900 mt-1">{countFor(d)}</p>
-          </CardContent></Card>
-        ))}
-      </div>
-
       <Card>
         <CardContent className="p-0">
+          <div className="border-b border-slate-100 px-5 py-4">
+            <h2 className="text-lg font-semibold text-slate-900">Tabel Data Staf</h2>
+            <p className="mt-1 text-sm text-slate-500">Data identitas, jabatan, divisi, penugasan, dan status anggota tim RTC.</p>
+          </div>
           {rows.length === 0 ? (
             <div className="py-12 text-center">
               <Users className="h-10 w-10 text-slate-300 mx-auto mb-2" />
@@ -151,6 +139,19 @@ export default function Staff() {
           )}
         </CardContent>
       </Card>
+
+      <AttendancePanel staffRows={rows} />
+
+      <AssetInventoryPanel isAdmin={isAdmin} staffRows={rows} />
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {STAFF_DIVISIONS.map((d) => (
+          <Card key={d}><CardContent className="p-4">
+            <p className="text-xs text-slate-500 leading-tight min-h-[2rem]">{d}</p>
+            <p className="text-xl font-bold text-slate-900 mt-1">{countFor(d)}</p>
+          </CardContent></Card>
+        ))}
+      </div>
 
       <StaffDialog
         open={dialog.open}
