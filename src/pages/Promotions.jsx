@@ -19,8 +19,8 @@ const STATUS_STYLE = {
 const TYPE_LABEL = Object.fromEntries(PROMO_TYPES.map((t) => [t.value, t.label]));
 
 const COLUMNS = [
-  { label: 'Target Campaign KOL', key: 'title' },
-  { label: 'Tema Konten', value: (r) => r.content_theme || '-' },
+  { label: 'CTA Campaign', key: 'title' },
+  { label: 'Tema Campaign', value: (r) => r.content_theme || '-' },
   { label: 'Jenis', value: (r) => TYPE_LABEL[r.type] || r.type },
   { label: 'KOL / Mitra', value: (r) => r.partner || '-' },
   { label: 'Link', value: (r) => r.url || '-' },
@@ -95,7 +95,7 @@ export default function Promotions() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1050px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                <tr>{['Target Campaign KOL','Tema Konten','Jenis','KOL / Mitra / Platform','Link Feed','Tanggal Mulai','Tanggal Selesai','Status','Biaya',...(isAdmin?['Aksi']:[])].map((h)=><th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
+                <tr>{['CTA Campaign','Tema Campaign','Jenis','KOL / Mitra / Platform','Link Feed','Tanggal Mulai','Tanggal Selesai','Status','Biaya',...(isAdmin?['Aksi']:[])].map((h)=><th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {rows.map((p) => (
