@@ -20,7 +20,7 @@ const ACTIVITY_TYPES = [
 const today = () => new Date().toLocaleDateString('en-CA');
 const EMPTY_FORM = { date: today(), activity_type: ACTIVITY_TYPES[0], theme: '', contact_count: '0', cost_amount: '' };
 const currentMonth = () => today().slice(0, 7);
-const EMPTY_DONOR_REPORT = { month: currentMonth(), active_donors: '0', routine_donors: '0', new_donors: '0', notes: '' };
+const EMPTY_DONOR_REPORT = { month: currentMonth(), active_donors: '0', routine_donors: '0', new_donors: '0', paid_commitment_donors: '0', notes: '' };
 
 export default function Progress() {
   const { user } = useAuth();
@@ -58,7 +58,7 @@ export default function Progress() {
       setDonorReports(items);
       const month = currentMonth();
       const existing = items.find(item => item.month === month);
-      setDonorReport(existing ? { month, active_donors: String(existing.active_donors ?? 0), routine_donors: String(existing.routine_donors ?? 0), new_donors: String(existing.new_donors ?? 0), notes: existing.notes || '' } : { ...EMPTY_DONOR_REPORT, month });
+      setDonorReport(existing ? { month, active_donors: String(existing.active_donors ?? 0), routine_donors: String(existing.routine_donors ?? 0), new_donors: String(existing.new_donors ?? 0), paid_commitment_donors: String(existing.paid_commitment_donors ?? 0), notes: existing.notes || '' } : { ...EMPTY_DONOR_REPORT, month });
     } catch (e) {
       console.error(e);
       setDonorError('Data laporan donatur belum dapat dimuat.');
@@ -70,14 +70,14 @@ export default function Progress() {
   const handleDonorReportSave = async (e) => {
     e.preventDefault();
     setDonorError('');
-    const counts = ['active_donors', 'routine_donors', 'new_donors'].map(key => Number(donorReport[key]));
+    const counts = ['active_donors', 'routine_donors', 'new_donors', 'paid_commitment_donors'].map(key => Number(donorReport[key]));
     if (!donorReport.month || counts.some(value => !Number.isInteger(value) || value < 0)) {
       setDonorError('Periode wajib dipilih dan semua jumlah harus bilangan bulat minimal 0.');
       return;
     }
     setDonorSaving(true);
     try {
-      const payload = { month: donorReport.month, active_donors: counts[0], routine_donors: counts[1], new_donors: counts[2], notes: donorReport.notes.trim() };
+      const payload = { month: donorReport.month, active_donors: counts[0], routine_donors: counts[1], new_donors: counts[2], paid_commitment_donors: counts[3], notes: donorReport.notes.trim() };
       const existing = donorReports.find(item => item.month === donorReport.month);
       if (existing) await base44.entities.CRMMonthlyDonorReport.update(existing.id, payload);
       else await base44.entities.CRMMonthlyDonorReport.create(payload);
@@ -146,13 +146,14 @@ export default function Progress() {
       <section className="rounded-xl border border-slate-200 bg-white p-4 md:p-5">
         <div className="mb-4">
           <h2 className="font-semibold text-slate-900">Laporan Donatur Bulan Ini</h2>
-          <p className="mt-1 text-xs text-slate-500">Perbarui angka donatur untuk periode bulan berjalan.</p>
+          <p className="mt-1 text-xs text-slate-500">Semua angka adalah capaian kumulatif dari awal hingga akhir bulan berjalan. Perbarui total berjalan, bukan hanya penambahan hari ini.</p>
         </div>
-        <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {[
             { label: 'Jumlah Donatur Aktif Bulan Ini', key: 'active_donors', icon: Users },
             { label: 'Jumlah Donatur Rutin Bulan Ini', key: 'routine_donors', icon: Repeat },
             { label: 'Jumlah Donatur Baru Bulan Ini', key: 'new_donors', icon: UserPlus },
+            { label: 'Jumlah Donatur Komitmen Lunas Bulan Ini', key: 'paid_commitment_donors', icon: Users },
           ].map(metric => {
             const MetricIcon = metric.icon;
             return <div key={metric.key} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
@@ -167,7 +168,7 @@ export default function Progress() {
             <input type="month" required value={donorReport.month} onChange={e => {
               const month = e.target.value;
               const existing = donorReports.find(item => item.month === month);
-              setDonorReport(existing ? { month, active_donors: String(existing.active_donors ?? 0), routine_donors: String(existing.routine_donors ?? 0), new_donors: String(existing.new_donors ?? 0), notes: existing.notes || '' } : { ...EMPTY_DONOR_REPORT, month });
+              setDonorReport(existing ? { month, active_donors: String(existing.active_donors ?? 0), routine_donors: String(existing.routine_donors ?? 0), new_donors: String(existing.new_donors ?? 0), paid_commitment_donors: String(existing.paid_commitment_donors ?? 0), notes: existing.notes || '' } : { ...EMPTY_DONOR_REPORT, month });
               setDonorError('');
             }} className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm" />
           </div>
@@ -175,6 +176,7 @@ export default function Progress() {
             { label: 'Jumlah Donatur Aktif Bulan Ini', key: 'active_donors' },
             { label: 'Jumlah Donatur Rutin Bulan Ini', key: 'routine_donors' },
             { label: 'Jumlah Donatur Baru Bulan Ini', key: 'new_donors' },
+            { label: 'Jumlah Donatur Komitmen Lunas Bulan Ini', key: 'paid_commitment_donors' },
           ].map(metric => <div key={metric.key} className="space-y-1.5">
             <label className="text-sm font-medium text-slate-700">{metric.label}</label>
             <input required type="number" min="0" step="1" value={donorReport[metric.key]} onChange={e => setDonorReport({ ...donorReport, [metric.key]: e.target.value })} className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm" />
