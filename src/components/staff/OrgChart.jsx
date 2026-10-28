@@ -1,49 +1,87 @@
-import { STAFF_POSITIONS } from '@/lib/staffFunctions';
+import { STAFF_DIVISIONS, toDivision } from '@/lib/staffFunctions';
 
-// Garis komando: vertikal solid antar jenjang hierarki.
-// Garis koordinasi: horizontal putus-putus antar posisi selevel.
+const divisionCards = [
+  'Divisi Digital Fundraising',
+  'Divisi Conventional Fundraising',
+  'Divisi Pengembangan Program dan Penyaluran',
+  'Divisi Finance & General Affairs',
+  'Divisi Pengembangan Bisnis',
+];
+
 export default function OrgChart({ rows = [] }) {
-  const known = [];
-  const unknown = [];
-  rows.forEach((s) => {
-    if (STAFF_POSITIONS.includes(s.position)) known.push(s);
-    else unknown.push(s);
-  });
+  const director = rows.find((s) => s.position === 'Direktur');
+  const members = rows.filter((s) => s.position !== 'Direktur');
+  const staffForDivision = (division) =>
+    members.filter((s) => toDivision(s.team) === division);
 
-  const levels = STAFF_POSITIONS
-    .map((pos) => ({ pos, members: known.filter((s) => s.position === pos) }))
-    .filter((l) => l.members.length > 0);
+  const interimFor = (division) => {
+    const directorDuties = (director?.ad_interim || '').toLowerCase();
+    if (division === 'Divisi Conventional Fundraising' &&
+        (directorDuties.includes('canvassing') || directorDuties.includes('direct fundraising'))) {
+      return ['Diki Alauddin — Ad Interim: Canvassing & Direct Fundraising'];
+    }
+    if (division === 'Divisi Pengembangan Bisnis') {
+      const duties = (director?.ad_interim || '').split(',').map((x) => x.trim()).filter(Boolean);
+      const relevant = duties.filter((x) =>
+        /partnership|corporate|event|community|direct donor|pesantren albina/i.test(x)
+      );
+      return relevant.length ? relevant.map((x) => `Diki Alauddin — Ad Interim: ${x}`) : [];
+    }
+    return [];
+  };
 
-  if (unknown.length > 0) levels.push({ pos: 'Tanpa Jabatan', members: unknown });
-
-  if (levels.length === 0) return null;
+  const directorName = director?.name || 'Belum ditetapkan';
 
   return (
-    <div className="flex flex-col items-center">
-      {levels.map((level, li) => (
-        <div key={level.pos} className="flex flex-col items-center w-full">
-          <div className="flex flex-wrap items-center justify-center gap-y-3">
-            {level.members.map((s, i) => (
-              <div key={s.id} className="flex items-center">
-                {i > 0 && <div className="w-10 border-t-2 border-dashed border-slate-400" aria-label="garis koordinasi" />}
-                <div className="w-40 bg-white border border-slate-300 rounded-xl shadow-sm px-3 py-3 flex flex-col items-center text-center">
-                  <p className="text-sm font-semibold text-slate-900 leading-tight">{s.name}</p>
-                  <p className="text-xs text-amber-700 font-medium mt-1">{s.position || level.pos}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          {li < levels.length - 1 && <div className="w-1 h-7 bg-slate-500" aria-label="garis komando" />}
+    <div className="w-full">
+      <div className="flex flex-col items-center">
+        <div className="w-full max-w-sm rounded-2xl border-2 border-amber-300 bg-emerald-800 px-5 py-4 text-center shadow-sm">
+          <p className="text-xs font-bold uppercase tracking-wider text-amber-200">Direktorat</p>
+          <p className="mt-1 text-lg font-bold text-white">{directorName}</p>
+          <p className="text-sm text-emerald-100">Direktur</p>
         </div>
-      ))}
+        <div className="h-7 w-1 bg-slate-300" />
+        <div className="h-1 w-11/12 rounded bg-slate-300" />
+      </div>
 
-      <div className="flex items-center gap-5 mt-4 text-xs text-slate-500">
-        <span className="flex items-center gap-1.5">
-          <span className="w-5 border-t-2 border-slate-500 inline-block" /> Garis Komando
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-5 border-t-2 border-dashed border-slate-400 inline-block" /> Garis Koordinasi
-        </span>
+      <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {divisionCards.map((division) => {
+          const assigned = staffForDivision(division);
+          const interim = interimFor(division);
+          return (
+            <section key={division} className="overflow-hidden rounded-xl border border-emerald-100 bg-white shadow-sm">
+              <div className="min-h-16 bg-emerald-700 px-4 py-3 text-center">
+                <h3 className="text-sm font-bold leading-snug text-white">{division}</h3>
+              </div>
+              <div className="space-y-2 p-4">
+                {assigned.length === 0 && interim.length === 0 && (
+                  <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-4 text-center text-sm text-slate-500">
+                    Belum ada staf definitif
+                  </p>
+                )}
+                {assigned.map((s) => (
+                  <div key={s.id} className="rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-2">
+                    <p className="text-sm font-semibold text-slate-900">{s.name?.trim()}</p>
+                    <p className="text-xs font-medium text-emerald-800">{s.position}</p>
+                    {Array.isArray(s.work_area) && s.work_area.length > 0 && (
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600">{s.work_area.join(' • ')}</p>
+                    )}
+                  </div>
+                ))}
+                {interim.map((item, index) => (
+                  <div key={index} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+                    <p className="text-sm font-semibold text-slate-900">{item.split(' — ')[0]}</p>
+                    <p className="text-xs leading-relaxed text-amber-800">{item.split(' — ')[1]}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-500">
+        <span className="flex items-center gap-2"><span className="h-3 w-3 rounded bg-emerald-700" /> Divisi</span>
+        <span className="flex items-center gap-2"><span className="h-3 w-3 rounded border border-amber-300 bg-amber-50" /> Penugasan Ad Interim</span>
       </div>
     </div>
   );
