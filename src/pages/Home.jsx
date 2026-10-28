@@ -42,7 +42,7 @@ export default function Home() {
       const transactions = rows.reduce((s, r) => s + (Number(r.transaction_count) || 0), 0);
       const weekly = {};
       (results[2].rows || []).forEach(r => { weekly[String(r.date).slice(0, 10)] = Number(r.sum_collection_amount) || 0; });
-      const chart = Array.from({length:7}, (_,i) => { const d = subDays(new Date(), 6-i); return { day: format(d,'EEE',{locale:id}), amount: weekly[format(d,'yyyy-MM-dd')] || 0 }; });
+      const chart = Array.from({length:7}, (_,i) => { const d = subDays(new Date(), 6-i); return { day: format(d,'EEE',{locale:id}).replace(/^Min$/, 'Ahad'), amount: weekly[format(d,'yyyy-MM-dd')] || 0 }; });
       const plans = results[4].items || [];
       const donePlans = plans.filter(p => /selesai|completed|done/i.test(String(p.status || ''))).length;
       const selectedYear = Number(period.slice(0, 4));
