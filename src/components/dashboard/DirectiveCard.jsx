@@ -97,10 +97,12 @@ export default function DirectiveCard({ editable = false }) {
       </CardHeader>
       <CardContent className="space-y-4">
         {editable && isSuperadmin && (
-          <form onSubmit={saveDirective} className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+          <div className="space-y-3">
+            {!showForm && <Button type="button" onClick={() => { setEditingId(null); setForm({ type: 'arahan', title: '', detail: '', pic: '', date: new Date().toISOString().slice(0, 10), due_date: '' }); setFormError(''); setShowForm(true); }}><Plus className="mr-2 h-4 w-4" />Tambah Arahan / Follow Up</Button>}
+            {showForm && <form onSubmit={saveDirective} className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-emerald-950">Input Arahan / Follow Up</h3>
-              <span className="text-[11px] text-emerald-800">Khusus Superadmin</span>
+              <h3 className="text-sm font-bold text-emerald-950">{editingId ? 'Edit Arahan / Follow Up' : 'Tambah Arahan / Follow Up'}</h3>
+              <Button type="button" variant="ghost" size="sm" onClick={resetForm}><X className="mr-1 h-4 w-4" />Batal</Button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1"><Label>Jenis catatan</Label><select className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm" value={form.type} onChange={e => setForm({ ...form, type: e.target.value })}><option value="arahan">Arahan Yayasan</option><option value="follow_up">Follow Up Manajemen</option></select></div>
@@ -111,8 +113,9 @@ export default function DirectiveCard({ editable = false }) {
               {form.type === 'follow_up' && <div className="space-y-1"><Label>Tenggat Follow Up</Label><Input type="date" value={form.due_date} onChange={e => setForm({ ...form, due_date: e.target.value })} /></div>}
             </div>
             {formError && <p className="text-sm text-red-600">{formError}</p>}
-            <Button type="submit" disabled={saving || !form.title.trim()}><Plus className="mr-2 h-4 w-4" />{saving ? 'Menyimpan...' : 'Simpan Catatan'}</Button>
-          </form>
+            <Button type="submit" disabled={saving || !form.title.trim()}>{editingId ? <Pencil className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}{saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Catatan'}</Button>
+          </form>}
+          </div>
         )}
         {loading ? (
           <div className="flex justify-center py-10">
@@ -124,13 +127,17 @@ export default function DirectiveCard({ editable = false }) {
               kind="arahan"
               title="Arahan Yayasan"
               items={arahan}
-              readOnly
+              readOnly={!editable || !isSuperadmin}
+              onEdit={startEdit}
+              onDelete={deleteDirective}
             />
             <DirectiveSection
               kind="follow_up"
               title="Follow Up Manajemen"
               items={followUp}
-              readOnly
+              readOnly={!editable || !isSuperadmin}
+              onEdit={startEdit}
+              onDelete={deleteDirective}
             />
           </div>
         )}
