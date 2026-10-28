@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ClipboardCheck, CalendarPlus, Activity, Users, Globe, Share2, Megaphone, Handshake, MapPinned, CalendarDays, HeartHandshake, Layers, Filter } from 'lucide-react';
+import { ClipboardCheck, CalendarPlus, Activity, Users, Globe, Share2, Megaphone, Handshake, MapPinned, CalendarDays, HeartHandshake, Filter } from 'lucide-react';
 import ActivityReportFormDialog from '@/components/activities/ActivityReportFormDialog';
 import ActivityPlanFormDialog from '@/components/activities/ActivityPlanFormDialog';
 import ActivityReportRow from '@/components/activities/ActivityReportRow';
@@ -43,8 +43,6 @@ export default function Progress() {
     const source = `${item.team || ''} ${item.staff_name || ''} ${item.activity || ''}`.toLowerCase();
     return definition.aliases.some((alias) => source.includes(alias.toLowerCase())) || source.includes(definition.name.toLowerCase());
   };
-  const visibleReports = monthlyReports.filter((item) => matchesUnit(item, selectedUnit));
-  const visiblePlans = monthlyPlans.filter((item) => matchesUnit(item, selectedUnit));
   const today = new Date();
   const monthStart = format(new Date(today.getFullYear(), today.getMonth(), 1), 'yyyy-MM-dd');
   const monthEnd = format(new Date(today.getFullYear(), today.getMonth() + 1, 0), 'yyyy-MM-dd');
@@ -55,6 +53,8 @@ export default function Progress() {
     const date = item.planned_date || item.deadline || '';
     return date >= monthStart && date <= monthEnd;
   });
+  const visibleReports = monthlyReports.filter((item) => matchesUnit(item, selectedUnit));
+  const visiblePlans = monthlyPlans.filter((item) => matchesUnit(item, selectedUnit));
 
   const load = async () => {
     const [staff, reportRes, planRes] = await Promise.all([
