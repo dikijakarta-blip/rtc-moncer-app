@@ -231,27 +231,6 @@ export default function FundraisingActivity() {
       </div>
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-4">
-          <div><h2 className="font-semibold text-slate-900">Tabel Laporan Harian CRM</h2><p className="text-xs text-slate-500">Total {rows.length} laporan tercatat</p></div>
-          <Button type="button" variant="outline" onClick={resetForm}><Plus className="mr-2 h-4 w-4" />Input Baru</Button>
-        </div>
-        {loading ? <div className="py-12 text-center text-sm text-slate-500">Memuat data laporan...</div> : rows.length === 0 ? <div className="py-12 text-center text-sm text-slate-500">Belum ada laporan harian CRM.</div> : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[980px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr>{['Tanggal','Jenis Aktivitas','Tema','Jumlah Kontak','Jumlah Biaya','Aksi'].map(h => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
-              <tbody className="divide-y divide-slate-100">{rows.map(row => <tr key={row.id} className="align-top hover:bg-slate-50/70">
-                <td className="whitespace-nowrap px-4 py-3">{formatDate(row.date)}</td>
-                <td className="px-4 py-3">{row.activity_type}</td>
-                <td className="max-w-[360px] px-4 py-3">{row.theme}</td>
-                <td className="px-4 py-3 tabular-nums">{Number(row.contact_count || 0).toLocaleString('id-ID')}</td>
-                <td className="whitespace-nowrap px-4 py-3 tabular-nums">{row.cost_amount == null || row.cost_amount === '' ? '—' : `Rp ${Number(row.cost_amount).toLocaleString('id-ID')}`}</td>
-                <td className="whitespace-nowrap px-4 py-3"><Button type="button" size="sm" variant="ghost" onClick={() => startEdit(row)}><Pencil className="mr-1 h-4 w-4" />Edit</Button>{isAdmin && <Button type="button" size="sm" variant="ghost" onClick={() => handleDelete(row)}><Trash2 className="mr-1 h-4 w-4 text-red-500" />Hapus</Button>}</td>
-              </tr>)}</tbody>
-            </table>
-          </div>
-        )}
-      </section>
       <Promotions />
     </div>
   );
