@@ -66,11 +66,13 @@ export default function OrgChart({ rows = [] }) {
                         : s.position}
                     </p>
                     {Array.isArray(s.work_area) && s.work_area.length > 0 && (
-                      <div className="mt-2 space-y-1">
+                      <div className="mt-3 space-y-2">
                         <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Unit Kerja</p>
-                        <ul className="list-disc space-y-0.5 pl-4 text-xs leading-relaxed text-slate-600">
-                          {s.work_area.map((unit) => <li key={unit}>{unit}</li>)}
-                        </ul>
+                        {s.work_area.map((unit) => (
+                          <div key={unit} className="rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-medium leading-snug text-slate-700 shadow-sm">
+                            {unit}
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>
