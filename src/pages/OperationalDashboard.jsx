@@ -201,8 +201,6 @@ export default function Home() {
 
       <DeferredSection minHeight={420}><MonthlyCalendarCard viewDate={viewDate} /></DeferredSection>
 
-      <DeferredSection minHeight={360}><ProgramSummaryCard /></DeferredSection>
-
       <DeferredSection minHeight={240}><InsightCard /></DeferredSection>
 
       <DeferredSection minHeight={220}><TilawahCard /></DeferredSection>
