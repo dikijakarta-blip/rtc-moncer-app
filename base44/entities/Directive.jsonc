@@ -23,6 +23,14 @@
       "type": "string",
       "title": "Penanggung Jawab"
     },
+    "issuer": {
+      "type": "string",
+      "title": "Pemberi Arahan"
+    },
+    "related_arahan_id": {
+      "type": "string",
+      "title": "Arahan Terkait"
+    },
     "due_date": {
       "type": "string",
       "format": "date",
