@@ -148,8 +148,6 @@ export default function ActivityReportFormDialog({ open, record, staffList = [],
             );
           })()}
 
-          <StaffPicker staffList={staffList} value={form.staff_id} onChange={(id) => setForm({ ...form, staff_id: id })} />
-
           <div className="space-y-1.5">
             <Label>Hasil</Label>
             <Textarea
