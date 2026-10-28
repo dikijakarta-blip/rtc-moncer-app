@@ -2,13 +2,23 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Pencil, Trash2, ClipboardList } from 'lucide-react';
 
-const DIVISIONS = ['Fundraising', 'Program', 'Finance & General Affairs', 'Pesantren Albina'];
+const DIVISIONS = ['Penghimpunan', 'Fundraising', 'Program', 'Finance & General Affairs', 'Albina Global', 'Pesantren Albina'];
+
+const divisionOrder = (team) => {
+  const normalized = String(team || '').toLowerCase();
+  if (normalized.includes('penghimpunan') || normalized.includes('fundraising')) return 0;
+  if (normalized.includes('program')) return 1;
+  if (normalized.includes('finance') || normalized.includes('general affairs')) return 2;
+  if (normalized.includes('albina')) return 3;
+  return 4;
+};
 
 export default function MonthlyStrategyTable({ items, isAdmin, onAdd, onEdit, onDelete }) {
-  const ordered = [
-    ...items.filter(item => DIVISIONS.includes(item.team)),
-    ...items.filter(item => !DIVISIONS.includes(item.team)),
-  ];
+  const ordered = [...items].sort((a, b) => {
+    const divisionDifference = divisionOrder(a.team) - divisionOrder(b.team);
+    if (divisionDifference !== 0) return divisionDifference;
+    return String(a.title || '').localeCompare(String(b.title || ''), 'id');
+  });
   return (
     <Card className="overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
@@ -24,8 +34,8 @@ export default function MonthlyStrategyTable({ items, isAdmin, onAdd, onEdit, on
             </tr></thead>
             <tbody>{ordered.map(item => <tr key={item.id} className="border-t border-slate-200 align-top even:bg-slate-50/70">
               <td className="px-4 py-3 font-medium text-slate-700">{item.team || '—'}</td>
-              <td className="px-4 py-3 font-semibold text-slate-900">{item.title || '—'}</td>
-              <td className="px-4 py-3 whitespace-pre-line text-slate-700">{item.technique ? item.technique.split(/\r?\n/).map(line => line.replace(/^\s*\d+[.)]\s*/, '')).filter(Boolean).map((line, index) => (index + 1) + '. ' + line).join('\n') : '—'}</td>
+              <td className="px-4 py-3 font-semibold text-slate-900">{ordered.filter(row => row.team === item.team).findIndex(row => row.id === item.id) + 1}. {item.title || '—'}</td>
+              <td className="px-4 py-3 whitespace-pre-line text-slate-700">{item.technique ? item.technique.split(/\r?\n/).map(line => line.replace(/^\s*\d+[.)]\s*/, '')).filter(Boolean).map((line, index) => `${index + 1}. ${line}`).join('\n') : '—'}</td>
               <td className="px-4 py-3 whitespace-pre-line text-slate-700">{item.target || '—'}</td>
               <td className="px-4 py-3 text-slate-700">{item.assigned_to || '—'}</td>
               <td className="px-4 py-3 whitespace-pre-line text-slate-600">{item.description || '—'}</td>
