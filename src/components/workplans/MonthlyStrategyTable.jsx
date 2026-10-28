@@ -1,7 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
-import { Pencil, Trash2, ClipboardList, Save, MessageCircle } from 'lucide-react';
+import { Pencil, Trash2, ClipboardList, Save } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import ReminderButton from '@/components/reminders/ReminderButton';
 import { base44 } from '@/api/base44Client';
