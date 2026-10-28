@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import CollectionPositionCard from '@/components/dashboard/CollectionPositionCard';
 import DailyCollectionChart from '@/components/DailyCollectionChart';
@@ -25,6 +25,15 @@ export default function Home() {
   const [viewDate, setViewDate] = useState(new Date());
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
+  const [staffList, setStaffList] = useState([]);
+  const [staffLoading, setStaffLoading] = useState(true);
+
+  useEffect(() => {
+    base44.entities.Staff.filter({}, { sort: 'name', limit: 200 })
+      .then((res) => setStaffList((res.items || []).filter((staff) => staff.active !== false)))
+      .catch((err) => console.error('Gagal memuat daftar staf:', err))
+      .finally(() => setStaffLoading(false));
+  }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -138,6 +147,35 @@ export default function Home() {
       </div>
 
       <StaffBirthdayMarquee />
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base"><Users className="h-5 w-5 text-emerald-700" /> Daftar Staf Aktif</CardTitle>
+          <p className="text-xs text-slate-500">{staffLoading ? 'Memuat daftar staf...' : `${staffList.length} staf aktif`}</p>
+        </CardHeader>
+        <CardContent>
+          {staffLoading ? (
+            <p className="text-sm text-slate-400">Memuat data staf...</p>
+          ) : staffList.length === 0 ? (
+            <p className="text-sm text-slate-400">Belum ada staf aktif yang terdaftar.</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {staffList.map((staff) => (
+                <div key={staff.id} className="flex items-start gap-3 rounded-lg border border-slate-200 p-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-sm font-semibold text-emerald-800">
+                    {(staff.name || '?').trim().charAt(0).toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-slate-900">{staff.name || 'Tanpa nama'}</p>
+                    <p className="text-xs text-slate-500">{staff.position || 'Jabatan belum diisi'}</p>
+                    <p className="text-xs text-slate-500">{staff.team || 'Divisi belum diisi'}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <CollectionPositionCard target={totalTarget} collected={totalCollection} />
 
