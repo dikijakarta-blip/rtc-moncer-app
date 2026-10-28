@@ -2,8 +2,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Pencil, Trash2, ClipboardList } from 'lucide-react';
 
-const DIVISIONS = ['Penghimpunan', 'Fundraising', 'Program', 'Finance & General Affairs', 'Albina Global', 'Pesantren Albina'];
-
 const displayDivision = (team) => {
   const normalized = String(team || '').toLowerCase();
   if (normalized.includes('penghimpunan') || normalized.includes('fundraising')) return 'Penghimpunan';
@@ -25,8 +23,7 @@ const divisionOrder = (team) => {
 export default function MonthlyStrategyTable({ items, isAdmin, onAdd, onEdit, onDelete }) {
   const ordered = [...items].sort((a, b) => {
     const divisionDifference = divisionOrder(a.team) - divisionOrder(b.team);
-    if (divisionDifference !== 0) return divisionDifference;
-    return String(a.title || '').localeCompare(String(b.title || ''), 'id');
+    return divisionDifference;
   });
   return (
     <Card className="overflow-hidden">
