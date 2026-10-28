@@ -25,6 +25,7 @@ import Budget from '@/pages/Budget';
 import Staff from '@/pages/Staff';
 import Progress from '@/pages/Progress';
 import FundraisingActivity from '@/pages/FundraisingActivity';
+import ConventionalFundraising from '@/pages/ConventionalFundraising';
 import Gallery from '@/pages/Gallery';
 import Insights from '@/pages/Insights';
 import Notifications from '@/pages/Notifications';
@@ -71,6 +72,7 @@ const AuthenticatedApp = () => {
           <Route path="/kpis" element={<KPIs />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/fundraising-activity" element={<FundraisingActivity />} />
+          <Route path="/conventional-fundraising" element={<ConventionalFundraising />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/insights" element={<Insights />} />
           <Route path="/budget" element={<Budget />} />
