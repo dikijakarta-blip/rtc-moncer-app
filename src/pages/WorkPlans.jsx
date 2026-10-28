@@ -201,8 +201,6 @@ export default function WorkPlans() {
         <Card><CardContent className="py-10 text-center"><ClipboardList className="h-10 w-10 text-slate-300 mx-auto mb-2" /><p className="text-slate-400">Belum ada strategi pada {periodLabel(period)}. Klik "Tambah" pada divisi mana pun untuk memulai.</p></CardContent></Card>
       ) : null}
 
-      <MonthlyCalendarCard viewDate={new Date(`${period}-01T12:00:00`)} />
-
       <MonthlyStrategyTable
         items={plans}
         isAdmin={isAdmin}
@@ -211,6 +209,8 @@ export default function WorkPlans() {
         onEdit={(p) => setDialog({ open: true, plan: p, team: null })}
         onDelete={handleDelete}
       />
+
+      <MonthlyCalendarCard viewDate={new Date(`${period}-01T12:00:00`)} />
 
       <WorkPlanDialog
         open={dialog.open}
