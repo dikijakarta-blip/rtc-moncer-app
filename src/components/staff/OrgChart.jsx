@@ -88,6 +88,15 @@ export default function OrgChart({ rows = [] }) {
           );
         })}
       </div>
+      {director?.ad_interim && /pengembangan bisnis/i.test(director.ad_interim) && (
+        <section className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <p className="text-center text-xs font-bold uppercase tracking-wide text-amber-800">Penugasan Ad Interim di Luar Empat Divisi Utama</p>
+          <div className="mx-auto mt-3 max-w-md rounded-lg border border-amber-200 bg-white px-4 py-3 text-center">
+            <p className="text-sm font-semibold text-slate-900">{director.name?.trim()}</p>
+            <p className="mt-1 text-xs font-medium text-amber-800">{director.ad_interim}</p>
+          </div>
+        </section>
+      )}
       <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-500">
         <span className="flex items-center gap-2"><span className="h-3 w-3 rounded bg-emerald-700" /> Divisi</span>
         <span className="flex items-center gap-2"><span className="h-3 w-3 rounded border border-amber-300 bg-amber-50" /> Penugasan Ad Interim</span>
