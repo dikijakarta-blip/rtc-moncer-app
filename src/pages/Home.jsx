@@ -34,6 +34,8 @@ export default function Home() {
         base44.entities.MonthlyTarget.filter({ month: period }, { limit: 1 }),
         base44.entities.MonthlyTarget.filter({ month: { $gte: '2026-01', $lte: '2026-12' } }, { sort: 'month', limit: 20 }),
         base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: '2026-01-01', $lte: today }, account: { $ne: 'Total Semua Rekening' } }, dateBucket: { field: 'date', unit: 'month' }, sum: ['collection_amount'] }),
+        base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: '2026-01-01', $lte: today }, account: 'Total Semua Rekening' }, dateBucket: { field: 'date', unit: 'month' }, sum: ['collection_amount'] }),
+        base44.entities.YearlyTarget.filter({ year: '2026' }, { limit: 1 }),
         base44.entities.DailyTransaction.filter({ date: { $gte: start, $lte: end }, account: { $ne: 'Total Semua Rekening' } }, { sort: 'date', limit: 500 }),
         base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: format(subDays(new Date(), 6), 'yyyy-MM-dd'), $lte: today }, account: { $ne: 'Total Semua Rekening' } }, dateBucket: { field: 'date', unit: 'day' }, sum: ['collection_amount'] }),
         base44.entities.KPI.filter({}, { limit: 200 }),
@@ -41,21 +43,27 @@ export default function Home() {
         base44.entities.ActivityReport.filter({ date: { $gte: start, $lte: end } }, { limit: 200 })
       ]);
       const target = Number(results[0].items?.[0]?.amount || 0);
-      const annualTarget = (results[1].items || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-      const annualActualRows = results[2].rows || [];
-      const annualActual = annualActualRows.reduce((sum, row) => sum + (Number(row.sum_collection_amount) || 0), 0);
+      const monthlyAnnualTarget = (results[1].items || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      const annualTarget = Number((results[4].items || [])[0]?.amount) || monthlyAnnualTarget;
+      const operationalAnnual = {};
+      (results[2].rows || []).forEach(row => { operationalAnnual[String(row.date).slice(0, 7)] = Number(row.sum_collection_amount) || 0; });
+      const fallbackAnnual = {};
+      (results[3].rows || []).forEach(row => { fallbackAnnual[String(row.date).slice(0, 7)] = Number(row.sum_collection_amount) || 0; });
+      const annualMonths = new Set([...Object.keys(operationalAnnual), ...Object.keys(fallbackAnnual)]);
+      let annualActual = 0;
+      annualMonths.forEach(month => { annualActual += Object.prototype.hasOwnProperty.call(operationalAnnual, month) ? operationalAnnual[month] : (fallbackAnnual[month] || 0); });
       const annualProgress = annualTarget > 0 ? Math.round(annualActual / annualTarget * 100) : 0;
       const annualChart = [
         { label: 'Realisasi s.d. hari ini', amount: annualActual },
         { label: 'Target Tahunan 2026', amount: annualTarget }
       ];
-      const rows = results[3].items || [];
+      const rows = results[5].items || [];
       const collection = rows.reduce((s, r) => s + (Number(r.collection_amount) || 0), 0);
       const transactions = rows.reduce((s, r) => s + (Number(r.transaction_count) || 0), 0);
       const weekly = {};
-      (results[4].rows || []).forEach(r => { weekly[String(r.date).slice(0, 10)] = Number(r.sum_collection_amount) || 0; });
+      (results[6].rows || []).forEach(r => { weekly[String(r.date).slice(0, 10)] = Number(r.sum_collection_amount) || 0; });
       const chart = Array.from({length:7}, (_,i) => { const d = subDays(new Date(), 6-i); return { day: format(d,'EEE',{locale:id}).replace(/^Min$/, 'Ahad'), amount: weekly[format(d,'yyyy-MM-dd')] || 0 }; });
-      const plans = results[6].items || [];
+      const plans = results[8].items || [];
       const donePlans = plans.filter(p => /selesai|completed|done/i.test(String(p.status || ''))).length;
       const selectedYear = Number(period.slice(0, 4));
       const selectedMonth = Number(period.slice(5, 7));
@@ -65,7 +73,7 @@ export default function Home() {
       const elapsedDays = isCurrentMonth ? now.getDate() : (new Date(selectedYear, selectedMonth - 1, 1) < now ? daysInMonth : 1);
       const expectedToDate = target * elapsedDays / daysInMonth;
       const paceCompletion = expectedToDate > 0 ? collection / expectedToDate * 100 : 0;
-      setData({ target, collection, expectedToDate, elapsedDays, daysInMonth, paceCompletion, transactions, chart, annualTarget, annualActual, annualProgress, annualChart, kpiCount: (results[5].items || []).length, planCount: plans.length, donePlans, reportCount: (results[7].items || []).length, deficit: target - collection });
+      setData({ target, collection, expectedToDate, elapsedDays, daysInMonth, paceCompletion, transactions, chart, annualTarget, annualActual, annualProgress, annualChart, kpiCount: (results[7].items || []).length, planCount: plans.length, donePlans, reportCount: (results[9].items || []).length, deficit: target - collection });
     } catch (e) { console.error(e); setError('Sebagian data belum dapat dimuat. Periksa koneksi dan struktur data aplikasi.'); setData(null); }
     setLoading(false);
   };
