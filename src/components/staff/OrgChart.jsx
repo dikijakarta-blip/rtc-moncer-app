@@ -1,4 +1,4 @@
-import { STAFF_DIVISIONS, toDivision } from '@/lib/staffFunctions';
+import { toDivision } from '@/lib/staffFunctions';
 
 const divisionCards = [
   'Divisi Digital Fundraising',
