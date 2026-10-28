@@ -16,11 +16,11 @@ const NAV = [
     { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
     { to: '/collection-input', label: 'Input Penghimpunan', icon: CalendarPlus },
     { to: '/promotions', label: 'Content Plan dan KOL', icon: Megaphone },
-    { to: '/progress', label: 'Laporan & Rencana Aktivitas', icon: Activity },
+    { to: '/progress', label: 'Laporan Aktivitas', icon: Activity },
   ]},
   { label: 'Divisi Program', icon: BookOpen, children: [
     { to: '/program', label: 'Dashboard Program & Rumah Tahfizh', icon: School },
-    { to: '/progress', label: 'Laporan & Rencana Aktivitas', icon: Activity },
+    { to: '/progress', label: 'Laporan Aktivitas', icon: Activity },
   ]},
   { label: 'Finance & General Affairs', icon: Building2, children: [
     { to: '/budget', label: 'Anggaran & Pengelolaan Keuangan', icon: PiggyBank },
