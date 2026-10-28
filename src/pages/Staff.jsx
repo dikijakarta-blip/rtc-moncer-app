@@ -55,7 +55,7 @@ export default function Staff() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Our Super Team</h1>
+          <h1 className="text-2xl font-bold text-slate-900">RTC Super Team</h1>
           <p className="text-slate-500 text-sm mt-1">Susunan anggota tim beserta nomor WhatsApp pribadinya</p>
         </div>
         {isAdmin && (
