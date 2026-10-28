@@ -18,7 +18,7 @@ const ACTIVITY_TYPES = [
   'Ucapan Terima Kasih Donatur Lunas Komitmen',
 ];
 const today = () => new Date().toLocaleDateString('en-CA');
-const EMPTY_FORM = { date: today(), activity_type: ACTIVITY_TYPES[0], theme: '', contact_count: '0' };
+const EMPTY_FORM = { date: today(), activity_type: ACTIVITY_TYPES[0], theme: '', contact_count: '0', cost_amount: '' };
 
 export default function Progress() {
   const { user } = useAuth();
@@ -58,7 +58,13 @@ export default function Progress() {
     }
     setSaving(true);
     try {
-      const payload = { date: form.date, activity_type: form.activity_type, theme: form.theme.trim(), contact_count: count };
+      const costAmount = form.cost_amount === '' ? null : Number(form.cost_amount);
+      if (costAmount !== null && (!Number.isFinite(costAmount) || costAmount < 0)) {
+        setError('Jumlah biaya harus berupa angka minimal 0.');
+        setSaving(false);
+        return;
+      }
+      const payload = { date: form.date, activity_type: form.activity_type, theme: form.theme.trim(), contact_count: count, cost_amount: costAmount };
       if (editingId) await base44.entities.CRMActivityReport.update(editingId, payload);
       else await base44.entities.CRMActivityReport.create(payload);
       resetForm();
@@ -71,7 +77,7 @@ export default function Progress() {
 
   const startEdit = (row) => {
     setEditingId(row.id);
-    setForm({ date: row.date || today(), activity_type: row.activity_type || ACTIVITY_TYPES[0], theme: row.theme || '', contact_count: String(row.contact_count ?? 0) });
+    setForm({ date: row.date || today(), activity_type: row.activity_type || ACTIVITY_TYPES[0], theme: row.theme || '', contact_count: String(row.contact_count ?? 0), cost_amount: row.cost_amount == null ? '' : String(row.cost_amount) });
     setError('');
   };
 
@@ -118,6 +124,10 @@ export default function Progress() {
             <label className="text-sm font-medium text-slate-700">Jumlah Kontak <span className="text-red-500">*</span></label>
             <input required type="number" min="0" step="1" value={form.contact_count} onChange={e => setForm({ ...form, contact_count: e.target.value })} className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" />
           </div>
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-slate-700">Jumlah Biaya (bila ada)</label>
+            <input type="number" min="0" step="1" value={form.cost_amount} onChange={e => setForm({ ...form, cost_amount: e.target.value })} placeholder="Opsional, dalam rupiah" className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" />
+          </div>
           <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-4">
             <Button type="submit" disabled={saving}><Save className="mr-2 h-4 w-4" />{saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Tambah Laporan'}</Button>
             {editingId && <Button type="button" variant="outline" onClick={resetForm}><X className="mr-2 h-4 w-4" />Batal Edit</Button>}
@@ -133,13 +143,14 @@ export default function Progress() {
         </div>
         {loading ? <div className="py-12 text-center text-sm text-slate-500">Memuat data laporan...</div> : rows.length === 0 ? <div className="py-12 text-center text-sm text-slate-500">Belum ada laporan harian CRM.</div> : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[850px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr>{['Tanggal','Jenis Aktivitas','Tema','Jumlah Kontak','Aksi'].map(h => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+            <table className="w-full min-w-[980px] text-left text-sm">
+              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr>{['Tanggal','Jenis Aktivitas','Tema','Jumlah Kontak','Jumlah Biaya','Aksi'].map(h => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-slate-100">{rows.map(row => <tr key={row.id} className="align-top hover:bg-slate-50/70">
                 <td className="whitespace-nowrap px-4 py-3">{formatDate(row.date)}</td>
                 <td className="px-4 py-3">{row.activity_type}</td>
                 <td className="max-w-[360px] px-4 py-3">{row.theme}</td>
                 <td className="px-4 py-3 tabular-nums">{Number(row.contact_count || 0).toLocaleString('id-ID')}</td>
+                <td className="whitespace-nowrap px-4 py-3 tabular-nums">{row.cost_amount == null || row.cost_amount === '' ? '—' : `Rp ${Number(row.cost_amount).toLocaleString('id-ID')}`}</td>
                 <td className="whitespace-nowrap px-4 py-3"><Button type="button" size="sm" variant="ghost" onClick={() => startEdit(row)}><Pencil className="mr-1 h-4 w-4" />Edit</Button>{isAdmin && <Button type="button" size="sm" variant="ghost" onClick={() => handleDelete(row)}><Trash2 className="mr-1 h-4 w-4 text-red-500" />Hapus</Button>}</td>
               </tr>)}</tbody>
             </table>
