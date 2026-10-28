@@ -32,6 +32,8 @@ export default function Home() {
       const today = format(new Date(), 'yyyy-MM-dd');
       const results = await Promise.all([
         base44.entities.MonthlyTarget.filter({ month: period }, { limit: 1 }),
+        base44.entities.MonthlyTarget.filter({ month: { $gte: '2026-01', $lte: '2026-12' } }, { sort: 'month', limit: 20 }),
+        base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: '2026-01-01', $lte: today }, account: { $ne: 'Total Semua Rekening' } }, dateBucket: { field: 'date', unit: 'month' }, sum: ['collection_amount'] }),
         base44.entities.DailyTransaction.filter({ date: { $gte: start, $lte: end }, account: { $ne: 'Total Semua Rekening' } }, { sort: 'date', limit: 500 }),
         base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: format(subDays(new Date(), 6), 'yyyy-MM-dd'), $lte: today }, account: { $ne: 'Total Semua Rekening' } }, dateBucket: { field: 'date', unit: 'day' }, sum: ['collection_amount'] }),
         base44.entities.KPI.filter({}, { limit: 200 }),
@@ -39,6 +41,14 @@ export default function Home() {
         base44.entities.ActivityReport.filter({ date: { $gte: start, $lte: end } }, { limit: 200 })
       ]);
       const target = Number(results[0].items?.[0]?.amount || 0);
+      const annualTarget = (results[6].items || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      const annualActualRows = results[7].rows || [];
+      const annualActual = annualActualRows.reduce((sum, row) => sum + (Number(row.sum_collection_amount) || 0), 0);
+      const annualProgress = annualTarget > 0 ? Math.round(annualActual / annualTarget * 100) : 0;
+      const annualChart = [
+        { label: 'Realisasi s.d. hari ini', amount: annualActual },
+        { label: 'Target Tahunan 2026', amount: annualTarget }
+      ];
       const rows = results[1].items || [];
       const collection = rows.reduce((s, r) => s + (Number(r.collection_amount) || 0), 0);
       const transactions = rows.reduce((s, r) => s + (Number(r.transaction_count) || 0), 0);
