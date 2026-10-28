@@ -118,7 +118,7 @@ export default function DirectiveCard({ editable = false }) {
             {!showForm && <Button type="button" onClick={() => { setEditingId(null); setForm({ type: 'arahan', title: '', detail: '', pic: '', issuer: '', related_arahan_id: '', date: new Date().toISOString().slice(0, 10), due_date: '' }); setFormError(''); setShowForm(true); }}><Plus className="mr-2 h-4 w-4" />Tambah Arahan Yayasan</Button>}
             {showForm && form.type === 'arahan' && <form onSubmit={saveDirective} className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-emerald-950">{editingId ? 'Edit Arahan / Follow Up' : 'Tambah Arahan / Follow Up'}</h3>
+              <h3 className="text-sm font-bold text-emerald-950">{editingId ? 'Edit Arahan Yayasan' : 'Tambah Arahan Yayasan'}</h3>
               <Button type="button" variant="ghost" size="sm" onClick={resetForm}><X className="mr-1 h-4 w-4" />Batal</Button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -157,7 +157,7 @@ export default function DirectiveCard({ editable = false }) {
                 setShowForm(true);
               }}
             />
-            {followUp.some(item => !item.related_arahan_id || !arahan.some(a => a.id === item.related_arahan_id)) && <div className="rounded-lg border border-amber-200 bg-amber-50 p-3"><p className="mb-2 text-sm font-semibold text-amber-800">Follow Up belum terhubung ke Arahan Yayasan</p><p className="mb-3 text-xs text-amber-700">Tautkan catatan lama ke arahan yang sesuai melalui menu Edit agar tampil di bawah arahan terkait.</p><DirectiveSection kind="follow_up" title="Follow Up Belum Terhubung" items={followUp.filter(item => !item.related_arahan_id || !arahan.some(a => a.id === item.related_arahan_id))} arahanItems={arahan} readOnly={!editable || !isSuperadmin} onEdit={startEdit} onDelete={deleteDirective} /></div>}
+            {followUp.some(item => !item.related_arahan_id || !arahan.some(a => a.id === item.related_arahan_id)) && <div className="rounded-lg border border-amber-200 bg-amber-50 p-3"><p className="mb-2 text-sm font-semibold text-amber-800">Follow Up belum terhubung ke Arahan Yayasan</p><p className="mb-3 text-xs text-amber-700">Tautkan catatan lama ke arahan yang sesuai melalui menu Edit agar tampil di bawah arahan terkait.</p><DirectiveSection kind="follow_up" title="Follow Up Belum Terhubung" items={followUp.filter(item => !item.related_arahan_id || !arahan.some(a => a.id === item.related_arahan_id))} arahanItems={arahan} readOnly={!editable || !isSuperadmin} onEdit={startEdit} onDelete={deleteDirective} />{showForm && form.type === 'follow_up' && !arahan.some(a => a.id === form.related_arahan_id) && <div className="mt-3">{followUpFormMarkup}</div>}</div>}
           </div>
         )}
       </CardContent>
