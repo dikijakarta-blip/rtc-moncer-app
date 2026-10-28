@@ -138,7 +138,7 @@ export default function Progress() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-slate-200 bg-white p-4 md:p-5">
+      <section className="rounded-xl border border-pink-200 bg-pink-50 p-4 md:p-5">
         <div className="mb-5 border-b border-slate-100 pb-4">
           <div className="mb-1 flex items-center gap-2">
             <div className="rounded-lg bg-emerald-50 p-2"><ClipboardList className="h-5 w-5 text-emerald-700" /></div>
