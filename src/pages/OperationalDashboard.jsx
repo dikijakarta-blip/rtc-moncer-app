@@ -7,12 +7,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import CollectionPositionCard from '@/components/dashboard/CollectionPositionCard';
 import DailyCollectionChart from '@/components/DailyCollectionChart';
-import DigitalSummaryCard from '@/components/dashboard/DigitalSummaryCard';
-import ProgramSummaryCard from '@/components/dashboard/ProgramSummaryCard';
-import RetailCrmCard from '@/components/retail/RetailCrmCard';
 import MonthlyCollectionComparison from '@/components/dashboard/MonthlyCollectionComparison';
-import ActivityCards from '@/components/dashboard/ActivityCards';
-import KpiTaskProgressCard from '@/components/dashboard/KpiTaskProgressCard';
 import NewDonorsField from '@/components/dashboard/NewDonorsField';
 import MonthlyCalendarCard from '@/components/dashboard/MonthlyCalendarCard';
 import InsightCard from '@/components/dashboard/InsightCard';
@@ -203,14 +198,6 @@ export default function Home() {
       </div>
 
       <DeferredSection minHeight={480}><MonthlyCollectionComparison /></DeferredSection>
-
-      <DeferredSection minHeight={260}><KpiTaskProgressCard month={currentMonth} /></DeferredSection>
-
-      <DeferredSection minHeight={220}><ActivityCards /></DeferredSection>
-
-      <DeferredSection minHeight={200}><DigitalSummaryCard /></DeferredSection>
-
-      <DeferredSection minHeight={420}><RetailCrmCard /></DeferredSection>
 
       <DeferredSection minHeight={420}><MonthlyCalendarCard viewDate={viewDate} /></DeferredSection>
 
