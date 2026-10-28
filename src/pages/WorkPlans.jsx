@@ -18,6 +18,11 @@ export default function WorkPlans() {
   const [period, setPeriod] = useState(currentPeriod());
   const [plans, setPlans] = useState([]);
   const [monthlyTheme, setMonthlyTheme] = useState(null);
+  const [monthlyTarget, setMonthlyTarget] = useState(null);
+  const [targetAmount, setTargetAmount] = useState('');
+  const [targetNotes, setTargetNotes] = useState('');
+  const [savingTarget, setSavingTarget] = useState(false);
+  const [targetMessage, setTargetMessage] = useState('');
   const [themeForm, setThemeForm] = useState({ theme: '', focus: '', expected_outcome: '' });
   const [savingTheme, setSavingTheme] = useState(false);
   const [themeError, setThemeError] = useState('');
@@ -28,11 +33,16 @@ export default function WorkPlans() {
     if (!isValidPeriod(period)) return;
     setLoading(true);
     try {
-      const [res, themeRes] = await Promise.all([
+      const [res, themeRes, targetRes] = await Promise.all([
         base44.entities.WorkPlan.filter({ month: period }, { sort: '-created_date', limit: 200 }),
         base44.entities.MonthlyTheme.filter({ month: period }, { limit: 1 }),
+        base44.entities.MonthlyTarget.filter({ month: period }, { limit: 1 }),
       ]);
       setPlans(res.items || []);
+      const savedTarget = targetRes.items?.[0] || null;
+      setMonthlyTarget(savedTarget);
+      setTargetAmount(savedTarget?.amount != null ? String(savedTarget.amount) : '');
+      setTargetNotes(savedTarget?.notes || '');
       const savedTheme = themeRes.items?.[0] || null;
       setMonthlyTheme(savedTheme);
       setThemeForm({ theme: savedTheme?.theme || '', focus: savedTheme?.focus || '', expected_outcome: savedTheme?.expected_outcome || '' });
@@ -60,6 +70,27 @@ export default function WorkPlans() {
     finally { setSavingTheme(false); }
   };
 
+  const saveMonthlyTarget = async (e) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+    const amount = Number(targetAmount);
+    if (!Number.isFinite(amount) || amount < 0 || targetAmount === '') {
+      setTargetMessage('Masukkan target penghimpunan yang valid.');
+      return;
+    }
+    setSavingTarget(true); setTargetMessage('');
+    try {
+      const payload = { month: period, amount, notes: targetNotes.trim() };
+      if (monthlyTarget?.id) await base44.entities.MonthlyTarget.update(monthlyTarget.id, payload);
+      else await base44.entities.MonthlyTarget.create(payload);
+      setTargetMessage('Target penghimpunan berhasil disimpan.');
+      await load();
+    } catch (err) {
+      setTargetMessage(err.message || 'Gagal menyimpan target penghimpunan.');
+    } finally { setSavingTarget(false); }
+  };
+
+  const formatRupiah = (value) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(value) || 0);
   const itemsFor = (division) => plans.filter((p) => toDivision(p.team) === division);
   const groups = [
     ...(itemsFor('all').length > 0 ? [ALL_GROUP] : []),
@@ -78,6 +109,24 @@ export default function WorkPlans() {
           {isAdmin && <Button onClick={() => setDialog({ open: true, plan: null, team: null })}><Plus className="h-4 w-4 mr-1" /> Tambah Strategi</Button>}
         </div>
       </div>
+
+      <Card className="border-emerald-200 bg-white shadow-sm">
+        <CardContent className="p-5 md:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="rounded-xl bg-amber-100 p-3 text-amber-800"><Target className="h-5 w-5" /></div>
+              <div><p className="text-xs font-bold uppercase tracking-widest text-emerald-800">Target Penghimpunan Bulanan</p><h2 className="mt-1 text-lg font-bold text-slate-900">{periodLabel(period)}</h2><p className="mt-1 text-sm text-slate-500">Target gabungan seluruh kanal dan rekening penghimpunan.</p></div>
+            </div>
+            <div className="text-left sm:text-right"><p className="text-xs text-slate-500">Target periode terpilih</p><p className="mt-1 text-2xl font-bold text-emerald-800">{monthlyTarget ? formatRupiah(monthlyTarget.amount) : 'Belum ditetapkan'}</p></div>
+          </div>
+          {isAdmin ? <form onSubmit={saveMonthlyTarget} className="mt-4 grid gap-3 md:grid-cols-[1fr_2fr_auto] md:items-end">
+            <div><label className="mb-1 block text-sm font-medium text-slate-700">Target Penghimpunan (Rp)</label><input type="number" min="0" step="1" value={targetAmount} onChange={e => setTargetAmount(e.target.value)} required placeholder="Contoh: 300000000" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" /></div>
+            <div><label className="mb-1 block text-sm font-medium text-slate-700">Catatan (opsional)</label><input value={targetNotes} onChange={e => setTargetNotes(e.target.value)} placeholder="Catatan target bulanan" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" /></div>
+            <Button type="submit" disabled={savingTarget}><Save className="mr-2 h-4 w-4" />{savingTarget ? 'Menyimpan...' : 'Simpan Target'}</Button>
+          </form> : <p className="mt-3 text-xs text-slate-500">Target hanya dapat diubah oleh Superadmin.</p>}
+          {targetMessage && <p className={'mt-3 text-sm ' + (targetMessage.includes('berhasil') ? 'text-emerald-700' : 'text-red-600')}>{targetMessage}</p>}
+        </CardContent>
+      </Card>
 
       <Card className="border-emerald-200 bg-gradient-to-r from-emerald-50 to-amber-50 shadow-sm">
         <CardContent className="p-5 md:p-6">
