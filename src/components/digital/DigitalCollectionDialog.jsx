@@ -15,7 +15,7 @@ export const DIGITAL_CHANNELS = [
 ];
 
 export const PLATFORM_OPTIONS = {
-  crowdfunding: ['Sedekah Online', 'Kitabisa', 'Amal Sholeh', 'Lainnya'],
+  crowdfunding: ['Sedekah Online', 'Kitabisa', 'Amal Sholeh', 'Benih Baik', 'We Care ID', 'Berbuat Baik', 'Lainnya'],
   marketplace: ['Shopee', 'Tokopedia', 'Lainnya'],
 };
 
