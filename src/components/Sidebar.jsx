@@ -15,7 +15,7 @@ const NAV = [
   { label: 'Divisi Fundraising', icon: Wallet, children: [
     { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
     { to: '/collection-input', label: 'Input Penghimpunan', icon: CalendarPlus },
-    { to: '/promotions', label: 'Content Plan dan KOL', icon: Megaphone }
+    { to: '/promotions', label: 'Content Plan dan KOL', icon: Megaphone },
     { to: '/progress', label: 'Laporan & Rencana Aktivitas', icon: Activity },
   ]},
   { label: 'Divisi Program', icon: BookOpen, children: [
