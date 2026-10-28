@@ -21,6 +21,7 @@ export const PROMO_STATUS = [
 
 const EMPTY = {
   title: '',
+  content_theme: '',
   type: 'kol_instagram',
   partner: '',
   url: '',
@@ -43,6 +44,7 @@ export default function PromotionDialog({ open, onClose, record, onSaved }) {
       record
         ? {
             title: record.title || '',
+            content_theme: record.content_theme || '',
             type: record.type || 'kol_instagram',
             partner: record.partner || '',
             url: record.url || '',
@@ -64,6 +66,7 @@ export default function PromotionDialog({ open, onClose, record, onSaved }) {
     try {
       const payload = {
         title: form.title.trim(),
+        content_theme: form.content_theme.trim(),
         type: form.type,
         partner: form.partner,
         url: form.url.trim(),
@@ -96,6 +99,15 @@ export default function PromotionDialog({ open, onClose, record, onSaved }) {
               placeholder="mis. Endorse feed Instagram @kol"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Tema Konten</Label>
+            <Input
+              placeholder="mis. Sedekah Beras Santri / Kisah Perjuangan Santri"
+              value={form.content_theme}
+              onChange={(e) => setForm({ ...form, content_theme: e.target.value })}
             />
           </div>
 
