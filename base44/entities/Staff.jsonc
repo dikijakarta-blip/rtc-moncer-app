@@ -67,6 +67,11 @@
         "type": "string"
       }
     },
+    "ad_interim": {
+      "type": "string",
+      "title": "Ad Interim",
+      "description": "Jabatan atau tanggung jawab sementara jika ada"
+    },
     "photo_uri": {
       "type": "string",
       "title": "Foto Anggota",
