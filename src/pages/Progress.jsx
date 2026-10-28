@@ -72,9 +72,9 @@ export default function Progress() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Laporan &amp; Rencana Aktivitas</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Laporan Harian</h1>
           <p className="text-slate-500 text-sm mt-1">
-            Input laporan aktivitas dan rencana aktivitas secara terpisah per pelaksana.
+            Input dan pantau laporan aktivitas harian setiap pelaksana.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
