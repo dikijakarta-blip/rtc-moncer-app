@@ -94,9 +94,9 @@ export default function PromotionDialog({ open, onClose, record, onSaved }) {
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label>Judul Kegiatan</Label>
+            <Label>Target Campaign KOL</Label>
             <Input
-              placeholder="mis. Endorse feed Instagram @kol"
+              placeholder="mis. Campaign Sedekah Beras melalui KOL Instagram"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
