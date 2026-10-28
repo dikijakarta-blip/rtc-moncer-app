@@ -31,7 +31,7 @@ export default function DirectiveSection({ kind, title, items, readOnly = false,
                 <div className="flex min-w-0 items-start gap-2">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800">{index + 1}</span>
                   <div className="min-w-0">
-                  <p className="text-sm font-medium text-slate-800">{item.title}</p>
+                  {kind !== 'arahan' && <p className="text-sm font-medium text-slate-800">{item.title}</p>}
                   <p className="text-[11px] text-slate-400 mt-0.5">
                     {item.date ? formatDate(item.date) : ''}
                     {item.issuer ? ` · Pemberi arahan: ${item.issuer}` : ''}
