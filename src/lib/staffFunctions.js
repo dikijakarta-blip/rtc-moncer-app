@@ -2,14 +2,12 @@
 export const STAFF_POSITIONS = ['Direktur', 'Manager', 'Supervisor', 'Staf', 'Relawan'];
 
 export const STAFF_DIVISIONS = [
-  'Manajemen',
-  'Fundraising',
-  'Retail & CRM',
-  'Korporat',
-  'Event & Komunitas',
-  'Konten & Media Sosial',
-  'Program',
-  'Finance & General Affairs',
+  'Direktorat',
+  'Divisi Digital Fundraising',
+  'Divisi Conventional Fundraising',
+  'Divisi Pengembangan Program dan Penyaluran',
+  'Divisi Finance & General Affairs',
+  'Divisi Pengembangan Bisnis',
 ];
 
 // Pemetaan nilai bidang/divisi lama (field team) ke daftar baru
