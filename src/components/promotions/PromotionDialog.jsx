@@ -94,7 +94,7 @@ export default function PromotionDialog({ open, onClose, record, onSaved }) {
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label>Target Campaign KOL</Label>
+            <Label>CTA Campaign</Label>
             <Input
               placeholder="mis. Campaign Sedekah Beras melalui KOL Instagram"
               value={form.title}
@@ -103,7 +103,7 @@ export default function PromotionDialog({ open, onClose, record, onSaved }) {
           </div>
 
           <div className="space-y-1.5">
-            <Label>Tema Konten</Label>
+            <Label>Tema Campaign</Label>
             <Input
               placeholder="mis. Sedekah Beras Santri / Kisah Perjuangan Santri"
               value={form.content_theme}
