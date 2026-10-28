@@ -9,6 +9,7 @@ import { Wallet, TrendingUp, Target, ClipboardCheck, AlertTriangle, CalendarDays
 import { formatRupiah, formatCompact } from '@/lib/format';
 import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import DirectiveCard from '@/components/dashboard/DirectiveCard';
+import PolicyRequestCard from '@/components/dashboard/PolicyRequestCard';
 import PrayerMarquee from '@/components/prayer/PrayerMarquee';
 import DirectorTilawahCard from '@/components/tilawah/DirectorTilawahCard';
 
@@ -97,6 +98,7 @@ export default function Home() {
     </>}
     <Card className="border-slate-200 shadow-sm"><CardHeader className="pb-3"><CardTitle className="text-base">5 Poin Utama untuk Pengurus</CardTitle><p className="text-sm text-slate-500">Ringkasan evaluasi dan keputusan manajemen.</p></CardHeader><CardContent className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"><div className="rounded-lg border p-3"><p className="text-sm font-semibold text-slate-900">1. Kinerja per Divisi</p><p className="mt-1 text-xs text-slate-500">Target, realisasi, dan capaian tiap unit.</p></div><div className="rounded-lg border p-3"><p className="text-sm font-semibold text-slate-900">2. Perbandingan Kinerja</p><p className="mt-1 text-xs text-slate-500">Realisasi dibandingkan target dan periode sebelumnya.</p></div><Link to="/strategic-management" className="rounded-lg border p-3 hover:border-emerald-400 transition-colors block"><p className="text-sm font-semibold text-slate-900">3. Program Strategis <span className="text-emerald-700">({data?.programs?.length || 0})</span></p><p className="mt-1 text-xs text-slate-500">{data?.programs?.length ? data.programs.slice(0,2).map(p=>p.name + ' · ' + (Number(p.progress)||0) + '%').join(' | ') : 'Belum ada data. Klik untuk input program.'}</p><p className="mt-2 text-xs font-semibold text-emerald-800">Buka form program →</p></Link><Link to="/strategic-management" className="rounded-lg border p-3 hover:border-amber-400 transition-colors block"><p className="text-sm font-semibold text-slate-900">4. Isu dan Tindak Lanjut <span className="text-amber-700">({data?.issues?.filter(i=>i.status!=='selesai').length || 0} aktif)</span></p><p className="mt-1 text-xs text-slate-500">{data?.issues?.filter(i=>i.status!=='selesai').slice(0,2).map(i=>i.title).join(' | ') || 'Tidak ada isu aktif atau belum ada data.'}</p><p className="mt-2 text-xs font-semibold text-emerald-800">Buka form isu →</p></Link><div className="rounded-lg border p-3"><p className="text-sm font-semibold text-slate-900">5. Bahan Presentasi</p><p className="mt-1 text-xs text-slate-500">Ringkasan capaian, kendala, dan keputusan untuk rapat pengurus.</p></div></CardContent></Card>
     <DirectorTilawahCard />
+    <PolicyRequestCard />
     <DirectiveCard />
     <p className="text-xs text-slate-400">Ringkasan dihitung dari data yang telah diinput ke RTC MONCER. Validasi kelengkapan data sebelum digunakan sebagai laporan resmi yayasan.</p>
   </div>;
