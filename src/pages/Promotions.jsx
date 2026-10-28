@@ -84,56 +84,37 @@ export default function Promotions() {
 
       <div className="border-t border-slate-200 pt-6">
         <h2 className="mb-4 text-lg font-semibold text-slate-900">Data Promosi dan Kerja Sama KOL</h2>
-      {rows.length === 0 ? (
-        <Card><CardContent className="py-12 text-center">
-          <Megaphone className="h-10 w-10 text-slate-300 mx-auto mb-2" />
-          <p className="text-slate-400">Belum ada data promosi.</p>
-        </CardContent></Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {rows.map((p) => (
-            <Card key={p.id} className="p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-2">
-                    <PromotionTypeBadge type={p.type} />
-                    <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${STATUS_STYLE[p.status] || STATUS_STYLE.rencana}`}>
-                      {STATUS_LABEL[p.status] || p.status}
-                    </span>
-                  </div>
-                  <p className="font-semibold text-slate-900">{p.title}</p>
-                  {p.partner && <p className="text-xs text-slate-500 mt-0.5">{p.partner}</p>}
-                  <p className="text-xs text-slate-400 mt-1">
-                    {formatDate(p.start_date)}{p.end_date ? ` — ${formatDate(p.end_date)}` : ''}
-                    {p.cost ? ` · ${formatRupiah(p.cost)}` : ''}
-                  </p>
-                  {p.notes && <p className="text-sm text-slate-500 mt-2">{p.notes}</p>}
-                </div>
-                {isAdmin && (
-                  <div className="flex gap-1 shrink-0">
-                    <Button variant="ghost" size="icon" onClick={() => setDialog({ open: true, record: p })}>
-                      <Pencil className="h-4 w-4 text-slate-400" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => handleDelete(p)}>
-                      <Trash2 className="h-4 w-4 text-red-500" />
-                    </Button>
-                  </div>
-                )}
-              </div>
-              {p.url && (
-                <a
-                  href={p.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700"
-                >
-                  Buka Link Feed <ExternalLink className="h-4 w-4" />
-                </a>
-              )}
-            </Card>
-          ))}
-        </div>
-      )}
+      <Card><CardContent className="p-0">
+        {rows.length === 0 ? (
+          <div className="py-12 text-center">
+            <Megaphone className="h-10 w-10 text-slate-300 mx-auto mb-2" />
+            <p className="text-slate-400">Belum ada data promosi dan kerja sama KOL.</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[1050px] text-left text-sm">
+              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                <tr>{['Judul Kegiatan','Jenis','KOL / Mitra / Platform','Link Feed','Tanggal Mulai','Tanggal Selesai','Status','Biaya',...(isAdmin?['Aksi']:[])].map((h)=><th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {rows.map((p) => (
+                  <tr key={p.id} className="align-top hover:bg-slate-50/70">
+                    <td className="max-w-[240px] px-4 py-3"><p className="font-semibold text-slate-900">{p.title}</p>{p.notes && <p className="mt-1 text-xs text-slate-500">{p.notes}</p>}</td>
+                    <td className="px-4 py-3"><PromotionTypeBadge type={p.type} /></td>
+                    <td className="px-4 py-3">{p.partner || '—'}</td>
+                    <td className="px-4 py-3">{p.url ? <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 whitespace-nowrap text-blue-600 hover:underline">Buka Link <ExternalLink className="h-3.5 w-3.5" /></a> : '—'}</td>
+                    <td className="whitespace-nowrap px-4 py-3">{formatDate(p.start_date)}</td>
+                    <td className="whitespace-nowrap px-4 py-3">{formatDate(p.end_date)}</td>
+                    <td className="px-4 py-3"><span className={`whitespace-nowrap rounded-full px-2 py-1 text-xs font-medium ${STATUS_STYLE[p.status] || STATUS_STYLE.rencana}`}>{STATUS_LABEL[p.status] || p.status}</span></td>
+                    <td className="whitespace-nowrap px-4 py-3">{formatRupiah(p.cost)}</td>
+                    {isAdmin && <td className="whitespace-nowrap px-4 py-3"><Button variant="ghost" size="icon" onClick={() => setDialog({ open: true, record: p })}><Pencil className="h-4 w-4 text-slate-500" /></Button><Button variant="ghost" size="icon" onClick={() => handleDelete(p)}><Trash2 className="h-4 w-4 text-red-500" /></Button></td>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </CardContent></Card>
       </div>
 
       <PromotionDialog
