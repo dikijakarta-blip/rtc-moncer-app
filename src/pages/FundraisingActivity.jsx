@@ -6,6 +6,7 @@ import { Plus, Pencil, Trash2, Save, X, ClipboardList, Users, Repeat, UserPlus }
 import { formatDate } from '@/lib/format';
 import Promotions from '@/pages/Promotions';
 import DigitalSummaryGroups from '@/components/digital/DigitalSummaryGroups';
+import DigitalCollectionDialog from '@/components/digital/DigitalCollectionDialog';
 
 const ACTIVITY_TYPES = [
   'WhatsApp Broadcast',
@@ -38,6 +39,8 @@ export default function FundraisingActivity() {
   const [donorLoading, setDonorLoading] = useState(true);
   const [donorSaving, setDonorSaving] = useState(false);
   const [donorError, setDonorError] = useState('');
+  const [digitalDialogOpen, setDigitalDialogOpen] = useState(false);
+  const [digitalRefreshKey, setDigitalRefreshKey] = useState(0);
 
   const loadRows = useCallback(async () => {
     setLoading(true);
@@ -233,12 +236,23 @@ export default function FundraisingActivity() {
       </section>
 
       <section className="space-y-4 rounded-xl border border-blue-200 bg-blue-50 p-4 md:p-5">
-        <div className="border-b border-blue-100 pb-3">
-          <h2 className="text-lg font-bold text-slate-900">Laporan Unit Kerja Crowdfunding dan Digital Platform</h2>
-          <p className="mt-1 text-sm text-slate-600">Ringkasan penghimpunan melalui crowdfunding, marketplace, dan BYOND/mbanking pada bulan berjalan.</p>
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-blue-100 pb-3">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">Laporan Unit Kerja Crowdfunding dan Digital Platform</h2>
+            <p className="mt-1 text-sm text-slate-600">Ringkasan penghimpunan melalui crowdfunding, marketplace, dan BYOND/mbanking pada bulan berjalan.</p>
+          </div>
+          <Button type="button" onClick={() => setDigitalDialogOpen(true)} className="bg-blue-700 text-white hover:bg-blue-800">
+            <Plus className="mr-2 h-4 w-4" /> Input Laporan Digital
+          </Button>
         </div>
-        <DigitalSummaryGroups month={new Date().toLocaleDateString('en-CA').slice(0, 7)} />
+        <DigitalSummaryGroups month={new Date().toLocaleDateString('en-CA').slice(0, 7)} refreshKey={digitalRefreshKey} />
       </section>
+      <DigitalCollectionDialog
+        open={digitalDialogOpen}
+        onClose={() => setDigitalDialogOpen(false)}
+        onSaved={() => setDigitalRefreshKey((value) => value + 1)}
+        defaultChannel="crowdfunding"
+      />
       <Promotions />
     </div>
   );
