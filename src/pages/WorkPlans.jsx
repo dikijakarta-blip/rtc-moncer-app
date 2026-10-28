@@ -7,6 +7,7 @@ import { ClipboardList, Plus, Target, Save } from 'lucide-react';
 import WorkPlanDialog from '@/components/workplans/WorkPlanDialog';
 import PeriodPicker from '@/components/workplans/PeriodPicker';
 import MonthlyStrategyTable from '@/components/workplans/MonthlyStrategyTable';
+import MonthlyCalendarCard from '@/components/dashboard/MonthlyCalendarCard';
 import { STAFF_DIVISIONS, toDivision } from '@/lib/staffFunctions';
 import { currentPeriod, isValidPeriod, periodLabel } from '@/lib/workPlanPeriods';
 
@@ -199,6 +200,8 @@ export default function WorkPlans() {
       ) : plans.length === 0 ? (
         <Card><CardContent className="py-10 text-center"><ClipboardList className="h-10 w-10 text-slate-300 mx-auto mb-2" /><p className="text-slate-400">Belum ada strategi pada {periodLabel(period)}. Klik "Tambah" pada divisi mana pun untuk memulai.</p></CardContent></Card>
       ) : null}
+
+      <MonthlyCalendarCard viewDate={new Date(`${period}-01T12:00:00`)} />
 
       <MonthlyStrategyTable
         items={plans}
