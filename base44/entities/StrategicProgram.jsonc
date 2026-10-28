@@ -1,0 +1,67 @@
+{
+  "name": "StrategicProgram",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Nama Program"
+    },
+    "pic": {
+      "type": "string",
+      "title": "PIC"
+    },
+    "target": {
+      "type": "string",
+      "title": "Target"
+    },
+    "progress": {
+      "type": "number",
+      "title": "Progres (%)"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "belum",
+        "berjalan",
+        "terkendala",
+        "selesai"
+      ],
+      "default": "belum"
+    },
+    "obstacle": {
+      "type": "string",
+      "title": "Kendala"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tenggat"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
