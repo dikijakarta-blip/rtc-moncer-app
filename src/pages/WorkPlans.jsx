@@ -19,6 +19,7 @@ export default function WorkPlans() {
   const [plans, setPlans] = useState([]);
   const [monthlyTheme, setMonthlyTheme] = useState(null);
   const [monthlyTarget, setMonthlyTarget] = useState(null);
+  const [collectionStats, setCollectionStats] = useState({ collected: 0, transactions: 0, digital: 0 });
   const [targetAmount, setTargetAmount] = useState('');
   const [targetNotes, setTargetNotes] = useState('');
   const [savingTarget, setSavingTarget] = useState(false);
@@ -33,11 +34,25 @@ export default function WorkPlans() {
     if (!isValidPeriod(period)) return;
     setLoading(true);
     try {
-      const [res, themeRes, targetRes] = await Promise.all([
+      const [res, themeRes, targetRes, transactionsRes, digitalRes] = await Promise.all([
         base44.entities.WorkPlan.filter({ month: period }, { sort: '-created_date', limit: 200 }),
         base44.entities.MonthlyTheme.filter({ month: period }, { limit: 1 }),
         base44.entities.MonthlyTarget.filter({ month: period }, { limit: 1 }),
+        base44.entities.DailyTransaction.filter({ date: { $gte: `${period}-01`, $lte: `${period}-31` }, account: { $ne: 'Total Semua Rekening' } }, { limit: 1000 }),
+        base44.entities.DigitalCollection.filter({ date: { $gte: `${period}-01`, $lte: `${period}-31` } }, { limit: 1000 }),
       ]);
+      const transactionRows = transactionsRes.items || [];
+      const digitalRows = digitalRes.items || [];
+      const collectionByAccount = {};
+      transactionRows.forEach((row) => {
+        const key = row.date || '';
+        collectionByAccount[key] = (collectionByAccount[key] || 0) + (Number(row.collection_amount) || 0);
+      });
+      setCollectionStats({
+        collected: Object.values(collectionByAccount).reduce((sum, value) => sum + value, 0),
+        transactions: transactionRows.reduce((sum, row) => sum + (Number(row.transaction_count) || 0), 0),
+        digital: digitalRows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0),
+      });
       setPlans(res.items || []);
       const savedTarget = targetRes.items?.[0] || null;
       setMonthlyTarget(savedTarget);
@@ -115,9 +130,15 @@ export default function WorkPlans() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-start gap-3">
               <div className="rounded-xl bg-amber-100 p-3 text-amber-800"><Target className="h-5 w-5" /></div>
-              <div><p className="text-xs font-bold uppercase tracking-widest text-emerald-800">Target Penghimpunan Bulanan</p><h2 className="mt-1 text-lg font-bold text-slate-900">{periodLabel(period)}</h2><p className="mt-1 text-sm text-slate-500">Target gabungan seluruh kanal dan rekening penghimpunan.</p></div>
+              <div><p className="text-xs font-bold uppercase tracking-widest text-emerald-800">Penghimpunan Bulanan</p><h2 className="mt-1 text-lg font-bold text-slate-900">{periodLabel(period)}</h2><p className="mt-1 text-sm text-slate-500">Ringkasan capaian penghimpunan untuk periode terpilih.</p></div>
             </div>
-            <div className="text-left sm:text-right"><p className="text-xs text-slate-500">Target periode terpilih</p><p className="mt-1 text-2xl font-bold text-emerald-800">{monthlyTarget ? formatRupiah(monthlyTarget.amount) : 'Belum ditetapkan'}</p></div>
+            <div className="text-left sm:text-right"><p className="text-xs text-slate-500">Target Penghimpunan Bulanan</p><p className="mt-1 text-2xl font-bold text-emerald-800">{monthlyTarget ? formatRupiah(monthlyTarget.amount) : 'Belum ditetapkan'}</p></div>
+          </div>
+          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            <div className="rounded-xl bg-emerald-50 border border-emerald-100 p-4"><p className="text-xs text-slate-500">Data Penghimpunan Bulan</p><p className="mt-1 text-lg font-bold text-emerald-800">{formatRupiah(collectionStats.collected)}</p></div>
+            <div className="rounded-xl bg-amber-50 border border-amber-100 p-4"><p className="text-xs text-slate-500">Gap Target</p><p className={'mt-1 text-lg font-bold ' + ((Number(monthlyTarget?.amount || 0) - collectionStats.collected) > 0 ? 'text-amber-700' : 'text-emerald-800')}>{formatRupiah(Number(monthlyTarget?.amount || 0) - collectionStats.collected)}</p><p className="text-xs text-slate-500 mt-1">{collectionStats.collected >= Number(monthlyTarget?.amount || 0) && monthlyTarget ? 'Target tercapai / terlampaui' : 'Sisa menuju target'}</p></div>
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4"><p className="text-xs text-slate-500">Jumlah Transaksi</p><p className="mt-1 text-lg font-bold text-slate-900">{collectionStats.transactions.toLocaleString('id-ID')}</p></div>
+            <div className="rounded-xl bg-teal-50 border border-teal-100 p-4"><p className="text-xs text-slate-500">Penghimpunan Digital</p><p className="mt-1 text-lg font-bold text-teal-800">{formatRupiah(collectionStats.digital)}</p></div>
           </div>
           {isAdmin ? <form onSubmit={saveMonthlyTarget} className="mt-4 grid gap-3 md:grid-cols-[1fr_2fr_auto] md:items-end">
             <div><label className="mb-1 block text-sm font-medium text-slate-700">Target Penghimpunan (Rp)</label><input type="number" min="0" step="1" value={targetAmount} onChange={e => setTargetAmount(e.target.value)} required placeholder="Contoh: 300000000" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" /></div>
