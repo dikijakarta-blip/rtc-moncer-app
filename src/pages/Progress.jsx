@@ -144,6 +144,53 @@ export default function Progress() {
       </div>
 
       <section className="rounded-xl border border-slate-200 bg-white p-4 md:p-5">
+        <div className="mb-4">
+          <h2 className="font-semibold text-slate-900">Laporan Donatur Bulan Ini</h2>
+          <p className="mt-1 text-xs text-slate-500">Perbarui angka donatur untuk periode bulan berjalan.</p>
+        </div>
+        <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {[
+            { label: 'Jumlah Donatur Aktif Bulan Ini', key: 'active_donors', icon: Users },
+            { label: 'Jumlah Donatur Rutin Bulan Ini', key: 'routine_donors', icon: Repeat },
+            { label: 'Jumlah Donatur Baru Bulan Ini', key: 'new_donors', icon: UserPlus },
+          ].map(metric => {
+            const MetricIcon = metric.icon;
+            return <div key={metric.key} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="mb-3 flex items-center gap-2 text-emerald-700"><MetricIcon className="h-5 w-5" /><span className="text-xs font-medium text-slate-600">{metric.label}</span></div>
+              <div className="text-2xl font-bold tabular-nums text-slate-900">{donorLoading ? '…' : Number(selectedDonorReport?.[metric.key] ?? 0).toLocaleString('id-ID')}</div>
+            </div>;
+          })}
+        </div>
+        <form onSubmit={handleDonorReportSave} className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-slate-700">Periode Bulan</label>
+            <input type="month" required value={donorReport.month} onChange={e => {
+              const month = e.target.value;
+              const existing = donorReports.find(item => item.month === month);
+              setDonorReport(existing ? { month, active_donors: String(existing.active_donors ?? 0), routine_donors: String(existing.routine_donors ?? 0), new_donors: String(existing.new_donors ?? 0), notes: existing.notes || '' } : { ...EMPTY_DONOR_REPORT, month });
+              setDonorError('');
+            }} className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm" />
+          </div>
+          {[
+            { label: 'Jumlah Donatur Aktif Bulan Ini', key: 'active_donors' },
+            { label: 'Jumlah Donatur Rutin Bulan Ini', key: 'routine_donors' },
+            { label: 'Jumlah Donatur Baru Bulan Ini', key: 'new_donors' },
+          ].map(metric => <div key={metric.key} className="space-y-1.5">
+            <label className="text-sm font-medium text-slate-700">{metric.label}</label>
+            <input required type="number" min="0" step="1" value={donorReport[metric.key]} onChange={e => setDonorReport({ ...donorReport, [metric.key]: e.target.value })} className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm" />
+          </div>)}
+          <div className="space-y-1.5 md:col-span-2 xl:col-span-4">
+            <label className="text-sm font-medium text-slate-700">Catatan (opsional)</label>
+            <input value={donorReport.notes} onChange={e => setDonorReport({ ...donorReport, notes: e.target.value })} placeholder="Catatan sumber atau rekap data donatur" className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm" />
+          </div>
+          <div className="md:col-span-2 xl:col-span-4">
+            <Button type="submit" disabled={donorSaving}>{donorSaving ? 'Menyimpan...' : 'Simpan Laporan Donatur'}</Button>
+            {donorError && <p className="mt-2 text-sm text-red-600">{donorError}</p>}
+          </div>
+        </form>
+      </section>
+
+      <section className="rounded-xl border border-slate-200 bg-white p-4 md:p-5">
         <div className="mb-4 flex items-center gap-2">
           <div className="rounded-lg bg-emerald-50 p-2"><ClipboardList className="h-5 w-5 text-emerald-700" /></div>
           <div>
