@@ -10,19 +10,25 @@
     },
     "active_donors": {
       "type": "integer",
-      "title": "Jumlah Donatur Aktif Bulan Ini",
+      "title": "Jumlah Donatur Aktif Bulan Ini (Kumulatif)",
       "minimum": 0,
       "default": 0
     },
     "routine_donors": {
       "type": "integer",
-      "title": "Jumlah Donatur Rutin Bulan Ini",
+      "title": "Jumlah Donatur Rutin Bulan Ini (Kumulatif)",
       "minimum": 0,
       "default": 0
     },
     "new_donors": {
       "type": "integer",
-      "title": "Jumlah Donatur Baru Bulan Ini",
+      "title": "Jumlah Donatur Baru Bulan Ini (Kumulatif)",
+      "minimum": 0,
+      "default": 0
+    },
+    "paid_commitment_donors": {
+      "type": "integer",
+      "title": "Jumlah Donatur Komitmen Lunas Bulan Ini (Kumulatif)",
       "minimum": 0,
       "default": 0
     },
@@ -35,7 +41,8 @@
     "month",
     "active_donors",
     "routine_donors",
-    "new_donors"
+    "new_donors",
+    "paid_commitment_donors"
   ],
   "rls": {
     "read": {},
