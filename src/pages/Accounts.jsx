@@ -138,11 +138,54 @@ export default function Accounts() {
                 <div className="flex items-center gap-2"><Icon className="h-5 w-5 text-teal-700" /><h3 className="font-semibold text-slate-900">{channel.label}</h3></div>
                 <p className="text-xs text-slate-500 min-h-8">{channel.hint}</p>
                 <p className="text-xl font-bold text-teal-800">{formatRupiah(digitalTotal(channel.key))}</p>
-                <Button className="w-full" onClick={() => setDigitalDialog({ open: true, channel: channel.key })}><Plus className="h-4 w-4 mr-1" /> Input {channel.key === 'byond' ? 'Mbanking' : channel.label}</Button>
+                <Button className="w-full" onClick={() => setDigitalDialog({ open: true, channel: channel.key, record: null })}><Plus className="h-4 w-4 mr-1" /> Input {channel.key === 'byond' ? 'Mbanking' : channel.label}</Button>
               </div>;
             })}
           </div>
-          <p className="text-xs text-slate-500">Periode: {digitalMonth}. Setiap penyimpanan membuat catatan baru; pilih tanggal dan kategori sesuai laporan. Untuk koreksi data, gunakan halaman Penghimpunan Digital.</p>
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold text-slate-900">Data Penghimpunan yang Sudah Diinput</h3>
+              <span className="text-xs text-slate-500">{digitalRows.length} catatan • {digitalMonth}</span>
+            </div>
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Tanggal</TableHead>
+                    <TableHead>Kanal / Platform</TableHead>
+                    <TableHead>Kategori</TableHead>
+                    <TableHead>Tema / Program</TableHead>
+                    <TableHead className="text-right">Nominal</TableHead>
+                    <TableHead className="text-right">Trx</TableHead>
+                    <TableHead className="text-right">Aksi</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {digitalRows.length ? digitalRows.map((row) => (
+                    <TableRow key={row.id}>
+                      <TableCell className="whitespace-nowrap">{formatDate(row.date)}</TableCell>
+                      <TableCell className="font-medium">{digitalChannelName(row)}</TableCell>
+                      <TableCell className="capitalize">{row.category || 'lainnya'}</TableCell>
+                      <TableCell>{row.theme || '-'}</TableCell>
+                      <TableCell className="text-right whitespace-nowrap">{formatRupiah(row.amount)}</TableCell>
+                      <TableCell className="text-right">{row.transaction_count || 0}</TableCell>
+                      <TableCell>
+                        <div className="flex justify-end gap-1">
+                          <Button variant="ghost" size="icon" title="Edit data" onClick={() => setDigitalDialog({ open: true, channel: row.channel, record: row })}>
+                            <Pencil className="h-4 w-4 text-slate-500" />
+                          </Button>
+                          {isAdmin && <Button variant="ghost" size="icon" title="Hapus data" onClick={() => handleDeleteDigital(row)}>
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )) : <TableRow><TableCell colSpan={7} className="py-8 text-center text-sm text-slate-400">Belum ada data pada bulan ini.</TableCell></TableRow>}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+          <p className="text-xs text-slate-500">Periode: {digitalMonth}. Setiap penyimpanan membuat catatan baru; pilih tanggal dan kategori sesuai laporan. Penghapusan hanya tersedia untuk Superadmin.</p>
         </CardContent>
       </Card>
 
@@ -253,7 +296,7 @@ export default function Accounts() {
       <DigitalCollectionDialog
         open={digitalDialog.open}
         onClose={() => setDigitalDialog((current) => ({ ...current, open: false }))}
-        record={null}
+        record={digitalDialog.record}
         defaultChannel={digitalDialog.channel}
         onSaved={loadDigitalRows}
       />
