@@ -47,7 +47,7 @@ const EMPTY = {
   notes: '',
 };
 
-export default function DigitalCollectionDialog({ open, onClose, record, onSaved }) {
+export default function DigitalCollectionDialog({ open, onClose, record, onSaved, defaultChannel = 'crowdfunding' }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -55,7 +55,7 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
   useEffect(() => {
     if (!open) return;
     setError('');
-    if (!record) return setForm(EMPTY);
+    if (!record) return setForm({ ...EMPTY, channel: defaultChannel, category: defaultChannel === 'byond' ? 'infak' : 'zakat' });
     setForm({
       date: record.date || format(new Date(), 'yyyy-MM-dd'),
       channel: CHANNEL_LABEL[record.channel] ? record.channel : 'crowdfunding',
@@ -66,7 +66,7 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
       transaction_count: record.transaction_count ?? '',
       notes: record.notes || '',
     });
-  }, [open, record]);
+  }, [open, record, defaultChannel]);
 
   const handleChannelChange = (v) => {
     const options = PLATFORM_OPTIONS[v];
