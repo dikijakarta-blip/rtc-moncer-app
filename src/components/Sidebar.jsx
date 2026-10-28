@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Wallet, ClipboardList, Target, LogOut, X, Smartphone, Globe, Megaphone, PiggyBank, Users, Activity, CalendarPlus, School, Gauge, ChevronDown, BookOpen, Building2, Banknote, FileText, ListChecks, Images } from 'lucide-react';
+import { LayoutDashboard, Wallet, ClipboardList, Target, LogOut, X, Smartphone, Globe, Megaphone, PiggyBank, Users, Activity, CalendarPlus, School, Gauge, ChevronDown, BookOpen, Building2, Banknote, FileText, Images } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/AuthContext';
@@ -11,7 +11,6 @@ const NAV = [
   { to: '/', label: 'Dashboard Direktur', icon: Gauge, direct: true },
   { to: '/operational-dashboard', label: 'RTC Command Center', icon: LayoutDashboard, direct: true },
   { to: '/work-plans', label: 'RTC Monthly Strategy', icon: ClipboardList, direct: true },
-  { to: '/strategic-management', label: 'Program Strategis & Isu', icon: ListChecks, direct: true },
   { to: '/gallery', label: 'Galeri Foto Kegiatan', icon: Images, direct: true },
   { label: 'Divisi Fundraising', icon: Wallet, children: [
     { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
