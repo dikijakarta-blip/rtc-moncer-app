@@ -96,6 +96,13 @@ export default function DirectiveCard({ editable = false }) {
     </form>
   ) : null;
 
+  const groupedArahan = Object.values(arahan.reduce((groups, item) => {
+    const issuerName = item.issuer?.trim() || 'Pemberi Arahan belum diisi';
+    if (!groups[issuerName]) groups[issuerName] = { issuer: issuerName, items: [] };
+    groups[issuerName].items.push(item);
+    return groups;
+  }, {}));
+
   const deleteDirective = async (item) => {
     if (!isSuperadmin || !window.confirm(`Hapus catatan "${item.title}"? Tindakan ini tidak dapat dibatalkan.`)) return;
     try {
