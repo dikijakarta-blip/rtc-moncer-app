@@ -8,7 +8,7 @@ import { categoryLabel } from '@/components/digital/DigitalCollectionDialog';
 const BYOND_CHANNELS = ['byond', 'bank_mbanking'];
 const BYOND_ORDER = ['zakat', 'infak', 'sedekah', 'lainnya'];
 
-export default function DigitalSummaryGroups({ month }) {
+export default function DigitalSummaryGroups({ month, refreshKey = 0 }) {
   const [data, setData] = useState(null);
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export default function DigitalSummaryGroups({ month }) {
         setData({ crowdfunding: { total: 0, rows: [] }, marketplace: { total: 0, rows: [] }, byond: { total: 0, rows: [] } });
       }
     })();
-  }, [month]);
+  }, [month, refreshKey]);
 
   if (!data) {
     return (
