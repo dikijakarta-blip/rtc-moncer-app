@@ -42,7 +42,7 @@ export default function OrgChart({ rows = [] }) {
         <div className="h-1 w-11/12 rounded bg-slate-300" />
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-5 grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 xl:grid-cols-4">
         {divisionCards.map((division) => {
           const assigned = staffForDivision(division);
           const interim = interimFor(division);
