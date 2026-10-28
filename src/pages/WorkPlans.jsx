@@ -203,6 +203,7 @@ export default function WorkPlans() {
       <MonthlyStrategyTable
         items={plans}
         isAdmin={isAdmin}
+        user={user}
         onAdd={() => setDialog({ open: true, plan: null, team: 'Fundraising' })}
         onEdit={(p) => setDialog({ open: true, plan: p, team: null })}
         onDelete={handleDelete}
