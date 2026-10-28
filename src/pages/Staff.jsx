@@ -48,7 +48,15 @@ export default function Staff() {
 
   const activeRows = rows.filter((s) => s.active !== false);
   const countFor = (div) => activeRows.filter((s) => toDivision(s.team) === div).length;
-  const orderedRows = sortByPosition(rows);
+  const preferredOrder = ['diki', 'isra', 'riska', 'linda', 'sumila', 'tia'];
+  const orderedRows = [...sortByPosition(rows)].sort((a, b) => {
+    const aIndex = preferredOrder.findIndex((name) => (a.name || '').toLowerCase().includes(name));
+    const bIndex = preferredOrder.findIndex((name) => (b.name || '').toLowerCase().includes(name));
+    if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
+    if (aIndex !== -1) return -1;
+    if (bIndex !== -1) return 1;
+    return 0;
+  });
 
   return (
     <div className="space-y-6">
