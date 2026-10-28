@@ -124,8 +124,8 @@ export default function DirectiveCard({ editable = false }) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1"><Label>Tanggal Arahan</Label><Input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
               <div className="space-y-1"><Label>Pemberi Arahan</Label><Input value={form.issuer} onChange={e => setForm({ ...form, issuer: e.target.value })} placeholder="Nama/jabatan pemberi arahan" /></div>
-              <div className="space-y-1 sm:col-span-2"><Label>Judul</Label><Input required value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Masukkan judul arahan atau tindak lanjut" /></div>
-              <div className="space-y-1 sm:col-span-2"><Label>Uraian / Instruksi</Label><Textarea rows={3} value={form.detail} onChange={e => setForm({ ...form, detail: e.target.value })} placeholder="Rincian arahan, target, atau langkah tindak lanjut" /></div>
+              <div className="space-y-1 sm:col-span-2"><Label>Uraian / Instruksi / Pertanyaan</Label><Textarea required rows={4} value={form.detail} onChange={e => setForm({ ...form, detail: e.target.value })} placeholder="Tuliskan arahan, instruksi, atau pertanyaan dari Yayasan" /></div>
+              <div className="space-y-1 sm:col-span-2"><Label>Follow Up Manajemen</Label><Textarea rows={3} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Tuliskan tindak lanjut yang perlu dilakukan manajemen" /></div>
               <div className="space-y-1"><Label>Penanggung Jawab (PIC)</Label><Input value={form.pic} onChange={e => setForm({ ...form, pic: e.target.value })} placeholder="Nama PIC" /></div>
 
             </div>
