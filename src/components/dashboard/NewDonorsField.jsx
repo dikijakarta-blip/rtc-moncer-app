@@ -16,6 +16,7 @@ export default function NewDonorsField({ record, month }) {
   }, [record?.id, record?.new_donors]);
 
   const save = async () => {
+    if (!isSuperadmin) return;
     const num = value === '' ? 0 : Number(value);
     if (Number.isNaN(num) || num === (record?.new_donors ?? 0)) return;
     setSaving(true);
