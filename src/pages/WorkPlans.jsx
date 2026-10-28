@@ -20,6 +20,7 @@ export default function WorkPlans() {
   const [monthlyTheme, setMonthlyTheme] = useState(null);
   const [monthlyTarget, setMonthlyTarget] = useState(null);
   const [collectionStats, setCollectionStats] = useState({ collected: 0, transactions: 0, digital: 0 });
+  const [digitalBreakdown, setDigitalBreakdown] = useState([]);
   const [targetAmount, setTargetAmount] = useState('');
   const [targetNotes, setTargetNotes] = useState('');
   const [savingTarget, setSavingTarget] = useState(false);
@@ -53,6 +54,25 @@ export default function WorkPlans() {
         transactions: transactionRows.reduce((sum, row) => sum + (Number(row.transaction_count) || 0), 0),
         digital: digitalRows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0),
       });
+      const digitalItems = [
+        { key: 'byond_zakat', label: 'BYOND — Zakat', match: (row) => ['byond', 'bank_mbanking'].includes(row.channel) && row.category === 'zakat' },
+        { key: 'byond_infak', label: 'BYOND — Infak', match: (row) => ['byond', 'bank_mbanking'].includes(row.channel) && row.category === 'infak' },
+        { key: 'byond_sedekah', label: 'BYOND — Sedekah', match: (row) => ['byond', 'bank_mbanking'].includes(row.channel) && row.category === 'sedekah' },
+        { key: 'byond_lainnya', label: 'BYOND — Lainnya', match: (row) => ['byond', 'bank_mbanking'].includes(row.channel) && (!row.category || row.category === 'lainnya') },
+        { key: 'kitabisa', label: 'Kitabisa', match: (row) => /kitabisa/i.test(row.channel_name || '') },
+        { key: 'sedekah_online', label: 'Sedekah Online', match: (row) => /sedekah online/i.test(row.channel_name || '') },
+        { key: 'tokopedia', label: 'Tokopedia', match: (row) => /tokopedia/i.test(row.channel_name || '') },
+        { key: 'shopee', label: 'Shopee', match: (row) => /shopee/i.test(row.channel_name || '') },
+        { key: 'amal_sholeh', label: 'Amal Sholeh', match: (row) => /amal sholeh/i.test(row.channel_name || '') },
+        { key: 'benih_baik', label: 'Benih Baik', match: (row) => /benih baik/i.test(row.channel_name || '') },
+        { key: 'we_care_id', label: 'We Care ID', match: (row) => /we care id/i.test(row.channel_name || '') },
+        { key: 'berbuat_baik', label: 'Berbuat Baik', match: (row) => /berbuat baik/i.test(row.channel_name || '') },
+      ];
+      setDigitalBreakdown(digitalItems.map((item) => ({
+        key: item.key,
+        label: item.label,
+        amount: digitalRows.filter(item.match).reduce((sum, row) => sum + (Number(row.amount) || 0), 0),
+      })));
       setPlans(res.items || []);
       const savedTarget = targetRes.items?.[0] || null;
       setMonthlyTarget(savedTarget);
@@ -138,7 +158,7 @@ export default function WorkPlans() {
             <div className="rounded-xl bg-emerald-50 border border-emerald-100 p-4"><p className="text-xs text-slate-500">Data Penghimpunan Bulan</p><p className="mt-1 text-lg font-bold text-emerald-800">{formatRupiah(collectionStats.collected)}</p></div>
             <div className="rounded-xl bg-amber-50 border border-amber-100 p-4"><p className="text-xs text-slate-500">Gap Target</p><p className={'mt-1 text-lg font-bold ' + ((Number(monthlyTarget?.amount || 0) - collectionStats.collected) > 0 ? 'text-amber-700' : 'text-emerald-800')}>{formatRupiah(Number(monthlyTarget?.amount || 0) - collectionStats.collected)}</p><p className="text-xs text-slate-500 mt-1">{!monthlyTarget ? 'Target belum ditetapkan' : collectionStats.collected >= Number(monthlyTarget.amount || 0) ? 'Target tercapai / terlampaui' : 'Sisa menuju target'}</p></div>
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-4"><p className="text-xs text-slate-500">Jumlah Transaksi</p><p className="mt-1 text-lg font-bold text-slate-900">{collectionStats.transactions.toLocaleString('id-ID')}</p></div>
-            <div className="rounded-xl bg-teal-50 border border-teal-100 p-4"><p className="text-xs text-slate-500">Penghimpunan Digital</p><p className="mt-1 text-lg font-bold text-teal-800">{formatRupiah(collectionStats.digital)}</p></div>
+            <div className="rounded-xl bg-teal-50 border border-teal-100 p-4 sm:col-span-2 xl:col-span-4"><div className="flex flex-wrap items-center justify-between gap-2 mb-3"><p className="text-xs font-bold uppercase tracking-wide text-teal-800">Penghimpunan Digital</p><p className="text-sm font-bold text-teal-900">Total: {formatRupiah(collectionStats.digital)}</p></div><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">{digitalBreakdown.map((item) => <div key={item.key} className="rounded-lg border border-teal-100 bg-white/80 px-3 py-2"><p className="text-xs text-slate-500">{item.label}</p><p className="mt-1 text-sm font-semibold text-slate-900">{formatRupiah(item.amount)}</p></div>)}</div></div>
           </div>
           {isAdmin ? <form onSubmit={saveMonthlyTarget} className="mt-4 grid gap-3 md:grid-cols-[1fr_2fr_auto] md:items-end">
             <div><label className="mb-1 block text-sm font-medium text-slate-700">Target Penghimpunan (Rp)</label><input type="number" min="0" step="1" value={targetAmount} onChange={e => setTargetAmount(e.target.value)} required placeholder="Contoh: 300000000" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" /></div>
