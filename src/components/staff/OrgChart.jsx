@@ -5,6 +5,7 @@ const divisionCards = [
   'Divisi Conventional Fundraising',
   'Divisi Pengembangan Program dan Penyaluran',
   'Divisi Finance & General Affairs',
+  'Divisi Pengembangan Bisnis',
 ];
 
 export default function OrgChart({ rows = [] }) {
@@ -42,7 +43,7 @@ export default function OrgChart({ rows = [] }) {
         <div className="h-1 w-11/12 rounded bg-slate-300" />
       </div>
 
-      <div className="mt-5 grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {divisionCards.map((division) => {
           const assigned = staffForDivision(division);
           const interim = interimFor(division);
