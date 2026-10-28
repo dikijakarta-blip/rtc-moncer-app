@@ -1,0 +1,236 @@
+import { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useAuth } from '@/lib/AuthContext';
+import { format, startOfMonth, endOfMonth } from 'date-fns';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Target, TrendingUp, TrendingDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import StatCard from '@/components/StatCard';
+import CollectionPositionCard from '@/components/dashboard/CollectionPositionCard';
+import DailyCollectionChart from '@/components/DailyCollectionChart';
+import DigitalSummaryCard from '@/components/dashboard/DigitalSummaryCard';
+import ProgramSummaryCard from '@/components/dashboard/ProgramSummaryCard';
+import RetailCrmCard from '@/components/retail/RetailCrmCard';
+import MonthlyCollectionComparison from '@/components/dashboard/MonthlyCollectionComparison';
+import YearTargetVsCollectionCard from '@/components/dashboard/YearTargetVsCollectionCard';
+import ActivityCards from '@/components/dashboard/ActivityCards';
+import KpiTaskProgressCard from '@/components/dashboard/KpiTaskProgressCard';
+import NewDonorsField from '@/components/dashboard/NewDonorsField';
+import MonthlyCalendarCard from '@/components/dashboard/MonthlyCalendarCard';
+import InsightCard from '@/components/dashboard/InsightCard';
+import TilawahCard from '@/components/tilawah/TilawahCard';
+import DirectiveCard from '@/components/dashboard/DirectiveCard';
+import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
+import { withRetry } from '@/lib/apiRetry';
+import DeferredSection from '@/components/DeferredSection';
+import StaffBirthdayMarquee from '@/components/dashboard/StaffBirthdayMarquee';
+
+const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+export default function Home() {
+  const { user } = useAuth();
+  const [viewDate, setViewDate] = useState(new Date());
+  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState(null);
+
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true);
+      try {
+        const now = viewDate;
+        const monthStart = format(startOfMonth(now), 'yyyy-MM-dd');
+        const monthEnd = format(endOfMonth(now), 'yyyy-MM-dd');
+
+        const monthRange = { date: { $gte: monthStart, $lte: monthEnd } };
+        const year = now.getFullYear();
+        const today = format(new Date(), 'yyyy-MM-dd');
+        const [accountsRes, monthlyAgg, targetRes, topRes, dailyAgg, yearTargetRes, yearAgg, yearlyTargetRes, monthlyFallback, dailyFallback, yearFallback] = await withRetry(() => Promise.all([
+          base44.entities.Account.filter({}, { limit: 100 }),
+          base44.entities.DailyTransaction.aggregate({ query: monthRange, groupBy: 'account', sum: ['collection_amount', 'transaction_count'] }),
+          base44.entities.MonthlyTarget.filter({ month: format(now, 'yyyy-MM') }, { limit: 1 }),
+          base44.entities.DailyTransaction.filter({ ...monthRange, account: { $ne: 'Total Semua Rekening' } }, { sort: '-collection_amount', limit: 5 }),
+          base44.entities.DailyTransaction.aggregate({ query: { ...monthRange, account: { $ne: 'Total Semua Rekening' } }, dateBucket: { field: 'date', unit: 'day' }, sum: ['collection_amount', 'transaction_count'] }),
+          base44.entities.MonthlyTarget.filter({ month: { $gte: `${year}-01`, $lte: `${year}-12` } }, { limit: 100 }),
+          base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: `${year}-01-01`, $lte: today }, account: { $ne: 'Total Semua Rekening' } }, dateBucket: { field: 'date', unit: 'month' }, sum: ['collection_amount'] }),
+          base44.entities.YearlyTarget.filter({ year: String(year) }, { limit: 1 }),
+          base44.entities.DailyTransaction.aggregate({ query: { ...monthRange, account: 'Total Semua Rekening' }, sum: ['collection_amount', 'transaction_count'] }),
+          base44.entities.DailyTransaction.filter({ ...monthRange, account: 'Total Semua Rekening' }, { sort: 'date', limit: 100 }),
+          base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: `${year}-01-01`, $lte: today }, account: 'Total Semua Rekening' }, dateBucket: { field: 'date', unit: 'month' }, sum: ['collection_amount'] }),
+        ]));
+
+        const accounts = accountsRes.items || [];
+        const monthlyMap = {};
+        (monthlyAgg.rows || []).forEach((r) => { monthlyMap[r.account] = { collection: r.sum_collection_amount || 0, count: r.sum_transaction_count || 0 }; });
+
+        const operationalRows = (monthlyAgg.rows || []).filter((r) => r.account !== 'Total Semua Rekening');
+        const fallbackMonthRow = (monthlyFallback.rows || [])[0] || {};
+        const totalCollection = operationalRows.length
+          ? operationalRows.reduce((s, r) => s + (Number(r.sum_collection_amount) || 0), 0)
+          : (Number(fallbackMonthRow.sum_collection_amount) || 0);
+        const chartData = [
+          ...accounts.map((a) => ({ name: a.name, penghimpunan: monthlyMap[a.name]?.collection || 0 })),
+          ...(monthlyMap['Input Harian Manual'] ? [{ name: 'Input Harian Manual', penghimpunan: monthlyMap['Input Harian Manual'].collection }] : []),
+        ];
+        const totalTarget = (targetRes.items || [])[0]?.amount || 0;
+        const deficit = totalTarget - totalCollection;
+        const totalTransactions = operationalRows.length
+          ? operationalRows.reduce((s, r) => s + (Number(r.sum_transaction_count) || 0), 0)
+          : (Number(fallbackMonthRow.sum_transaction_count) || 0);
+        const avgDonation = totalTransactions > 0 ? totalCollection / totalTransactions : 0;
+        const topDonations = topRes.items || [];
+        const monthlyTarget = (targetRes.items || [])[0] || null;
+
+        const dailyMap = {};
+        (dailyAgg.rows || []).forEach((r) => { dailyMap[r.date] = { amount: r.sum_collection_amount || 0, count: r.sum_transaction_count || 0 }; });
+        if (!operationalRows.length) {
+          (dailyFallback.items || []).forEach((r) => {
+            if (r.date) dailyMap[r.date] = { amount: (dailyMap[r.date]?.amount || 0) + (Number(r.collection_amount) || 0), count: (dailyMap[r.date]?.count || 0) + (Number(r.transaction_count) || 0) };
+          });
+        }
+        const daysInMonth = endOfMonth(now).getDate();
+        const dailyData = Array.from({ length: daysInMonth }, (_, i) => {
+          const day = i + 1;
+          const date = new Date(now.getFullYear(), now.getMonth(), day);
+          const iso = format(date, 'yyyy-MM-dd');
+          const entry = dailyMap[iso] || { amount: 0, count: 0 };
+          return { day, label: String(day), date: iso, amount: entry.amount, count: entry.count, isFriday: date.getDay() === 5 };
+        });
+
+        const monthlyYearTarget = (yearTargetRes.items || []).reduce((s, t) => s + (t.amount || 0), 0);
+        const yearTarget = (yearlyTargetRes.items || [])[0]?.amount || monthlyYearTarget;
+        const operationalByMonth = {};
+        (yearAgg.rows || []).forEach((r) => { operationalByMonth[String(r.date).slice(0, 7)] = Number(r.sum_collection_amount) || 0; });
+        const fallbackByMonth = {};
+        (yearFallback.rows || []).forEach((r) => { fallbackByMonth[String(r.date).slice(0, 7)] = Number(r.sum_collection_amount) || 0; });
+        const allYearMonths = new Set([...Object.keys(operationalByMonth), ...Object.keys(fallbackByMonth)]);
+        let yearCollection = 0;
+        allYearMonths.forEach((key) => {
+          // Per bulan gunakan transaksi reguler jika tersedia; jika tidak, gunakan ringkasan bulanan.
+          yearCollection += Object.prototype.hasOwnProperty.call(operationalByMonth, key)
+            ? operationalByMonth[key]
+            : (fallbackByMonth[key] || 0);
+        });
+
+        setData({ chartData, dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth: format(now, 'yyyy-MM'), monthName: MONTHS[now.getMonth()], year, yearTarget, yearCollection });
+      } catch (err) {
+        console.error(err);
+      }
+      setLoading(false);
+    };
+    load();
+  }, [viewDate]);
+
+  if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
+  if (!data) return <p className="text-slate-500">Gagal memuat data.</p>;
+
+  const { dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth, monthName, year, yearTarget, yearCollection } = data;
+  const pct = totalTarget > 0 ? Math.min(100, Math.round((totalCollection / totalTarget) * 100)) : 0;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Dashboard Eksekutif Harian</h1>
+          <p className="text-slate-500 text-sm mt-1">Ringkasan penghimpunan & rencana kerja</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="icon" aria-label="Bulan Sebelumnya" onClick={() => setViewDate((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1))}>
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="min-w-[130px] text-center text-sm font-semibold text-slate-900">{monthName} {year}</span>
+          <Button variant="outline" size="icon" aria-label="Bulan Berikutnya" onClick={() => setViewDate((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))}>
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatCard label="Target Bulan Ini" value={formatCompact(totalTarget)} icon={Target} />
+        <StatCard label="Penghimpunan" value={formatCompact(totalCollection)} sublabel={`${pct}% dari target`} icon={TrendingUp} tone="green" />
+        <StatCard label={deficit > 0 ? 'Balance' : 'Surplus'} value={formatCompact(Math.abs(deficit))} tone={deficit > 0 ? 'red' : 'green'} icon={deficit > 0 ? TrendingDown : TrendingUp} />
+        <YearTargetVsCollectionCard year={year} target={yearTarget} collected={yearCollection} />
+      </div>
+
+      <StaffBirthdayMarquee />
+
+      <CollectionPositionCard target={totalTarget} collected={totalCollection} />
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <Card>
+            <CardHeader><CardTitle className="text-base">Grafik Penghimpunan Harian</CardTitle></CardHeader>
+            <CardContent><DailyCollectionChart data={dailyData} /></CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle className="text-base">Grafik Jumlah Transaksi Harian</CardTitle></CardHeader>
+            <CardContent><DailyCollectionChart data={dailyData} dataKey="count" name="Jumlah Transaksi" currency={false} /></CardContent>
+          </Card>
+        </div>
+        <Card>
+          <CardHeader><CardTitle className="text-base">Progress Bulan Ini</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <div className="flex justify-between text-sm mb-1.5">
+                <span className="text-slate-600">Capaian</span>
+                <span className="font-semibold text-slate-900">{pct}%</span>
+              </div>
+              <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div className={`h-full rounded-full transition-all ${pct >= 100 ? 'bg-emerald-500' : 'bg-slate-900'}`} style={{ width: `${pct}%` }} />
+              </div>
+            </div>
+            <div className="space-y-2 pt-2 border-t border-slate-100">
+              <div className="flex justify-between text-sm"><span className="text-slate-500">Target</span><span className="font-medium text-slate-900">{formatRupiah(totalTarget)}</span></div>
+              <div className="flex justify-between text-sm"><span className="text-slate-500">Realisasi</span><span className="font-medium text-slate-900">{formatRupiah(totalCollection)}</span></div>
+              <div className="flex justify-between text-sm"><span className="text-slate-500">{deficit > 0 ? 'Balance' : 'Surplus'}</span><span className={`font-medium ${deficit > 0 ? 'text-red-600' : 'text-emerald-600'}`}>{formatRupiah(Math.abs(deficit))}</span></div>
+              <div className="flex justify-between text-sm"><span className="text-slate-500">Jumlah Transaksi</span><span className="font-medium text-slate-900">{totalTransactions.toLocaleString('id-ID')}x</span></div>
+              <div className="flex justify-between text-sm"><span className="text-slate-500">Rata-rata Donasi</span><span className="font-medium text-slate-900">{formatRupiah(avgDonation)}</span></div>
+            </div>
+
+            <div className="pt-3 border-t border-slate-100">
+              <p className="text-xs font-medium text-slate-500 mb-2">5 Donasi Terbesar Bulan Ini</p>
+              {topDonations.length === 0 ? (
+                <p className="text-sm text-slate-400">Belum ada transaksi bulan ini.</p>
+              ) : (
+                <ol className="space-y-1.5">
+                  {topDonations.map((t, i) => (
+                    <li key={t.id} className="flex items-center justify-between gap-2 text-sm">
+                      <span className="min-w-0">
+                        <span className="mr-1.5 text-slate-400">{i + 1}.</span>
+                        <span className="truncate text-slate-700">{t.account}</span>
+                        <span className="block pl-4 text-[11px] text-slate-400">{formatDate(t.date)}</span>
+                      </span>
+                      <span className="shrink-0 font-medium text-slate-900">{formatCompact(t.collection_amount)}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+
+            <NewDonorsField record={monthlyTarget} month={currentMonth} />
+          </CardContent>
+        </Card>
+      </div>
+
+      <DeferredSection minHeight={480}><MonthlyCollectionComparison /></DeferredSection>
+
+      <DeferredSection minHeight={260}><KpiTaskProgressCard month={currentMonth} /></DeferredSection>
+
+      <DeferredSection minHeight={220}><ActivityCards /></DeferredSection>
+
+      <DeferredSection minHeight={200}><DigitalSummaryCard /></DeferredSection>
+
+      <DeferredSection minHeight={420}><RetailCrmCard /></DeferredSection>
+
+      <DeferredSection minHeight={420}><MonthlyCalendarCard viewDate={viewDate} /></DeferredSection>
+
+      <DeferredSection minHeight={360}><ProgramSummaryCard /></DeferredSection>
+
+      <DeferredSection minHeight={240}><InsightCard /></DeferredSection>
+
+      <DeferredSection minHeight={220}><TilawahCard /></DeferredSection>
+
+      <DeferredSection minHeight={260}><DirectiveCard /></DeferredSection>
+
+    </div>
+  );
+}
