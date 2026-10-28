@@ -60,7 +60,7 @@ export default function Promotions() {
     <div className="space-y-6">
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Promosi & Kerjasama KOL</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Content Plan dan KOL</h1>
           <p className="text-slate-500 text-sm mt-1">Link feed Instagram kerjasama KOL, iklan, dan kanal promosi lainnya</p>
         </div>
         {isAdmin && (
@@ -72,7 +72,7 @@ export default function Promotions() {
 
       <div className="flex justify-end">
         <ReportActions
-          title="Laporan Promosi & Kerjasama KOL"
+          title="Laporan Content Plan dan KOL"
           subtitle={`${rows.length} data`}
           columns={COLUMNS}
           rows={rows}
