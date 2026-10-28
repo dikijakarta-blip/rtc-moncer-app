@@ -3,16 +3,14 @@ import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Target, TrendingUp, TrendingDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import StatCard from '@/components/StatCard';
 import CollectionPositionCard from '@/components/dashboard/CollectionPositionCard';
 import DailyCollectionChart from '@/components/DailyCollectionChart';
 import DigitalSummaryCard from '@/components/dashboard/DigitalSummaryCard';
 import ProgramSummaryCard from '@/components/dashboard/ProgramSummaryCard';
 import RetailCrmCard from '@/components/retail/RetailCrmCard';
 import MonthlyCollectionComparison from '@/components/dashboard/MonthlyCollectionComparison';
-import YearTargetVsCollectionCard from '@/components/dashboard/YearTargetVsCollectionCard';
 import ActivityCards from '@/components/dashboard/ActivityCards';
 import KpiTaskProgressCard from '@/components/dashboard/KpiTaskProgressCard';
 import NewDonorsField from '@/components/dashboard/NewDonorsField';
@@ -142,13 +140,6 @@ export default function Home() {
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatCard label="Target Bulan Ini" value={formatCompact(totalTarget)} icon={Target} />
-        <StatCard label="Penghimpunan" value={formatCompact(totalCollection)} sublabel={`${pct}% dari target`} icon={TrendingUp} tone="green" />
-        <StatCard label={deficit > 0 ? 'Balance' : 'Surplus'} value={formatCompact(Math.abs(deficit))} tone={deficit > 0 ? 'red' : 'green'} icon={deficit > 0 ? TrendingDown : TrendingUp} />
-        <YearTargetVsCollectionCard year={year} target={yearTarget} collected={yearCollection} />
       </div>
 
       <StaffBirthdayMarquee />
