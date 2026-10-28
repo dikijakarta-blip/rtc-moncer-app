@@ -84,7 +84,7 @@ export default function DigitalAdsReportPanel() {
     catch (e) { console.error(e); setError('Laporan gagal dihapus.'); }
   };
 
-  return <section className="space-y-4 rounded-xl border border-sky-200 bg-sky-50 p-4 md:p-5">
+  return <section className="space-y-4 rounded-xl border border-amber-200 bg-amber-50 p-4 md:p-5">
     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-sky-100 pb-3">
       <div className="flex items-start gap-3"><div className="rounded-xl bg-sky-100 p-3 text-sky-800"><Megaphone className="h-5 w-5" /></div><div><h2 className="text-lg font-bold text-slate-900">Laporan Unit Kerja Digital Ads</h2><p className="mt-1 text-sm text-slate-600">Catat performa campaign iklan, biaya, leads, donatur baru, dan donasi terverifikasi.</p></div></div>
       <Button type="button" className="bg-sky-700 text-white hover:bg-sky-800" onClick={() => { setForm({ ...EMPTY, start_date: TODAY(), end_date: TODAY() }); setEditingId(null); setShowForm((v) => !v); setError(''); setNotice(''); }}><Plus className="mr-2 h-4 w-4" />Input Campaign Ads</Button>
