@@ -34,7 +34,7 @@ export default function Accounts() {
   const [txnDialog, setTxnDialog] = useState({ open: false, transaction: null });
   const [batchDialogOpen, setBatchDialogOpen] = useState(false);
   const [digitalRows, setDigitalRows] = useState([]);
-  const [digitalDialog, setDigitalDialog] = useState({ open: false, channel: 'byond' });
+  const [digitalDialog, setDigitalDialog] = useState({ open: false, channel: 'byond', record: null });
   const [digitalMonth, setDigitalMonth] = useState(() => new Date().toISOString().slice(0, 7));
 
   const load = async () => {
@@ -76,6 +76,22 @@ export default function Accounts() {
     { key: 'marketplace', label: 'Marketplace', icon: Store, hint: 'Shopee, Tokopedia, dan marketplace lain' },
   ];
   const digitalTotal = (channel) => digitalRows.filter((row) => channel === 'byond' ? ['byond', 'bank_mbanking'].includes(row.channel) : row.channel === channel).reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
+  const digitalChannelName = (row) => {
+    if (['byond', 'bank_mbanking'].includes(row.channel)) return 'Mbanking / BYOND BSI';
+    if (row.channel === 'marketplace') return `Marketplace${row.channel_name ? ` / ${row.channel_name}` : ''}`;
+    return `Crowdfunding${row.channel_name ? ` / ${row.channel_name}` : ''}`;
+  };
+
+  const handleDeleteDigital = async (row) => {
+    if (!confirm(`Hapus data ${digitalChannelName(row)} tanggal ${formatDate(row.date)} sebesar ${formatRupiah(row.amount)}?`)) return;
+    try {
+      await base44.entities.DigitalCollection.delete(row.id);
+      await loadDigitalRows();
+    } catch (err) {
+      console.error(err);
+      alert('Gagal menghapus data penghimpunan. Silakan coba lagi.');
+    }
+  };
 
   const handleDeleteAccount = async (account) => {
     if (!confirm(`Hapus rekening "${account.name}" beserta seluruh transaksinya?`)) return;
