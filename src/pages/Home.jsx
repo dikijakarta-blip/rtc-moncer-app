@@ -1,236 +1,67 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useAuth } from '@/lib/AuthContext';
-import { format, startOfMonth, endOfMonth } from 'date-fns';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Target, TrendingUp, TrendingDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { format, endOfMonth, subDays } from 'date-fns';
+import { id } from 'date-fns/locale';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import StatCard from '@/components/StatCard';
-import CollectionPositionCard from '@/components/dashboard/CollectionPositionCard';
-import DailyCollectionChart from '@/components/DailyCollectionChart';
-import DigitalSummaryCard from '@/components/dashboard/DigitalSummaryCard';
-import ProgramSummaryCard from '@/components/dashboard/ProgramSummaryCard';
-import RetailCrmCard from '@/components/retail/RetailCrmCard';
-import MonthlyCollectionComparison from '@/components/dashboard/MonthlyCollectionComparison';
-import YearTargetVsCollectionCard from '@/components/dashboard/YearTargetVsCollectionCard';
-import ActivityCards from '@/components/dashboard/ActivityCards';
-import KpiTaskProgressCard from '@/components/dashboard/KpiTaskProgressCard';
-import NewDonorsField from '@/components/dashboard/NewDonorsField';
-import MonthlyCalendarCard from '@/components/dashboard/MonthlyCalendarCard';
-import InsightCard from '@/components/dashboard/InsightCard';
-import TilawahCard from '@/components/tilawah/TilawahCard';
-import DirectiveCard from '@/components/dashboard/DirectiveCard';
-import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
-import { withRetry } from '@/lib/apiRetry';
-import DeferredSection from '@/components/DeferredSection';
-import StaffBirthdayMarquee from '@/components/dashboard/StaffBirthdayMarquee';
+import { Link } from 'react-router-dom';
+import { Wallet, TrendingUp, Target, ClipboardCheck, AlertTriangle, CalendarDays, ArrowRight, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { formatRupiah, formatCompact } from '@/lib/format';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
-const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const monthLabel = date => format(date, 'MMMM yyyy', { locale: id });
+const pct = (a, b) => b > 0 ? Math.round(a / b * 100) : 0;
+
+function Metric({ label, value, hint, icon: Icon, status }) {
+  return <Card className="border-slate-200 shadow-sm"><CardContent className="p-4 lg:p-5"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-sm text-slate-500">{label}</p><p className="mt-2 text-2xl lg:text-3xl font-bold tracking-tight text-slate-900">{value}</p><p className={"mt-2 text-xs " + (status === 'danger' ? 'text-red-600' : status === 'good' ? 'text-emerald-700' : 'text-slate-500')}>{hint}</p></div><div className="rounded-xl bg-emerald-50 p-2.5"><Icon className="h-5 w-5 text-emerald-800"/></div></div></CardContent></Card>;
+}
 
 export default function Home() {
-  const { user } = useAuth();
-  const [viewDate, setViewDate] = useState(new Date());
-  const [loading, setLoading] = useState(true);
+  const [period, setPeriod] = useState(() => format(new Date(), 'yyyy-MM'));
   const [data, setData] = useState(null);
-
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      try {
-        const now = viewDate;
-        const monthStart = format(startOfMonth(now), 'yyyy-MM-dd');
-        const monthEnd = format(endOfMonth(now), 'yyyy-MM-dd');
-
-        const monthRange = { date: { $gte: monthStart, $lte: monthEnd } };
-        const year = now.getFullYear();
-        const today = format(new Date(), 'yyyy-MM-dd');
-        const [accountsRes, monthlyAgg, targetRes, topRes, dailyAgg, yearTargetRes, yearAgg, yearlyTargetRes, monthlyFallback, dailyFallback, yearFallback] = await withRetry(() => Promise.all([
-          base44.entities.Account.filter({}, { limit: 100 }),
-          base44.entities.DailyTransaction.aggregate({ query: monthRange, groupBy: 'account', sum: ['collection_amount', 'transaction_count'] }),
-          base44.entities.MonthlyTarget.filter({ month: format(now, 'yyyy-MM') }, { limit: 1 }),
-          base44.entities.DailyTransaction.filter({ ...monthRange, account: { $ne: 'Total Semua Rekening' } }, { sort: '-collection_amount', limit: 5 }),
-          base44.entities.DailyTransaction.aggregate({ query: { ...monthRange, account: { $ne: 'Total Semua Rekening' } }, dateBucket: { field: 'date', unit: 'day' }, sum: ['collection_amount', 'transaction_count'] }),
-          base44.entities.MonthlyTarget.filter({ month: { $gte: `${year}-01`, $lte: `${year}-12` } }, { limit: 100 }),
-          base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: `${year}-01-01`, $lte: today }, account: { $ne: 'Total Semua Rekening' } }, dateBucket: { field: 'date', unit: 'month' }, sum: ['collection_amount'] }),
-          base44.entities.YearlyTarget.filter({ year: String(year) }, { limit: 1 }),
-          base44.entities.DailyTransaction.aggregate({ query: { ...monthRange, account: 'Total Semua Rekening' }, sum: ['collection_amount', 'transaction_count'] }),
-          base44.entities.DailyTransaction.filter({ ...monthRange, account: 'Total Semua Rekening' }, { sort: 'date', limit: 100 }),
-          base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: `${year}-01-01`, $lte: today }, account: 'Total Semua Rekening' }, dateBucket: { field: 'date', unit: 'month' }, sum: ['collection_amount'] }),
-        ]));
-
-        const accounts = accountsRes.items || [];
-        const monthlyMap = {};
-        (monthlyAgg.rows || []).forEach((r) => { monthlyMap[r.account] = { collection: r.sum_collection_amount || 0, count: r.sum_transaction_count || 0 }; });
-
-        const operationalRows = (monthlyAgg.rows || []).filter((r) => r.account !== 'Total Semua Rekening');
-        const fallbackMonthRow = (monthlyFallback.rows || [])[0] || {};
-        const totalCollection = operationalRows.length
-          ? operationalRows.reduce((s, r) => s + (Number(r.sum_collection_amount) || 0), 0)
-          : (Number(fallbackMonthRow.sum_collection_amount) || 0);
-        const chartData = [
-          ...accounts.map((a) => ({ name: a.name, penghimpunan: monthlyMap[a.name]?.collection || 0 })),
-          ...(monthlyMap['Input Harian Manual'] ? [{ name: 'Input Harian Manual', penghimpunan: monthlyMap['Input Harian Manual'].collection }] : []),
-        ];
-        const totalTarget = (targetRes.items || [])[0]?.amount || 0;
-        const deficit = totalTarget - totalCollection;
-        const totalTransactions = operationalRows.length
-          ? operationalRows.reduce((s, r) => s + (Number(r.sum_transaction_count) || 0), 0)
-          : (Number(fallbackMonthRow.sum_transaction_count) || 0);
-        const avgDonation = totalTransactions > 0 ? totalCollection / totalTransactions : 0;
-        const topDonations = topRes.items || [];
-        const monthlyTarget = (targetRes.items || [])[0] || null;
-
-        const dailyMap = {};
-        (dailyAgg.rows || []).forEach((r) => { dailyMap[r.date] = { amount: r.sum_collection_amount || 0, count: r.sum_transaction_count || 0 }; });
-        if (!operationalRows.length) {
-          (dailyFallback.items || []).forEach((r) => {
-            if (r.date) dailyMap[r.date] = { amount: (dailyMap[r.date]?.amount || 0) + (Number(r.collection_amount) || 0), count: (dailyMap[r.date]?.count || 0) + (Number(r.transaction_count) || 0) };
-          });
-        }
-        const daysInMonth = endOfMonth(now).getDate();
-        const dailyData = Array.from({ length: daysInMonth }, (_, i) => {
-          const day = i + 1;
-          const date = new Date(now.getFullYear(), now.getMonth(), day);
-          const iso = format(date, 'yyyy-MM-dd');
-          const entry = dailyMap[iso] || { amount: 0, count: 0 };
-          return { day, label: String(day), date: iso, amount: entry.amount, count: entry.count, isFriday: date.getDay() === 5 };
-        });
-
-        const monthlyYearTarget = (yearTargetRes.items || []).reduce((s, t) => s + (t.amount || 0), 0);
-        const yearTarget = (yearlyTargetRes.items || [])[0]?.amount || monthlyYearTarget;
-        const operationalByMonth = {};
-        (yearAgg.rows || []).forEach((r) => { operationalByMonth[String(r.date).slice(0, 7)] = Number(r.sum_collection_amount) || 0; });
-        const fallbackByMonth = {};
-        (yearFallback.rows || []).forEach((r) => { fallbackByMonth[String(r.date).slice(0, 7)] = Number(r.sum_collection_amount) || 0; });
-        const allYearMonths = new Set([...Object.keys(operationalByMonth), ...Object.keys(fallbackByMonth)]);
-        let yearCollection = 0;
-        allYearMonths.forEach((key) => {
-          // Per bulan gunakan transaksi reguler jika tersedia; jika tidak, gunakan ringkasan bulanan.
-          yearCollection += Object.prototype.hasOwnProperty.call(operationalByMonth, key)
-            ? operationalByMonth[key]
-            : (fallbackByMonth[key] || 0);
-        });
-
-        setData({ chartData, dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth: format(now, 'yyyy-MM'), monthName: MONTHS[now.getMonth()], year, yearTarget, yearCollection });
-      } catch (err) {
-        console.error(err);
-      }
-      setLoading(false);
-    };
-    load();
-  }, [viewDate]);
-
-  if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
-  if (!data) return <p className="text-slate-500">Gagal memuat data.</p>;
-
-  const { dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth, monthName, year, yearTarget, yearCollection } = data;
-  const pct = totalTarget > 0 ? Math.min(100, Math.round((totalCollection / totalTarget) * 100)) : 0;
-
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Dashboard Eksekutif Harian</h1>
-          <p className="text-slate-500 text-sm mt-1">Ringkasan penghimpunan & rencana kerja</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" aria-label="Bulan Sebelumnya" onClick={() => setViewDate((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1))}>
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <span className="min-w-[130px] text-center text-sm font-semibold text-slate-900">{monthName} {year}</span>
-          <Button variant="outline" size="icon" aria-label="Bulan Berikutnya" onClick={() => setViewDate((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))}>
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatCard label="Target Bulan Ini" value={formatCompact(totalTarget)} icon={Target} />
-        <StatCard label="Penghimpunan" value={formatCompact(totalCollection)} sublabel={`${pct}% dari target`} icon={TrendingUp} tone="green" />
-        <StatCard label={deficit > 0 ? 'Balance' : 'Surplus'} value={formatCompact(Math.abs(deficit))} tone={deficit > 0 ? 'red' : 'green'} icon={deficit > 0 ? TrendingDown : TrendingUp} />
-        <YearTargetVsCollectionCard year={year} target={yearTarget} collected={yearCollection} />
-      </div>
-
-      <StaffBirthdayMarquee />
-
-      <CollectionPositionCard target={totalTarget} collected={totalCollection} />
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          <Card>
-            <CardHeader><CardTitle className="text-base">Grafik Penghimpunan Harian</CardTitle></CardHeader>
-            <CardContent><DailyCollectionChart data={dailyData} /></CardContent>
-          </Card>
-          <Card>
-            <CardHeader><CardTitle className="text-base">Grafik Jumlah Transaksi Harian</CardTitle></CardHeader>
-            <CardContent><DailyCollectionChart data={dailyData} dataKey="count" name="Jumlah Transaksi" currency={false} /></CardContent>
-          </Card>
-        </div>
-        <Card>
-          <CardHeader><CardTitle className="text-base">Progress Bulan Ini</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <div className="flex justify-between text-sm mb-1.5">
-                <span className="text-slate-600">Capaian</span>
-                <span className="font-semibold text-slate-900">{pct}%</span>
-              </div>
-              <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
-                <div className={`h-full rounded-full transition-all ${pct >= 100 ? 'bg-emerald-500' : 'bg-slate-900'}`} style={{ width: `${pct}%` }} />
-              </div>
-            </div>
-            <div className="space-y-2 pt-2 border-t border-slate-100">
-              <div className="flex justify-between text-sm"><span className="text-slate-500">Target</span><span className="font-medium text-slate-900">{formatRupiah(totalTarget)}</span></div>
-              <div className="flex justify-between text-sm"><span className="text-slate-500">Realisasi</span><span className="font-medium text-slate-900">{formatRupiah(totalCollection)}</span></div>
-              <div className="flex justify-between text-sm"><span className="text-slate-500">{deficit > 0 ? 'Balance' : 'Surplus'}</span><span className={`font-medium ${deficit > 0 ? 'text-red-600' : 'text-emerald-600'}`}>{formatRupiah(Math.abs(deficit))}</span></div>
-              <div className="flex justify-between text-sm"><span className="text-slate-500">Jumlah Transaksi</span><span className="font-medium text-slate-900">{totalTransactions.toLocaleString('id-ID')}x</span></div>
-              <div className="flex justify-between text-sm"><span className="text-slate-500">Rata-rata Donasi</span><span className="font-medium text-slate-900">{formatRupiah(avgDonation)}</span></div>
-            </div>
-
-            <div className="pt-3 border-t border-slate-100">
-              <p className="text-xs font-medium text-slate-500 mb-2">5 Donasi Terbesar Bulan Ini</p>
-              {topDonations.length === 0 ? (
-                <p className="text-sm text-slate-400">Belum ada transaksi bulan ini.</p>
-              ) : (
-                <ol className="space-y-1.5">
-                  {topDonations.map((t, i) => (
-                    <li key={t.id} className="flex items-center justify-between gap-2 text-sm">
-                      <span className="min-w-0">
-                        <span className="mr-1.5 text-slate-400">{i + 1}.</span>
-                        <span className="truncate text-slate-700">{t.account}</span>
-                        <span className="block pl-4 text-[11px] text-slate-400">{formatDate(t.date)}</span>
-                      </span>
-                      <span className="shrink-0 font-medium text-slate-900">{formatCompact(t.collection_amount)}</span>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </div>
-
-            <NewDonorsField record={monthlyTarget} month={currentMonth} />
-          </CardContent>
-        </Card>
-      </div>
-
-      <DeferredSection minHeight={480}><MonthlyCollectionComparison /></DeferredSection>
-
-      <DeferredSection minHeight={260}><KpiTaskProgressCard month={currentMonth} /></DeferredSection>
-
-      <DeferredSection minHeight={220}><ActivityCards /></DeferredSection>
-
-      <DeferredSection minHeight={200}><DigitalSummaryCard /></DeferredSection>
-
-      <DeferredSection minHeight={420}><RetailCrmCard /></DeferredSection>
-
-      <DeferredSection minHeight={420}><MonthlyCalendarCard viewDate={viewDate} /></DeferredSection>
-
-      <DeferredSection minHeight={360}><ProgramSummaryCard /></DeferredSection>
-
-      <DeferredSection minHeight={240}><InsightCard /></DeferredSection>
-
-      <DeferredSection minHeight={220}><TilawahCard /></DeferredSection>
-
-      <DeferredSection minHeight={260}><DirectiveCard /></DeferredSection>
-
-    </div>
-  );
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const load = async () => {
+    setLoading(true); setError('');
+    try {
+      const parts = period.split('-').map(Number);
+      const start = period + '-01';
+      const end = format(endOfMonth(new Date(parts[0], parts[1] - 1, 1)), 'yyyy-MM-dd');
+      const today = format(new Date(), 'yyyy-MM-dd');
+      const results = await Promise.all([
+        base44.entities.MonthlyTarget.filter({ month: period }, { limit: 1 }),
+        base44.entities.DailyTransaction.filter({ date: { $gte: start, $lte: end }, account: { $ne: 'Total Semua Rekening' } }, { sort: 'date', limit: 500 }),
+        base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: format(subDays(new Date(), 6), 'yyyy-MM-dd'), $lte: today }, account: { $ne: 'Total Semua Rekening' } }, dateBucket: { field: 'date', unit: 'day' }, sum: ['collection_amount'] }),
+        base44.entities.KPI.filter({}, { limit: 200 }),
+        base44.entities.WorkPlan.filter({}, { sort: '-created_date', limit: 200 }),
+        base44.entities.ActivityReport.filter({ date: { $gte: start, $lte: end } }, { limit: 200 })
+      ]);
+      const target = Number(results[0].items?.[0]?.amount || 0);
+      const rows = results[1].items || [];
+      const collection = rows.reduce((s, r) => s + (Number(r.collection_amount) || 0), 0);
+      const transactions = rows.reduce((s, r) => s + (Number(r.transaction_count) || 0), 0);
+      const weekly = {};
+      (results[2].rows || []).forEach(r => { weekly[String(r.date).slice(0, 10)] = Number(r.sum_collection_amount) || 0; });
+      const chart = Array.from({length:7}, (_,i) => { const d = subDays(new Date(), 6-i); return { day: format(d,'EEE',{locale:id}), amount: weekly[format(d,'yyyy-MM-dd')] || 0 }; });
+      const plans = results[4].items || [];
+      const donePlans = plans.filter(p => /selesai|completed|done/i.test(String(p.status || ''))).length;
+      setData({ target, collection, transactions, chart, kpiCount: (results[3].items || []).length, planCount: plans.length, donePlans, reportCount: (results[5].items || []).length, deficit: target - collection });
+    } catch (e) { console.error(e); setError('Sebagian data belum dapat dimuat. Periksa koneksi dan struktur data aplikasi.'); setData(null); }
+    setLoading(false);
+  };
+  useEffect(() => { load(); }, [period]);
+  const completion = data ? pct(data.collection, data.target) : 0;
+  return <div className="space-y-6">
+    <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[.18em] text-emerald-800">RTC MONCER • Executive Command Center</p><h1 className="mt-2 text-2xl lg:text-3xl font-bold text-slate-950">Dashboard Direktur</h1><p className="mt-1 text-sm text-slate-500">Ringkasan kinerja, isu prioritas, dan tindak lanjut untuk rapat pekanan yayasan.</p></div><div className="flex flex-wrap items-center gap-2"><label htmlFor="exec-period" className="text-sm text-slate-600">Periode laporan</label><input id="exec-period" type="month" value={period} onChange={e=>setPeriod(e.target.value)} className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm"/><Button variant="outline" onClick={load} disabled={loading}><RefreshCw className="mr-2 h-4 w-4"/>Muat ulang</Button></div></div>
+    <div className="rounded-xl bg-gradient-to-r from-emerald-950 via-emerald-800 to-emerald-700 p-5 lg:p-6 text-white shadow-sm"><div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"><div><p className="text-sm text-emerald-100">Periode evaluasi</p><h2 className="mt-1 text-xl lg:text-2xl font-semibold capitalize">{monthLabel(new Date(Number(period.slice(0,4)), Number(period.slice(5,7))-1, 1))}</h2><p className="mt-2 max-w-2xl text-sm text-emerald-100">Fokus rapat: capaian terhadap target, deviasi yang perlu intervensi, serta keputusan yang dibutuhkan dari yayasan.</p></div><div className="rounded-xl border border-white/20 bg-white/10 p-4 min-w-[170px]"><p className="text-xs text-emerald-100">Capaian penghimpunan</p><p className="text-3xl font-bold mt-1">{loading ? '—' : completion + '%'}</p><div className="mt-3 h-2 rounded-full bg-white/20 overflow-hidden"><div className="h-full bg-amber-300 rounded-full" style={{width: Math.min(completion,100) + '%'}}/></div></div></div></div>
+    {error && <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{error}</div>}
+    {loading ? <div className="py-16 text-center text-slate-500">Memuat data kinerja...</div> : data && <>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"><Metric label="Penghimpunan Bulan Ini" value={formatCompact(data.collection)} hint={'Target: ' + formatCompact(data.target)} icon={Wallet} status={completion>=100?'good':completion<70?'danger':'neutral'}/><Metric label="Gap terhadap Target" value={formatCompact(Math.max(0,data.deficit))} hint={data.deficit>0?'Masih perlu dihimpun':'Target telah tercapai'} icon={Target} status={data.deficit>0?'danger':'good'}/><Metric label="Transaksi Tercatat" value={data.transactions.toLocaleString('id-ID')} hint="Akumulasi pada periode terpilih" icon={TrendingUp}/><Metric label="Laporan Aktivitas" value={data.reportCount.toLocaleString('id-ID')} hint="Laporan pada periode terpilih" icon={ClipboardCheck}/></div>
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4"><Card className="xl:col-span-2 shadow-sm border-slate-200"><CardHeader className="pb-1"><CardTitle className="text-base">Tren Penghimpunan 7 Hari Terakhir</CardTitle><p className="text-sm text-slate-500">Berdasarkan transaksi yang tercatat di sistem</p></CardHeader><CardContent><div className="h-[260px] w-full">{data.chart.some(d=>d.amount>0)?<ResponsiveContainer width="100%" height="100%"><BarChart data={data.chart} margin={{top:15,right:10,left:0,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false}/><XAxis dataKey="day" tickLine={false}/><YAxis tickFormatter={v=>formatCompact(v)} width={65} tickLine={false}/><Tooltip formatter={v=>formatRupiah(v)}/><Bar dataKey="amount" name="Penghimpunan" fill="#087f5b" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer>:<div className="h-full flex items-center justify-center text-sm text-slate-400">Belum ada transaksi pada rentang ini.</div>}</div></CardContent></Card>
+      <Card className="shadow-sm border-slate-200"><CardHeader><CardTitle className="text-base">Perhatian Direktur</CardTitle><p className="text-sm text-slate-500">Hal yang perlu dibahas pada rapat</p></CardHeader><CardContent className="space-y-4"><div className="flex gap-3"><div className="rounded-lg bg-amber-50 p-2 h-fit"><AlertTriangle className="h-4 w-4 text-amber-700"/></div><div><p className="text-sm font-semibold">Deviasi penghimpunan</p><p className="text-sm text-slate-500">{data.deficit>0?'Masih terdapat gap ' + formatRupiah(data.deficit) + ' dari target periode.':'Target penghimpunan periode telah tercapai.'}</p></div></div><div className="flex gap-3"><div className="rounded-lg bg-emerald-50 p-2 h-fit"><ClipboardCheck className="h-4 w-4 text-emerald-700"/></div><div><p className="text-sm font-semibold">Pelaksanaan rencana kerja</p><p className="text-sm text-slate-500">{data.donePlans} dari {data.planCount} rencana kerja berstatus selesai berdasarkan data yang tercatat.</p></div></div><div className="flex gap-3"><div className="rounded-lg bg-blue-50 p-2 h-fit"><CalendarDays className="h-4 w-4 text-blue-700"/></div><div><p className="text-sm font-semibold">Agenda rapat</p><p className="text-sm text-slate-500">Tinjau progres program, isu strategis, dan keputusan yang masih menunggu tindak lanjut.</p></div></div></CardContent></Card></div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4"><Card className="border-slate-200 shadow-sm"><CardContent className="p-5"><div className="flex items-center gap-3"><div className="rounded-lg bg-emerald-50 p-2"><CheckCircle2 className="h-5 w-5 text-emerald-700"/></div><div><p className="text-sm text-slate-500">Rencana kerja selesai</p><p className="text-2xl font-bold">{data.donePlans}<span className="text-sm font-normal text-slate-400"> / {data.planCount}</span></p></div></div><div className="mt-4 h-2 rounded-full bg-slate-100 overflow-hidden"><div className="h-full bg-emerald-600" style={{width:pct(data.donePlans,data.planCount)+'%'}}/></div></CardContent></Card><Card className="border-slate-200 shadow-sm"><CardContent className="p-5"><div className="flex items-center gap-3"><div className="rounded-lg bg-amber-50 p-2"><Target className="h-5 w-5 text-amber-700"/></div><div><p className="text-sm text-slate-500">Indikator KPI terdaftar</p><p className="text-2xl font-bold">{data.kpiCount}</p></div></div><p className="mt-3 text-xs text-slate-500">Jumlah indikator dalam sistem, bukan persentase capaian KPI.</p></CardContent></Card><Card className="border-slate-200 shadow-sm"><CardContent className="p-5"><div className="flex items-center gap-3"><div className="rounded-lg bg-blue-50 p-2"><ClipboardCheck className="h-5 w-5 text-blue-700"/></div><div><p className="text-sm text-slate-500">Rencana kerja tercatat</p><p className="text-2xl font-bold">{data.planCount}</p></div></div><p className="mt-3 text-xs text-slate-500">Periksa detail rencana dan status masing-masing divisi.</p></CardContent></Card></div>
+    </>}
+    <Card className="border-amber-200 bg-amber-50/70 shadow-sm"><CardHeader className="pb-2"><CardTitle className="text-base">Agenda Keputusan & Tindak Lanjut Yayasan</CardTitle></CardHeader><CardContent><p className="text-sm text-slate-700">Catat keputusan yang diminta: persetujuan anggaran, intervensi pada target tertinggal, penyelesaian isu lintas divisi, atau dukungan strategis.</p><div className="mt-4 flex flex-wrap gap-2"><Button asChild><Link to="/insights">Buka Analisis & Rekomendasi <ArrowRight className="ml-2 h-4 w-4"/></Link></Button><Button variant="outline" asChild><Link to="/work-plans">Lihat Rencana Kerja</Link></Button><Button variant="outline" asChild><Link to="/progress">Lihat Laporan Aktivitas</Link></Button><Button variant="outline" asChild><Link to="/operational-dashboard">Dashboard Operasional Lama</Link></Button></div></CardContent></Card>
+    <p className="text-xs text-slate-400">Ringkasan dihitung dari data yang telah diinput ke RTC MONCER. Validasi kelengkapan data sebelum digunakan sebagai laporan resmi yayasan.</p>
+  </div>;
 }
