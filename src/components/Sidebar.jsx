@@ -9,7 +9,7 @@ export const LOGO_URL = 'https://media.base44.com/images/public/6aca025e0da37802
 
 const NAV = [
   { to: '/', label: 'Dashboard Direktur', icon: Gauge, direct: true },
-  { to: '/operational-dashboard', label: 'Dashboard Operasional', icon: LayoutDashboard, direct: true },
+  { to: '/operational-dashboard', label: 'RTC Command Center', icon: LayoutDashboard, direct: true },
   { to: '/work-plans', label: 'Strategi Bulan Ini', icon: ClipboardList, direct: true },
   { label: 'Divisi Fundraising', icon: Wallet, children: [
     { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
