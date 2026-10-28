@@ -7,6 +7,7 @@ import { formatDate } from '@/lib/format';
 import Promotions from '@/pages/Promotions';
 import DigitalSummaryGroups from '@/components/digital/DigitalSummaryGroups';
 import DigitalCollectionDialog from '@/components/digital/DigitalCollectionDialog';
+import DigitalAdsReportPanel from '@/components/fundraising/DigitalAdsReportPanel';
 
 const ACTIVITY_TYPES = [
   'WhatsApp Broadcast',
@@ -253,6 +254,7 @@ export default function FundraisingActivity() {
         onSaved={() => setDigitalRefreshKey((value) => value + 1)}
         defaultChannel="crowdfunding"
       />
+      <DigitalAdsReportPanel />
       <Promotions />
     </div>
   );
