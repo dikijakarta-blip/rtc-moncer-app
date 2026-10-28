@@ -13,6 +13,9 @@ const ACTIVITY_TYPES = [
   'Kirim Impact Story',
   'Kirim Newsletter',
   'Kirim Berita Penyaluran Bulanan',
+  'Reaktivasi Donatur Dormant',
+  'Ajakan Titip Doa',
+  'Ucapan Terima Kasih Donatur Lunas Komitmen',
 ];
 const today = () => new Date().toLocaleDateString('en-CA');
 const EMPTY_FORM = { date: today(), activity_type: ACTIVITY_TYPES[0], theme: '', contact_count: '0' };
