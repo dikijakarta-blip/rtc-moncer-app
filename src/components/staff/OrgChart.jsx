@@ -61,16 +61,25 @@ export default function OrgChart({ rows = [] }) {
                 {assigned.map((s) => (
                   <div key={s.id} className="rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-2">
                     <p className="text-sm font-semibold text-slate-900">{s.name?.trim()}</p>
-                    <p className="text-xs font-medium text-emerald-800">{s.position}</p>
+                    <p className="text-xs font-medium text-emerald-800">
+                      {s.position === 'Direktur' && division === 'Divisi Conventional Fundraising'
+                        ? 'Penanggung Jawab Ad Interim'
+                        : s.position}
+                    </p>
                     {Array.isArray(s.work_area) && s.work_area.length > 0 && (
-                      <p className="mt-1 text-xs leading-relaxed text-slate-600">{s.work_area.join(' • ')}</p>
+                      <div className="mt-2 space-y-1">
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Unit Kerja</p>
+                        <ul className="list-disc space-y-0.5 pl-4 text-xs leading-relaxed text-slate-600">
+                          {s.work_area.map((unit) => <li key={unit}>{unit}</li>)}
+                        </ul>
+                      </div>
                     )}
                   </div>
                 ))}
                 {interim.map((item, index) => (
-                  <div key={index} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+                  <div key={index} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-3">
                     <p className="text-sm font-semibold text-slate-900">{item.split(' — ')[0]}</p>
-                    <p className="text-xs leading-relaxed text-amber-800">{item.split(' — ')[1]}</p>
+                    <p className="mt-0.5 text-xs font-medium text-amber-800">Ad Interim • {item.split(' — ')[1]}</p>
                   </div>
                 ))}
               </div>
