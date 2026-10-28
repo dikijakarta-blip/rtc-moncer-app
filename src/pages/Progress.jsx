@@ -138,12 +138,14 @@ export default function Progress() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Laporan Aktivitas</h1>
-        <p className="mt-1 text-sm text-slate-500">Pencatatan aktivitas harian Unit Kerja CRM.</p>
-      </div>
-
       <section className="rounded-xl border border-slate-200 bg-white p-4 md:p-5">
+        <div className="mb-5 border-b border-slate-100 pb-4">
+          <div className="mb-1 flex items-center gap-2">
+            <div className="rounded-lg bg-emerald-50 p-2"><ClipboardList className="h-5 w-5 text-emerald-700" /></div>
+            <h1 className="text-lg font-bold text-slate-900">Laporan Harian Unit Kerja CRM</h1>
+          </div>
+          <p className="text-sm text-slate-500">Pencatatan aktivitas harian dan rekap kumulatif donatur CRM.</p>
+        </div>
         <div className="mb-4">
           <h2 className="font-semibold text-slate-900">Laporan Donatur Bulan Ini</h2>
           <p className="mt-1 text-xs text-slate-500">Semua angka adalah capaian kumulatif dari awal hingga akhir bulan berjalan. Perbarui total berjalan, bukan hanya penambahan hari ini.</p>
@@ -190,15 +192,10 @@ export default function Progress() {
             {donorError && <p className="mt-2 text-sm text-red-600">{donorError}</p>}
           </div>
         </form>
-      </section>
-
-      <section className="rounded-xl border border-slate-200 bg-white p-4 md:p-5">
-        <div className="mb-4 flex items-center gap-2">
-          <div className="rounded-lg bg-emerald-50 p-2"><ClipboardList className="h-5 w-5 text-emerald-700" /></div>
-          <div>
-            <h2 className="font-semibold text-slate-900">Laporan Harian Unit Kerja CRM</h2>
-            <p className="text-xs text-slate-500">Isi satu baris untuk setiap aktivitas yang dilakukan.</p>
-          </div>
+      <div className="mt-6 border-t border-slate-100 pt-5">
+        <div className="mb-4">
+          <h2 className="font-semibold text-slate-900">Input Aktivitas Harian</h2>
+          <p className="text-xs text-slate-500">Isi satu baris untuk setiap aktivitas yang dilakukan.</p>
         </div>
 
         <form onSubmit={handleSave} className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -230,6 +227,7 @@ export default function Progress() {
           </div>
           {error && <p className="text-sm text-red-600 md:col-span-2 xl:col-span-4">{error}</p>}
         </form>
+      </div>
       </section>
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
