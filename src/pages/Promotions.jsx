@@ -19,7 +19,8 @@ const STATUS_STYLE = {
 const TYPE_LABEL = Object.fromEntries(PROMO_TYPES.map((t) => [t.value, t.label]));
 
 const COLUMNS = [
-  { label: 'Judul', key: 'title' },
+  { label: 'Judul Kegiatan', key: 'title' },
+  { label: 'Tema Konten', value: (r) => r.content_theme || '-' },
   { label: 'Jenis', value: (r) => TYPE_LABEL[r.type] || r.type },
   { label: 'KOL / Mitra', value: (r) => r.partner || '-' },
   { label: 'Link', value: (r) => r.url || '-' },
@@ -94,12 +95,13 @@ export default function Promotions() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1050px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                <tr>{['Judul Kegiatan','Jenis','KOL / Mitra / Platform','Link Feed','Tanggal Mulai','Tanggal Selesai','Status','Biaya',...(isAdmin?['Aksi']:[])].map((h)=><th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
+                <tr>{['Judul Kegiatan','Tema Konten','Jenis','KOL / Mitra / Platform','Link Feed','Tanggal Mulai','Tanggal Selesai','Status','Biaya',...(isAdmin?['Aksi']:[])].map((h)=><th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {rows.map((p) => (
                   <tr key={p.id} className="align-top hover:bg-slate-50/70">
                     <td className="max-w-[240px] px-4 py-3"><p className="font-semibold text-slate-900">{p.title}</p>{p.notes && <p className="mt-1 text-xs text-slate-500">{p.notes}</p>}</td>
+                    <td className="max-w-[240px] px-4 py-3">{p.content_theme || '—'}</td>
                     <td className="px-4 py-3"><PromotionTypeBadge type={p.type} /></td>
                     <td className="px-4 py-3">{p.partner || '—'}</td>
                     <td className="px-4 py-3">{p.url ? <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 whitespace-nowrap text-blue-600 hover:underline">Buka Link <ExternalLink className="h-3.5 w-3.5" /></a> : '—'}</td>
