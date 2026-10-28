@@ -45,7 +45,7 @@ export default function DirectiveSection({ kind, title, items, readOnly = false,
                 </div>}
               </div>
               {kind === 'follow_up' && item.related_arahan_id && <p className="mt-1.5 rounded-md border border-emerald-100 bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-900">Terkait arahan: {arahanItems.find(a => a.id === item.related_arahan_id)?.title || 'Arahan terkait tidak ditemukan'}</p>}
-              {item.detail && <p className="text-sm text-slate-600 mt-1.5 whitespace-pre-line">{item.detail}</p>
+              {item.detail && <p className="text-sm text-slate-600 mt-1.5 whitespace-pre-line">{item.detail}</p>}
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 {kind === 'follow_up' && <StatusBadge status={item.status} />}
                 {item.due_date && <span className="text-[11px] text-slate-500">Tenggat: {formatDate(item.due_date)}</span>}
