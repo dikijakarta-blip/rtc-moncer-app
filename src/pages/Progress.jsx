@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { Button } from '@/components/ui/button';
-import { Plus, Pencil, Trash2, Save, X, ClipboardList } from 'lucide-react';
+import { Plus, Pencil, Trash2, Save, X, ClipboardList, Users, Repeat, UserPlus } from 'lucide-react';
 import { formatDate } from '@/lib/format';
 
 const ACTIVITY_TYPES = [
@@ -19,6 +19,8 @@ const ACTIVITY_TYPES = [
 ];
 const today = () => new Date().toLocaleDateString('en-CA');
 const EMPTY_FORM = { date: today(), activity_type: ACTIVITY_TYPES[0], theme: '', contact_count: '0', cost_amount: '' };
+const currentMonth = () => today().slice(0, 7);
+const EMPTY_DONOR_REPORT = { month: currentMonth(), active_donors: '0', routine_donors: '0', new_donors: '0', notes: '' };
 
 export default function Progress() {
   const { user } = useAuth();
@@ -29,6 +31,11 @@ export default function Progress() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState('');
+  const [donorReports, setDonorReports] = useState([]);
+  const [donorReport, setDonorReport] = useState(EMPTY_DONOR_REPORT);
+  const [donorLoading, setDonorLoading] = useState(true);
+  const [donorSaving, setDonorSaving] = useState(false);
+  const [donorError, setDonorError] = useState('');
 
   const loadRows = useCallback(async () => {
     setLoading(true);

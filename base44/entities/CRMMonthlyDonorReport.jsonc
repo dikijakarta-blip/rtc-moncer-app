@@ -1,0 +1,58 @@
+{
+  "name": "CRMMonthlyDonorReport",
+  "type": "object",
+  "title": "Laporan Donatur Bulanan CRM",
+  "properties": {
+    "month": {
+      "type": "string",
+      "title": "Periode Bulan",
+      "description": "Format YYYY-MM"
+    },
+    "active_donors": {
+      "type": "integer",
+      "title": "Jumlah Donatur Aktif Bulan Ini",
+      "minimum": 0,
+      "default": 0
+    },
+    "routine_donors": {
+      "type": "integer",
+      "title": "Jumlah Donatur Rutin Bulan Ini",
+      "minimum": 0,
+      "default": 0
+    },
+    "new_donors": {
+      "type": "integer",
+      "title": "Jumlah Donatur Baru Bulan Ini",
+      "minimum": 0,
+      "default": 0
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "month",
+    "active_donors",
+    "routine_donors",
+    "new_donors"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
