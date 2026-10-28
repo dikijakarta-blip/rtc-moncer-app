@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Plus } from 'lucide-react';
+import { Plus, Pencil, Trash2, X } from 'lucide-react';
 import DirectiveSection from '@/components/dashboard/DirectiveSection';
 import { withRetry } from '@/lib/apiRetry';
 
@@ -17,6 +17,8 @@ export default function DirectiveCard({ editable = false }) {
   const [form, setForm] = useState({ type: 'arahan', title: '', detail: '', pic: '', date: new Date().toISOString().slice(0, 10), due_date: '' });
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [followUp, setFollowUp] = useState([]);
   const [loading, setLoading] = useState(true);
 
