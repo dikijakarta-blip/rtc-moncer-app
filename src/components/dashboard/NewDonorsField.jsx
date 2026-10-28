@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useAuth } from '@/lib/AuthContext';
 import { Input } from '@/components/ui/input';
 import { Check } from 'lucide-react';
 
 export default function NewDonorsField({ record, month }) {
+  const { user } = useAuth();
+  const isSuperadmin = user?.role === 'admin';
   const [value, setValue] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -35,7 +38,7 @@ export default function NewDonorsField({ record, month }) {
     <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
       <div>
         <p className="text-sm text-slate-500">Donatur Baru Bulan Ini</p>
-        <p className="text-[11px] text-slate-400">Diisi manual</p>
+        <p className="text-[11px] text-slate-400">{isSuperadmin ? 'Diisi manual oleh Superadmin' : 'Hanya dapat diubah oleh Superadmin'}</p>
       </div>
       <div className="flex items-center gap-2">
         {saved && <Check className="h-4 w-4 text-emerald-500" />}
@@ -43,7 +46,8 @@ export default function NewDonorsField({ record, month }) {
           type="number"
           min="0"
           value={value}
-          disabled={saving}
+          readOnly={!isSuperadmin}
+          disabled={saving || !isSuperadmin}
           onChange={(e) => setValue(e.target.value)}
           onBlur={save}
           onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
