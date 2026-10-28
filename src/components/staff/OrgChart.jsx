@@ -20,11 +20,7 @@ export default function OrgChart({ rows = [] }) {
       return ['Diki Alauddin — Ad Interim: Canvassing & Direct Fundraising'];
     }
     if (division === 'Divisi Pengembangan Bisnis') {
-      const duties = (director?.ad_interim || '').split(',').map((x) => x.trim()).filter(Boolean);
-      const relevant = duties
-        .map((x) => x.replace(/^Divisi Pengembangan Bisnis\s*:\s*/i, '').trim())
-        .filter((x) => /partnership|corporate|event|community|direct donor|pesantren albina/i.test(x));
-      return relevant.length ? relevant.map((x) => `Diki Alauddin — Ad Interim: ${x}`) : [];
+      return ['Diki Alauddin — Ad Interim Unit Bisnis Pesantren Albina Global'];
     }
     return [];
   };
