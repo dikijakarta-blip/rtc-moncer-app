@@ -20,10 +20,6 @@ export default function DirectiveSection({ kind, title, items, readOnly = false,
   if (kind === 'arahan') {
     return (
       <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-        <div className="mb-4 flex items-center gap-3 rounded-lg bg-emerald-50/80 p-3">
-          <div className="rounded-lg bg-white p-2 shadow-sm"><Icon className="h-4 w-4 text-emerald-800" /></div>
-          <div className="min-w-0"><h3 className="truncate text-sm font-bold text-emerald-950">{title}</h3><p className="text-xs text-slate-500">{items.length} catatan</p></div>
-        </div>
         {items.length === 0 ? <p className="py-4 text-center text-sm text-slate-400">{EMPTY_TEXT[kind]}</p> : (
           <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full min-w-[760px] border-collapse text-left text-sm">
