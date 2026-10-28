@@ -60,10 +60,11 @@ export default function Promotions() {
 
   return (
     <div className="space-y-6">
+      <section className="space-y-6 rounded-xl border border-teal-200 bg-teal-50 p-4 md:p-5">
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Content Plan dan KOL</h1>
-          <p className="text-slate-500 text-sm mt-1">Link feed Instagram kerjasama KOL, iklan, dan kanal promosi lainnya</p>
+          <h1 className="text-2xl font-bold text-slate-900">Laporan Harian Unit Kerja Social Media Content</h1>
+          <p className="text-slate-600 text-sm mt-1">Pengelolaan content plan bulanan dan data kerja sama KOL, iklan, serta kanal promosi lainnya.</p>
         </div>
         {isAdmin && (
           <Button onClick={() => setDialog({ open: true, record: null })}>
@@ -72,7 +73,8 @@ export default function Promotions() {
         )}
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold text-slate-900">Content Plan Bulanan</h2>
         <ReportActions
           title="Laporan Content Plan dan KOL"
           subtitle={`${rows.length} data promosi/KOL`}
@@ -83,7 +85,7 @@ export default function Promotions() {
 
       <MonthlyContentPlanPanel isAdmin={isAdmin} />
 
-      <div className="border-t border-slate-200 pt-6">
+      <div className="border-t border-teal-200 pt-6">
         <h2 className="mb-4 text-lg font-semibold text-slate-900">Data Promosi dan Kerja Sama KOL</h2>
       <Card><CardContent className="p-0">
         {rows.length === 0 ? (
@@ -125,6 +127,7 @@ export default function Promotions() {
         onClose={() => setDialog({ open: false, record: null })}
         onSaved={load}
       />
+      </section>
     </div>
   );
 }
