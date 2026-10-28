@@ -4,6 +4,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Plus, Pencil, Trash2, Save, X, ClipboardList, Users, Repeat, UserPlus } from 'lucide-react';
 import { formatDate } from '@/lib/format';
+import Promotions from '@/pages/Promotions';
 
 const ACTIVITY_TYPES = [
   'WhatsApp Broadcast',
@@ -22,7 +23,7 @@ const EMPTY_FORM = { date: today(), activity_type: ACTIVITY_TYPES[0], theme: '',
 const currentMonth = () => today().slice(0, 7);
 const EMPTY_DONOR_REPORT = { month: currentMonth(), active_donors: '0', routine_donors: '0', new_donors: '0', paid_commitment_donors: '0', notes: '' };
 
-export default function Progress() {
+export default function FundraisingActivity() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const [rows, setRows] = useState([]);
@@ -142,9 +143,9 @@ export default function Progress() {
         <div className="mb-5 border-b border-slate-100 pb-4">
           <div className="mb-1 flex items-center gap-2">
             <div className="rounded-lg bg-emerald-50 p-2"><ClipboardList className="h-5 w-5 text-emerald-700" /></div>
-            <h1 className="text-lg font-bold text-slate-900">Laporan Harian Unit Kerja CRM</h1>
+            <h1 className="text-lg font-bold text-slate-900">Laporan Harian Aktivitas Divisi Fundraising</h1>
           </div>
-          <p className="text-sm text-slate-500">Pencatatan aktivitas harian dan rekap kumulatif donatur CRM.</p>
+          <p className="text-sm text-slate-500">Pencatatan aktivitas harian, rekap kumulatif donatur, content plan bulanan, dan kerja sama KOL.</p>
         </div>
         <div className="mb-4">
           <h2 className="font-semibold text-slate-900">Laporan Donatur Bulan Ini</h2>
@@ -251,6 +252,7 @@ export default function Progress() {
           </div>
         )}
       </section>
+      <Promotions />
     </div>
   );
 }
