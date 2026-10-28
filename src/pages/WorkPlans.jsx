@@ -25,7 +25,7 @@ export default function WorkPlans() {
   const [targetNotes, setTargetNotes] = useState('');
   const [savingTarget, setSavingTarget] = useState(false);
   const [targetMessage, setTargetMessage] = useState('');
-  const [themeForm, setThemeForm] = useState({ theme: '', focus: '', expected_outcome: '' });
+  const [themeForm, setThemeForm] = useState({ theme: '', focus: '' });
   const [savingTheme, setSavingTheme] = useState(false);
   const [themeError, setThemeError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -90,7 +90,7 @@ export default function WorkPlans() {
       setTargetNotes(savedTarget?.notes || '');
       const savedTheme = themeRes.items?.[0] || null;
       setMonthlyTheme(savedTheme);
-      setThemeForm({ theme: savedTheme?.theme || '', focus: savedTheme?.focus || '', expected_outcome: savedTheme?.expected_outcome || '' });
+      setThemeForm({ theme: savedTheme?.theme || '', focus: savedTheme?.focus || '' });
     } catch (err) { console.error(err); }
     setLoading(false);
   };
@@ -107,7 +107,7 @@ export default function WorkPlans() {
     if (!themeForm.theme.trim()) { setThemeError('Tema utama wajib diisi.'); return; }
     setSavingTheme(true); setThemeError('');
     try {
-      const payload = { month: period, theme: themeForm.theme.trim(), focus: themeForm.focus.trim(), expected_outcome: themeForm.expected_outcome.trim() };
+      const payload = { month: period, theme: themeForm.theme.trim(), focus: themeForm.focus.trim() };
       if (monthlyTheme?.id) await base44.entities.MonthlyTheme.update(monthlyTheme.id, payload);
       else await base44.entities.MonthlyTheme.create(payload);
       await load();
@@ -187,10 +187,10 @@ export default function WorkPlans() {
           </div>
           {isAdmin ? <form onSubmit={saveTheme} className="space-y-3">
             <div><label className="mb-1 block text-sm font-medium text-slate-700">Tema Utama <span className="text-red-500">*</span></label><input value={themeForm.theme} onChange={e => setThemeForm(v => ({...v, theme:e.target.value}))} required placeholder="Contoh: Akselerasi Penghimpunan dan Penguatan Donatur Rutin" className="w-full rounded-md border border-emerald-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500" /></div>
-            <div className="grid gap-3 md:grid-cols-2"><div><label className="mb-1 block text-sm font-medium text-slate-700">Fokus Strategis</label><textarea value={themeForm.focus} onChange={e => setThemeForm(v => ({...v, focus:e.target.value}))} rows={2} placeholder="Prioritas yang harus dikerjakan lintas divisi" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm" /></div><div><label className="mb-1 block text-sm font-medium text-slate-700">Hasil Utama yang Diharapkan</label><textarea value={themeForm.expected_outcome} onChange={e => setThemeForm(v => ({...v, expected_outcome:e.target.value}))} rows={2} placeholder="Hasil terukur yang ingin dicapai bulan ini" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm" /></div></div>
+            <div><label className="mb-1 block text-sm font-medium text-slate-700">Fokus Strategis</label><textarea value={themeForm.focus} onChange={e => setThemeForm(v => ({...v, focus:e.target.value}))} rows={2} placeholder="Prioritas yang harus dikerjakan lintas divisi" className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm" /></div>
             {themeError && <p className="text-sm text-red-600">{themeError}</p>}
             <Button type="submit" disabled={savingTheme}><Save className="mr-2 h-4 w-4" />{savingTheme ? 'Menyimpan...' : 'Simpan Tema Utama'}</Button>
-          </form> : <div className="space-y-2"><p className="text-base font-semibold text-emerald-950">{monthlyTheme?.theme || 'Tema utama bulan ini belum ditetapkan.'}</p>{monthlyTheme?.focus && <p className="text-sm text-slate-700"><strong>Fokus:</strong> {monthlyTheme.focus}</p>}{monthlyTheme?.expected_outcome && <p className="text-sm text-slate-700"><strong>Hasil yang diharapkan:</strong> {monthlyTheme.expected_outcome}</p>}</div>}
+          </form> : <div className="space-y-2"><p className="text-base font-semibold text-emerald-950">{monthlyTheme?.theme || 'Tema utama bulan ini belum ditetapkan.'}</p>{monthlyTheme?.focus && <p className="text-sm text-slate-700"><strong>Fokus:</strong> {monthlyTheme.focus}</p>}</div>}
         </CardContent>
       </Card>
 
