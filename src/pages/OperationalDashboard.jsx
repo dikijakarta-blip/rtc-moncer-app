@@ -168,7 +168,6 @@ export default function Home() {
                     <th className="px-4 py-3">Divisi</th>
                     <th className="px-4 py-3">Unit Kerja</th>
                     <th className="px-4 py-3">Ad Interim</th>
-                    <th className="px-4 py-3">Penugasan Khusus</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -179,7 +178,6 @@ export default function Home() {
                       <td className="px-4 py-3 text-slate-600">{staff.team || '-'}</td>
                       <td className="px-4 py-3 text-slate-600">{(Array.isArray(staff.work_area) ? staff.work_area : staff.work_area ? [staff.work_area] : []).join(', ') || '-'}</td>
                       <td className="px-4 py-3 text-slate-600">{staff.ad_interim || '-'}</td>
-                      <td className="px-4 py-3 text-slate-600">{staff.special_assignment || staff.special_duty || '-'}</td>
                     </tr>
                   ))}
                 </tbody>
