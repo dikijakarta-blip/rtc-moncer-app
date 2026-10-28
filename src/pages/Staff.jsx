@@ -81,7 +81,7 @@ export default function Staff() {
         <CardContent className="p-0">
           <div className="border-b border-slate-100 px-5 py-4">
             <h2 className="text-lg font-semibold text-slate-900">Tabel Data Staf</h2>
-            <p className="mt-1 text-sm text-slate-500">Data identitas, jabatan, divisi, penugasan, dan status anggota tim RTC.</p>
+            <p className="mt-1 text-sm text-slate-500">Data identitas, jabatan, divisi, unit kerja, dan status anggota tim RTC.</p>
           </div>
           {rows.length === 0 ? (
             <div className="py-12 text-center">
