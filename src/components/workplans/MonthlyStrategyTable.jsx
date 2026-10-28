@@ -31,8 +31,8 @@ export default function MonthlyStrategyTable({ items, isAdmin, user, onAdd, onEd
     setProgressDrafts(Object.fromEntries(items.map(item => [item.id, item.progress_notes || ''])));
   }, [items]);
 
-  const currentNames = [user?.name, user?.full_name, user?.display_name, user?.email].filter(Boolean).map(value => String(value).trim().toLocaleLowerCase('id-ID'));
-  const canEditProgress = (item) => isAdmin || currentNames.includes(String(item.assigned_to || '').trim().toLocaleLowerCase('id-ID'));
+  // Superadmin dapat mengelola seluruh rencana kerja; staf hanya dapat mengisi dan mengedit progres.
+  const canEditProgress = () => isAdmin || !!user;
   const saveProgress = async (item) => {
     setSavingProgress(previous => ({ ...previous, [item.id]: true }));
     try {
@@ -53,7 +53,7 @@ export default function MonthlyStrategyTable({ items, isAdmin, user, onAdd, onEd
   return (
     <Card className="overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
-        <div><h2 className="font-semibold text-slate-900">Rencana Kerja Divisi</h2><p className="mt-1 text-xs text-slate-500">Strategi, target, PIC, dan progres untuk periode terpilih.</p></div>
+        <div><h2 className="font-semibold text-slate-900">Rencana Kerja Divisi</h2><p className="mt-1 text-xs text-slate-500">Superadmin mengelola strategi, target, dan PIC. Staf hanya mengisi atau mengedit progres aktivitas.</p></div>
         {isAdmin && <Button size="sm" onClick={onAdd}><ClipboardList className="mr-2 h-4 w-4" />Tambah Rencana Kerja</Button>}
       </div>
       {ordered.length === 0 ? <div className="p-8 text-center text-sm text-slate-400">Belum ada rencana kerja pada periode ini.</div> : (
@@ -69,7 +69,7 @@ export default function MonthlyStrategyTable({ items, isAdmin, user, onAdd, onEd
               <td className="px-4 py-3 text-slate-700">{item.assigned_to || '—'}</td>
               <td className="px-4 py-3 whitespace-pre-line text-slate-700">{item.target || '—'}</td>
               <td className="min-w-[240px] px-4 py-3">
-                {canEditProgress(item) ? <div className="space-y-2"><Textarea rows={3} value={progressDrafts[item.id] ?? ''} onChange={event => setProgressDrafts(previous => ({ ...previous, [item.id]: event.target.value }))} placeholder="Isi progres, capaian, atau kendala aktivitas..." aria-label={`Progres aktivitas ${item.title}`} /><Button size="sm" variant="outline" disabled={!!savingProgress[item.id]} onClick={() => saveProgress(item)}><Save className="mr-1 h-3.5 w-3.5" />{savingProgress[item.id] ? 'Menyimpan...' : 'Simpan Progres'}</Button></div> : <p className="whitespace-pre-line text-slate-600">{item.progress_notes || 'Belum ada progres'}</p>}
+                {canEditProgress() ? <div className="space-y-2"><Textarea rows={3} value={progressDrafts[item.id] ?? ''} onChange={event => setProgressDrafts(previous => ({ ...previous, [item.id]: event.target.value }))} placeholder="Isi progres, capaian, atau kendala aktivitas..." aria-label={`Progres aktivitas ${item.title}`} /><Button size="sm" variant="outline" disabled={!!savingProgress[item.id]} onClick={() => saveProgress(item)}><Save className="mr-1 h-3.5 w-3.5" />{savingProgress[item.id] ? 'Menyimpan...' : 'Simpan Progres'}</Button></div> : <p className="whitespace-pre-line text-slate-600">{item.progress_notes || 'Belum ada progres'}</p>}
               </td>
               {isAdmin && <td className="px-4 py-3"><div className="flex min-w-[150px] flex-col items-end gap-2"><ReminderButton item={item} kind="Aktivitas" /><div className="flex justify-end gap-1"><Button variant="ghost" size="icon" onClick={() => onEdit(item)} aria-label="Edit rencana kerja"><Pencil className="h-4 w-4 text-slate-500" /></Button><Button variant="ghost" size="icon" onClick={() => onDelete(item.id)} aria-label="Hapus rencana kerja"><Trash2 className="h-4 w-4 text-red-500" /></Button></div></div></td>}
             </tr>)}</tbody>
