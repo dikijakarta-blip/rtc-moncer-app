@@ -143,7 +143,7 @@ export default function FundraisingActivity() {
         <div className="mb-5 border-b border-slate-100 pb-4">
           <div className="mb-1 flex items-center gap-2">
             <div className="rounded-lg bg-emerald-50 p-2"><ClipboardList className="h-5 w-5 text-emerald-700" /></div>
-            <h1 className="text-lg font-bold text-slate-900">Laporan Harian Aktivitas Divisi Fundraising</h1>
+            <h1 className="text-lg font-bold text-slate-900">Laporan Harian Unit Kerja CRM</h1>
           </div>
           <p className="text-sm text-slate-500">Pencatatan aktivitas harian, rekap kumulatif donatur, content plan bulanan, dan kerja sama KOL.</p>
         </div>
