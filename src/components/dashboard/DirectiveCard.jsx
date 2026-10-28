@@ -37,28 +37,56 @@ export default function DirectiveCard({ editable = false }) {
       .finally(() => setLoading(false));
   }, []);
 
+  const resetForm = () => {
+    setForm({ type: 'arahan', title: '', detail: '', pic: '', date: new Date().toISOString().slice(0, 10), due_date: '' });
+    setEditingId(null);
+    setShowForm(false);
+    setFormError('');
+  };
+
+  const startEdit = (item) => {
+    setForm({ type: item.type || 'arahan', title: item.title || '', detail: item.detail || '', pic: item.pic || '', date: item.date || new Date().toISOString().slice(0, 10), due_date: item.due_date || '' });
+    setEditingId(item.id);
+    setShowForm(true);
+    setFormError('');
+  };
+
   const saveDirective = async (e) => {
     e.preventDefault();
     if (!isSuperadmin || !form.title.trim()) return;
     setSaving(true);
     setFormError('');
     try {
-      await base44.entities.Directive.create({
+      const existing = [...arahan, ...followUp].find(item => item.id === editingId);
+      const payload = {
         type: form.type,
         title: form.title.trim(),
         detail: form.detail.trim(),
         pic: form.pic.trim(),
         date: form.date || new Date().toISOString().slice(0, 10),
         due_date: form.type === 'follow_up' ? (form.due_date || undefined) : undefined,
-        status: 'belum',
-      });
-      setForm({ type: 'arahan', title: '', detail: '', pic: '', date: new Date().toISOString().slice(0, 10), due_date: '' });
+        status: editingId ? (existing?.status || 'belum') : 'belum',
+      };
+      if (editingId) await base44.entities.Directive.update(editingId, payload);
+      else await base44.entities.Directive.create(payload);
+      resetForm();
       await load();
     } catch (e) {
       console.error(e);
-      setFormError('Gagal menyimpan. Pastikan akun Anda memiliki akses Superadmin.');
+      setFormError('Gagal menyimpan perubahan. Pastikan akun Anda memiliki akses Superadmin.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const deleteDirective = async (item) => {
+    if (!isSuperadmin || !window.confirm(`Hapus catatan "${item.title}"? Tindakan ini tidak dapat dibatalkan.`)) return;
+    try {
+      await base44.entities.Directive.delete(item.id);
+      await load();
+    } catch (e) {
+      console.error(e);
+      setFormError('Gagal menghapus catatan. Pastikan akun Anda memiliki akses Superadmin.');
     }
   };
 
