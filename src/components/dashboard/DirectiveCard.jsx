@@ -30,7 +30,6 @@ export default function DirectiveCard() {
     <Card>
       <CardHeader className="border-b border-slate-100 bg-gradient-to-r from-emerald-50 to-white">
         <CardTitle className="text-base text-emerald-950">Arahan Yayasan &amp; Follow Up Manajemen</CardTitle>
-        <p className="text-sm text-slate-500">Ringkasan arahan dan tindak lanjut yang dicatat melalui Dashboard Operasional.</p>
       </CardHeader>
       <CardContent>
         {loading ? (
