@@ -43,7 +43,7 @@ export default function Progress() {
   const visibleReports = monthlyReports.filter((item) => matchesUnit(item, selectedUnit));
 
   const load = async () => {
-    const [staff, reportRes, planRes] = await Promise.all([
+    const [staff, reportRes] = await Promise.all([
       base44.entities.Staff.filter({}, { sort: 'name', limit: 200 }),
       base44.entities.ActivityReport.filter({}, { sort: '-date', limit: 200 }),
     ]);
@@ -121,34 +121,6 @@ export default function Progress() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Rencana Aktivitas</CardTitle>
-              <p className="text-xs text-slate-400">{monthStart} – {monthEnd} · {visiblePlans.length} rencana aktif · {monthName}</p>
-            </CardHeader>
-            <CardContent>
-              {visiblePlans.length === 0 ? (
-                <div className="py-10 text-center">
-                  <CalendarPlus className="h-8 w-8 text-slate-300 mx-auto mb-2" />
-                  <p className="text-sm text-slate-400">Belum ada rencana aktivitas.</p>
-                </div>
-              ) : (
-                <ul className="max-h-[28rem] overflow-y-auto pr-1">
-                  {visiblePlans.map((item) => (
-                    <ActivityPlanRow
-                      key={item.id}
-                      item={item}
-                      canEdit={isAdmin || item.created_by_id === user?.id}
-                      canDelete={isAdmin}
-                      onEdit={(p) => setPlanDialog({ open: true, record: p })}
-                      onDelete={handleDeletePlan}
-                      onComplete={(p) => setCompletePlan(p)}
-                    />
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
         </div></div>
       )}
 
