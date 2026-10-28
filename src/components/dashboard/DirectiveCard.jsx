@@ -1,13 +1,22 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-
+import { useAuth } from '@/lib/AuthContext';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Plus, Trash2 } from 'lucide-react';
 import DirectiveSection from '@/components/dashboard/DirectiveSection';
-
 import { withRetry } from '@/lib/apiRetry';
 
-export default function DirectiveCard() {
+export default function DirectiveCard({ editable = false }) {
+  const { user } = useAuth();
+  const isSuperadmin = user?.role === 'admin';
   const [arahan, setArahan] = useState([]);
+  const [form, setForm] = useState({ type: 'arahan', title: '', detail: '', pic: '', date: new Date().toISOString().slice(0, 10), due_date: '' });
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
   const [followUp, setFollowUp] = useState([]);
   const [loading, setLoading] = useState(true);
 
