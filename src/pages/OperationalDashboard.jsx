@@ -159,19 +159,29 @@ export default function Home() {
           ) : staffList.length === 0 ? (
             <p className="text-sm text-slate-400">Belum ada staf aktif yang terdaftar.</p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {staffList.map((staff) => (
-                <div key={staff.id} className="flex items-start gap-3 rounded-lg border border-slate-200 p-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-sm font-semibold text-emerald-800">
-                    {(staff.name || '?').trim().charAt(0).toUpperCase()}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-slate-900">{staff.name || 'Tanpa nama'}</p>
-                    <p className="text-xs text-slate-500">{staff.position || 'Jabatan belum diisi'}</p>
-                    <p className="text-xs text-slate-500">{staff.team || 'Divisi belum diisi'}</p>
-                  </div>
-                </div>
-              ))}
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[900px] border-collapse text-sm">
+                <thead>
+                  <tr className="border-b bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
+                    <th className="px-4 py-3">Nama</th>
+                    <th className="px-4 py-3">Jabatan</th>
+                    <th className="px-4 py-3">Divisi</th>
+                    <th className="px-4 py-3">Unit Kerja</th>
+                    <th className="px-4 py-3">Penugasan Khusus</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {staffList.map((staff) => (
+                    <tr key={staff.id} className="border-b last:border-0 hover:bg-slate-50/70">
+                      <td className="px-4 py-3 font-medium text-slate-900">{staff.name || '-'}</td>
+                      <td className="px-4 py-3 text-slate-600">{staff.position || '-'}</td>
+                      <td className="px-4 py-3 text-slate-600">{staff.team || '-'}</td>
+                      <td className="px-4 py-3 text-slate-600">{(Array.isArray(staff.work_area) ? staff.work_area : staff.work_area ? [staff.work_area] : []).join(', ') || '-'}</td>
+                      <td className="px-4 py-3 text-slate-600">{staff.special_assignment || staff.special_duty || '-'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </CardContent>
