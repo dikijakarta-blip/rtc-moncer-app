@@ -1,0 +1,122 @@
+{
+  "name": "MonthlyContentPlan",
+  "type": "object",
+  "properties": {
+    "period": {
+      "type": "string",
+      "title": "Bulan & Tahun",
+      "description": "Format YYYY-MM"
+    },
+    "publish_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Publikasi"
+    },
+    "platform": {
+      "type": "string",
+      "title": "Platform",
+      "enum": [
+        "Instagram Feed",
+        "Instagram Reels",
+        "Instagram Story",
+        "TikTok",
+        "YouTube",
+        "WhatsApp",
+        "Website",
+        "Lainnya"
+      ],
+      "default": "Instagram Feed"
+    },
+    "content_pillar": {
+      "type": "string",
+      "title": "Pilar Konten",
+      "enum": [
+        "Edukasi",
+        "Inspirasi",
+        "Kisah Santri",
+        "Program/Dampak",
+        "Fundraising",
+        "Branding",
+        "Interaksi",
+        "Lainnya"
+      ],
+      "default": "Edukasi"
+    },
+    "title": {
+      "type": "string",
+      "title": "Judul / Ide Konten"
+    },
+    "format": {
+      "type": "string",
+      "title": "Format Konten",
+      "enum": [
+        "Poster",
+        "Carousel",
+        "Video/Reels",
+        "Story",
+        "Live",
+        "Artikel",
+        "Broadcast",
+        "Lainnya"
+      ],
+      "default": "Poster"
+    },
+    "caption": {
+      "type": "string",
+      "title": "Caption / Pesan Utama"
+    },
+    "call_to_action": {
+      "type": "string",
+      "title": "CTA"
+    },
+    "asset_url": {
+      "type": "string",
+      "title": "Link Desain / Materi"
+    },
+    "pic": {
+      "type": "string",
+      "title": "PIC"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Ide",
+        "Draft",
+        "Review",
+        "Siap Tayang",
+        "Terjadwal",
+        "Terbit"
+      ],
+      "default": "Ide"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "period",
+    "title",
+    "platform",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -7,6 +7,7 @@ import { Plus, Pencil, Trash2, Megaphone, ExternalLink } from 'lucide-react';
 import PromotionDialog, { PROMO_TYPES } from '@/components/promotions/PromotionDialog';
 import PromotionTypeBadge from '@/components/promotions/PromotionTypeBadge';
 import ReportActions from '@/components/ReportActions';
+import MonthlyContentPlanPanel from '@/components/promotions/MonthlyContentPlanPanel';
 import { formatDate, formatRupiah } from '@/lib/format';
 
 const STATUS_LABEL = { rencana: 'Rencana', aktif: 'Aktif', selesai: 'Selesai' };
@@ -73,12 +74,16 @@ export default function Promotions() {
       <div className="flex justify-end">
         <ReportActions
           title="Laporan Content Plan dan KOL"
-          subtitle={`${rows.length} data`}
+          subtitle={`${rows.length} data promosi/KOL`}
           columns={COLUMNS}
           rows={rows}
         />
       </div>
 
+      <MonthlyContentPlanPanel isAdmin={isAdmin} />
+
+      <div className="border-t border-slate-200 pt-6">
+        <h2 className="mb-4 text-lg font-semibold text-slate-900">Data Promosi dan Kerja Sama KOL</h2>
       {rows.length === 0 ? (
         <Card><CardContent className="py-12 text-center">
           <Megaphone className="h-10 w-10 text-slate-300 mx-auto mb-2" />
@@ -129,6 +134,7 @@ export default function Promotions() {
           ))}
         </div>
       )}
+      </div>
 
       <PromotionDialog
         open={dialog.open}
