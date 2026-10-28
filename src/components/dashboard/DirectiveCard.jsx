@@ -110,7 +110,7 @@ export default function DirectiveCard({ editable = false }) {
   return (
     <Card>
       <CardHeader className="border-b border-slate-100 bg-gradient-to-r from-emerald-50 to-white">
-        <CardTitle className="text-base text-emerald-950">Arahan Yayasan &amp; Follow Up Manajemen</CardTitle>
+        <CardTitle className="text-base text-emerald-950">Arahan dan Tindak Lanjut</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {editable && isSuperadmin && (
@@ -142,7 +142,7 @@ export default function DirectiveCard({ editable = false }) {
           <div className="space-y-4">
             <DirectiveSection
               kind="arahan"
-              title="Arahan Yayasan & Follow Up Manajemen"
+              title="Arahan dan Tindak Lanjut"
               items={arahan}
               followUpItems={followUp}
               followUpForm={followUpFormMarkup}
