@@ -103,6 +103,33 @@ export default function Accounts() {
         </div>
       </div>
 
+      <Card>
+        <CardContent className="p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">Input Manual Penghimpunan Digital</h2>
+              <p className="text-sm text-slate-500">Catat penghimpunan Mbanking, Crowdfunding, dan Marketplace. Data akan terhubung dengan ringkasan di RTC Monthly Strategy.</p>
+            </div>
+            <div className="flex items-center gap-2 text-sm text-slate-600">
+              <label htmlFor="account-digital-month">Bulan</label>
+              <input id="account-digital-month" type="month" value={digitalMonth} onChange={(e) => setDigitalMonth(e.target.value)} className="h-9 rounded-md border border-slate-300 bg-white px-3" />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {digitalChannels.map((channel) => {
+              const Icon = channel.icon;
+              return <div key={channel.key} className="rounded-xl border border-teal-100 bg-teal-50/50 p-4 space-y-3">
+                <div className="flex items-center gap-2"><Icon className="h-5 w-5 text-teal-700" /><h3 className="font-semibold text-slate-900">{channel.label}</h3></div>
+                <p className="text-xs text-slate-500 min-h-8">{channel.hint}</p>
+                <p className="text-xl font-bold text-teal-800">{formatRupiah(digitalTotal(channel.key))}</p>
+                <Button className="w-full" onClick={() => setDigitalDialog({ open: true, channel: channel.key })}><Plus className="h-4 w-4 mr-1" /> Input {channel.key === 'byond' ? 'Mbanking' : channel.label}</Button>
+              </div>;
+            })}
+          </div>
+          <p className="text-xs text-slate-500">Periode: {digitalMonth}. Setiap penyimpanan membuat catatan baru; pilih tanggal dan kategori sesuai laporan. Untuk koreksi data, gunakan halaman Penghimpunan Digital.</p>
+        </CardContent>
+      </Card>
+
       <Tabs defaultValue="accounts">
         <TabsList>
           <TabsTrigger value="accounts">Rekening</TabsTrigger>
@@ -207,6 +234,13 @@ export default function Accounts() {
         onSaved={load}
       />
       <BatchTransactionDialog open={batchDialogOpen} onClose={() => setBatchDialogOpen(false)} accounts={accounts} transactions={transactions} onSaved={load} />
+      <DigitalCollectionDialog
+        open={digitalDialog.open}
+        onClose={() => setDigitalDialog((current) => ({ ...current, open: false }))}
+        record={null}
+        defaultChannel={digitalDialog.channel}
+        onSaved={loadDigitalRows}
+      />
     </div>
   );
 }
