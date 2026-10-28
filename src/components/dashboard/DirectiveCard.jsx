@@ -62,7 +62,7 @@ export default function DirectiveCard({ editable = false }) {
         type: form.type,
         title: form.type === 'arahan' ? (form.title.trim() || form.detail.trim().slice(0, 80)) : form.title.trim(),
         detail: form.detail.trim(),
-        pic: form.pic.trim(),
+        pic: '',
         issuer: form.type === 'arahan' ? form.issuer.trim() : undefined,
         related_arahan_id: form.type === 'follow_up' ? (form.related_arahan_id || undefined) : undefined,
         date: form.date || new Date().toISOString().slice(0, 10),
@@ -81,15 +81,25 @@ export default function DirectiveCard({ editable = false }) {
     }
   };
 
+  const toggleNumbering = (field) => {
+    const lines = (form[field] || '').split('\n');
+    const isNumbered = lines.some(line => /^\s*\d+[.)]\s/.test(line));
+    const updated = lines.map((line, index) => {
+      const clean = line.replace(/^\s*\d+[.)]\s*/, '').trim();
+      if (!clean) return '';
+      return isNumbered ? clean : (index + 1) + '. ' + clean;
+    }).join('\n');
+    setForm({ ...form, [field]: updated });
+  };
+
   const followUpFormMarkup = showForm && form.type === 'follow_up' ? (
     <form onSubmit={saveDirective} className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 space-y-3">
       <div className="flex items-center justify-between gap-2"><h4 className="text-sm font-bold text-emerald-950">{editingId ? 'Edit Follow Up Manajemen' : 'Input Follow Up Manajemen'}</h4><Button type="button" variant="ghost" size="sm" onClick={resetForm}><X className="mr-1 h-4 w-4" />Batal</Button></div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1"><Label>Tanggal Follow Up</Label><Input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
         <div className="space-y-1"><Label>Tenggat Follow Up</Label><Input type="date" value={form.due_date} onChange={e => setForm({ ...form, due_date: e.target.value })} /></div>
-        <div className="space-y-1 sm:col-span-2"><Label>Judul Follow Up</Label><Input required value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Apa tindak lanjut yang harus dilakukan?" /></div>
+        <div className="space-y-1 sm:col-span-2"><div className="flex items-center justify-between gap-2"><Label>Judul Follow Up Manajemen</Label><Button type="button" variant="outline" size="sm" onClick={() => toggleNumbering('title')}>1. Penomoran</Button></div><Textarea required rows={3} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Tuliskan tindak lanjut; gunakan baris baru untuk setiap poin" /></div>
         <div className="space-y-1 sm:col-span-2"><Label>Uraian / Langkah Tindak Lanjut</Label><Textarea rows={3} value={form.detail} onChange={e => setForm({ ...form, detail: e.target.value })} placeholder="Rincian pekerjaan atau target tindak lanjut" /></div>
-        <div className="space-y-1 sm:col-span-2"><Label>Penanggung Jawab (PIC)</Label><Input value={form.pic} onChange={e => setForm({ ...form, pic: e.target.value })} placeholder="Nama PIC" /></div>
       </div>
       {formError && <p className="text-sm text-red-600">{formError}</p>}
       <Button type="submit" disabled={saving || !form.title.trim()}>{saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Follow Up'}</Button>
@@ -131,9 +141,8 @@ export default function DirectiveCard({ editable = false }) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1"><Label>Tanggal Arahan</Label><Input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
               <div className="space-y-1"><Label>Pemberi Arahan</Label><Input value={form.issuer} onChange={e => setForm({ ...form, issuer: e.target.value })} placeholder="Nama/jabatan pemberi arahan" /></div>
-              <div className="space-y-1 sm:col-span-2"><Label>Uraian / Instruksi / Pertanyaan</Label><Textarea required rows={4} value={form.detail} onChange={e => setForm({ ...form, detail: e.target.value })} placeholder="Tuliskan arahan, instruksi, atau pertanyaan dari Yayasan" /></div>
-              <div className="space-y-1 sm:col-span-2"><Label>Follow Up Manajemen</Label><Textarea rows={3} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Tuliskan tindak lanjut yang perlu dilakukan manajemen" /></div>
-              <div className="space-y-1"><Label>Penanggung Jawab (PIC)</Label><Input value={form.pic} onChange={e => setForm({ ...form, pic: e.target.value })} placeholder="Nama PIC" /></div>
+              <div className="space-y-1 sm:col-span-2"><div className="flex items-center justify-between gap-2"><Label>Uraian / Instruksi / Pertanyaan</Label><Button type="button" variant="outline" size="sm" onClick={() => toggleNumbering('detail')}>1. Penomoran</Button></div><Textarea required rows={4} value={form.detail} onChange={e => setForm({ ...form, detail: e.target.value })} placeholder="Tuliskan arahan; gunakan baris baru untuk setiap poin" /></div>
+              <div className="space-y-1 sm:col-span-2"><div className="flex items-center justify-between gap-2"><Label>Follow Up Manajemen</Label><Button type="button" variant="outline" size="sm" onClick={() => toggleNumbering('title')}>1. Penomoran</Button></div><Textarea rows={3} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Tuliskan tindak lanjut; gunakan baris baru untuk setiap poin" /></div>
 
             </div>
             {formError && <p className="text-sm text-red-600">{formError}</p>}
