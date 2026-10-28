@@ -1,4 +1,4 @@
-import { Megaphone, ListChecks } from 'lucide-react';
+import { Megaphone, ListChecks, Pencil, Trash2 } from 'lucide-react';
 import StatusBadge from '@/components/StatusBadge';
 import { formatDate } from '@/lib/format';
 
@@ -8,7 +8,7 @@ const EMPTY_TEXT = {
   follow_up: 'Belum ada item follow up.',
 };
 
-export default function DirectiveSection({ kind, title, items, readOnly = false }) {
+export default function DirectiveSection({ kind, title, items, readOnly = false, onEdit, onDelete }) {
   const Icon = ICONS[kind] || Megaphone;
 
   return (
@@ -25,17 +25,23 @@ export default function DirectiveSection({ kind, title, items, readOnly = false 
         <p className="text-sm text-slate-400 py-4 text-center">{EMPTY_TEXT[kind]}</p>
       ) : (
         <ul className="space-y-3">
-          {items.map((item) => (
+          {items.map((item, index) => (
             <li key={item.id} className="rounded-lg border border-slate-100 bg-slate-50/70 p-3 transition-colors hover:border-emerald-200">
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
+                <div className="flex min-w-0 items-start gap-2">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800">{index + 1}</span>
+                  <div className="min-w-0">
                   <p className="text-sm font-medium text-slate-800">{item.title}</p>
                   <p className="text-[11px] text-slate-400 mt-0.5">
                     {item.date ? formatDate(item.date) : ''}
                     {item.pic ? `${item.date ? ' · ' : ''}PIC: ${item.pic}` : ''}
                   </p>
+                  </div>
                 </div>
-
+                {!readOnly && <div className="flex shrink-0 items-center gap-1">
+                  <button type="button" onClick={() => onEdit?.(item)} className="rounded-md p-1.5 text-slate-500 hover:bg-emerald-100 hover:text-emerald-800" aria-label="Edit catatan" title="Edit"><Pencil className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => onDelete?.(item)} className="rounded-md p-1.5 text-slate-500 hover:bg-red-100 hover:text-red-700" aria-label="Hapus catatan" title="Hapus"><Trash2 className="h-4 w-4" /></button>
+                </div>}
               </div>
               {item.detail && <p className="text-sm text-slate-600 mt-1.5 whitespace-pre-line">{item.detail}</p>}
               <div className="mt-2 flex flex-wrap items-center gap-2">
