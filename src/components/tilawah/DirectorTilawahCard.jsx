@@ -61,12 +61,34 @@ export default function DirectorTilawahCard() {
             <Badge variant="outline" className="shrink-0">{loading ? '—' : `${completedCount}/${staff.length} selesai`}</Badge>
           </div>
           {loading ? <p className="text-xs text-slate-400">Memuat status tilawah...</p> : staff.length === 0 ? <p className="text-xs text-slate-500">Belum ada data staf aktif.</p> : (
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-              {staff.map(person => {
-                const done = waqiahByName[person.name]?.status === 'selesai';
-                return <li key={person.id || person.name} className="flex items-center justify-between gap-2 rounded-md bg-slate-50 px-2 py-1.5"><span className="min-w-0 truncate text-sm text-slate-800">{person.name}</span><Badge variant="outline" className={done ? 'shrink-0 border-emerald-200 bg-emerald-50 text-emerald-700' : 'shrink-0 border-amber-200 bg-amber-50 text-amber-700'}>{done ? 'Selesai' : 'Belum membaca'}</Badge></li>;
-              })}
-            </ul>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-emerald-800">Sudah selesai</p>
+                  <Badge className="bg-emerald-600 text-white">{completedCount}</Badge>
+                </div>
+                {completedCount === 0 ? <p className="text-xs text-slate-500">Belum ada staf yang selesai.</p> : (
+                  <ul className="space-y-1.5">
+                    {staff.filter(person => waqiahByName[person.name]?.status === 'selesai').map(person => (
+                      <li key={person.id || person.name} className="rounded-md bg-white px-2 py-1.5 text-sm text-slate-800">{person.name}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-amber-800">Belum selesai membaca</p>
+                  <Badge className="bg-amber-500 text-white">{staff.length - completedCount}</Badge>
+                </div>
+                {staff.length - completedCount === 0 ? <p className="text-xs text-slate-500">Semua staf sudah selesai.</p> : (
+                  <ul className="space-y-1.5">
+                    {staff.filter(person => waqiahByName[person.name]?.status !== 'selesai').map(person => (
+                      <li key={person.id || person.name} className="rounded-md bg-white px-2 py-1.5 text-sm text-slate-800">{person.name}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
           )}
         </div>
       </CardContent>
