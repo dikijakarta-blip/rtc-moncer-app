@@ -1,0 +1,62 @@
+{
+  "name": "CRMActivityReport",
+  "type": "object",
+  "title": "Laporan Harian Unit Kerja CRM",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    },
+    "activity_type": {
+      "type": "string",
+      "title": "Jenis Aktivitas",
+      "enum": [
+        "WhatsApp Broadcast",
+        "WhatsApp Personal",
+        "Kirim Laporan Hafalan",
+        "Kirim Reminder Donatur Rutin",
+        "Kirim Impact Story",
+        "Kirim Newsletter",
+        "Kirim Berita Penyaluran Bulanan"
+      ]
+    },
+    "theme": {
+      "type": "string",
+      "title": "Tema"
+    },
+    "contact_count": {
+      "type": "integer",
+      "title": "Jumlah Kontak",
+      "minimum": 0,
+      "default": 0
+    }
+  },
+  "required": [
+    "date",
+    "activity_type",
+    "theme",
+    "contact_count"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
