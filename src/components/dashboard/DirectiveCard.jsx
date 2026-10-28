@@ -139,6 +139,7 @@ export default function DirectiveCard({ editable = false }) {
               kind="follow_up"
               title="Follow Up Manajemen"
               items={followUp}
+              arahanItems={arahan}
               readOnly={!editable || !isSuperadmin}
               onEdit={startEdit}
               onDelete={deleteDirective}
