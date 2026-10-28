@@ -1,0 +1,75 @@
+{
+  "name": "StrategicIssue",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Isu / Kendala"
+    },
+    "severity": {
+      "type": "string",
+      "title": "Urgensi",
+      "enum": [
+        "rendah",
+        "sedang",
+        "tinggi",
+        "kritis"
+      ],
+      "default": "sedang"
+    },
+    "description": {
+      "type": "string",
+      "title": "Uraian"
+    },
+    "pic": {
+      "type": "string",
+      "title": "PIC"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tenggat"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "baru",
+        "ditindaklanjuti",
+        "menunggu_keputusan",
+        "selesai"
+      ],
+      "default": "baru"
+    },
+    "decision_needed": {
+      "type": "string",
+      "title": "Keputusan yang Dibutuhkan"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
