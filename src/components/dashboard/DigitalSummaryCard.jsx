@@ -68,8 +68,8 @@ export default function DigitalSummaryCard() {
     <Card>
       <CardHeader className="flex-row items-center justify-between space-y-0">
         <CardTitle className="text-base">Ringkasan Kanal Digital</CardTitle>
-        <Link to="/digital" className="text-xs font-medium text-slate-500 hover:text-slate-900 flex items-center gap-1">
-          Kelola <ArrowRight className="h-3.5 w-3.5" />
+        <Link to="/accounts" className="text-xs font-medium text-slate-500 hover:text-slate-900 flex items-center gap-1">
+          Kelola di Rekening & Transaksi <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </CardHeader>
       <CardContent>
