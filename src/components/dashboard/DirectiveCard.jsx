@@ -53,14 +53,14 @@ export default function DirectiveCard({ editable = false }) {
 
   const saveDirective = async (e) => {
     e.preventDefault();
-    if (!isSuperadmin || !form.title.trim()) return;
+    if (!isSuperadmin || (form.type === 'arahan' ? !form.detail.trim() : !form.title.trim())) return;
     setSaving(true);
     setFormError('');
     try {
       const existing = [...arahan, ...followUp].find(item => item.id === editingId);
       const payload = {
         type: form.type,
-        title: form.title.trim(),
+        title: form.type === 'arahan' ? (form.title.trim() || form.detail.trim().slice(0, 80)) : form.title.trim(),
         detail: form.detail.trim(),
         pic: form.pic.trim(),
         issuer: form.type === 'arahan' ? form.issuer.trim() : undefined,
@@ -130,7 +130,7 @@ export default function DirectiveCard({ editable = false }) {
 
             </div>
             {formError && <p className="text-sm text-red-600">{formError}</p>}
-            <Button type="submit" disabled={saving || !form.title.trim()}>{editingId ? <Pencil className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}{saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Catatan'}</Button>
+            <Button type="submit" disabled={saving || !form.detail.trim()}>{editingId ? <Pencil className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}{saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Catatan'}</Button>
           </form>}
           </div>
         )}
