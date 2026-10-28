@@ -1,18 +1,15 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useAuth } from '@/lib/AuthContext';
+
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import DirectiveSection from '@/components/dashboard/DirectiveSection';
-import DirectiveDialog from '@/components/dashboard/DirectiveDialog';
+
 import { withRetry } from '@/lib/apiRetry';
 
 export default function DirectiveCard() {
-  const { user } = useAuth();
-  const isAdmin = user?.role === 'admin';
   const [arahan, setArahan] = useState([]);
   const [followUp, setFollowUp] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [dialog, setDialog] = useState({ open: false, type: 'arahan', record: null });
 
   const load = async () => {
     const [arahanRes, followRes] = await withRetry(() => Promise.all([
@@ -29,18 +26,11 @@ export default function DirectiveCard() {
       .finally(() => setLoading(false));
   }, []);
 
-  const handleDelete = async (record) => {
-    if (!window.confirm('Hapus catatan ini?')) return;
-    await base44.entities.Directive.delete(record.id);
-    load();
-  };
-
-  const openDialog = (type, record = null) => setDialog({ open: true, type, record });
-
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Arahan Yayasan &amp; Follow Up Manajemen</CardTitle>
+      <CardHeader className="border-b border-slate-100 bg-gradient-to-r from-emerald-50 to-white">
+        <CardTitle className="text-base text-emerald-950">Arahan Yayasan &amp; Follow Up Manajemen</CardTitle>
+        <p className="text-sm text-slate-500">Ringkasan arahan dan tindak lanjut yang dicatat melalui Dashboard Operasional.</p>
       </CardHeader>
       <CardContent>
         {loading ? (
@@ -48,36 +38,23 @@ export default function DirectiveCard() {
             <div className="w-6 h-6 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" />
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <DirectiveSection
               kind="arahan"
               title="Arahan Yayasan"
               items={arahan}
-              isAdmin={isAdmin}
-              onAdd={() => openDialog('arahan')}
-              onEdit={(r) => openDialog('arahan', r)}
-              onDelete={handleDelete}
+              readOnly
             />
             <DirectiveSection
               kind="follow_up"
               title="Follow Up Manajemen"
               items={followUp}
-              isAdmin={isAdmin}
-              onAdd={() => openDialog('follow_up')}
-              onEdit={(r) => openDialog('follow_up', r)}
-              onDelete={handleDelete}
+              readOnly
             />
           </div>
         )}
       </CardContent>
 
-      <DirectiveDialog
-        open={dialog.open}
-        type={dialog.type}
-        record={dialog.record}
-        onClose={() => setDialog({ open: false, type: dialog.type, record: null })}
-        onSaved={load}
-      />
     </Card>
   );
 }
