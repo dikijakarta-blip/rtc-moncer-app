@@ -7,7 +7,7 @@ import WaqiahList from '@/components/tilawah/WaqiahList';
 import { formatDate } from '@/lib/format';
 import { withRetry } from '@/lib/apiRetry';
 
-export default function TilawahCard() {
+export default function TilawahCard({ readOnly = false }) {
   const [staff, setStaff] = useState([]);
 
   useEffect(() => {
@@ -27,8 +27,8 @@ export default function TilawahCard() {
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
-        <JuzAssignment staff={staff} />
-        <WaqiahList staff={staff} />
+        <JuzAssignment staff={staff} readOnly={readOnly} />
+        <WaqiahList staff={staff} readOnly={readOnly} />
       </CardContent>
     </Card>
   );
