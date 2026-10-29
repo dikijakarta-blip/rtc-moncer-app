@@ -24,7 +24,6 @@ import KPIs from '@/pages/KPIs';
 import Budget from '@/pages/Budget';
 import FinanceGeneralAffairs from '@/pages/FinanceGeneralAffairs';
 import Staff from '@/pages/Staff';
-import FinanceGAReport from '@/pages/FinanceGAReport';
 import Progress from '@/pages/Progress';
 import FundraisingActivity from '@/pages/FundraisingActivity';
 import ConventionalFundraising from '@/pages/ConventionalFundraising';
@@ -80,7 +79,6 @@ const AuthenticatedApp = () => {
           <Route path="/budget" element={<Budget />} />
           <Route path="/finance-general-affairs" element={<FinanceGeneralAffairs />} />
           <Route path="/staff" element={<Staff />} />
-          <Route path="/finance-ga-report" element={<FinanceGAReport />} />
           <Route path="/promotions" element={<Navigate to="/fundraising-activity" replace />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/install" element={<InstallApp />} />
