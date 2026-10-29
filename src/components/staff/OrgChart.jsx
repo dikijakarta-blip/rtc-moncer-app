@@ -27,7 +27,7 @@ export default function OrgChart({ rows = [] }) {
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-700">Rumah Tahfizh Center</p>
             <p className="mt-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{directorName}</p>
             <div className="mx-auto mt-3 inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-4 py-1.5 text-xs font-semibold text-amber-800">
-              Direktur · Direktorat
+              Direktur
             </div>
           </div>
         </div>
