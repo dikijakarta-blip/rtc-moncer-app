@@ -9,7 +9,6 @@ import CollectionPositionCard from '@/components/dashboard/CollectionPositionCar
 import DailyCollectionChart from '@/components/DailyCollectionChart';
 import MonthlyCollectionComparison from '@/components/dashboard/MonthlyCollectionComparison';
 import NewDonorsField from '@/components/dashboard/NewDonorsField';
-import InsightCard from '@/components/dashboard/InsightCard';
 import TilawahCard from '@/components/tilawah/TilawahCard';
 import DirectiveCard from '@/components/dashboard/DirectiveCard';
 import PolicyRequestCard from '@/components/dashboard/PolicyRequestCard';
@@ -244,9 +243,6 @@ export default function Home() {
 
       <DeferredSection minHeight={480}><MonthlyCollectionComparison /></DeferredSection>
 
-      <DeferredSection minHeight={240}><InsightCard /></DeferredSection>
-
-      <DeferredSection minHeight={220}><TilawahCard /></DeferredSection>
 
       <DeferredSection minHeight={260}><DirectiveCard editable /></DeferredSection>
 
