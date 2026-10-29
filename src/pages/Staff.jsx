@@ -10,6 +10,7 @@ import OrgChart from '@/components/staff/OrgChart';
 import AttendancePanel from '@/components/staff/AttendancePanel';
 import AssetInventoryPanel from '@/components/staff/AssetInventoryPanel';
 import ImportantInfoCard from '@/components/dashboard/ImportantInfoCard';
+import TilawahCard from '@/components/tilawah/TilawahCard';
 import { STAFF_DIVISIONS, toDivision, sortByPosition } from '@/lib/staffFunctions';
 import { formatDate } from '@/lib/format';
 
@@ -156,6 +157,8 @@ export default function Staff() {
       </Card>
 
       <AttendancePanel staffRows={rows} />
+
+      <TilawahCard />
 
       <AssetInventoryPanel isAdmin={isAdmin} staffRows={rows} />
 
