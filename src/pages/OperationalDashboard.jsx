@@ -146,8 +146,6 @@ export default function Home() {
         </div>
       </div>
 
-      <StaffBirthdayMarquee />
-
       <Card>
         <CardHeader><CardTitle className="text-base">Struktur Organisasi</CardTitle></CardHeader>
         <CardContent>
@@ -160,6 +158,8 @@ export default function Home() {
           )}
         </CardContent>
       </Card>
+
+      <StaffBirthdayMarquee />
 
       <Card>
         <CardHeader>
