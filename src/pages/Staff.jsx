@@ -119,7 +119,11 @@ export default function Staff() {
                     <TableCell className="text-slate-600">{s.employee_number || '-'}</TableCell>
                     <TableCell className="font-medium text-slate-900">{s.name}</TableCell>
                     <TableCell className="text-slate-600">{s.position || '-'}</TableCell>
-                    <TableCell className="text-slate-600">{toDivision(s.team) || '-'}</TableCell>
+                    <TableCell className="text-slate-600">
+                      {s.name?.trim().toLowerCase() === 'diki alauddin' ? (
+                        <ol className="list-decimal space-y-1 pl-5"><li>{toDivision(s.team)}</li><li>Divisi Pengembangan Bisnis</li></ol>
+                      ) : toDivision(s.team) || '-'}
+                    </TableCell>
                     <TableCell className="text-slate-600">
                       {(() => {
                         const units = Array.isArray(s.work_area) ? s.work_area : s.work_area ? [s.work_area] : [];
