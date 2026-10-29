@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Plus, Pencil, Trash2, Users } from 'lucide-react';
 import StaffDialog from '@/components/staff/StaffDialog';
-import OrgChart from '@/components/staff/OrgChart';
 import AttendancePanel from '@/components/staff/AttendancePanel';
 import AssetInventoryPanel from '@/components/staff/AssetInventoryPanel';
 import ImportantInfoCard from '@/components/dashboard/ImportantInfoCard';
@@ -73,16 +72,6 @@ export default function Staff() {
         )}
       </div>
 
-      <Card>
-        <CardContent className="p-6">
-          <h2 className="text-lg font-semibold text-slate-900 mb-4">Struktur Organisasi</h2>
-          {activeRows.length === 0 ? (
-            <p className="text-slate-400 text-sm text-center py-6">Belum ada anggota tim aktif.</p>
-          ) : (
-            <OrgChart rows={activeRows} />
-          )}
-        </CardContent>
-      </Card>
 
       <ImportantInfoCard />
 
