@@ -1,0 +1,134 @@
+{
+  "name": "CanvassingWeeklyReport",
+  "type": "object",
+  "title": "Laporan Pekanan Canvassing & Direct Fundraising",
+  "properties": {
+    "week_period": {
+      "type": "string",
+      "title": "Periode Pekan"
+    },
+    "report_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Laporan"
+    },
+    "staff_name": {
+      "type": "string",
+      "title": "Nama Staf"
+    },
+    "work_area": {
+      "type": "string",
+      "title": "Wilayah/Area Kerja"
+    },
+    "activity_type": {
+      "type": "string",
+      "title": "Jenis Aktivitas Utama",
+      "enum": [
+        "Canvassing lapangan",
+        "Direct fundraising",
+        "Direct donor",
+        "Follow-up komitmen donasi",
+        "Penagihan/konfirmasi donasi"
+      ],
+      "default": "Canvassing lapangan"
+    },
+    "visits": {
+      "type": "integer",
+      "title": "Jumlah Kunjungan",
+      "minimum": 0,
+      "default": 0
+    },
+    "prospects_met": {
+      "type": "integer",
+      "title": "Calon Donatur Ditemui",
+      "minimum": 0,
+      "default": 0
+    },
+    "followups": {
+      "type": "integer",
+      "title": "Follow-up Donatur",
+      "minimum": 0,
+      "default": 0
+    },
+    "new_donors": {
+      "type": "integer",
+      "title": "Donatur Baru",
+      "minimum": 0,
+      "default": 0
+    },
+    "new_routine_donors": {
+      "type": "integer",
+      "title": "Donatur Rutin Baru",
+      "minimum": 0,
+      "default": 0
+    },
+    "transactions": {
+      "type": "integer",
+      "title": "Jumlah Transaksi",
+      "minimum": 0,
+      "default": 0
+    },
+    "commitment_amount": {
+      "type": "number",
+      "title": "Komitmen Donasi (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "funds_received": {
+      "type": "number",
+      "title": "Dana Diterima (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "activity_results": {
+      "type": "string",
+      "title": "Aktivitas dan Hasil Pekanan"
+    },
+    "field_details": {
+      "type": "string",
+      "title": "Detail Hasil Aktivitas"
+    },
+    "obstacles": {
+      "type": "string",
+      "title": "Kendala Lapangan"
+    },
+    "next_week_plan": {
+      "type": "string",
+      "title": "Rencana Pekan Berikutnya"
+    },
+    "reactivated_donors": {
+      "type": "integer",
+      "title": "Donatur Lama Aktif Kembali",
+      "minimum": 0,
+      "default": 0
+    }
+  },
+  "required": [
+    "week_period",
+    "report_date",
+    "staff_name",
+    "work_area",
+    "activity_type"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

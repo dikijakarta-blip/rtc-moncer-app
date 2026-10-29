@@ -1,0 +1,73 @@
+{
+  "name": "CanvassingActivity",
+  "type": "object",
+  "title": "Monitoring Aktivitas Canvassing",
+  "properties": {
+    "activity_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    },
+    "work_area": {
+      "type": "string",
+      "title": "Wilayah/Lokasi"
+    },
+    "activity_type": {
+      "type": "string",
+      "title": "Aktivitas",
+      "enum": [
+        "Kunjungan langsung",
+        "Presentasi program",
+        "Pembukaan gerai donasi",
+        "Distribusi materi kampanye",
+        "Follow-up prospek",
+        "Aktivitas lainnya"
+      ],
+      "default": "Kunjungan langsung"
+    },
+    "prospects_met": {
+      "type": "integer",
+      "title": "Prospek Ditemui",
+      "minimum": 0,
+      "default": 0
+    },
+    "result": {
+      "type": "string",
+      "title": "Hasil"
+    },
+    "next_action": {
+      "type": "string",
+      "title": "Tindak Lanjut"
+    },
+    "staff_name": {
+      "type": "string",
+      "title": "Nama Staf"
+    }
+  },
+  "required": [
+    "activity_date",
+    "work_area",
+    "activity_type"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "name": "DirectDonorActivity",
+  "type": "object",
+  "title": "Monitoring Direct Donor",
+  "properties": {
+    "donor_label": {
+      "type": "string",
+      "title": "Nama Terbatas / ID Donatur"
+    },
+    "donor_type": {
+      "type": "string",
+      "title": "Jenis Donatur",
+      "enum": [
+        "Individu",
+        "Donatur rutin",
+        "Donatur prioritas",
+        "Perusahaan/mitra",
+        "Lainnya"
+      ],
+      "default": "Individu"
+    },
+    "activity_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Aktivitas"
+    },
+    "activity_type": {
+      "type": "string",
+      "title": "Aktivitas",
+      "enum": [
+        "Silaturahmi/kunjungan",
+        "Laporan penyaluran/impact",
+        "Penawaran program",
+        "Pengingat/konfirmasi komitmen",
+        "Apresiasi donatur",
+        "Peningkatan donasi rutin",
+        "Follow-up lainnya"
+      ],
+      "default": "Silaturahmi/kunjungan"
+    },
+    "result": {
+      "type": "string",
+      "title": "Hasil"
+    },
+    "potential_donation": {
+      "type": "number",
+      "title": "Potensi Donasi (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "next_action": {
+      "type": "string",
+      "title": "Next Action"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Perlu follow-up",
+        "Menunggu komitmen",
+        "Komitmen dibuat",
+        "Donasi diterima",
+        "Selesai"
+      ],
+      "default": "Perlu follow-up"
+    }
+  },
+  "required": [
+    "donor_label",
+    "donor_type",
+    "activity_date",
+    "activity_type"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
