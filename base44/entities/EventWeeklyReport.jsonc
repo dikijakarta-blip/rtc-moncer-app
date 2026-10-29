@@ -1,0 +1,128 @@
+{
+  "name": "EventWeeklyReport",
+  "type": "object",
+  "title": "Laporan Pekanan Event & Community Fundraising",
+  "properties": {
+    "week_period": {
+      "type": "string",
+      "title": "Periode Pekan"
+    },
+    "report_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Laporan"
+    },
+    "staff_name": {
+      "type": "string",
+      "title": "Nama Staf"
+    },
+    "event_name": {
+      "type": "string",
+      "title": "Nama Event/Program"
+    },
+    "activity_type": {
+      "type": "string",
+      "title": "Jenis Aktivitas",
+      "enum": [
+        "Event Fundraising",
+        "Aktivasi Komunitas",
+        "Persiapan Event",
+        "Pelaksanaan Event",
+        "Follow Up Donatur",
+        "Evaluasi Event"
+      ],
+      "default": "Event Fundraising"
+    },
+    "activity_status": {
+      "type": "string",
+      "title": "Status Kegiatan",
+      "enum": [
+        "Perencanaan",
+        "Persiapan",
+        "Berjalan",
+        "Selesai",
+        "Tindak lanjut"
+      ],
+      "default": "Persiapan"
+    },
+    "activities_done": {
+      "type": "string",
+      "title": "Aktivitas yang Dilakukan"
+    },
+    "outcomes": {
+      "type": "string",
+      "title": "Hasil Kegiatan dan Fundraising"
+    },
+    "participants": {
+      "type": "integer",
+      "title": "Jumlah Peserta",
+      "minimum": 0,
+      "default": 0
+    },
+    "leads": {
+      "type": "integer",
+      "title": "Jumlah Leads",
+      "minimum": 0,
+      "default": 0
+    },
+    "commitment_amount": {
+      "type": "number",
+      "title": "Komitmen Donasi (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "funds_received": {
+      "type": "number",
+      "title": "Dana Diterima (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "event_cost": {
+      "type": "number",
+      "title": "Biaya Event (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "community_progress": {
+      "type": "string",
+      "title": "Aktivitas dan Perkembangan Komunitas"
+    },
+    "obstacles": {
+      "type": "string",
+      "title": "Kendala dan Kebutuhan Dukungan"
+    },
+    "next_week_plan": {
+      "type": "string",
+      "title": "Rencana Pekan Berikutnya"
+    }
+  },
+  "required": [
+    "week_period",
+    "report_date",
+    "staff_name",
+    "event_name",
+    "activity_type",
+    "activity_status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "name": "EventCommunityPlan",
+  "type": "object",
+  "title": "Rencana dan Realisasi Event Fundraising",
+  "properties": {
+    "event_name": {
+      "type": "string",
+      "title": "Nama Event"
+    },
+    "event_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Event"
+    },
+    "location": {
+      "type": "string",
+      "title": "Lokasi"
+    },
+    "target_participants": {
+      "type": "integer",
+      "title": "Target Peserta",
+      "minimum": 0,
+      "default": 0
+    },
+    "target_funds": {
+      "type": "number",
+      "title": "Target Dana (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Perencanaan",
+        "Persiapan",
+        "Berjalan",
+        "Tindak lanjut",
+        "Selesai",
+        "Dibatalkan"
+      ],
+      "default": "Perencanaan"
+    },
+    "pic": {
+      "type": "string",
+      "title": "PIC"
+    },
+    "budget": {
+      "type": "number",
+      "title": "Anggaran Event (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "actual_participants": {
+      "type": "integer",
+      "title": "Realisasi Peserta",
+      "minimum": 0,
+      "default": 0
+    },
+    "leads": {
+      "type": "integer",
+      "title": "Leads Calon Donatur",
+      "minimum": 0,
+      "default": 0
+    },
+    "donating_participants": {
+      "type": "integer",
+      "title": "Peserta yang Berdonasi",
+      "minimum": 0,
+      "default": 0
+    },
+    "new_donors": {
+      "type": "integer",
+      "title": "Donatur Baru",
+      "minimum": 0,
+      "default": 0
+    },
+    "commitment_amount": {
+      "type": "number",
+      "title": "Nilai Komitmen (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "cash_received": {
+      "type": "number",
+      "title": "Dana Tunai Diterima (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "qris_transfer_received": {
+      "type": "number",
+      "title": "Dana QRIS/Transfer (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "booth_other_received": {
+      "type": "number",
+      "title": "Dana Gerai/Kanal Lain (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "notes": {
+      "type": "string",
+      "title": "Evaluasi/Catatan"
+    }
+  },
+  "required": [
+    "event_name",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
