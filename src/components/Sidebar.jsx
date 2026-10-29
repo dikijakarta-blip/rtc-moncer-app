@@ -28,7 +28,7 @@ const NAV = [
     { to: '/finance-general-affairs', label: 'Laporan Tim Finance & General Affairs', icon: Activity }
   ]},
   { to: '/budget', label: 'RKA dan Ajuan Anggaran', icon: FileText, direct: true },
-  { to: '/program', label: 'Pesantren Albina Global', icon: School, direct: true },
+  { to: '/albina-global', label: 'Pesantren Albina Global', icon: School, direct: true },
   { to: '/install', label: 'Instalasi Aplikasi', icon: Smartphone, direct: true },
 ];
 
