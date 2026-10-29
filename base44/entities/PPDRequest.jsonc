@@ -76,11 +76,87 @@
       "enum": [
         "Menunggu",
         "Diproses",
+        "Perlu Revisi",
         "Disetujui",
         "Ditolak",
         "Dicairkan"
       ],
       "default": "Menunggu"
+    },
+    "finance_note": {
+      "type": "string",
+      "title": "Catatan Finance"
+    },
+    "reviewed_by": {
+      "type": "string",
+      "title": "Diperiksa Oleh"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "title": "Waktu Pemeriksaan"
+    },
+    "approved_amount": {
+      "type": "number",
+      "title": "Nominal Disetujui"
+    },
+    "rejection_reason": {
+      "type": "string",
+      "title": "Alasan Penolakan/Revisi"
+    },
+    "realization_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Realisasi"
+    },
+    "realization_amount": {
+      "type": "number",
+      "title": "Nominal Realisasi"
+    },
+    "realization_account": {
+      "type": "string",
+      "title": "Rekening Sumber Pencairan"
+    },
+    "transfer_reference": {
+      "type": "string",
+      "title": "Nomor Referensi/Bukti Transfer"
+    },
+    "realization_notes": {
+      "type": "string",
+      "title": "Catatan Realisasi"
+    },
+    "disbursed_by": {
+      "type": "string",
+      "title": "Dicairkan Oleh"
+    },
+    "workflow_history": {
+      "type": "array",
+      "title": "Riwayat Perubahan",
+      "items": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "action",
+          "by",
+          "at"
+        ]
+      }
     }
   },
   "required": [
@@ -99,7 +175,7 @@
     "update": {
       "$or": [
         {
-          "created_by_id": "{{user.id}"
+          "created_by_id": "{{user.id}}"
         },
         {
           "user_condition": {
