@@ -1,0 +1,148 @@
+{
+  "name": "RumahTahfizhActivityReport",
+  "type": "object",
+  "title": "Laporan Pekanan Program dan Pendampingan Rumah Tahfizh",
+  "properties": {
+    "week_period": {
+      "type": "string",
+      "title": "Periode Laporan"
+    },
+    "report_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Laporan"
+    },
+    "pic": {
+      "type": "string",
+      "title": "Penanggung Jawab",
+      "default": "Tia Mustika"
+    },
+    "activity_type": {
+      "type": "string",
+      "title": "Jenis Kegiatan",
+      "enum": [
+        "Pendampingan Rumah Tahfizh",
+        "Pemutakhiran Data Rumah Tahfizh",
+        "Pelaporan Perkembangan Akademik Rumah Tahfizh"
+      ]
+    },
+    "rumah_tahfizh_id": {
+      "type": "string",
+      "title": "ID Rumah Tahfizh"
+    },
+    "rumah_tahfizh_name": {
+      "type": "string",
+      "title": "Nama Rumah Tahfizh"
+    },
+    "partnership": {
+      "type": "string",
+      "title": "Kategori Rumah Tahfizh",
+      "enum": [
+        "binaan",
+        "mandiri"
+      ]
+    },
+    "activity_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Kegiatan"
+    },
+    "activity_method": {
+      "type": "string",
+      "title": "Metode/Kanal Kegiatan",
+      "enum": [
+        "Kunjungan langsung",
+        "Telepon/WhatsApp",
+        "Pertemuan daring",
+        "Pembaruan database",
+        "Rekap laporan akademik",
+        "Lainnya"
+      ]
+    },
+    "data_update_items": {
+      "type": "integer",
+      "title": "Jumlah Data yang Diperbarui",
+      "minimum": 0,
+      "default": 0
+    },
+    "data_update_details": {
+      "type": "string",
+      "title": "Rincian Pemutakhiran Data"
+    },
+    "academic_period": {
+      "type": "string",
+      "title": "Periode Akademik",
+      "description": "Format YYYY-MM"
+    },
+    "students_reported": {
+      "type": "integer",
+      "title": "Jumlah Santri yang Dilaporkan",
+      "minimum": 0,
+      "default": 0
+    },
+    "ziyadah_summary": {
+      "type": "string",
+      "title": "Ringkasan Perkembangan Ziyadah"
+    },
+    "mutqin_summary": {
+      "type": "string",
+      "title": "Ringkasan Perkembangan Mutqin"
+    },
+    "activity_summary": {
+      "type": "string",
+      "title": "Kegiatan dan Hasil"
+    },
+    "outcome": {
+      "type": "string",
+      "title": "Capaian/Output"
+    },
+    "obstacles": {
+      "type": "string",
+      "title": "Kendala dan Kebutuhan Dukungan"
+    },
+    "next_action": {
+      "type": "string",
+      "title": "Rencana Tindak Lanjut"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status Kegiatan",
+      "enum": [
+        "Belum Dimulai",
+        "Sedang Berjalan",
+        "Menunggu Data",
+        "Selesai"
+      ],
+      "default": "Sedang Berjalan"
+    }
+  },
+  "required": [
+    "week_period",
+    "report_date",
+    "pic",
+    "activity_type",
+    "rumah_tahfizh_name",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

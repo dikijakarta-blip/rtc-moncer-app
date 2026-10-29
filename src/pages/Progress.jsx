@@ -3,124 +3,128 @@ import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { ClipboardList, Plus, Pencil, Trash2, Save, X, Target, Handshake, Rocket, TrendingUp } from 'lucide-react';
+import { ClipboardCheck, Database, GraduationCap, Plus, Pencil, Trash2, Save, X, RefreshCw } from 'lucide-react';
 
 const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 const weekLabel = (date) => {
-  const d = new Date(date + 'T12:00:00');
+  const d = new Date((date || today()) + 'T12:00:00');
   const start = new Date(d);
-  const day = (d.getDay() + 6) % 7;
-  start.setDate(d.getDate() - day);
+  start.setDate(d.getDate() - ((d.getDay() + 6) % 7));
   const end = new Date(start);
   end.setDate(start.getDate() + 6);
   const fmt = (v) => v.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
   return `${fmt(start)} – ${fmt(end)}`;
 };
+const ACTIVITY_TYPES = [
+  'Pendampingan Rumah Tahfizh',
+  'Pemutakhiran Data Rumah Tahfizh',
+  'Pelaporan Perkembangan Akademik Rumah Tahfizh'
+];
+const STATUS_OPTIONS = ['Belum Dimulai', 'Sedang Berjalan', 'Menunggu Data', 'Selesai'];
 const EMPTY_FORM = {
-  week_period: weekLabel(today()),
-  report_date: today(),
-  pic: 'Tia Mustika',
-  program_name: '',
-  development_stage: 'Belum Dimulai',
-  progress_percent: '0',
-  development_details: '',
-  beneficiary_target: '0',
-  potential_amount: '0',
-  partnership_prospects: '',
-  weekly_achievements: '',
-  obstacles: '',
-  next_week_plan: ''
+  week_period: weekLabel(today()), report_date: today(), pic: 'Tia Mustika',
+  activity_type: ACTIVITY_TYPES[0], rumah_tahfizh_id: '', rumah_tahfizh_name: '',
+  partnership: 'binaan', activity_date: today(), activity_method: 'Kunjungan langsung',
+  data_update_items: '0', data_update_details: '', academic_period: today().slice(0, 7),
+  students_reported: '0', ziyadah_summary: '', mutqin_summary: '',
+  activity_summary: '', outcome: '', obstacles: '', next_action: '',
+  status: 'Sedang Berjalan'
 };
-const STAGES = ['Belum Dimulai', 'Sedang Berjalan', 'Uji Coba', 'Siap Diluncurkan', 'Selesai'];
-const rupiah = (value) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(value) || 0);
-const number = (value) => (Number(value) || 0).toLocaleString('id-ID');
+const fmtNum = (v) => (Number(v) || 0).toLocaleString('id-ID');
+const fmtDate = (v) => v ? new Date(v + 'T12:00:00').toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 
 export default function Progress() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const [rows, setRows] = useState([]);
+  const [branches, setBranches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
+  const [filterType, setFilterType] = useState('Semua Kegiatan');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const loadRows = useCallback(async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await base44.entities.ProgramDevelopmentReport.filter({}, { sort: '-report_date', limit: 500 });
-      setRows(res.items || []);
+      const [reportRes, branchRes] = await Promise.all([
+        base44.entities.RumahTahfizhActivityReport.filter({}, { sort: '-report_date', limit: 500 }),
+        base44.entities.RumahTahfizh.filter({}, { sort: 'name', limit: 500 })
+      ]);
+      setRows(reportRes.items || []);
+      setBranches(branchRes.items || []);
     } catch (e) {
       console.error(e);
-      setError('Data laporan belum dapat dimuat. Silakan muat ulang halaman.');
+      setError('Data laporan atau daftar Rumah Tahfizh belum dapat dimuat. Silakan muat ulang.');
     } finally {
       setLoading(false);
     }
   }, []);
 
-  useEffect(() => { loadRows(); }, [loadRows]);
+  useEffect(() => { loadData(); }, [loadData]);
 
-  const stats = useMemo(() => {
-    const total = rows.length;
-    const ready = rows.filter((r) => r.development_stage === 'Siap Diluncurkan' || r.development_stage === 'Selesai').length;
-    const avgProgress = total ? Math.round(rows.reduce((sum, r) => sum + (Number(r.progress_percent) || 0), 0) / total) : 0;
-    const potential = rows.reduce((sum, r) => sum + (Number(r.potential_amount) || 0), 0);
-    const uniquePrograms = new Set(rows.map((r) => (r.program_name || '').trim().toLowerCase()).filter(Boolean)).size;
-    return { total: uniquePrograms, ready, avgProgress, potential };
-  }, [rows]);
+  const stats = useMemo(() => ({
+    mentoring: rows.filter(r => r.activity_type === ACTIVITY_TYPES[0]).length,
+    updates: rows.filter(r => r.activity_type === ACTIVITY_TYPES[1]).reduce((sum, r) => sum + (Number(r.data_update_items) || 0), 0),
+    academic: rows.filter(r => r.activity_type === ACTIVITY_TYPES[2]).length,
+    completed: rows.filter(r => r.status === 'Selesai').length
+  }), [rows]);
+
+  const visibleRows = useMemo(() => filterType === 'Semua Kegiatan' ? rows : rows.filter(r => r.activity_type === filterType), [rows, filterType]);
 
   const resetForm = () => {
-    setForm({ ...EMPTY_FORM, week_period: weekLabel(today()), report_date: today() });
+    setForm({ ...EMPTY_FORM, week_period: weekLabel(today()), report_date: today(), activity_date: today(), academic_period: today().slice(0, 7) });
     setEditingId(null);
     setError('');
     setSuccess('');
   };
 
-  const handleDateChange = (date) => {
-    setForm((prev) => ({ ...prev, report_date: date, week_period: date ? weekLabel(date) : prev.week_period }));
+  const setField = (key, value) => setForm(prev => ({ ...prev, [key]: value }));
+  const selectBranch = (id) => {
+    const branch = branches.find(b => b.id === id);
+    setForm(prev => ({ ...prev, rumah_tahfizh_id: id, rumah_tahfizh_name: branch?.name || '', partnership: branch?.partnership || prev.partnership }));
   };
 
   const handleSave = async (e) => {
     e.preventDefault();
     setError('');
     setSuccess('');
-    if (!form.program_name.trim() || !form.report_date || !form.week_period.trim()) {
-      setError('Periode, tanggal laporan, dan nama program wajib diisi.');
+    if (!form.week_period.trim() || !form.report_date || !form.rumah_tahfizh_name.trim()) {
+      setError('Periode laporan, tanggal laporan, dan nama Rumah Tahfizh wajib diisi.');
       return;
     }
-    const progress = Number(form.progress_percent);
-    const beneficiaries = Number(form.beneficiary_target);
-    const potential = Number(form.potential_amount);
-    if (!Number.isFinite(progress) || progress < 0 || progress > 100 ||
-        !Number.isInteger(beneficiaries) || beneficiaries < 0 ||
-        !Number.isFinite(potential) || potential < 0) {
-      setError('Pastikan progres 0–100%, target penerima manfaat bilangan bulat, dan potensi dana tidak negatif.');
+    const updatedCount = Number(form.data_update_items);
+    const studentsCount = Number(form.students_reported);
+    if (!Number.isInteger(updatedCount) || updatedCount < 0 || !Number.isInteger(studentsCount) || studentsCount < 0) {
+      setError('Jumlah data yang diperbarui dan jumlah santri harus berupa bilangan bulat minimal 0.');
       return;
     }
     const payload = {
       ...form,
       pic: 'Tia Mustika',
-      program_name: form.program_name.trim(),
-      progress_percent: progress,
-      beneficiary_target: beneficiaries,
-      potential_amount: potential,
-      development_details: form.development_details.trim(),
-      partnership_prospects: form.partnership_prospects.trim(),
-      weekly_achievements: form.weekly_achievements.trim(),
+      rumah_tahfizh_name: form.rumah_tahfizh_name.trim(),
+      data_update_items: updatedCount,
+      students_reported: studentsCount,
+      data_update_details: form.data_update_details.trim(),
+      ziyadah_summary: form.ziyadah_summary.trim(),
+      mutqin_summary: form.mutqin_summary.trim(),
+      activity_summary: form.activity_summary.trim(),
+      outcome: form.outcome.trim(),
       obstacles: form.obstacles.trim(),
-      next_week_plan: form.next_week_plan.trim()
+      next_action: form.next_action.trim()
     };
     setSaving(true);
     try {
-      if (editingId) await base44.entities.ProgramDevelopmentReport.update(editingId, payload);
-      else await base44.entities.ProgramDevelopmentReport.create(payload);
+      if (editingId) await base44.entities.RumahTahfizhActivityReport.update(editingId, payload);
+      else await base44.entities.RumahTahfizhActivityReport.create(payload);
       resetForm();
-      setSuccess('Laporan berhasil disimpan.');
-      await loadRows();
+      setSuccess('Laporan kegiatan berhasil disimpan.');
+      await loadData();
     } catch (e) {
       console.error(e);
       setError('Laporan gagal disimpan. Periksa akses akun lalu coba kembali.');
@@ -132,19 +136,15 @@ export default function Progress() {
   const startEdit = (row) => {
     setEditingId(row.id);
     setForm({
-      week_period: row.week_period || '',
-      report_date: row.report_date || today(),
-      pic: 'Tia Mustika',
-      program_name: row.program_name || '',
-      development_stage: row.development_stage || 'Belum Dimulai',
-      progress_percent: String(row.progress_percent ?? 0),
-      development_details: row.development_details || '',
-      beneficiary_target: String(row.beneficiary_target ?? 0),
-      potential_amount: String(row.potential_amount ?? 0),
-      partnership_prospects: row.partnership_prospects || '',
-      weekly_achievements: row.weekly_achievements || '',
-      obstacles: row.obstacles || '',
-      next_week_plan: row.next_week_plan || ''
+      week_period: row.week_period || '', report_date: row.report_date || today(), pic: 'Tia Mustika',
+      activity_type: row.activity_type || ACTIVITY_TYPES[0], rumah_tahfizh_id: row.rumah_tahfizh_id || '',
+      rumah_tahfizh_name: row.rumah_tahfizh_name || '', partnership: row.partnership || 'binaan',
+      activity_date: row.activity_date || today(), activity_method: row.activity_method || 'Lainnya',
+      data_update_items: String(row.data_update_items ?? 0), data_update_details: row.data_update_details || '',
+      academic_period: row.academic_period || today().slice(0, 7), students_reported: String(row.students_reported ?? 0),
+      ziyadah_summary: row.ziyadah_summary || '', mutqin_summary: row.mutqin_summary || '',
+      activity_summary: row.activity_summary || '', outcome: row.outcome || '', obstacles: row.obstacles || '',
+      next_action: row.next_action || '', status: row.status || 'Sedang Berjalan'
     });
     setError('');
     setSuccess('');
@@ -152,46 +152,42 @@ export default function Progress() {
   };
 
   const handleDelete = async (row) => {
-    if (!isAdmin || !confirm(`Hapus laporan pengembangan program “${row.program_name}”?`)) return;
+    if (!isAdmin || !confirm(`Hapus laporan ${row.activity_type} untuk ${row.rumah_tahfizh_name}?`)) return;
     try {
-      await base44.entities.ProgramDevelopmentReport.delete(row.id);
-      await loadRows();
+      await base44.entities.RumahTahfizhActivityReport.delete(row.id);
+      await loadData();
     } catch (e) {
       console.error(e);
       setError('Laporan gagal dihapus.');
     }
   };
 
-  const fields = [
-    { key: 'development_details', label: 'Progres Pengembangan', placeholder: 'Ide, riset, desain, uji coba, atau kesiapan peluncuran', rows: 3 },
-    { key: 'partnership_prospects', label: 'Kemitraan Program', placeholder: 'Calon mitra, tanggal penjajakan, dan hasil komunikasi', rows: 2 },
-    { key: 'weekly_achievements', label: 'Capaian Pekanan', placeholder: 'Hasil kerja dan target yang tercapai', rows: 3 },
-    { key: 'obstacles', label: 'Kendala & Kebutuhan Dukungan', placeholder: 'Hambatan, keputusan, atau dukungan yang dibutuhkan', rows: 2 },
-    { key: 'next_week_plan', label: 'Rencana Pekan Depan', placeholder: 'Aktivitas prioritas dan target penyelesaian', rows: 3 }
-  ];
+  const fieldClass = 'h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm';
+  const labelClass = 'text-sm font-medium text-slate-700';
+  const textareaClass = 'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm';
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Laporan Tim Program &amp; Penyaluran</h1>
-          <p className="mt-1 text-sm text-slate-500">Laporan pekanan pengembangan program dan kesiapan peluncuran.</p>
-          <p className="mt-1 text-sm font-medium text-emerald-800">Penanggung Jawab: Tia Mustika</p>
+          <p className="mt-1 text-sm text-slate-500">Monitoring pendampingan, pemutakhiran data, dan perkembangan akademik Rumah Tahfizh.</p>
+          <p className="mt-1 text-sm font-medium text-emerald-800">Penanggung Jawab: Tia Mustika · Periode laporan: Mingguan</p>
         </div>
         <Button type="button" variant="outline" onClick={resetForm}><Plus className="mr-2 h-4 w-4" />Laporan Baru</Button>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: 'Program Dikembangkan', value: number(stats.total), icon: ClipboardList },
-          { label: 'Siap Diluncurkan / Selesai', value: number(stats.ready), icon: Rocket },
-          { label: 'Rata-rata Progres', value: `${stats.avgProgress}%`, icon: TrendingUp },
-          { label: 'Total Potensi Dana', value: rupiah(stats.potential), icon: Target }
-        ].map((item) => {
+          { label: 'Kegiatan Pendampingan', value: fmtNum(stats.mentoring), icon: ClipboardCheck },
+          { label: 'Data Rumah Tahfizh Diperbarui', value: fmtNum(stats.updates), icon: Database },
+          { label: 'Laporan Akademik', value: fmtNum(stats.academic), icon: GraduationCap },
+          { label: 'Kegiatan Selesai', value: fmtNum(stats.completed), icon: RefreshCw }
+        ].map(item => {
           const Icon = item.icon;
           return <Card key={item.label}><CardContent className="flex items-center gap-3 p-4">
             <div className="rounded-xl bg-emerald-50 p-3 text-emerald-700"><Icon className="h-5 w-5" /></div>
-            <div className="min-w-0"><p className="text-xs text-slate-500">{item.label}</p><p className="mt-1 break-words text-lg font-bold text-slate-900">{item.value}</p></div>
+            <div><p className="text-xs text-slate-500">{item.label}</p><p className="mt-1 text-xl font-bold text-slate-900">{item.value}</p></div>
           </CardContent></Card>;
         })}
       </div>
@@ -199,84 +195,68 @@ export default function Progress() {
       <Card>
         <CardContent className="p-4 md:p-6">
           <div className="mb-5 border-b border-slate-100 pb-4">
-            <h2 className="text-lg font-semibold text-slate-900">{editingId ? 'Edit Laporan Pengembangan Program' : 'Input Laporan Pekanan'}</h2>
-            <p className="mt-1 text-sm text-slate-500">Isi satu laporan untuk setiap program yang sedang dikembangkan pada periode tersebut.</p>
+            <h2 className="text-lg font-semibold text-slate-900">{editingId ? 'Edit Laporan Kegiatan' : 'Input Laporan Pekanan'}</h2>
+            <p className="mt-1 text-sm text-slate-500">Buat satu laporan untuk setiap kegiatan pada Rumah Tahfizh yang ditangani.</p>
           </div>
           <form onSubmit={handleSave} className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700">Periode Laporan (Pekan) *</label>
-              <input required value={form.week_period} onChange={(e) => setForm({ ...form, week_period: e.target.value })} placeholder="Contoh: 26 Okt – 1 Nov 2026" className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm" />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700">Tanggal Laporan *</label>
-              <input required type="date" value={form.report_date} onChange={(e) => handleDateChange(e.target.value)} className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm" />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700">Penanggung Jawab</label>
-              <input readOnly value="Tia Mustika" className="h-10 w-full rounded-md border border-slate-200 bg-slate-50 px-3 text-sm text-slate-600" />
-            </div>
-            <div className="space-y-1.5 md:col-span-2 xl:col-span-2">
-              <label className="text-sm font-medium text-slate-700">Nama Program *</label>
-              <input required value={form.program_name} onChange={(e) => setForm({ ...form, program_name: e.target.value })} placeholder="Nama program baru atau program yang dikembangkan" className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm" />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700">Status Progres *</label>
-              <select required value={form.development_stage} onChange={(e) => setForm({ ...form, development_stage: e.target.value })} className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm">
-                {STAGES.map((stage) => <option key={stage} value={stage}>{stage}</option>)}
-              </select>
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700">Persentase Progres (%)</label>
-              <input type="number" min="0" max="100" step="1" value={form.progress_percent} onChange={(e) => setForm({ ...form, progress_percent: e.target.value })} className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm" />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700">Target Penerima Manfaat</label>
-              <input type="number" min="0" step="1" value={form.beneficiary_target} onChange={(e) => setForm({ ...form, beneficiary_target: e.target.value })} className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm" />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700">Potensi Donasi/Pendapatan (Rp)</label>
-              <input type="number" min="0" step="1000" value={form.potential_amount} onChange={(e) => setForm({ ...form, potential_amount: e.target.value })} className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm" />
-            </div>
-            {fields.map((field) => <div key={field.key} className={field.key === 'weekly_achievements' || field.key === 'next_week_plan' ? 'space-y-1.5 md:col-span-2' : 'space-y-1.5'}>
-              <label className="text-sm font-medium text-slate-700">{field.label}</label>
-              <textarea rows={field.rows} value={form[field.key]} onChange={(e) => setForm({ ...form, [field.key]: e.target.value })} placeholder={field.placeholder} className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm" />
-            </div>)}
+            <div className="space-y-1.5"><label className={labelClass}>Periode Laporan (Pekan) *</label><input required value={form.week_period} onChange={e => setField('week_period', e.target.value)} placeholder="Contoh: 26 Okt – 1 Nov 2026" className={fieldClass} /></div>
+            <div className="space-y-1.5"><label className={labelClass}>Tanggal Laporan *</label><input required type="date" value={form.report_date} onChange={e => { setField('report_date', e.target.value); if (e.target.value) setField('week_period', weekLabel(e.target.value)); }} className={fieldClass} /></div>
+            <div className="space-y-1.5"><label className={labelClass}>Penanggung Jawab</label><input readOnly value="Tia Mustika" className={fieldClass + ' bg-slate-50 text-slate-600'} /></div>
+            <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Jenis Kegiatan *</label><select required value={form.activity_type} onChange={e => setField('activity_type', e.target.value)} className={fieldClass}>{ACTIVITY_TYPES.map(type => <option key={type}>{type}</option>)}</select></div>
+            <div className="space-y-1.5"><label className={labelClass}>Status Kegiatan *</label><select required value={form.status} onChange={e => setField('status', e.target.value)} className={fieldClass}>{STATUS_OPTIONS.map(status => <option key={status}>{status}</option>)}</select></div>
+
+            <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Pilih Rumah Tahfizh dari Database</label><select value={form.rumah_tahfizh_id} onChange={e => selectBranch(e.target.value)} className={fieldClass}><option value="">Pilih Rumah Tahfizh (opsional)</option>{branches.map(branch => <option key={branch.id} value={branch.id}>{branch.name}{branch.city ? ` — ${branch.city}` : ''}</option>)}</select><p className="text-xs text-slate-500">Jika belum ada di database, isi nama Rumah Tahfizh pada kolom berikut.</p></div>
+            <div className="space-y-1.5"><label className={labelClass}>Nama Rumah Tahfizh *</label><input required list="rumah-tahfizh-options" value={form.rumah_tahfizh_name} onChange={e => setField('rumah_tahfizh_name', e.target.value)} className={fieldClass} placeholder="Nama cabang" /><datalist id="rumah-tahfizh-options">{branches.map(branch => <option key={branch.id} value={branch.name} />)}</datalist></div>
+            <div className="space-y-1.5"><label className={labelClass}>Kategori</label><select value={form.partnership} onChange={e => setField('partnership', e.target.value)} className={fieldClass}><option value="binaan">Binaan</option><option value="mandiri">Mandiri</option></select></div>
+            <div className="space-y-1.5"><label className={labelClass}>Tanggal Kegiatan</label><input type="date" value={form.activity_date} onChange={e => setField('activity_date', e.target.value)} className={fieldClass} /></div>
+            <div className="space-y-1.5"><label className={labelClass}>Metode/Kanal Kegiatan</label><select value={form.activity_method} onChange={e => setField('activity_method', e.target.value)} className={fieldClass}>{['Kunjungan langsung','Telepon/WhatsApp','Pertemuan daring','Pembaruan database','Rekap laporan akademik','Lainnya'].map(m => <option key={m}>{m}</option>)}</select></div>
+
+            {form.activity_type === ACTIVITY_TYPES[1] && <>
+              <div className="space-y-1.5"><label className={labelClass}>Jumlah Data yang Diperbarui</label><input type="number" min="0" step="1" value={form.data_update_items} onChange={e => setField('data_update_items', e.target.value)} className={fieldClass} /></div>
+              <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Rincian Pemutakhiran Data</label><textarea rows={3} value={form.data_update_details} onChange={e => setField('data_update_details', e.target.value)} placeholder="Misalnya: alamat, kontak pimpinan, jumlah santri/guru, status rumah tahfizh, foto bangunan." className={textareaClass} /></div>
+            </>}
+
+            {form.activity_type === ACTIVITY_TYPES[2] && <>
+              <div className="space-y-1.5"><label className={labelClass}>Periode Akademik</label><input type="month" value={form.academic_period} onChange={e => setField('academic_period', e.target.value)} className={fieldClass} /></div>
+              <div className="space-y-1.5"><label className={labelClass}>Jumlah Santri yang Dilaporkan</label><input type="number" min="0" step="1" value={form.students_reported} onChange={e => setField('students_reported', e.target.value)} className={fieldClass} /></div>
+              <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Ringkasan Perkembangan Ziyadah</label><textarea rows={2} value={form.ziyadah_summary} onChange={e => setField('ziyadah_summary', e.target.value)} placeholder="Capaian hafalan baru, jumlah juz, atau tren perkembangan." className={textareaClass} /></div>
+              <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Ringkasan Perkembangan Mutqin</label><textarea rows={2} value={form.mutqin_summary} onChange={e => setField('mutqin_summary', e.target.value)} placeholder="Capaian murajaah/mutqin dan catatan kualitas hafalan." className={textareaClass} /></div>
+            </>}
+
+            {form.activity_type === ACTIVITY_TYPES[0] && <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Fokus Pendampingan</label><textarea rows={3} value={form.activity_summary} onChange={e => setField('activity_summary', e.target.value)} placeholder="Materi pendampingan, konsultasi pengasuh/guru, evaluasi pembelajaran, atau tindak lanjut cabang." className={textareaClass} /></div>}
+            {form.activity_type !== ACTIVITY_TYPES[0] && <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Kegiatan dan Hasil</label><textarea rows={3} value={form.activity_summary} onChange={e => setField('activity_summary', e.target.value)} placeholder="Uraikan kegiatan yang dilakukan dan hasilnya." className={textareaClass} /></div>}
+
+            <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Capaian/Output</label><textarea rows={2} value={form.outcome} onChange={e => setField('outcome', e.target.value)} placeholder="Hasil terukur dari kegiatan pekan ini." className={textareaClass} /></div>
+            <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Kendala dan Kebutuhan Dukungan</label><textarea rows={2} value={form.obstacles} onChange={e => setField('obstacles', e.target.value)} placeholder="Kendala, data yang belum tersedia, atau dukungan yang dibutuhkan." className={textareaClass} /></div>
+            <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Rencana Tindak Lanjut</label><textarea rows={2} value={form.next_action} onChange={e => setField('next_action', e.target.value)} placeholder="Langkah berikutnya, PIC terkait, dan target waktu." className={textareaClass} /></div>
+
             {error && <p className="text-sm text-red-600 md:col-span-2 xl:col-span-3">{error}</p>}
             {success && <p className="text-sm text-emerald-700 md:col-span-2 xl:col-span-3">{success}</p>}
-            <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-3">
-              <Button type="submit" disabled={saving}><Save className="mr-2 h-4 w-4" />{saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Laporan'}</Button>
-              {editingId && <Button type="button" variant="outline" onClick={resetForm}><X className="mr-2 h-4 w-4" />Batal Edit</Button>}
-            </div>
+            <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-3"><Button type="submit" disabled={saving}><Save className="mr-2 h-4 w-4" />{saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Laporan'}</Button>{editingId && <Button type="button" variant="outline" onClick={resetForm}><X className="mr-2 h-4 w-4" />Batal Edit</Button>}</div>
           </form>
         </CardContent>
       </Card>
 
       <Card>
         <CardContent className="p-0">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 p-4">
-            <div><h2 className="font-semibold text-slate-900">Rekap Laporan Pengembangan Program</h2><p className="mt-1 text-xs text-slate-500">{rows.length} laporan tercatat</p></div>
-            <Button type="button" variant="outline" onClick={loadRows}>Muat Ulang</Button>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+            <div><h2 className="font-semibold text-slate-900">Rekap Laporan Kegiatan Rumah Tahfizh</h2><p className="mt-1 text-xs text-slate-500">{visibleRows.length} laporan ditampilkan dari {rows.length} laporan</p></div>
+            <div className="flex flex-wrap gap-2"><select value={filterType} onChange={e => setFilterType(e.target.value)} className="h-9 rounded-md border border-slate-300 bg-white px-3 text-sm"><option>Semua Kegiatan</option>{ACTIVITY_TYPES.map(type => <option key={type}>{type}</option>)}</select><Button type="button" variant="outline" onClick={loadData}><RefreshCw className="mr-2 h-4 w-4" />Muat Ulang</Button></div>
           </div>
-          {loading ? <div className="py-10 text-center text-sm text-slate-500">Memuat laporan...</div> : rows.length === 0 ? <div className="py-10 text-center text-sm text-slate-500">Belum ada laporan pengembangan program.</div> : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1200px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr>{['Periode','Program','Status Progres','Progres','Target Manfaat','Potensi Dana','Capaian Pekanan','Rencana Pekan Depan','Aksi'].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
-                <tbody className="divide-y divide-slate-100">
-                  {rows.map((row) => <tr key={row.id} className="align-top hover:bg-slate-50/70">
-                    <td className="whitespace-nowrap px-4 py-3">{row.week_period || '—'}<span className="mt-1 block text-xs text-slate-400">{row.report_date || ''}</span></td>
-                    <td className="max-w-[240px] whitespace-normal px-4 py-3 font-medium text-slate-900">{row.program_name}</td>
-                    <td className="px-4 py-3"><span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800">{row.development_stage}</span></td>
-                    <td className="min-w-[130px] px-4 py-3"><div className="mb-1 flex justify-between text-xs"><span>{Number(row.progress_percent) || 0}%</span></div><div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-600" style={{ width: `${Math.min(100, Math.max(0, Number(row.progress_percent) || 0))}%` }} /></div></td>
-                    <td className="px-4 py-3 tabular-nums">{number(row.beneficiary_target)}</td>
-                    <td className="whitespace-nowrap px-4 py-3 tabular-nums">{rupiah(row.potential_amount)}</td>
-                    <td className="max-w-[260px] whitespace-normal px-4 py-3">{row.weekly_achievements || '—'}</td>
-                    <td className="max-w-[260px] whitespace-normal px-4 py-3">{row.next_week_plan || '—'}</td>
-                    <td className="whitespace-nowrap px-4 py-3"><Button type="button" size="sm" variant="ghost" onClick={() => startEdit(row)}><Pencil className="mr-1 h-4 w-4" />Edit</Button>{isAdmin && <Button type="button" size="sm" variant="ghost" onClick={() => handleDelete(row)}><Trash2 className="mr-1 h-4 w-4 text-red-500" />Hapus</Button>}</td>
-                  </tr>)}
-                </tbody>
-              </table>
-            </div>
-          )}
+          {loading ? <div className="py-10 text-center text-sm text-slate-500">Memuat laporan...</div> : visibleRows.length === 0 ? <div className="py-10 text-center text-sm text-slate-500">Belum ada laporan untuk kategori ini.</div> : <div className="overflow-x-auto">
+            <table className="w-full min-w-[1200px] text-left text-sm">
+              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr>{['Periode','Jenis Kegiatan','Rumah Tahfizh','Tanggal Kegiatan','Ringkasan/Output','Status','Aksi'].map(h => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr></thead>
+              <tbody className="divide-y divide-slate-100">{visibleRows.map(row => <tr key={row.id} className="align-top hover:bg-slate-50/70">
+                <td className="whitespace-nowrap px-4 py-3">{row.week_period || '—'}<span className="mt-1 block text-xs text-slate-400">{fmtDate(row.report_date)}</span></td>
+                <td className="max-w-[260px] whitespace-normal px-4 py-3 font-medium">{row.activity_type}</td>
+                <td className="px-4 py-3">{row.rumah_tahfizh_name}<span className="mt-1 block text-xs text-slate-500">{row.partnership || 'Kategori belum diisi'}</span></td>
+                <td className="whitespace-nowrap px-4 py-3">{fmtDate(row.activity_date)}</td>
+                <td className="max-w-[340px] whitespace-normal px-4 py-3">{row.outcome || row.activity_summary || row.data_update_details || row.ziyadah_summary || '—'}{row.activity_type === ACTIVITY_TYPES[1] && <span className="mt-1 block text-xs text-slate-500">Data diperbarui: {fmtNum(row.data_update_items)}</span>}{row.activity_type === ACTIVITY_TYPES[2] && <span className="mt-1 block text-xs text-slate-500">Periode {row.academic_period || '—'} · Santri dilaporkan: {fmtNum(row.students_reported)}</span>}</td>
+                <td className="px-4 py-3"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${row.status === 'Selesai' ? 'bg-emerald-50 text-emerald-800' : row.status === 'Menunggu Data' ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-700'}`}>{row.status}</span></td>
+                <td className="whitespace-nowrap px-4 py-3"><Button type="button" size="sm" variant="ghost" onClick={() => startEdit(row)}><Pencil className="mr-1 h-4 w-4" />Edit</Button>{isAdmin && <Button type="button" size="sm" variant="ghost" onClick={() => handleDelete(row)}><Trash2 className="mr-1 h-4 w-4 text-red-500" />Hapus</Button>}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>}
         </CardContent>
       </Card>
     </div>
