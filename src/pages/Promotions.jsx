@@ -64,6 +64,7 @@ export default function Promotions() {
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Laporan Harian Unit Kerja Social Media Content</h1>
+          <p className="mt-1 text-xs font-semibold text-teal-800">Penanggung Jawab: Sumila Sari</p>
           <p className="text-slate-600 text-sm mt-1">Pengelolaan content plan bulanan dan data kerja sama KOL, iklan, serta kanal promosi lainnya.</p>
         </div>
         {isAdmin && (
