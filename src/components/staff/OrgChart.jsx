@@ -16,8 +16,6 @@ export default function OrgChart({ rows = [] }) {
       (division === 'Divisi Pengembangan Bisnis' && s.name?.trim().toLowerCase() === 'diki alauddin')
     );
 
-  const interimFor = () => [];
-
   const directorName = director?.name || 'Belum ditetapkan';
 
   return (
@@ -40,7 +38,6 @@ export default function OrgChart({ rows = [] }) {
       <div className="mt-5 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {divisionCards.map((division) => {
           const assigned = staffForDivision(division);
-          const interim = interimFor(division);
           return (
             <section key={division} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md">
               <div className="relative min-h-[92px] bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 px-3 py-4 text-center">
@@ -51,7 +48,7 @@ export default function OrgChart({ rows = [] }) {
                 <h3 className="text-[13px] font-bold leading-snug text-white">{division}</h3>
               </div>
               <div className="flex-1 space-y-3 bg-gradient-to-b from-white to-slate-50/70 p-3 sm:p-4">
-                {assigned.length === 0 && interim.length === 0 && (
+                {assigned.length === 0 && (
                   <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-4 text-center text-sm text-slate-500">
                     Belum ada staf definitif
                   </p>
@@ -62,27 +59,26 @@ export default function OrgChart({ rows = [] }) {
                     <p className="mt-1 inline-flex max-w-full rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold leading-snug text-emerald-800">
                       {s.position}
                     </p>
-                    {Array.isArray(s.work_area) && s.work_area.length > 0 && (
-                      <div className="mt-3 space-y-2">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Unit Kerja</p>
-                        {s.work_area.map((unit, index) => (
-                          <div key={`${unit}-${index}`} className="flex items-start gap-2 rounded-lg border border-slate-200/80 bg-slate-50/80 px-2.5 py-2 text-xs font-medium leading-snug text-slate-700">
-                            {s.work_area.length > 1 ? (
-                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-800">{index + 1}</span>
-                            ) : (
-                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
-                            )}
-                            <span className="break-words">{unit}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-                {interim.map((item, index) => (
-                  <div key={index} className="rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white px-3 py-3 shadow-sm">
-                    <p className="text-sm font-bold text-slate-900">{item.split(' — ')[0]}</p>
-                    <p className="mt-1 text-xs font-semibold leading-snug text-amber-800">Ad Interim · {item.split(' — ')[1]}</p>
+                    {(() => {
+                      const units = division === 'Divisi Pengembangan Bisnis' && s.name?.trim().toLowerCase() === 'diki alauddin'
+                        ? (s.work_area || []).filter((unit) => unit === 'Pesantren Albina Global')
+                        : (Array.isArray(s.work_area) ? s.work_area : []);
+                      return units.length > 0 && (
+                        <div className="mt-3 space-y-2">
+                          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Unit Kerja</p>
+                          {units.map((unit, index) => (
+                            <div key={`${unit}-${index}`} className="flex items-start gap-2 rounded-lg border border-slate-200/80 bg-slate-50/80 px-2.5 py-2 text-xs font-medium leading-snug text-slate-700">
+                              {units.length > 1 ? (
+                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-800">{index + 1}</span>
+                              ) : (
+                                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                              )}
+                              <span className="break-words">{unit}</span>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })()}
                   </div>
                 ))}
               </div>
@@ -92,7 +88,6 @@ export default function OrgChart({ rows = [] }) {
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-xl border border-slate-200/70 bg-white/80 px-4 py-3 text-[11px] font-medium text-slate-500">
         <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-700" /> Struktur divisi</span>
-        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm border border-amber-300 bg-amber-50" /> Penugasan Ad Interim</span>
       </div>
     </div>
   );
