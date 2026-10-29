@@ -164,7 +164,7 @@ export default function FinanceGeneralAffairs() {
     const metaW=[contentW*0.18,contentW*0.18,contentW*0.14,contentW*0.16,contentW*0.18,contentW*0.16];
     drawTable(metaHeaders,[metaValues],metaW,8); y+=7;
     const itemHeaders=['No.','Rincian Ajuan','Quantity','Harga Satuan','Harga Total'];
-    const itemWidths=[10,contentW*0.39,20,contentW*0.23,contentW*0.23];
+    const itemWidths=[10,contentW*0.37,20,contentW*0.22,contentW*0.22];
     const itemRows=(r.items||[]).map((it,i)=>[i+1,it.item,it.quantity,formatRupiah(num(it.price)),formatRupiah(num(it.amount??num(it.quantity)*num(it.price)))]);
     itemRows.push(['','','','Jumlah',formatRupiah(num(r.total_amount))]);
     drawTable(itemHeaders,itemRows,itemWidths,9);
@@ -187,7 +187,7 @@ export default function FinanceGeneralAffairs() {
 *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#17212b;margin:0;font-size:11pt}
 .header{text-align:center;margin-bottom:18px}.logo{width:155px;height:auto;max-height:105px;object-fit:contain;margin-bottom:8px}
 h1{font-size:18pt;letter-spacing:.6px;margin:0 0 18px;text-align:center}
-.meta{width:100%;border-collapse:collapse;margin:0 0 16px}.meta td{padding:4px 3px;vertical-align:top}.meta td:first-child{width:180px;font-weight:bold}.meta td:nth-child(2){width:12px}
+.meta{width:100%;border-collapse:collapse;margin:0 0 12px;table-layout:fixed}.meta th,.meta td{border:1px solid #333;padding:5px 3px;vertical-align:top;overflow-wrap:anywhere}.meta th{font-size:8pt;text-align:center;background:#f0f3f2}.meta td{font-size:8.5pt}
 table.items{width:100%;border-collapse:collapse;table-layout:fixed} .items th,.items td{border:1px solid #333;padding:7px 6px;vertical-align:top}
 .items th{text-align:center;background:#f0f3f2;font-size:10pt}.center{text-align:center}.num{text-align:right;white-space:nowrap}
 .total td{font-weight:bold}.total-label{text-align:right}
