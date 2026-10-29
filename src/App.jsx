@@ -19,6 +19,7 @@ import OperationalDashboard from '@/pages/OperationalDashboard';
 import Accounts from '@/pages/Accounts';
 import CollectionInput from '@/pages/CollectionInput';
 import Program from '@/pages/Program';
+import PesantrenAlbinaGlobal from '@/pages/PesantrenAlbinaGlobal';
 import WorkPlans from '@/pages/WorkPlans';
 import KPIs from '@/pages/KPIs';
 import Budget from '@/pages/Budget';
@@ -69,6 +70,7 @@ const AuthenticatedApp = () => {
           <Route path="/accounts" element={<Accounts />} />
           <Route path="/collection-input" element={<CollectionInput />} />
           <Route path="/program" element={<Program />} />
+          <Route path="/albina-global" element={<PesantrenAlbinaGlobal />} />
           <Route path="/work-plans" element={<WorkPlans />} />
           <Route path="/kpis" element={<KPIs />} />
           <Route path="/progress" element={<Progress />} />
