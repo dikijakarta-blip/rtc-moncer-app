@@ -1,0 +1,58 @@
+{
+  "name": "PartnershipProspect",
+  "type": "object",
+  "title": "Monitoring Prospek Partnership & Corporate",
+  "properties": {
+    "company_name": {
+      "type": "string",
+      "title": "Nama Perusahaan/Mitra"
+    },
+    "prospect_type": {
+      "type": "string",
+      "title": "Jenis Prospek",
+      "enum": [
+        "CSR",
+        "Sponsor",
+        "Donasi Perusahaan/Mitra",
+        "Kemitraan Program",
+        "Kemitraan Penyaluran ZIS",
+        "Natura"
+      ]
+    },
+    "potential_funds": {
+      "type": "number",
+      "title": "Potensi Dana (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Dihubungi",
+        "Meeting",
+        "Proposal Diajukan",
+        "Menunggu Jawaban",
+        "Konfirmasi Keputusan",
+        "Diterima",
+        "Ditolak"
+      ],
+      "default": "Dihubungi"
+    }
+  },
+  "required": [
+    "company_name",
+    "prospect_type",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

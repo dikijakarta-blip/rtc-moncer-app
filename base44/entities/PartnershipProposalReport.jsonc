@@ -1,0 +1,60 @@
+{
+  "name": "PartnershipProposalReport",
+  "type": "object",
+  "title": "Rekap Proposal Partnership & Corporate",
+  "properties": {
+    "month": {
+      "type": "string",
+      "title": "Bulan",
+      "description": "Format YYYY-MM"
+    },
+    "program_name": {
+      "type": "string",
+      "title": "Nama Proposal Program"
+    },
+    "databases_obtained": {
+      "type": "integer",
+      "title": "Jumlah Database Didapat",
+      "minimum": 0,
+      "default": 0
+    },
+    "companies_contacted": {
+      "type": "integer",
+      "title": "Jumlah Perusahaan/Mitra Dihubungi",
+      "minimum": 0,
+      "default": 0
+    },
+    "proposals_sent": {
+      "type": "integer",
+      "title": "Jumlah Proposal Dikirim",
+      "minimum": 0,
+      "default": 0
+    },
+    "meetings_held": {
+      "type": "integer",
+      "title": "Jumlah Pertemuan",
+      "minimum": 0,
+      "default": 0
+    },
+    "funds_realized": {
+      "type": "number",
+      "title": "Jumlah Dana Terealisasi (Rp)",
+      "minimum": 0,
+      "default": 0
+    }
+  },
+  "required": [
+    "month",
+    "program_name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

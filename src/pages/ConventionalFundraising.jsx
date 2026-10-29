@@ -1,3 +1,5 @@
+import PartnershipCorporatePanel from '@/components/fundraising/PartnershipCorporatePanel';
+
 const teams = [
   {
     title: "Laporan Tim Partnership & Corporate",
@@ -41,9 +43,9 @@ export default function ConventionalFundraising() {
         <p className="mt-1 text-sm text-slate-500">Pilih unit kerja untuk mengembangkan laporan aktivitas dan penghimpunan conventional fundraising.</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {teams.map((team) => (
-          <section key={team.title} className={`overflow-hidden rounded-xl border ${team.border} ${team.background} p-5 shadow-sm transition-shadow hover:shadow-md`}>
+      <div className="space-y-5">
+        {teams.map((team, index) => (
+          <section key={team.title} className={`overflow-hidden rounded-xl border ${team.border} ${team.background} p-5 shadow-sm`}>
             <div className="flex items-start gap-4">
               <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${team.accent} text-2xl text-white shadow-sm`} aria-hidden="true">
                 {team.icon}
@@ -51,9 +53,10 @@ export default function ConventionalFundraising() {
               <div className="min-w-0">
                 <h2 className="text-base font-bold leading-snug text-slate-900">{team.title}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">{team.description}</p>
-                <span className="mt-4 inline-flex rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-slate-600">Form laporan dapat dikembangkan</span>
+                {index > 0 && <span className="mt-4 inline-flex rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-slate-600">Form laporan akan dikembangkan pada tahap berikutnya</span>}
               </div>
             </div>
+            {index === 0 && <div className="mt-5 border-t border-emerald-200 pt-5"><PartnershipCorporatePanel /></div>}
           </section>
         ))}
       </div>

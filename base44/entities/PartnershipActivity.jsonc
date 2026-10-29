@@ -1,0 +1,58 @@
+{
+  "name": "PartnershipActivity",
+  "type": "object",
+  "title": "Aktivitas Partnership & Corporate",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    },
+    "activity_type": {
+      "type": "string",
+      "title": "Jenis Aktivitas",
+      "enum": [
+        "Perkenalan",
+        "Pengiriman Proposal",
+        "Permintaan Pertemuan",
+        "Kunjungan Presentasi",
+        "Follow Up"
+      ]
+    },
+    "company_name": {
+      "type": "string",
+      "title": "Nama Perusahaan/Mitra"
+    },
+    "contact_person": {
+      "type": "string",
+      "title": "Contact Person"
+    },
+    "contact_number": {
+      "type": "string",
+      "title": "Nomor Kontak"
+    },
+    "purpose": {
+      "type": "string",
+      "title": "Tujuan"
+    },
+    "response": {
+      "type": "string",
+      "title": "Respon"
+    }
+  },
+  "required": [
+    "date",
+    "activity_type",
+    "company_name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

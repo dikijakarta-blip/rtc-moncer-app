@@ -1,0 +1,64 @@
+{
+  "name": "PartnershipOffer",
+  "type": "object",
+  "title": "Penawaran Kerja Sama Partnership & Corporate",
+  "properties": {
+    "month": {
+      "type": "string",
+      "title": "Bulan",
+      "description": "Format YYYY-MM"
+    },
+    "program_name": {
+      "type": "string",
+      "title": "Nama Proposal Program"
+    },
+    "offer_type": {
+      "type": "string",
+      "title": "Jenis Penawaran Kerja Sama",
+      "enum": [
+        "CSR",
+        "Sponsor",
+        "Donasi Perusahaan/Mitra",
+        "Kemitraan Program",
+        "Kemitraan Penyaluran ZIS",
+        "Natura"
+      ]
+    },
+    "commitment_value": {
+      "type": "number",
+      "title": "Nilai Komitmen (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "incoming_funds": {
+      "type": "number",
+      "title": "Dana Masuk (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Waiting for Approval",
+        "Completed"
+      ],
+      "default": "Waiting for Approval"
+    }
+  },
+  "required": [
+    "month",
+    "program_name",
+    "offer_type"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
