@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { ChevronLeft, ChevronRight, Users } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import CollectionPositionCard from '@/components/dashboard/CollectionPositionCard';
 import DailyCollectionChart from '@/components/DailyCollectionChart';
@@ -160,43 +160,6 @@ export default function Home() {
       </Card>
 
       <StaffBirthdayMarquee />
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base"><Users className="h-5 w-5 text-emerald-700" /> Daftar Staf Aktif</CardTitle>
-          <p className="text-xs text-slate-500">{staffLoading ? 'Memuat daftar staf...' : `${staffList.length} staf aktif`}</p>
-        </CardHeader>
-        <CardContent>
-          {staffLoading ? (
-            <p className="text-sm text-slate-400">Memuat data staf...</p>
-          ) : staffList.length === 0 ? (
-            <p className="text-sm text-slate-400">Belum ada staf aktif yang terdaftar.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1050px] border-collapse text-sm">
-                <thead>
-                  <tr className="border-b bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
-                    <th className="px-4 py-3">Nama</th>
-                    <th className="px-4 py-3">Jabatan</th>
-                    <th className="px-4 py-3">Divisi</th>
-                    <th className="px-4 py-3">Unit Kerja</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {staffList.map((staff) => (
-                    <tr key={staff.id} className="border-b last:border-0 hover:bg-slate-50/70">
-                      <td className="px-4 py-3 font-medium text-slate-900">{staff.name || '-'}</td>
-                      <td className="px-4 py-3 text-slate-600">{staff.position || '-'}</td>
-                      <td className="px-4 py-3 text-slate-600">{staff.name?.trim().toLowerCase() === 'diki alauddin' ? <ol className="list-decimal space-y-1 pl-5"><li>{staff.team || '-'}</li><li>Divisi Pengembangan Bisnis</li></ol> : staff.team || '-'}</td>
-                      <td className="px-4 py-3 text-slate-600">{(() => { const units = Array.isArray(staff.work_area) ? staff.work_area : staff.work_area ? [staff.work_area] : []; return units.length > 1 ? <ol className="list-decimal space-y-1 pl-5">{units.map((unit, index) => <li key={`${unit}-${index}`}>{unit}</li>)}</ol> : units[0] || '-'; })()}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
 
       <CollectionPositionCard target={totalTarget} collected={totalCollection} />
 
