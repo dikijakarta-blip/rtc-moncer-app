@@ -1,0 +1,67 @@
+{
+  "type": "object",
+  "properties": {
+    "report_date": {
+      "type": "string"
+    },
+    "period": {
+      "type": "string"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "quantity": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string"
+    },
+    "pic": {
+      "type": "string"
+    },
+    "due_date": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "report_date",
+    "unit",
+    "category",
+    "description",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "FinanceGAReport"
+}

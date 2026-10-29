@@ -1,0 +1,163 @@
+{
+  "type": "object",
+  "properties": {
+    "period_type": {
+      "type": "string",
+      "enum": [
+        "Pekanan",
+        "Bulanan"
+      ]
+    },
+    "period_label": {
+      "type": "string"
+    },
+    "start_date": {
+      "type": "string"
+    },
+    "end_date": {
+      "type": "string"
+    },
+    "report_date": {
+      "type": "string"
+    },
+    "pic": {
+      "type": "string"
+    },
+    "report_type": {
+      "type": "string",
+      "enum": [
+        "Finance",
+        "General Affairs",
+        "Administrasi & SDM"
+      ]
+    },
+    "opening_balance": {
+      "type": "number",
+      "default": 0
+    },
+    "receipts": {
+      "type": "number",
+      "default": 0
+    },
+    "expenses": {
+      "type": "number",
+      "default": 0
+    },
+    "closing_balance": {
+      "type": "number",
+      "default": 0
+    },
+    "budget_approved": {
+      "type": "number",
+      "default": 0
+    },
+    "budget_actual": {
+      "type": "number",
+      "default": 0
+    },
+    "transactions_recorded": {
+      "type": "number",
+      "default": 0
+    },
+    "receipts_complete": {
+      "type": "number",
+      "default": 0
+    },
+    "receipts_incomplete": {
+      "type": "number",
+      "default": 0
+    },
+    "reconciliation_status": {
+      "type": "string"
+    },
+    "finance_notes": {
+      "type": "string"
+    },
+    "ga_category": {
+      "type": "string"
+    },
+    "ga_activity": {
+      "type": "string"
+    },
+    "asset_or_item": {
+      "type": "string"
+    },
+    "quantity": {
+      "type": "number",
+      "default": 0
+    },
+    "cost_estimate": {
+      "type": "number",
+      "default": 0
+    },
+    "ga_status": {
+      "type": "string",
+      "enum": [
+        "Belum Dimulai",
+        "Sedang Berjalan",
+        "Selesai",
+        "Menunggu"
+      ]
+    },
+    "ga_notes": {
+      "type": "string"
+    },
+    "attendance_summary": {
+      "type": "string"
+    },
+    "admin_documents": {
+      "type": "string"
+    },
+    "obstacles": {
+      "type": "string"
+    },
+    "follow_up": {
+      "type": "string"
+    },
+    "next_plan": {
+      "type": "string"
+    },
+    "next_deadline": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Draft",
+        "Dikirim",
+        "Perlu Revisi",
+        "Disetujui"
+      ]
+    }
+  },
+  "required": [
+    "period_type",
+    "period_label",
+    "report_date",
+    "pic",
+    "report_type",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "FinanceGeneralAffairsReport"
+}
