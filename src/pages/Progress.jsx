@@ -143,7 +143,9 @@ export default function Progress() {
       activity_date: row.activity_date || today(), activity_method: row.activity_method || 'Lainnya',
       data_update_items: String(row.data_update_items ?? 0), data_update_details: row.data_update_details || '',
       academic_period: row.academic_period || today().slice(0, 7), students_reported: String(row.students_reported ?? 0),
-      ziyadah_summary: row.ziyadah_summary || '', mutqin_summary: row.mutqin_summary || '',
+      student_name: row.student_name || '', student_status: row.student_status || 'Masih Aktif', student_program: row.student_program || 'Tahfizh', achievement: row.achievement || '',
+      event_type: row.event_type || 'Tasmi', event_time: row.event_time || '08:00',
+      ziyadah_summary: row.ziyadah_summary || '', mutqin_summary: row.mutqin_summary || ''
       activity_summary: row.activity_summary || '', outcome: row.outcome || '', obstacles: row.obstacles || '',
       next_action: row.next_action || '', status: row.status || 'Sedang Berjalan'
     });
