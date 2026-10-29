@@ -92,6 +92,20 @@ export default function DirectiveCard({ editable = false }) {
     setForm({ ...form, [field]: updated });
   };
 
+  const addSubNumber = (field) => {
+    const lines = (form[field] || '').split('\n');
+    let parent = 0;
+    let lastChild = 0;
+    lines.forEach(line => {
+      const match = line.trim().match(/^(\d+)(?:\.(\d+))?[.)]?\s*(.*)$/);
+      if (!match) return;
+      if (match[2] === undefined) { parent = Number(match[1]); lastChild = 0; }
+      else if (Number(match[1]) === parent) lastChild = Math.max(lastChild, Number(match[2]));
+    });
+    const next = parent ? `${parent}.${lastChild + 1}. ` : `${lines.filter(line => line.trim()).length + 1}. `;
+    setForm({ ...form, [field]: [...lines, next].join('\n') });
+  };
+
   const followUpFormMarkup = showForm && form.type === 'follow_up' ? (
     <form onSubmit={saveDirective} className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 space-y-3">
       <div className="flex items-center justify-between gap-2"><h4 className="text-sm font-bold text-emerald-950">{editingId ? 'Edit Follow Up Manajemen' : 'Input Follow Up Manajemen'}</h4><Button type="button" variant="ghost" size="sm" onClick={resetForm}><X className="mr-1 h-4 w-4" />Batal</Button></div>
@@ -141,7 +155,7 @@ export default function DirectiveCard({ editable = false }) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1"><Label>Tanggal Arahan</Label><Input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
               <div className="space-y-1"><Label>Pemberi Arahan</Label><Input value={form.issuer} onChange={e => setForm({ ...form, issuer: e.target.value })} placeholder="Nama/jabatan pemberi arahan" /></div>
-              <div className="space-y-1 sm:col-span-2"><div className="flex items-center justify-between gap-2"><Label>Uraian / Instruksi / Pertanyaan</Label><Button type="button" variant="outline" size="sm" onClick={() => toggleNumbering('detail')}>1. Penomoran</Button></div><Textarea required rows={4} value={form.detail} onChange={e => setForm({ ...form, detail: e.target.value })} placeholder="Tuliskan arahan; gunakan baris baru untuk setiap poin" /></div>
+              <div className="space-y-1 sm:col-span-2"><div className="flex flex-wrap items-center justify-between gap-2"><Label>Uraian / Instruksi / Pertanyaan</Label><div className="flex gap-2"><Button type="button" variant="outline" size="sm" onClick={() => toggleNumbering('detail')}>Penomoran utama</Button><Button type="button" variant="outline" size="sm" onClick={() => addSubNumber('detail')}>+ Subnomor</Button></div></div><Textarea required rows={5} value={form.detail} onChange={e => setForm({ ...form, detail: e.target.value })} placeholder={'Contoh:\n1. Arahan utama\n1.1. Sub-arahan\n1.2. Sub-arahan berikutnya\n2. Arahan utama berikutnya'} /></div>
             </div>
             {formError && <p className="text-sm text-red-600">{formError}</p>}
             <Button type="submit" disabled={saving || !form.detail.trim()}>{editingId ? <Pencil className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}{saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Catatan'}</Button>
