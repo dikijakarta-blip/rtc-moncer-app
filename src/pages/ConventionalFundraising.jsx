@@ -15,7 +15,7 @@ const teams = [
   {
     title: "Laporan Tim Event & Community",
     description: "Event, aktivasi komunitas, leads, komitmen, dan penghimpunan.",
-    owner: "Belum ditetapkan",
+    owner: "Diki Alauddin (Ad Interim)",
     background: "bg-sky-50",
     border: "border-sky-200",
     accent: "bg-sky-500",
@@ -24,7 +24,7 @@ const teams = [
   {
     title: "Laporan Tim Direct Donor",
     description: "Pelayanan donatur, retensi, tindak lanjut komitmen, dan donasi.",
-    owner: "Belum ditetapkan",
+    owner: "Diki Alauddin (Ad Interim)",
     background: "bg-amber-50",
     border: "border-amber-200",
     accent: "bg-amber-500",
