@@ -14,6 +14,8 @@ import { Wallet, Building2, FileText, Plus, Pencil, Trash2, RefreshCw } from 'lu
 import { formatRupiah, formatDate } from '@/lib/format';
 import { format } from 'date-fns';
 import ReportActions from '@/components/ReportActions';
+import * as XLSX from 'xlsx';
+import { savePDF, printReport } from '@/lib/report';
 
 const today = () => new Date().toISOString().slice(0,10);
 const emptyForm = (type='Finance') => ({
@@ -43,6 +45,7 @@ export default function FinanceGeneralAffairs() {
   const [ppdRows,setPpdRows] = useState([]);
   const [showPpdForm,setShowPpdForm] = useState(false);
   const [ppdSaving,setPpdSaving] = useState(false);
+  const [ppdEditing,setPpdEditing] = useState(null);
   const [managingPpd,setManagingPpd] = useState(null);
   const [ppdWorkflowSaving,setPpdWorkflowSaving] = useState(false);
   const [ppdWorkflowForm,setPpdWorkflowForm] = useState({status:'Menunggu',finance_note:'',approved_amount:0,rejection_reason:'',realization_date:today(),realization_amount:0,realization_account:'',transfer_reference:'',realization_notes:''});
@@ -102,10 +105,11 @@ export default function FinanceGeneralAffairs() {
     }
     setPpdSaving(true);
     try {
-      const payload = {...ppdForm, items:ppdForm.items.map(i=>({...i,amount:num(i.quantity)*num(i.price)})), total_amount:ppdTotal, status:'Menunggu'};
-      await base44.entities.PPDRequest.create(payload);
+      const payload = {...ppdForm, items:ppdForm.items.map(i=>({...i,amount:num(i.quantity)*num(i.price)})), total_amount:ppdTotal, status:ppdEditing ? (ppdEditing.status || 'Menunggu') : 'Menunggu'};
+      if (ppdEditing?.id) await base44.entities.PPDRequest.update(ppdEditing.id, payload);
+      else await base44.entities.PPDRequest.create(payload);
       setPpdForm({date:today(),name:'',requested_by:user?.full_name || user?.name || '',division:'Fundraising',items:[{item:'',quantity:1,price:0,amount:0}],total_amount:0,deadline:today(),disbursement_account:'',notes:''});
-      setShowPpdForm(false); await load();
+      setPpdEditing(null); setShowPpdForm(false); await load();
     } catch(err) { console.error(err); alert('Ajuan PPD gagal disimpan. Periksa koneksi atau hak akses, lalu coba lagi.'); }
     finally { setPpdSaving(false); }
   };
