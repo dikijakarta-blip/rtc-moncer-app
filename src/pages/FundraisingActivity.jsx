@@ -149,6 +149,7 @@ export default function FundraisingActivity() {
           <div className="mb-1 flex items-center gap-2">
             <div className="rounded-lg bg-emerald-50 p-2"><ClipboardList className="h-5 w-5 text-emerald-700" /></div>
             <h1 className="text-lg font-bold text-slate-900">Laporan Harian Unit Kerja CRM</h1>
+            <p className="mt-1 text-xs font-semibold text-emerald-800">Penanggung Jawab: Linda</p>
           </div>
           <p className="text-sm text-slate-500">Pencatatan aktivitas harian, rekap kumulatif donatur, content plan bulanan, dan kerja sama KOL.</p>
         </div>
@@ -240,6 +241,7 @@ export default function FundraisingActivity() {
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-blue-100 pb-3">
           <div>
             <h2 className="text-lg font-bold text-slate-900">Laporan Unit Kerja Crowdfunding dan Digital Platform</h2>
+            <p className="mt-1 text-xs font-semibold text-blue-800">Penanggung Jawab: Isra</p>
             <p className="mt-1 text-sm text-slate-600">Ringkasan penghimpunan melalui crowdfunding, marketplace, dan BYOND/mbanking pada bulan berjalan.</p>
           </div>
           <Button type="button" onClick={() => setDigitalDialogOpen(true)} className="bg-blue-700 text-white hover:bg-blue-800">
