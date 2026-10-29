@@ -74,9 +74,13 @@ export default function OrgChart({ rows = [] }) {
                     {Array.isArray(s.work_area) && s.work_area.length > 0 && (
                       <div className="mt-3 space-y-2">
                         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Unit Kerja</p>
-                        {s.work_area.map((unit) => (
-                          <div key={unit} className="flex items-start gap-2 rounded-lg border border-slate-200/80 bg-slate-50/80 px-2.5 py-2 text-xs font-medium leading-snug text-slate-700">
-                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                        {s.work_area.map((unit, index) => (
+                          <div key={`${unit}-${index}`} className="flex items-start gap-2 rounded-lg border border-slate-200/80 bg-slate-50/80 px-2.5 py-2 text-xs font-medium leading-snug text-slate-700">
+                            {s.work_area.length > 1 ? (
+                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-800">{index + 1}</span>
+                            ) : (
+                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                            )}
                             <span className="break-words">{unit}</span>
                           </div>
                         ))}
