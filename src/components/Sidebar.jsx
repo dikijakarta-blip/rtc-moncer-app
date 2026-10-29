@@ -25,7 +25,7 @@ const NAV = [
   { label: 'Finance & General Affairs', icon: Building2, children: [
     { to: '/budget', label: 'Anggaran & Pengelolaan Keuangan', icon: PiggyBank },
     { to: '/staff', label: 'Staf & Absensi', icon: Users },
-    { to: '/finance-ga-report', label: 'Laporan Tim Finance & General Affairs', icon: Activity },
+    { to: '/finance-general-affairs', label: 'Laporan Tim Finance & General Affairs', icon: Activity }
   ]},
   { to: '/budget', label: 'RKA dan Ajuan Anggaran', icon: FileText, direct: true },
   { to: '/program', label: 'Pesantren Albina Global', icon: School, direct: true },
