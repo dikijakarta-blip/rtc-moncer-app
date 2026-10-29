@@ -8,8 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
 export default function CalendarEntryDialog({ open, onClose, type = 'event', defaultDate, onSaved }) {
-  const isEvent = type === 'event';
-  const typeLabel = { event: 'Event', tema: 'Tema Fundraising', broadcast: 'Jadwal Broadcast', program: 'Jadwal Program' }[type] || 'Agenda';
+  const [agenda, setAgenda] = useState(['event','corporate','crm','kol','ads'].includes(type) ? type : 'event');
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -20,6 +19,7 @@ export default function CalendarEntryDialog({ open, onClose, type = 'event', def
   useEffect(() => {
     if (!open) return;
     setError('');
+    setAgenda(['event','corporate','crm','kol','ads'].includes(type) ? type : 'event');
     setTitle('');
     setNotes('');
     setEndDate('');
@@ -29,7 +29,7 @@ export default function CalendarEntryDialog({ open, onClose, type = 'event', def
   const handleSave = async () => {
     setError('');
     if (!title.trim()) {
-      setError(`${typeLabel} wajib diisi.`);
+      setError('Nama Kegiatan wajib diisi.');
       return;
     }
     setSaving(true);
@@ -37,7 +37,7 @@ export default function CalendarEntryDialog({ open, onClose, type = 'event', def
       await base44.entities.CalendarEntry.create({
         date,
         end_date: endDate || date,
-        type,
+        type: agenda,
         title: title.trim(),
         notes: notes.trim(),
       });
@@ -53,7 +53,7 @@ export default function CalendarEntryDialog({ open, onClose, type = 'event', def
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Input {typeLabel}</DialogTitle>
+          <DialogTitle>Input Kalender Kegiatan</DialogTitle>
         </DialogHeader>
         <div className="space-y-4 py-2">
           <div className="space-y-1.5">
@@ -70,13 +70,18 @@ export default function CalendarEntryDialog({ open, onClose, type = 'event', def
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="entry-title">{typeLabel}</Label>
-            <Input
-              id="entry-title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={type === 'event' ? 'mis. Bazar Ramadhan Korporat' : type === 'tema' ? 'mis. Peduli Palestina' : type === 'broadcast' ? 'mis. Broadcast Sedekah Beras' : 'mis. Penyaluran bantuan santri'}
-            />
+            <Label htmlFor="entry-agenda">Agenda</Label>
+            <select id="entry-agenda" value={agenda} onChange={(e) => setAgenda(e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+              <option value="event">Event</option>
+              <option value="corporate">Corporate</option>
+              <option value="crm">CRM</option>
+              <option value="kol">KOL</option>
+              <option value="ads">Ads</option>
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="entry-title">Nama Kegiatan</Label>
+            <Input id="entry-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Masukkan nama kegiatan" />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="entry-notes">Catatan (opsional)</Label>
