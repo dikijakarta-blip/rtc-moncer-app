@@ -1,0 +1,96 @@
+{
+  "type": "object",
+  "title": "Data Kepesantrenan Albina Global",
+  "properties": {
+    "category": {
+      "type": "string",
+      "title": "Kategori Data",
+      "enum": [
+        "Struktur Organisasi",
+        "Data Staf",
+        "Data Santri",
+        "Fasilitas",
+        "Kapasitas Pesantren"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "title": "Nama/Judul"
+    },
+    "identifier": {
+      "type": "string",
+      "title": "Nomor Identitas / Kode"
+    },
+    "role_or_type": {
+      "type": "string",
+      "title": "Jabatan / Jenis / Kelas"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Aktif",
+        "Tidak Aktif",
+        "Dalam Perbaikan",
+        "Penuh",
+        "Tersedia"
+      ],
+      "default": "Aktif"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Nomor Kontak"
+    },
+    "date_value": {
+      "type": "string",
+      "title": "Tanggal",
+      "format": "date"
+    },
+    "quantity": {
+      "type": "number",
+      "title": "Jumlah / Kuantitas",
+      "minimum": 0,
+      "default": 0
+    },
+    "capacity": {
+      "type": "number",
+      "title": "Kapasitas",
+      "minimum": 0,
+      "default": 0
+    },
+    "details": {
+      "type": "string",
+      "title": "Detail / Keterangan"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "category",
+    "name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "AlbinaKepesantrenanData"
+}

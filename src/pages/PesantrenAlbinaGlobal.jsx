@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { base44 } from '@/api/base44Client';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Building2, Wallet, BriefcaseBusiness, BookOpen, UserPlus, Users, GraduationCap, Boxes, Network, ArrowDownToLine, ArrowUpFromLine, Landmark } from 'lucide-react';
+import { Building2, Wallet, BriefcaseBusiness, BookOpen, UserPlus, Users, GraduationCap, Boxes, Network, ArrowDownToLine, ArrowUpFromLine, Landmark, Plus, Pencil, Trash2, Save, X, RefreshCw } from 'lucide-react';
 
 const modules = [
   { value: 'kepesantrenan', label: 'Data Kepesantrenan', icon: Building2 },
@@ -9,119 +10,162 @@ const modules = [
   { value: 'program', label: 'Program', icon: BookOpen },
   { value: 'psb', label: 'Penerimaan Santri Baru', icon: UserPlus },
 ];
+const categories = [
+  { value: 'Struktur Organisasi', label: 'Struktur Organisasi', icon: Network, description: 'Jabatan, penanggung jawab, dan garis koordinasi.' },
+  { value: 'Data Staf', label: 'Data Staf', icon: Users, description: 'Identitas, jabatan, kontak, dan status kerja staf.' },
+  { value: 'Data Santri', label: 'Data Murid / Santri', icon: GraduationCap, description: 'Identitas, kelas/program, dan status santri.' },
+  { value: 'Fasilitas', label: 'Fasilitas', icon: Boxes, description: 'Gedung, kamar, ruang belajar, dan fasilitas pendukung.' },
+  { value: 'Kapasitas Pesantren', label: 'Kapasitas Pesantren', icon: Building2, description: 'Kapasitas ideal dibandingkan jumlah yang terpakai.' },
+];
+const blank = { category: 'Struktur Organisasi', name: '', identifier: '', role_or_type: '', status: 'Aktif', phone: '', date_value: '', quantity: '', capacity: '', details: '', notes: '' };
+const inputClass = 'mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100';
+const labelClass = 'block text-sm font-medium text-slate-700';
+const fmt = v => v === undefined || v === null || v === '' ? '—' : v;
+const numberFmt = v => v === undefined || v === null || v === '' ? '—' : Number(v).toLocaleString('id-ID');
 
-function ModulePlaceholder({ title, description, items }) {
+function KepesantrenanManager() {
+  const [category, setCategory] = useState('Struktur Organisasi');
+  const [rows, setRows] = useState([]);
+  const [form, setForm] = useState({ ...blank });
+  const [editingId, setEditingId] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true); setError('');
+    try {
+      const res = await base44.entities.AlbinaKepesantrenanData.filter({ category }, { sort: '-created_date', limit: 500 });
+      setRows(res.items || []);
+    } catch (e) {
+      console.error(e); setError('Data belum dapat dimuat. Periksa koneksi lalu coba muat ulang.');
+    } finally { setLoading(false); }
+  }, [category]);
+
+  useEffect(() => { setForm({ ...blank, category }); setEditingId(null); setSuccess(''); load(); }, [category, load]);
+  const setField = (key, value) => setForm(p => ({ ...p, [key]: value }));
+  const reset = () => { setForm({ ...blank, category }); setEditingId(null); setError(''); setSuccess(''); };
+
+  const save = async e => {
+    e.preventDefault(); setError(''); setSuccess('');
+    if (!form.name.trim()) { setError('Nama/Judul wajib diisi.'); return; }
+    setSaving(true);
+    const payload = { ...form, category, name: form.name.trim(), identifier: form.identifier.trim(), role_or_type: form.role_or_type.trim(), phone: form.phone.trim(), details: form.details.trim(), notes: form.notes.trim(), quantity: form.quantity === '' ? 0 : Number(form.quantity), capacity: form.capacity === '' ? 0 : Number(form.capacity) };
+    try {
+      if (editingId) await base44.entities.AlbinaKepesantrenanData.update(editingId, payload);
+      else await base44.entities.AlbinaKepesantrenanData.create(payload);
+      reset(); setSuccess(editingId ? 'Perubahan data berhasil disimpan.' : 'Data baru berhasil ditambahkan.'); await load();
+    } catch (e) { console.error(e); setError('Data gagal disimpan. Silakan coba lagi.'); }
+    finally { setSaving(false); }
+  };
+
+  const edit = row => {
+    setForm({ ...blank, ...row, category, quantity: row.quantity ?? '', capacity: row.capacity ?? '' });
+    setEditingId(row.id); setError(''); setSuccess('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const remove = async row => {
+    if (!window.confirm('Hapus data "' + row.name + '"? Data yang dihapus tidak dapat dipulihkan.')) return;
+    setError(''); setSuccess('');
+    try { await base44.entities.AlbinaKepesantrenanData.delete(row.id); setSuccess('Data berhasil dihapus.'); await load(); }
+    catch (e) { console.error(e); setError('Data gagal dihapus.'); }
+  };
+
+  const isStudent = category === 'Data Santri';
+  const isStaff = category === 'Data Staf';
+  const isFacility = category === 'Fasilitas';
+  const isCapacity = category === 'Kapasitas Pesantren';
+  const isStructure = category === 'Struktur Organisasi';
+
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
-        <p className="mt-1 text-sm text-slate-500">{description}</p>
+        <h2 className="text-lg font-semibold text-slate-900">Input {category}</h2>
+        <p className="mt-1 text-sm text-slate-500">Isi formulir, tekan Simpan, lalu data akan masuk ke daftar di bawah. Data dapat diedit atau dihapus kembali.</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {items.map(({ title: itemTitle, description: itemDescription, icon: Icon }) => (
-          <div key={itemTitle} className="rounded-xl border border-slate-200 bg-white p-5">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
-              <Icon className="h-5 w-5" />
-            </div>
-            <h3 className="font-semibold text-slate-800">{itemTitle}</h3>
-            <p className="mt-1 text-sm text-slate-500">{itemDescription}</p>
-            <div className="mt-4 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-400">
-              Belum ada data — siap disusun
-            </div>
-          </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {categories.map(({ value, label, icon: Icon }) => (
+          <button type="button" key={value} onClick={() => setCategory(value)} className={'rounded-xl border p-3 text-left transition ' + (category === value ? 'border-emerald-500 bg-emerald-50 ring-1 ring-emerald-200' : 'border-slate-200 bg-white hover:border-emerald-300')}>
+            <Icon className={'mb-2 h-5 w-5 ' + (category === value ? 'text-emerald-700' : 'text-slate-500')} />
+            <span className="block text-sm font-semibold text-slate-800">{label}</span>
+            <span className="mt-1 block text-xs text-slate-500">{label === 'Data Santri' ? 'Identitas dan status' : label === 'Data Staf' ? 'Identitas dan penugasan' : label === 'Struktur Organisasi' ? 'Jabatan dan koordinasi' : label === 'Fasilitas' ? 'Sarana dan prasarana' : 'Daya tampung'}</span>
+          </button>
         ))}
+      </div>
+
+      <form onSubmit={save} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <div><h3 className="font-semibold text-slate-900">{editingId ? 'Edit Data' : 'Form Input Data'}</h3><p className="text-xs text-slate-500">Kategori: {category}</p></div>
+          {editingId && <button type="button" onClick={reset} className="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-sm"><X className="h-4 w-4" /> Batal Edit</button>}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <label className={labelClass}>{isStructure ? 'Nama Jabatan / Posisi *' : isStaff ? 'Nama Lengkap Staf *' : isStudent ? 'Nama Lengkap Santri *' : isFacility ? 'Nama Fasilitas *' : 'Nama Kapasitas / Area *'}
+            <input className={inputClass} value={form.name} onChange={e => setField('name', e.target.value)} placeholder={isStructure ? 'Contoh: Kepala Pesantren' : isStaff ? 'Nama lengkap staf' : isStudent ? 'Nama lengkap santri' : isFacility ? 'Contoh: Asrama Putri' : 'Contoh: Kapasitas asrama'} required />
+          </label>
+          <label className={labelClass}>{isStudent ? 'NIS / Nomor Induk Santri' : isStaff ? 'NIK / ID Staf' : isFacility ? 'Kode / Nomor Inventaris' : isStructure ? 'Kode Jabatan' : 'Kode Area'}
+            <input className={inputClass} value={form.identifier} onChange={e => setField('identifier', e.target.value)} placeholder="Opsional" />
+          </label>
+          <label className={labelClass}>{isStructure ? 'Atasan Langsung / Koordinator' : isStaff ? 'Jabatan / Unit Kerja' : isStudent ? 'Kelas / Program' : isFacility ? 'Jenis Fasilitas' : 'Jenis Kapasitas'}
+            <input className={inputClass} value={form.role_or_type} onChange={e => setField('role_or_type', e.target.value)} placeholder={isStructure ? 'Contoh: Direktur Pesantren' : isStaff ? 'Contoh: Musyrif Tahfizh' : isStudent ? 'Contoh: SMP / Tahfizh Camp' : isFacility ? 'Contoh: Kamar tidur' : 'Contoh: Kapasitas santri mukim'} />
+          </label>
+          {(isStaff || isStudent) && <label className={labelClass}>Nomor Kontak {isStudent ? 'Wali Santri' : 'Staf'}
+            <input className={inputClass} type="tel" value={form.phone} onChange={e => setField('phone', e.target.value)} placeholder="Nomor WhatsApp / telepon" />
+          </label>}
+          {(isStaff || isStudent) && <label className={labelClass}>Tanggal {isStudent ? 'Masuk' : 'Bergabung'}
+            <input className={inputClass} type="date" value={form.date_value || ''} onChange={e => setField('date_value', e.target.value)} />
+          </label>}
+          {(isStaff || isStudent || isFacility) && <label className={labelClass}>Status
+            <select className={inputClass} value={form.status} onChange={e => setField('status', e.target.value)}>
+              {(isStudent ? ['Aktif','Tidak Aktif','Lulus','Keluar'] : isFacility ? ['Tersedia','Penuh','Dalam Perbaikan','Tidak Aktif'] : ['Aktif','Tidak Aktif']).map(x => <option key={x} value={x}>{x}</option>)}
+            </select>
+          </label>}
+          {(isCapacity || isFacility) && <label className={labelClass}>{isCapacity ? 'Jumlah Terpakai / Saat Ini' : 'Jumlah Unit'} 
+            <input className={inputClass} type="number" min="0" value={form.quantity} onChange={e => setField('quantity', e.target.value)} />
+          </label>}
+          {(isCapacity || isFacility) && <label className={labelClass}>Kapasitas Maksimal
+            <input className={inputClass} type="number" min="0" value={form.capacity} onChange={e => setField('capacity', e.target.value)} />
+          </label>}
+          <label className={labelClass + ' sm:col-span-2 lg:col-span-3'}>{isStudent ? 'Informasi Tambahan Santri' : isStaff ? 'Pendidikan / Keahlian / Penugasan' : isStructure ? 'Tugas dan Tanggung Jawab' : isFacility ? 'Lokasi / Kondisi Fasilitas' : 'Rincian / Keterangan'}
+            <textarea className={inputClass} rows={3} value={form.details} onChange={e => setField('details', e.target.value)} placeholder="Tuliskan keterangan yang relevan..." />
+          </label>
+          <label className={labelClass + ' sm:col-span-2 lg:col-span-3'}>Catatan
+            <textarea className={inputClass} rows={2} value={form.notes} onChange={e => setField('notes', e.target.value)} placeholder="Catatan tambahan (opsional)" />
+          </label>
+        </div>
+        {(error || success) && <p className={'mt-4 rounded-lg px-3 py-2 text-sm ' + (error ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700')}>{error || success}</p>}
+        <div className="mt-5 flex flex-wrap gap-2">
+          <button disabled={saving} type="submit" className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"><Save className="h-4 w-4" /> {saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Data'}</button>
+          <button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700"><Plus className="h-4 w-4" /> Form Baru</button>
+          <button type="button" onClick={load} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700"><RefreshCw className="h-4 w-4" /> Muat Ulang</button>
+        </div>
+      </form>
+
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="flex items-center justify-between border-b border-slate-200 p-4"><div><h3 className="font-semibold text-slate-900">Daftar {category}</h3><p className="text-xs text-slate-500">{rows.length} data tercatat</p></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">{loading ? 'Memuat...' : 'Tersimpan'}</span></div>
+        {loading ? <p className="p-5 text-sm text-slate-500">Memuat data...</p> : rows.length === 0 ? <div className="p-8 text-center"><Building2 className="mx-auto mb-2 h-8 w-8 text-slate-300" /><p className="font-medium text-slate-700">Belum ada data {category.toLowerCase()}.</p><p className="mt-1 text-sm text-slate-500">Gunakan formulir di atas untuk menambahkan data pertama.</p></div> : (
+          <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Nama / Judul</th><th className="px-4 py-3">Kode</th><th className="px-4 py-3">Jabatan / Jenis</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Jumlah / Kapasitas</th><th className="px-4 py-3">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map(row => <tr key={row.id} className="align-top"><td className="px-4 py-3"><div className="font-medium text-slate-800">{row.name}</div>{row.phone && <div className="mt-1 text-xs text-slate-500">{row.phone}</div>}{row.details && <div className="mt-1 max-w-xs whitespace-pre-wrap text-xs text-slate-500">{row.details}</div>}</td><td className="px-4 py-3">{fmt(row.identifier)}</td><td className="px-4 py-3">{fmt(row.role_or_type)}</td><td className="px-4 py-3"><span className="rounded-full bg-slate-100 px-2 py-1 text-xs">{fmt(row.status)}</span></td><td className="px-4 py-3">{isCapacity || isFacility ? <>{numberFmt(row.quantity)} / {numberFmt(row.capacity)}</> : '—'}</td><td className="px-4 py-3"><div className="flex gap-2"><button type="button" onClick={() => edit(row)} className="rounded-lg border p-2 text-slate-600 hover:bg-slate-50" title="Edit"><Pencil className="h-4 w-4" /></button><button type="button" onClick={() => remove(row)} className="rounded-lg border p-2 text-red-600 hover:bg-red-50" title="Hapus"><Trash2 className="h-4 w-4" /></button></div></td></tr>)}</tbody></table></div>
+        )}
       </div>
     </div>
   );
 }
 
+function ModulePlaceholder({ title, description, items }) {
+  return <div className="space-y-5"><div><h2 className="text-lg font-semibold text-slate-900">{title}</h2><p className="mt-1 text-sm text-slate-500">{description}</p></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{items.map(({ title: itemTitle, description: itemDescription, icon: Icon }) => <div key={itemTitle} className="rounded-xl border border-slate-200 bg-white p-5"><div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"><Icon className="h-5 w-5" /></div><h3 className="font-semibold text-slate-800">{itemTitle}</h3><p className="mt-1 text-sm text-slate-500">{itemDescription}</p><div className="mt-4 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-400">Belum ada data — siap disusun</div></div>)}</div></div>;
+}
+
 export default function PesantrenAlbinaGlobal() {
   const [activeTab, setActiveTab] = useState('kepesantrenan');
-
-  return (
-    <div className="space-y-6">
-      <header>
-        <p className="text-sm font-medium text-emerald-700">RTC MONCER · UNIT PESANTREN</p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-900">Pesantren Tahfizh Albina Global</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Pusat pengelolaan data kepesantrenan, keuangan, unit bisnis, program, dan penerimaan santri baru.
-        </p>
-      </header>
-
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <div className="overflow-x-auto pb-1">
-          <TabsList className="inline-flex h-auto min-w-full justify-start gap-1 rounded-xl bg-slate-100 p-1 md:min-w-0">
-            {modules.map(({ value, label, icon: Icon }) => (
-              <TabsTrigger key={value} value={value} className="gap-2 whitespace-nowrap px-3 py-2.5">
-                <Icon className="h-4 w-4" />
-                {label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-
-        <TabsContent value="kepesantrenan" className="mt-0">
-          <ModulePlaceholder
-            title="Data Kepesantrenan"
-            description="Kelola profil organisasi, sumber daya manusia, data murid, serta sarana dan kapasitas pesantren."
-            items={[
-              { title: 'Struktur Organisasi', description: 'Jabatan, penanggung jawab, dan bagan struktur pesantren.', icon: Network },
-              { title: 'Data Staf', description: 'Identitas, jabatan, kontak, status kerja, dan penugasan staf.', icon: Users },
-              { title: 'Data Murid / Santri', description: 'Identitas santri, status mukim, kelas, dan informasi kepesantrenan.', icon: GraduationCap },
-              { title: 'Fasilitas', description: 'Pendataan gedung, kamar, ruang belajar, dan fasilitas pendukung.', icon: Boxes },
-              { title: 'Kapasitas Pesantren', description: 'Kapasitas ideal dan jumlah pemakaian untuk santri serta fasilitas.', icon: Building2 },
-            ]}
-          />
-        </TabsContent>
-
-        <TabsContent value="keuangan" className="mt-0">
-          <ModulePlaceholder
-            title="Data Keuangan"
-            description="Ruang kerja pencatatan dan pemantauan arus kas pesantren. Saldo akan disusun berdasarkan data transaksi yang nantinya dimasukkan."
-            items={[
-              { title: 'Pemasukan', description: 'Catatan sumber pemasukan, tanggal, nominal, dan keterangan.', icon: ArrowDownToLine },
-              { title: 'Pengeluaran', description: 'Catatan biaya operasional, kategori, penerima, dan bukti transaksi.', icon: ArrowUpFromLine },
-              { title: 'Saldo', description: 'Ringkasan saldo awal, total pemasukan, total pengeluaran, dan saldo akhir.', icon: Landmark },
-            ]}
-          />
-        </TabsContent>
-
-        <TabsContent value="bisnis" className="mt-0">
-          <ModulePlaceholder
-            title="Unit Bisnis"
-            description="Pendataan unit usaha pesantren dan pemantauan kinerja usaha."
-            items={[
-              { title: 'Daftar Unit Bisnis', description: 'Nama unit, penanggung jawab, status operasional, dan model usaha.', icon: BriefcaseBusiness },
-              { title: 'Pendapatan & Biaya', description: 'Pencatatan omzet, biaya, dan hasil usaha per periode.', icon: Wallet },
-              { title: 'Evaluasi Kinerja', description: 'Target, realisasi, kendala, dan rencana pengembangan unit bisnis.', icon: BookOpen },
-            ]}
-          />
-        </TabsContent>
-
-        <TabsContent value="program" className="mt-0">
-          <ModulePlaceholder
-            title="Program Pesantren"
-            description="Perencanaan, pelaksanaan, dan evaluasi program pendidikan serta kegiatan pesantren."
-            items={[
-              { title: 'Daftar Program', description: 'Nama program, tujuan, sasaran, jadwal, dan penanggung jawab.', icon: BookOpen },
-              { title: 'Pelaksanaan & Capaian', description: 'Realisasi kegiatan, indikator capaian, dan dokumentasi.', icon: GraduationCap },
-              { title: 'Anggaran Program', description: 'Rencana anggaran, realisasi biaya, dan evaluasi penggunaan dana.', icon: Wallet },
-            ]}
-          />
-        </TabsContent>
-
-        <TabsContent value="psb" className="mt-0">
-          <ModulePlaceholder
-            title="Penerimaan Santri Baru (PSB)"
-            description="Ruang kerja untuk memantau proses penerimaan santri baru dari pendaftaran hingga daftar ulang."
-            items={[
-              { title: 'Informasi & Gelombang', description: 'Tahun ajaran, gelombang pendaftaran, persyaratan, dan jadwal.', icon: BookOpen },
-              { title: 'Data Pendaftar', description: 'Identitas calon santri, asal sekolah, kontak wali, dan pilihan program.', icon: Users },
-              { title: 'Seleksi & Daftar Ulang', description: 'Status seleksi, hasil penerimaan, kelengkapan berkas, dan daftar ulang.', icon: UserPlus },
-            ]}
-          />
-        </TabsContent>
-      </Tabs>
-    </div>
-  );
+  return <div className="space-y-6">
+    <header><p className="text-sm font-medium text-emerald-700">RTC MONCER · UNIT PESANTREN</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Pesantren Tahfizh Albina Global</h1><p className="mt-1 text-sm text-slate-500">Pusat pengelolaan data kepesantrenan, keuangan, unit bisnis, program, dan penerimaan santri baru.</p></header>
+    <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+      <div className="overflow-x-auto pb-1"><TabsList className="inline-flex h-auto min-w-full justify-start gap-1 rounded-xl bg-slate-100 p-1 md:min-w-0">{modules.map(({ value, label, icon: Icon }) => <TabsTrigger key={value} value={value} className="gap-2 whitespace-nowrap px-3 py-2.5"><Icon className="h-4 w-4" />{label}</TabsTrigger>)}</TabsList></div>
+      <TabsContent value="kepesantrenan" className="mt-0"><KepesantrenanManager /></TabsContent>
+      <TabsContent value="keuangan" className="mt-0"><ModulePlaceholder title="Data Keuangan" description="Ruang kerja pencatatan dan pemantauan arus kas pesantren." items={[{title:'Pemasukan',description:'Catatan sumber pemasukan, tanggal, nominal, dan keterangan.',icon:ArrowDownToLine},{title:'Pengeluaran',description:'Catatan biaya operasional, kategori, penerima, dan bukti transaksi.',icon:ArrowUpFromLine},{title:'Saldo',description:'Ringkasan saldo awal, total pemasukan, total pengeluaran, dan saldo akhir.',icon:Landmark}]} /></TabsContent>
+      <TabsContent value="bisnis" className="mt-0"><ModulePlaceholder title="Unit Bisnis" description="Pendataan unit usaha pesantren dan pemantauan kinerja usaha." items={[{title:'Daftar Unit Bisnis',description:'Nama unit, penanggung jawab, status operasional, dan model usaha.',icon:BriefcaseBusiness},{title:'Pendapatan & Biaya',description:'Pencatatan omzet, biaya, dan hasil usaha per periode.',icon:Wallet},{title:'Evaluasi Kinerja',description:'Target, realisasi, kendala, dan rencana pengembangan unit bisnis.',icon:BookOpen}]} /></TabsContent>
+      <TabsContent value="program" className="mt-0"><ModulePlaceholder title="Program Pesantren" description="Perencanaan, pelaksanaan, dan evaluasi program pendidikan serta kegiatan pesantren." items={[{title:'Daftar Program',description:'Nama program, tujuan, sasaran, jadwal, dan penanggung jawab.',icon:BookOpen},{title:'Pelaksanaan & Capaian',description:'Realisasi kegiatan, indikator capaian, dan dokumentasi.',icon:GraduationCap},{title:'Anggaran Program',description:'Rencana anggaran, realisasi biaya, dan evaluasi penggunaan dana.',icon:Wallet}]} /></TabsContent>
+      <TabsContent value="psb" className="mt-0"><ModulePlaceholder title="Penerimaan Santri Baru (PSB)" description="Ruang kerja untuk memantau proses penerimaan santri baru dari pendaftaran hingga daftar ulang." items={[{title:'Informasi & Gelombang',description:'Tahun ajaran, gelombang pendaftaran, persyaratan, dan jadwal.',icon:BookOpen},{title:'Data Pendaftar',description:'Identitas calon santri, asal sekolah, kontak wali, dan pilihan program.',icon:Users},{title:'Seleksi & Daftar Ulang',description:'Status seleksi, hasil penerimaan, kelengkapan berkas, dan daftar ulang.',icon:UserPlus}]} /></TabsContent>
+    </Tabs>
+  </div>;
 }
