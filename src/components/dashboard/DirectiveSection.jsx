@@ -11,7 +11,7 @@ const EMPTY_TEXT = {
 const numberedText = (value) => {
   if (!value) return '—';
   const lines = String(value).split('\n').map(line => line.trim()).filter(Boolean);
-  return lines.map((line, index) => (line.replace(/^\d+[.)]\s*/, '').trim() ? (index + 1) + '. ' + line.replace(/^\d+[.)]\s*/, '').trim() : '')).filter(Boolean).join('\n');
+  return lines.map((line, index) => /^\d+(?:\.\d+)*[.)]?\s+/.test(line) ? line : `${index + 1}. ${line}`).join('\n');
 };
 
 export default function DirectiveSection({ kind, title, items, readOnly = false, onEdit, onDelete, arahanItems = [], followUpItems = [], onAddFollowUp, followUpForm, followUpFormArahanId }) {
