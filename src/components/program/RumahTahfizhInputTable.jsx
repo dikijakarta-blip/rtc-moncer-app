@@ -170,7 +170,7 @@ export default function RumahTahfizhInputTable({ records, isAdmin, onChanged }) 
                         />
                       </TableCell>
                       <TableCell>
-                        <Select value={d.partnership} onValueChange={(v) => update(key, 'partnership', v)}
+                        <Select value={d.partnership} onValueChange={(v) => update(key, 'partnership', v)}>
                           <SelectTrigger className="h-8">
                             <SelectValue />
                           </SelectTrigger>
