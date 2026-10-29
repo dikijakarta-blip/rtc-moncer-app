@@ -1,0 +1,107 @@
+{
+  "name": "DirectDonorLog",
+  "type": "object",
+  "title": "Aktivitas Harian Direct Donor",
+  "properties": {
+    "activity_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "donor_label": {
+      "type": "string"
+    },
+    "donor_segment": {
+      "type": "string",
+      "enum": [
+        "Prospek",
+        "Donatur baru",
+        "Donatur aktif",
+        "Donatur rutin",
+        "Donatur prioritas",
+        "Donatur berisiko tidak aktif",
+        "Donatur pasif",
+        "Aktif kembali"
+      ],
+      "default": "Donatur aktif"
+    },
+    "activity_type": {
+      "type": "string",
+      "enum": [
+        "Follow-up donasi",
+        "Penyampaian impact story",
+        "Penawaran program",
+        "Silaturahmi/kunjungan",
+        "Meeting",
+        "Apresiasi donatur",
+        "Pengingat komitmen",
+        "Peningkatan donasi rutin",
+        "Reaktivasi donatur",
+        "Lainnya"
+      ],
+      "default": "Follow-up donasi"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "Telepon",
+        "WhatsApp personal",
+        "Kunjungan langsung",
+        "Pertemuan",
+        "Surat",
+        "Lainnya"
+      ],
+      "default": "WhatsApp personal"
+    },
+    "result": {
+      "type": "string"
+    },
+    "next_action": {
+      "type": "string"
+    },
+    "next_action_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "commitment_amount": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0
+    },
+    "funds_received": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0
+    },
+    "routine_donor_new": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "activity_date",
+    "donor_label",
+    "activity_type",
+    "channel"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "name": "DirectDonorWeeklyReport",
+  "type": "object",
+  "title": "Laporan Kerja Direct Donor",
+  "properties": {
+    "period_type": {
+      "type": "string",
+      "enum": [
+        "Harian",
+        "Pekanan",
+        "Bulanan"
+      ],
+      "default": "Pekanan"
+    },
+    "report_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date"
+    },
+    "staff_name": {
+      "type": "string"
+    },
+    "activity_type": {
+      "type": "string",
+      "enum": [
+        "Follow-up donatur",
+        "Silaturahmi/kunjungan",
+        "Penawaran program",
+        "Apresiasi donatur",
+        "Peningkatan donasi rutin",
+        "Reaktivasi donatur pasif",
+        "Konfirmasi komitmen",
+        "Lainnya"
+      ],
+      "default": "Follow-up donatur"
+    },
+    "donor_segment": {
+      "type": "string",
+      "enum": [
+        "Donatur aktif",
+        "Donatur rutin",
+        "Donatur prioritas",
+        "Donatur baru",
+        "Donatur pasif",
+        "Prospek",
+        "Campuran"
+      ],
+      "default": "Donatur aktif"
+    },
+    "target_donors": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    },
+    "contacted_donors": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    },
+    "meetings": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    },
+    "new_donors": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    },
+    "new_routine_donors": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    },
+    "reactivated_donors": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    },
+    "retained_routine_donors": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    },
+    "offers_made": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    },
+    "commitment_amount": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0
+    },
+    "funds_received": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0
+    },
+    "activities_done": {
+      "type": "string"
+    },
+    "donor_response": {
+      "type": "string"
+    },
+    "obstacles": {
+      "type": "string"
+    },
+    "next_action": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "period_type",
+    "report_date",
+    "staff_name",
+    "activity_type"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
