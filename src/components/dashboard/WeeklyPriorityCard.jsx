@@ -51,7 +51,7 @@ export default function WeeklyPriorityCard() {
     finally { setSaving(''); }
   };
   const filled = UNITS.filter((u) => (drafts[u]?.task || '').trim()).length;
-  const completed = records.filter((r) => r.status === 'Selesai').length;
+  const completed = UNITS.filter((unit) => drafts[unit]?.status === 'Selesai').length;
 
   return <Card className="overflow-hidden border-emerald-100">
     <CardHeader className="bg-gradient-to-r from-emerald-50 to-white pb-4">
