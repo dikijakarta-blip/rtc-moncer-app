@@ -29,7 +29,8 @@ const EMPTY_FORM = {
   activity_type: ACTIVITY_TYPES[0], rumah_tahfizh_id: '', rumah_tahfizh_name: '',
   partnership: 'binaan', activity_date: today(), activity_method: 'Kunjungan langsung',
   data_update_items: '0', data_update_details: '', academic_period: today().slice(0, 7),
-  students_reported: '0', ziyadah_summary: '', mutqin_summary: '',
+  students_reported: '0', student_name: '', student_status: 'Masih Aktif', student_program: 'Tahfizh', achievement: '',
+  event_type: 'Tasmi', event_time: '08:00', ziyadah_summary: '', mutqin_summary: '',
   activity_summary: '', outcome: '', obstacles: '', next_action: '',
   status: 'Sedang Berjalan'
 };
@@ -211,19 +212,25 @@ export default function Progress() {
             <div className="space-y-1.5"><label className={labelClass}>Tanggal Kegiatan</label><input type="date" value={form.activity_date} onChange={e => setField('activity_date', e.target.value)} className={fieldClass} /></div>
             <div className="space-y-1.5"><label className={labelClass}>Metode/Kanal Kegiatan</label><select value={form.activity_method} onChange={e => setField('activity_method', e.target.value)} className={fieldClass}>{(form.activity_type === ACTIVITY_TYPES[2] ? ['Kajian/taushiyah','Kegiatan masyarakat','Publikasi media sosial','Open house/promosi','Wisuda/tasmi','Lainnya'] : ['Kunjungan langsung','Telepon/WhatsApp','Pertemuan daring','Koordinasi pengasuh','Lainnya']).map(m => <option key={m}>{m}</option>)}</select></div>
 
-            {form.activity_type === ACTIVITY_TYPES[1] && <>
-              <div className="space-y-1.5"><label className={labelClass}>Periode Akademik</label><input type="month" value={form.academic_period} onChange={e => setField('academic_period', e.target.value)} className={fieldClass} /></div>
-              <div className="space-y-1.5"><label className={labelClass}>Jumlah Santri yang Dilaporkan</label><input type="number" min="0" step="1" value={form.students_reported} onChange={e => setField('students_reported', e.target.value)} className={fieldClass} /></div>
-              <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Ringkasan Perkembangan Ziyadah</label><textarea rows={2} value={form.ziyadah_summary} onChange={e => setField('ziyadah_summary', e.target.value)} placeholder="Capaian hafalan baru, jumlah juz, atau tren perkembangan." className={textareaClass} /></div>
-              <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Ringkasan Perkembangan Mutqin</label><textarea rows={2} value={form.mutqin_summary} onChange={e => setField('mutqin_summary', e.target.value)} placeholder="Capaian murajaah/mutqin dan catatan kualitas hafalan." className={textareaClass} /></div>
+            {form.activity_type === ACTIVITY_TYPES[0] && <>
+              <div className="space-y-1.5"><label className={labelClass}>Perubahan Data dan Jumlah Santri</label><textarea rows={2} value={form.data_update_details} onChange={e => setField('data_update_details', e.target.value)} placeholder="Tuliskan perubahan data dan perubahan jumlah santri." className={textareaClass} /></div>
+              <div className="space-y-1.5"><label className={labelClass}>Perubahan Data Pengajar (Jika Ada)</label><textarea rows={2} value={form.activity_summary} onChange={e => setField('activity_summary', e.target.value)} placeholder="Perubahan nama/jumlah pengajar atau tulis tidak ada." className={textareaClass} /></div>
+              <div className="space-y-1.5"><label className={labelClass}>Masalah yang Dihadapi</label><textarea rows={2} value={form.obstacles} onChange={e => setField('obstacles', e.target.value)} className={textareaClass} /></div>
+              <div className="space-y-1.5"><label className={labelClass}>Solusi Masalah</label><textarea rows={2} value={form.next_action} onChange={e => setField('next_action', e.target.value)} className={textareaClass} /></div>
+              <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Keterangan</label><textarea rows={2} value={form.outcome} onChange={e => setField('outcome', e.target.value)} className={textareaClass} /></div>
             </>}
-
-            {form.activity_type === ACTIVITY_TYPES[0] && <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Fokus Pembinaan</label><textarea rows={3} value={form.activity_summary} onChange={e => setField('activity_summary', e.target.value)} placeholder="Materi pendampingan, konsultasi pengasuh/guru, evaluasi pembelajaran, atau tindak lanjut cabang." className={textareaClass} /></div>}
-            {form.activity_type !== ACTIVITY_TYPES[0] && <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Kegiatan dan Hasil</label><textarea rows={3} value={form.activity_summary} onChange={e => setField('activity_summary', e.target.value)} placeholder="Uraikan kegiatan yang dilakukan dan hasilnya." className={textareaClass} /></div>}
-
-            <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Capaian/Output</label><textarea rows={2} value={form.outcome} onChange={e => setField('outcome', e.target.value)} placeholder="Hasil terukur dari kegiatan pekan ini." className={textareaClass} /></div>
-            <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Kendala dan Kebutuhan Dukungan</label><textarea rows={2} value={form.obstacles} onChange={e => setField('obstacles', e.target.value)} placeholder="Kendala, data yang belum tersedia, atau dukungan yang dibutuhkan." className={textareaClass} /></div>
-            <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Rencana Tindak Lanjut</label><textarea rows={2} value={form.next_action} onChange={e => setField('next_action', e.target.value)} placeholder="Langkah berikutnya, PIC terkait, dan target waktu." className={textareaClass} /></div>
+            {form.activity_type === ACTIVITY_TYPES[1] && <>
+              <div className="space-y-1.5"><label className={labelClass}>Nama Santri</label><input value={form.student_name} onChange={e => setField('student_name', e.target.value)} className={fieldClass} /></div>
+              <div className="space-y-1.5"><label className={labelClass}>Status Santri</label><select value={form.student_status} onChange={e => setField('student_status', e.target.value)} className={fieldClass}>{['Masih Aktif','Sudah Selesai','Sudah Keluar'].map(x => <option key={x}>{x}</option>)}</select></div>
+              <div className="space-y-1.5"><label className={labelClass}>Program yang Diikuti</label><select value={form.student_program} onChange={e => setField('student_program', e.target.value)} className={fieldClass}>{['Tahsin','Tahfizh','Itqan'].map(x => <option key={x}>{x}</option>)}</select></div>
+              <div className="space-y-1.5"><label className={labelClass}>Capaian (Juz yang Dikuasai)</label><input value={form.achievement} onChange={e => setField('achievement', e.target.value)} placeholder="Contoh: Juz 1, 2, dan 30" className={fieldClass} /></div>
+            </>}
+            {form.activity_type === ACTIVITY_TYPES[2] && <>
+              <div className="space-y-1.5"><label className={labelClass}>Kegiatan Syiar</label><select value={form.event_type} onChange={e => setField('event_type', e.target.value)} className={fieldClass}>{['Tasmi','Muhadhoroh','Khotmil Quran'].map(x => <option key={x}>{x}</option>)}</select></div>
+              <div className="space-y-1.5"><label className={labelClass}>Rencana Tanggal</label><input type="date" value={form.activity_date} onChange={e => setField('activity_date', e.target.value)} className={fieldClass} /></div>
+              <div className="space-y-1.5"><label className={labelClass}>Jam</label><input type="time" value={form.event_time} onChange={e => setField('event_time', e.target.value)} className={fieldClass} /></div>
+              <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Keterangan</label><textarea rows={2} value={form.outcome} onChange={e => setField('outcome', e.target.value)} className={textareaClass} /></div>
+            </>}
 
             {error && <p className="text-sm text-red-600 md:col-span-2 xl:col-span-3">{error}</p>}
             {success && <p className="text-sm text-emerald-700 md:col-span-2 xl:col-span-3">{success}</p>}
