@@ -72,23 +72,10 @@ export default function WeeklyPriorityCard() {
     </CardHeader>
     <CardContent className="p-3 sm:p-5">
       {error && <p className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {loading ? <p className="py-8 text-center text-sm text-slate-500">Memuat prioritas pekanan...</p> : <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-        {UNITS.map((unit, index) => {
+      {loading ? <p className="py-8 text-center text-sm text-slate-500">Memuat prioritas pekanan...</p> : <div className="w-full overflow-x-auto rounded-lg border border-slate-200"><table className="w-full min-w-[1050px] border-collapse text-left text-sm"><thead className="bg-emerald-50 text-xs uppercase tracking-wide text-slate-600"><tr><th className="w-12 border-b px-3 py-3 text-center">No.</th><th className="w-56 border-b px-3 py-3">Unit Kerja</th><th className="min-w-64 border-b px-3 py-3">Tugas Prioritas</th><th className="w-40 border-b px-3 py-3">Deadline</th><th className="w-52 border-b px-3 py-3">PIC</th><th className="w-52 border-b px-3 py-3">Status</th><th className="w-40 border-b px-3 py-3">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{UNITS.map((unit, index) => {
           const d = drafts[unit] || blank();
-          return <div key={unit} className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
-            <div className="mb-3 flex items-start gap-2"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-xs font-bold text-emerald-800">{index + 1}</span><div className="min-w-0 flex-1"><h3 className="text-sm font-semibold leading-snug text-slate-900">{unit}</h3><span className="mt-1 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">{d.status}</span></div></div>
-            <div className="space-y-2.5">
-              <label className="block text-xs font-medium text-slate-600">Tugas prioritas<Input className="mt-1" value={d.task} placeholder="Tulis satu tugas utama pekan ini" onChange={(e) => change(unit, 'task', e.target.value)} /></label>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <label className="block text-xs font-medium text-slate-600">Deadline<Input className="mt-1" type="date" value={d.deadline} onChange={(e) => change(unit, 'deadline', e.target.value)} /></label>
-                <label className="block text-xs font-medium text-slate-600">PIC<Select value={d.pic} onValueChange={(v) => change(unit, 'pic', v)}><SelectTrigger className="mt-1"><SelectValue placeholder="Pilih PIC" /></SelectTrigger><SelectContent>{staff.map((s) => <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>)}</SelectContent></Select></label>
-              </div>
-              <label className="block text-xs font-medium text-slate-600">Status pelaksanaan<Select value={d.status} onValueChange={(v) => change(unit, 'status', v)}><SelectTrigger className="mt-1"><SelectValue /></SelectTrigger><SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></label>
-              <div className="flex justify-end pt-1"><Button size="sm" onClick={() => saveUnit(unit)} disabled={saving === unit || loading}><Save className="mr-2 h-3.5 w-3.5" />{saving === unit ? 'Menyimpan...' : 'Simpan Prioritas'}</Button></div>
-            </div>
-          </div>;
-        })}
-      </div>}
+          return <tr key={unit} className="align-top hover:bg-slate-50/70"><td className="px-3 py-3 text-center font-semibold text-emerald-800">{index + 1}</td><td className="px-3 py-3 font-medium leading-snug text-slate-800">{unit}</td><td className="px-3 py-3"><Input className="min-w-60" value={d.task} placeholder="Tulis satu tugas utama pekan ini" onChange={(e) => change(unit, 'task', e.target.value)} /></td><td className="px-3 py-3"><Input className="min-w-36" type="date" value={d.deadline} onChange={(e) => change(unit, 'deadline', e.target.value)} /></td><td className="px-3 py-3"><Select value={d.pic} onValueChange={(v) => change(unit, 'pic', v)}><SelectTrigger className="min-w-44"><SelectValue placeholder="Pilih PIC" /></SelectTrigger><SelectContent>{staff.map((s) => <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>)}</SelectContent></Select></td><td className="px-3 py-3"><Select value={d.status} onValueChange={(v) => change(unit, 'status', v)}><SelectTrigger className="min-w-44"><SelectValue /></SelectTrigger><SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></td><td className="px-3 py-3"><Button size="sm" onClick={() => saveUnit(unit)} disabled={saving === unit || loading}><Save className="mr-2 h-3.5 w-3.5" />{saving === unit ? 'Menyimpan...' : 'Simpan'}</Button></td></tr>;
+        })}</tbody></table></div>}
     </CardContent>
   </Card>;
 }
