@@ -16,6 +16,7 @@ import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
 import { withRetry } from '@/lib/apiRetry';
 import DeferredSection from '@/components/DeferredSection';
 import StaffBirthdayMarquee from '@/components/dashboard/StaffBirthdayMarquee';
+import OrgChart from '@/components/staff/OrgChart';
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -146,6 +147,19 @@ export default function Home() {
       </div>
 
       <StaffBirthdayMarquee />
+
+      <Card>
+        <CardHeader><CardTitle className="text-base">Struktur Organisasi</CardTitle></CardHeader>
+        <CardContent>
+          {staffLoading ? (
+            <p className="text-sm text-slate-400">Memuat struktur organisasi...</p>
+          ) : staffList.length === 0 ? (
+            <p className="text-sm text-slate-400">Belum ada staf aktif yang terdaftar.</p>
+          ) : (
+            <OrgChart rows={staffList} />
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
