@@ -3,12 +3,10 @@ import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ClipboardList, Plus, Target, Save } from 'lucide-react';
+import { Target, Save } from 'lucide-react';
 import PeriodPicker from '@/components/workplans/PeriodPicker';
 import MonthlyCalendarCard from '@/components/dashboard/MonthlyCalendarCard';
 import { currentPeriod, isValidPeriod, periodLabel } from '@/lib/workPlanPeriods';
-
-const ALL_GROUP = { value: 'all', label: 'Semua Divisi' };
 
 export default function WorkPlans() {
   const { user } = useAuth();
@@ -25,11 +23,9 @@ export default function WorkPlans() {
   const [themeForm, setThemeForm] = useState({ theme: '', focus: '' });
   const [savingTheme, setSavingTheme] = useState(false);
   const [themeError, setThemeError] = useState('');
-  const [loading, setLoading] = useState(true);
 
   const load = async () => {
     if (!isValidPeriod(period)) return;
-    setLoading(true);
     try {
       const [themeRes, targetRes, transactionsRes, digitalRes] = await Promise.all([
         base44.entities.MonthlyTheme.filter({ month: period }, { limit: 1 }),
@@ -86,7 +82,6 @@ export default function WorkPlans() {
       setMonthlyTheme(savedTheme);
       setThemeForm({ theme: savedTheme?.theme || '', focus: savedTheme?.focus || '' });
     } catch (err) { console.error(err); }
-    setLoading(false);
   };
 
   useEffect(() => { load(); }, [period]);
