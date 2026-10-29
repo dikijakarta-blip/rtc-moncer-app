@@ -40,6 +40,11 @@ export default function FinanceGeneralAffairs() {
   const [editing,setEditing] = useState(null);
   const [form,setForm] = useState(emptyForm('Finance'));
   const [showForm,setShowForm] = useState(false);
+  const [ppdRows,setPpdRows] = useState([]);
+  const [showPpdForm,setShowPpdForm] = useState(false);
+  const [ppdSaving,setPpdSaving] = useState(false);
+  const [ppdForm,setPpdForm] = useState({ date:today(), name:'', requested_by:user?.full_name || user?.name || '', division:'Fundraising', items:[{item:'',quantity:1,price:0,amount:0}], total_amount:0, deadline:today(), disbursement_account:'', notes:'' });
+  const setPpd = (key,value) => setPpdForm(p=>({...p,[key]:value}));
   const set = (key,value) => setForm(p=>({...p,[key]:value}));
   const load = async () => {
     setLoading(true);
@@ -48,9 +53,10 @@ export default function FinanceGeneralAffairs() {
         base44.entities.FinanceGeneralAffairsReport.filter({}, {sort:'-report_date',limit:300}),
         base44.entities.DailyTransaction.filter({}, {sort:'-date',limit:500}),
         base44.entities.Budget.filter({}, {sort:'-date',limit:500}),
-        base44.entities.PolicyRequest.filter({}, {sort:'-date',limit:300}),
+        base44.entities.PPDRequest.filter({}, {sort:'-date',limit:300}),
       ]);
       setRows(reportsRes.items || []);
+      setPpdRows(requestsRes.items || []);
       setDashboardData({ transactions: transactionsRes.items || [], budgets: budgetsRes.items || [], requests: requestsRes.items || [] });
     } catch(e) { console.error('Gagal memuat laporan Finance & GA',e); }
     finally { setLoading(false); }
@@ -81,6 +87,25 @@ export default function FinanceGeneralAffairs() {
       hasTodayBalance: Boolean(latestReport),
     };
   }, [dashboardData, rows]);
+  const ppdTotal = ppdForm.items.reduce((sum,item)=>sum + Math.max(0,num(item.quantity))*Math.max(0,num(item.price)),0);
+  const updatePpdItem = (index,key,value) => setPpdForm(p=>{
+    const items = p.items.map((item,i)=>i===index ? {...item,[key]:value,amount:key==='quantity'||key==='price' ? Math.max(0,num(key==='quantity'?value:item.quantity))*Math.max(0,num(key==='price'?value:item.price)) : item.amount} : item);
+    return {...p,items,total_amount:items.reduce((sum,item)=>sum+Math.max(0,num(item.quantity))*Math.max(0,num(item.price)),0)};
+  });
+  const savePpd = async e => {
+    e.preventDefault();
+    if(!ppdForm.date || !ppdForm.name.trim() || !ppdForm.requested_by.trim() || !ppdForm.deadline || !ppdForm.disbursement_account.trim() || !ppdForm.items.length || ppdForm.items.some(i=>!i.item.trim() || num(i.quantity)<=0 || num(i.price)<0)) {
+      alert('Lengkapi data ajuan dan rincian item dengan benar.'); return;
+    }
+    setPpdSaving(true);
+    try {
+      const payload = {...ppdForm, items:ppdForm.items.map(i=>({...i,amount:num(i.quantity)*num(i.price)})), total_amount:ppdTotal, status:'Menunggu'};
+      await base44.entities.PPDRequest.create(payload);
+      setPpdForm({date:today(),name:'',requested_by:user?.full_name || user?.name || '',division:'Fundraising',items:[{item:'',quantity:1,price:0,amount:0}],total_amount:0,deadline:today(),disbursement_account:'',notes:''});
+      setShowPpdForm(false); await load();
+    } catch(err) { console.error(err); alert('Ajuan PPD gagal disimpan. Periksa koneksi atau hak akses, lalu coba lagi.'); }
+    finally { setPpdSaving(false); }
+  };
   const startNew = () => { setEditing(null); setForm(emptyForm(tab)); setShowForm(true); };
   const startEdit = r => { setEditing(r); setForm({...emptyForm(r.report_type),...r}); setTab(r.report_type); setShowForm(true); };
   const save = async e => {
@@ -117,6 +142,28 @@ export default function FinanceGeneralAffairs() {
       <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><Wallet className="h-4 w-4"/>Saldo Hari Ini</div><p className="text-lg font-bold mt-2">{financeCards.hasTodayBalance ? formatRupiah(financeCards.todayBalance) : 'Belum tersedia'}</p><p className="text-xs text-slate-400 mt-1">Saldo akhir dari laporan Finance terbaru</p></CardContent></Card>
       <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><FileText className="h-4 w-4"/>Antrian Ajuan</div><p className="text-lg font-bold mt-2">{financeCards.pendingRequests} ajuan</p><p className="text-xs text-slate-400 mt-1">Permintaan persetujuan yang menunggu / revisi</p></CardContent></Card>
     </div>
+    <Card>
+      <CardHeader><div className="flex flex-wrap items-center justify-between gap-3"><div><CardTitle className="text-base">Ajuan PPD (Permintaan Pencairan Dana)</CardTitle><p className="text-sm text-slate-500 mt-1">Staf dapat mengajukan pencairan dana beserta rincian kebutuhan dan deadline.</p></div><Button onClick={()=>setShowPpdForm(v=>!v)}><Plus className="h-4 w-4 mr-2"/>{showPpdForm?'Tutup Form':'Buat Ajuan PPD'}</Button></div></CardHeader>
+      {showPpdForm && <CardContent><form onSubmit={savePpd} className="space-y-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <Field label="Tanggal Ajuan *"><Input type="date" value={ppdForm.date} onChange={e=>setPpd('date',e.target.value)} required/></Field>
+          <Field label="Nama Ajuan *"><Input value={ppdForm.name} onChange={e=>setPpd('name',e.target.value)} placeholder="Contoh: Pencairan dana kegiatan" required/></Field>
+          <Field label="Yang Mengajukan *"><Input value={ppdForm.requested_by} onChange={e=>setPpd('requested_by',e.target.value)} placeholder="Nama pengaju" required/></Field>
+          <Field label="Divisi *"><Select value={ppdForm.division} onValueChange={v=>setPpd('division',v)}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{['Fundraising','Program','Operasional','Pesantren Albina'].map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></Field>
+          <Field label="Deadline Pencairan *"><Input type="date" value={ppdForm.deadline} onChange={e=>setPpd('deadline',e.target.value)} required/></Field>
+          <Field label="Rekening Pencairan *"><Input value={ppdForm.disbursement_account} onChange={e=>setPpd('disbursement_account',e.target.value)} placeholder="Nama bank / rekening tujuan" required/></Field>
+        </div>
+        <div className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Rincian Ajuan</h3><Button type="button" variant="outline" size="sm" onClick={()=>setPpdForm(p=>({...p,items:[...p.items,{item:'',quantity:1,price:0,amount:0}]}))}><Plus className="h-4 w-4 mr-1"/>Tambah Item</Button></div>
+          <div className="overflow-x-auto rounded-lg border"><Table><TableHeader><TableRow><TableHead>Item / Uraian</TableHead><TableHead className="w-24">Quantity</TableHead><TableHead className="w-40">Harga Satuan (Rp)</TableHead><TableHead className="w-40 text-right">Jumlah (Rp)</TableHead><TableHead>Aksi</TableHead></TableRow></TableHeader><TableBody>{ppdForm.items.map((item,index)=><TableRow key={index}><TableCell><Input value={item.item} onChange={e=>updatePpdItem(index,'item',e.target.value)} placeholder="Nama barang / kebutuhan" required/></TableCell><TableCell><Input type="number" min="1" step="1" value={item.quantity} onChange={e=>updatePpdItem(index,'quantity',Number(e.target.value))} required/></TableCell><TableCell><Input type="number" min="0" value={item.price} onChange={e=>updatePpdItem(index,'price',Number(e.target.value))} required/></TableCell><TableCell className="text-right font-medium whitespace-nowrap">{formatRupiah(num(item.quantity)*num(item.price))}</TableCell><TableCell><Button type="button" variant="ghost" size="icon" disabled={ppdForm.items.length===1} onClick={()=>setPpdForm(p=>{const items=p.items.filter((_,i)=>i!==index);return {...p,items,total_amount:items.reduce((s,x)=>s+num(x.quantity)*num(x.price),0)};})} title="Hapus item"><Trash2 className="h-4 w-4 text-red-500"/></Button></TableCell></TableRow>)}</TableBody></Table></div>
+          <div className="flex justify-end"><div className="rounded-lg bg-slate-50 px-5 py-3 text-right"><p className="text-sm text-slate-500">Total Ajuan</p><p className="text-xl font-bold">{formatRupiah(ppdTotal)}</p></div></div>
+        </div>
+        <Field label="Keterangan"><Textarea value={ppdForm.notes} onChange={e=>setPpd('notes',e.target.value)} placeholder="Tujuan penggunaan, urgensi, atau catatan tambahan"/></Field>
+        <div className="flex gap-2"><Button type="submit" disabled={ppdSaving}>{ppdSaving?'Mengirim...':'Kirim Ajuan PPD'}</Button><Button type="button" variant="outline" onClick={()=>setShowPpdForm(false)}>Batal</Button></div>
+      </form></CardContent>}
+      <CardContent className="pt-0"><div className="mb-3 flex items-center justify-between gap-2"><h3 className="font-semibold">Riwayat Ajuan PPD</h3><span className="text-xs text-slate-500">{ppdRows.length} ajuan</span></div>
+        <div className="overflow-x-auto rounded-lg border"><Table><TableHeader><TableRow><TableHead>Tanggal</TableHead><TableHead>Nama Ajuan</TableHead><TableHead>Pengaju</TableHead><TableHead>Divisi</TableHead><TableHead>Total</TableHead><TableHead>Deadline</TableHead><TableHead>Rekening Pencairan</TableHead><TableHead>Status</TableHead></TableRow></TableHeader><TableBody>{ppdRows.length ? ppdRows.map(r=><TableRow key={r.id}><TableCell className="whitespace-nowrap">{formatDate(r.date)}</TableCell><TableCell className="font-medium">{r.name}</TableCell><TableCell>{r.requested_by}</TableCell><TableCell>{r.division}</TableCell><TableCell className="whitespace-nowrap">{formatRupiah(r.total_amount)}</TableCell><TableCell className="whitespace-nowrap">{formatDate(r.deadline)}</TableCell><TableCell>{r.disbursement_account}</TableCell><TableCell><Badge variant={r.status==='Disetujui'||r.status==='Dicairkan'?'default':r.status==='Ditolak'?'destructive':'secondary'}>{r.status||'Menunggu'}</Badge></TableCell></TableRow>) : <TableRow><TableCell colSpan={8} className="py-8 text-center text-sm text-slate-400">Belum ada ajuan PPD.</TableCell></TableRow>}</TableBody></Table></div>
+      </CardContent>
+    </Card>
     <Tabs value={tab} onValueChange={v=>{setTab(v);setShowForm(false);setEditing(null);}} className="space-y-4">
       <TabsList className="grid grid-cols-3 w-full h-auto"><TabsTrigger value="Finance">Finance</TabsTrigger><TabsTrigger value="General Affairs">General Affairs</TabsTrigger><TabsTrigger value="Administrasi & SDM">Administrasi & SDM</TabsTrigger></TabsList>
       <TabsContent value="Finance">

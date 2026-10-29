@@ -1,0 +1,118 @@
+{
+  "type": "object",
+  "title": "Ajuan PPD",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Ajuan"
+    },
+    "name": {
+      "type": "string",
+      "title": "Nama Ajuan"
+    },
+    "requested_by": {
+      "type": "string",
+      "title": "Yang Mengajukan"
+    },
+    "division": {
+      "type": "string",
+      "title": "Divisi",
+      "enum": [
+        "Fundraising",
+        "Program",
+        "Operasional",
+        "Pesantren Albina"
+      ]
+    },
+    "items": {
+      "type": "array",
+      "title": "Rincian Ajuan",
+      "items": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "price": {
+            "type": "number"
+          },
+          "amount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "item",
+          "quantity",
+          "price",
+          "amount"
+        ]
+      }
+    },
+    "total_amount": {
+      "type": "number",
+      "title": "Total Ajuan",
+      "default": 0
+    },
+    "deadline": {
+      "type": "string",
+      "format": "date",
+      "title": "Deadline Pencairan"
+    },
+    "disbursement_account": {
+      "type": "string",
+      "title": "Rekening Pencairan"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Keterangan"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status Ajuan",
+      "enum": [
+        "Menunggu",
+        "Diproses",
+        "Disetujui",
+        "Ditolak",
+        "Dicairkan"
+      ],
+      "default": "Menunggu"
+    }
+  },
+  "required": [
+    "date",
+    "name",
+    "requested_by",
+    "division",
+    "items",
+    "total_amount",
+    "deadline",
+    "disbursement_account"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "PPDRequest"
+}
