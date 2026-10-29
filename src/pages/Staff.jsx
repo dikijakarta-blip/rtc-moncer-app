@@ -78,6 +78,41 @@ export default function Staff() {
       <Card>
         <CardContent className="p-0">
           <div className="border-b border-slate-100 px-5 py-4">
+            <div className="flex items-center gap-2 text-base font-semibold text-slate-900"><Users className="h-5 w-5 text-emerald-700" /> Daftar Staf Aktif</div>
+            <p className="mt-1 text-xs text-slate-500">{activeRows.length} staf aktif</p>
+          </div>
+          {activeRows.length === 0 ? (
+            <p className="p-6 text-sm text-slate-400">Belum ada staf aktif yang terdaftar.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[1050px] border-collapse text-sm">
+                <thead>
+                  <tr className="border-b bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
+                    <th className="px-4 py-3">Nama</th>
+                    <th className="px-4 py-3">Jabatan</th>
+                    <th className="px-4 py-3">Divisi</th>
+                    <th className="px-4 py-3">Unit Kerja</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activeRows.map((staff) => (
+                    <tr key={staff.id} className="border-b last:border-0 hover:bg-slate-50/70">
+                      <td className="px-4 py-3 font-medium text-slate-900">{staff.name || '-'}</td>
+                      <td className="px-4 py-3 text-slate-600">{staff.position || '-'}</td>
+                      <td className="px-4 py-3 text-slate-600">{staff.name?.trim().toLowerCase() === 'diki alauddin' ? <ol className="list-decimal space-y-1 pl-5"><li>{staff.team || '-'}</li><li>Divisi Pengembangan Bisnis</li></ol> : staff.team || '-'}</td>
+                      <td className="px-4 py-3 text-slate-600">{(() => { const units = Array.isArray(staff.work_area) ? staff.work_area : staff.work_area ? [staff.work_area] : []; return units.length > 1 ? <ol className="list-decimal space-y-1 pl-5">{units.map((unit, index) => <li key={`${unit}-${index}`}>{unit}</li>)}</ol> : units[0] || '-'; })()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-0">
+          <div className="border-b border-slate-100 px-5 py-4">
             <h2 className="text-lg font-semibold text-slate-900">Tabel Data Staf</h2>
             <p className="mt-1 text-sm text-slate-500">Data identitas, jabatan, divisi, unit kerja, dan status anggota tim RTC.</p>
           </div>
