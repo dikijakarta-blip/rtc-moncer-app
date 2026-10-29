@@ -50,7 +50,7 @@ export default function FinanceGeneralAffairs() {
   const [managingPpd,setManagingPpd] = useState(null);
   const [ppdWorkflowSaving,setPpdWorkflowSaving] = useState(false);
   const [ppdWorkflowForm,setPpdWorkflowForm] = useState({status:'Menunggu',finance_note:'',approved_amount:0,rejection_reason:'',realization_date:today(),realization_amount:0,realization_account:'',transfer_reference:'',realization_notes:''});
-  const [ppdForm,setPpdForm] = useState({ date:today(), name:'', requested_by:user?.full_name || user?.name || '', division:'Fundraising', items:[{item:'',quantity:1,price:0,amount:0}], total_amount:0, deadline:today(), disbursement_account:'', notes:'' });
+  const [ppdForm,setPpdForm] = useState({ date:today(), name:'', requested_by:user?.full_name || user?.name || '', division:'Fundraising', purpose:'', items:[{item:'',quantity:1,price:0,amount:0}], total_amount:0, deadline:today(), disbursement_account:'', notes:'' });
   const setPpd = (key,value) => setPpdForm(p=>({...p,[key]:value}));
   const set = (key,value) => setForm(p=>({...p,[key]:value}));
   const load = async () => {
@@ -118,7 +118,7 @@ export default function FinanceGeneralAffairs() {
     if (!isAdmin && r.requested_by !== (user?.full_name || user?.name)) return;
     if (!['Menunggu','Perlu Revisi'].includes(r.status || 'Menunggu')) { alert('Ajuan hanya dapat diedit saat berstatus Menunggu atau Perlu Revisi.'); return; }
     setPpdEditing(r);
-    setPpdForm({date:r.date || today(),name:r.name || '',requested_by:r.requested_by || '',division:r.division || 'Fundraising',items:(r.items?.length ? r.items : [{item:'',quantity:1,price:0,amount:0}]).map(i=>({...i})),total_amount:num(r.total_amount),deadline:r.deadline || today(),disbursement_account:r.disbursement_account || '',notes:r.notes || ''});
+    setPpdForm({date:r.date || today(),name:r.name || '',requested_by:r.requested_by || '',division:r.division || 'Fundraising',purpose:r.purpose || '',items:(r.items?.length ? r.items : [{item:'',quantity:1,price:0,amount:0}]).map(i=>({...i})),total_amount:num(r.total_amount),deadline:r.deadline || today(),disbursement_account:r.disbursement_account || '',notes:r.notes || ''});
     setShowPpdForm(true); setManagingPpd(null);
   };
   const deletePpd = async r => {
@@ -274,6 +274,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed} .items th,.i
           <Field label="Yang Mengajukan *"><Input value={ppdForm.requested_by} onChange={e=>setPpd('requested_by',e.target.value)} placeholder="Nama pengaju" required/></Field>
           <Field label="Divisi *"><Select value={ppdForm.division} onValueChange={v=>setPpd('division',v)}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{['Fundraising','Program','Operasional','Pesantren Albina'].map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></Field>
           <Field label="Deadline Pencairan *"><Input type="date" value={ppdForm.deadline} onChange={e=>setPpd('deadline',e.target.value)} required/></Field>
+          <Field label="Tujuan Penggunaan Dana"><Input value={ppdForm.purpose || ''} onChange={e=>setPpd('purpose',e.target.value)} placeholder="Tujuan penggunaan dana" /></Field>
           <Field label="Rekening Pencairan *"><Input value={ppdForm.disbursement_account} onChange={e=>setPpd('disbursement_account',e.target.value)} placeholder="Nama bank / rekening tujuan" required/></Field>
         </div>
         <div className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Rincian Ajuan</h3><Button type="button" variant="outline" size="sm" onClick={()=>setPpdForm(p=>({...p,items:[...p.items,{item:'',quantity:1,price:0,amount:0}]}))}><Plus className="h-4 w-4 mr-1"/>Tambah Item</Button></div>
