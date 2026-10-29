@@ -88,8 +88,9 @@ export function printReport(title, subtitle, columns, rows) {
 
   w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8" /><title>${esc(title)}</title>
 <style>
+  @page{size:A4 landscape;margin:12mm}
   *{box-sizing:border-box}
-  body{font-family:Arial,Helvetica,sans-serif;margin:24px;color:#0f172a}
+  body{font-family:Arial,Helvetica,sans-serif;margin:0;color:#0f172a}
   h1{font-size:18px;margin:0 0 4px}
   p.sub{margin:0 0 16px;color:#64748b;font-size:12px}
   table{width:100%;border-collapse:collapse;font-size:12px}
