@@ -27,8 +27,7 @@ export default function DirectiveSection({ kind, title, items, readOnly = false,
               <tbody>
                 {items.map((item, index) => {
                   const linked = followUpItems.filter(f => f.related_arahan_id === item.id);
-                  const legacyFollowUp = item.title && item.title !== item.detail ? item.title : '';
-                  const followText = [legacyFollowUp, ...linked.map(f => f.title)].filter(Boolean).join('\n');
+                  const followText = linked.map(f => f.title).filter(Boolean).join('\n');
                   return <tr key={item.id} className="border-t border-slate-200 align-top even:bg-slate-50/70">
                     <td className="border-r border-slate-200 px-3 py-3 text-center font-semibold text-slate-600">{index + 1}</td>
                     <td className="border-r border-slate-200 px-3 py-3"><p className="font-semibold text-slate-800">{item.issuer || 'Belum diisi'}</p><p className="mt-1 text-xs text-slate-400">{item.date ? formatDate(item.date) : ''}</p>{!readOnly && <div className="mt-2 flex gap-1"><button type="button" onClick={() => onEdit?.(item)} className="rounded p-1 text-slate-500 hover:bg-emerald-100 hover:text-emerald-800" title="Edit arahan" aria-label="Edit arahan"><Pencil className="h-4 w-4" /></button><button type="button" onClick={() => onDelete?.(item)} className="rounded p-1 text-slate-500 hover:bg-red-100 hover:text-red-700" title="Hapus arahan" aria-label="Hapus arahan"><Trash2 className="h-4 w-4" /></button></div>}</td>
