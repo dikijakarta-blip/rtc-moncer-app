@@ -12,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Wallet, Building2, FileText, Plus, Pencil, Trash2, RefreshCw } from 'lucide-react';
 import { formatRupiah, formatDate } from '@/lib/format';
+import { format } from 'date-fns';
 import ReportActions from '@/components/ReportActions';
 
 const today = () => new Date().toISOString().slice(0,10);
@@ -33,6 +34,7 @@ export default function FinanceGeneralAffairs() {
   const isAdmin = user?.role === 'admin';
   const [tab,setTab] = useState('Finance');
   const [rows,setRows] = useState([]);
+  const [dashboardData,setDashboardData] = useState({ transactions: [], budgets: [], requests: [] });
   const [loading,setLoading] = useState(true);
   const [saving,setSaving] = useState(false);
   const [editing,setEditing] = useState(null);
@@ -41,14 +43,44 @@ export default function FinanceGeneralAffairs() {
   const set = (key,value) => setForm(p=>({...p,[key]:value}));
   const load = async () => {
     setLoading(true);
-    try { const res = await base44.entities.FinanceGeneralAffairsReport.filter({}, {sort:'-report_date',limit:300}); setRows(res.items || []); }
-    catch(e) { console.error('Gagal memuat laporan Finance & GA',e); }
+    try {
+      const [reportsRes, transactionsRes, budgetsRes, requestsRes] = await Promise.all([
+        base44.entities.FinanceGeneralAffairsReport.filter({}, {sort:'-report_date',limit:300}),
+        base44.entities.DailyTransaction.filter({}, {sort:'-date',limit:500}),
+        base44.entities.Budget.filter({}, {sort:'-date',limit:500}),
+        base44.entities.PolicyRequest.filter({}, {sort:'-date',limit:300}),
+      ]);
+      setRows(reportsRes.items || []);
+      setDashboardData({ transactions: transactionsRes.items || [], budgets: budgetsRes.items || [], requests: requestsRes.items || [] });
+    } catch(e) { console.error('Gagal memuat laporan Finance & GA',e); }
     finally { setLoading(false); }
   };
   useEffect(()=>{ load(); },[]);
   useEffect(()=>{ if(!editing) setForm(emptyForm(tab)); },[tab,editing]);
   const visibleRows = useMemo(()=>rows.filter(r=>r.report_type===tab),[rows,tab]);
   const financeTotals = useMemo(()=>visibleRows.reduce((a,r)=>({receipts:a.receipts+num(r.receipts),expenses:a.expenses+num(r.expenses),budget:a.budget+num(r.budget_approved),actual:a.actual+num(r.budget_actual)}),{receipts:0,expenses:0,budget:0,actual:0}),[visibleRows]);
+  const financeCards = useMemo(() => {
+    const now = new Date();
+    const todayDate = format(now, 'yyyy-MM-dd');
+    const monthStart = format(new Date(now.getFullYear(), now.getMonth(), 1), 'yyyy-MM-dd');
+    const previousMonthStart = format(new Date(now.getFullYear(), now.getMonth() - 1, 1), 'yyyy-MM-dd');
+    const transactions = dashboardData.transactions.filter(t => t.date && t.date >= monthStart && t.date <= todayDate && t.account !== 'Total Semua Rekening');
+    const monthlyReceipts = transactions.reduce((sum, t) => sum + num(t.collection_amount), 0);
+    const monthlyExpenses = dashboardData.budgets.filter(b => b.date && b.date >= monthStart && b.date <= todayDate).reduce((sum, b) => sum + num(b.actual_amount), 0);
+    const financeReports = rows.filter(r => r.report_type === 'Finance' && r.report_date).sort((a,b) => String(b.report_date).localeCompare(String(a.report_date)));
+    const previousMonthReport = financeReports.find(r => r.report_date >= previousMonthStart && r.report_date < monthStart);
+    const latestReport = financeReports.find(r => r.report_date <= todayDate);
+    const pendingRequests = dashboardData.requests.filter(r => ['menunggu','perlu_revisi'].includes(String(r.status || '').toLowerCase().replaceAll(' ', '_'))).length;
+    return {
+      previousBalance: previousMonthReport ? num(previousMonthReport.closing_balance) : 0,
+      monthlyReceipts,
+      monthlyExpenses,
+      todayBalance: latestReport ? num(latestReport.closing_balance) : 0,
+      pendingRequests,
+      hasPreviousBalance: Boolean(previousMonthReport),
+      hasTodayBalance: Boolean(latestReport),
+    };
+  }, [dashboardData, rows]);
   const startNew = () => { setEditing(null); setForm(emptyForm(tab)); setShowForm(true); };
   const startEdit = r => { setEditing(r); setForm({...emptyForm(r.report_type),...r}); setTab(r.report_type); setShowForm(true); };
   const save = async e => {
@@ -78,11 +110,12 @@ export default function FinanceGeneralAffairs() {
       <div><h1 className="text-2xl font-bold text-slate-900">Laporan Tim Finance & General Affairs</h1><p className="text-sm text-slate-500 mt-1">Pelaporan keuangan, administrasi, fasilitas, aset, dan kebutuhan operasional RTC.</p></div>
       <Button onClick={startNew}><Plus className="h-4 w-4 mr-2"/>Buat Laporan</Button>
     </div>
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-      <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><Wallet className="h-4 w-4"/>Penerimaan Tercatat</div><p className="text-xl font-bold mt-2">{formatRupiah(financeTotals.receipts)}</p></CardContent></Card>
-      <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><Wallet className="h-4 w-4"/>Pengeluaran Tercatat</div><p className="text-xl font-bold mt-2">{formatRupiah(financeTotals.expenses)}</p></CardContent></Card>
-      <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><FileText className="h-4 w-4"/>Anggaran Disetujui</div><p className="text-xl font-bold mt-2">{formatRupiah(financeTotals.budget)}</p></CardContent></Card>
-      <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><Building2 className="h-4 w-4"/>Laporan Periode Ini</div><p className="text-xl font-bold mt-2">{visibleRows.length} laporan</p></CardContent></Card>
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
+      <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><Wallet className="h-4 w-4"/>Saldo Bulan Sebelumnya</div><p className="text-lg font-bold mt-2">{financeCards.hasPreviousBalance ? formatRupiah(financeCards.previousBalance) : 'Belum tersedia'}</p><p className="text-xs text-slate-400 mt-1">Saldo akhir laporan Finance bulan lalu</p></CardContent></Card>
+      <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><Wallet className="h-4 w-4"/>Penghimpunan Bulanan s.d. Hari Ini</div><p className="text-lg font-bold mt-2">{formatRupiah(financeCards.monthlyReceipts)}</p><p className="text-xs text-slate-400 mt-1">Berdasarkan transaksi rekening bulan berjalan</p></CardContent></Card>
+      <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><Wallet className="h-4 w-4"/>Pengeluaran Bulan Ini s.d. Hari Ini</div><p className="text-lg font-bold mt-2">{formatRupiah(financeCards.monthlyExpenses)}</p><p className="text-xs text-slate-400 mt-1">Realisasi pada data anggaran bulan berjalan</p></CardContent></Card>
+      <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><Wallet className="h-4 w-4"/>Saldo Hari Ini</div><p className="text-lg font-bold mt-2">{financeCards.hasTodayBalance ? formatRupiah(financeCards.todayBalance) : 'Belum tersedia'}</p><p className="text-xs text-slate-400 mt-1">Saldo akhir dari laporan Finance terbaru</p></CardContent></Card>
+      <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><FileText className="h-4 w-4"/>Antrian Ajuan</div><p className="text-lg font-bold mt-2">{financeCards.pendingRequests} ajuan</p><p className="text-xs text-slate-400 mt-1">Permintaan persetujuan yang menunggu / revisi</p></CardContent></Card>
     </div>
     <Tabs value={tab} onValueChange={v=>{setTab(v);setShowForm(false);setEditing(null);}} className="space-y-4">
       <TabsList className="grid grid-cols-3 w-full h-auto"><TabsTrigger value="Finance">Finance</TabsTrigger><TabsTrigger value="General Affairs">General Affairs</TabsTrigger><TabsTrigger value="Administrasi & SDM">Administrasi & SDM</TabsTrigger></TabsList>
