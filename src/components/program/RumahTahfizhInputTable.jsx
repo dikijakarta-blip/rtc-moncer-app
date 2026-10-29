@@ -9,7 +9,8 @@ import { Plus, Check, Trash2, Building2 } from 'lucide-react';
 import { PROVINCES } from '@/lib/provinces';
 
 const PARTNERSHIP_OPTIONS = [
-  { value: 'binaan', label: 'Binaan' },
+  { value: 'wakaf', label: 'Wakaf' },
+  { value: 'kerja_sama', label: 'Kerja Sama' },
   { value: 'mandiri', label: 'Mandiri' },
 ];
 
@@ -29,7 +30,7 @@ const newDraft = () => ({
   name: '',
   city: '',
   province: PROVINCES[0],
-  partnership: 'binaan',
+  partnership: 'kerja_sama',
   status: 'mukim',
   santri_mukim: 0,
   santri_nonmukim: 0,
@@ -45,7 +46,7 @@ const toDraft = (r) => ({
   name: r.name || '',
   city: r.city || '',
   province: r.province || PROVINCES[0],
-  partnership: r.partnership || 'binaan',
+  partnership: r.partnership === 'binaan' ? 'kerja_sama' : (r.partnership || 'kerja_sama'),
   status: r.status || 'mukim',
   santri_mukim: r.santri_mukim ?? 0,
   santri_nonmukim: r.santri_nonmukim ?? 0,
@@ -142,10 +143,10 @@ export default function RumahTahfizhInputTable({ records, isAdmin, onChanged }) 
               <TableHeader>
                 <TableRow>
                   <TableHead className="min-w-[200px]">Nama Rumah Tahfizh</TableHead>
-                  <TableHead className="min-w-[120px]">Binaan/Mandiri</TableHead>
+                  <TableHead className="min-w-[140px]">Status</TableHead>
                   <TableHead className="min-w-[150px]">Kota/Kabupaten</TableHead>
                   <TableHead className="min-w-[180px]">Provinsi</TableHead>
-                  <TableHead className="min-w-[140px]">Status</TableHead>
+                  <TableHead className="min-w-[140px]">Jenis Layanan</TableHead>
                   <TableHead className="min-w-[110px]">Santri Mukim</TableHead>
                   <TableHead className="min-w-[130px]">Santri Nonmukim</TableHead>
                   <TableHead className="min-w-[110px]">Jumlah Guru</TableHead>
@@ -169,15 +170,7 @@ export default function RumahTahfizhInputTable({ records, isAdmin, onChanged }) 
                         />
                       </TableCell>
                       <TableCell>
-                        <Input
-                          className="h-8"
-                          value={d.city}
-                          placeholder="Kota/Kabupaten"
-                          onChange={(e) => update(key, 'city', e.target.value)}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <Select value={d.partnership} onValueChange={(v) => update(key, 'partnership', v)}>
+                        <Select value={d.partnership} onValueChange={(v) => update(key, 'partnership', v)}
                           <SelectTrigger className="h-8">
                             <SelectValue />
                           </SelectTrigger>
@@ -189,6 +182,14 @@ export default function RumahTahfizhInputTable({ records, isAdmin, onChanged }) 
                             ))}
                           </SelectContent>
                         </Select>
+                      </TableCell>
+                      <TableCell>
+                        <Input
+                          className="h-8"
+                          value={d.city}
+                          placeholder="Kota/Kabupaten"
+                          onChange={(e) => update(key, 'city', e.target.value)}
+                        />
                       </TableCell>
                       <TableCell>
                         <Select value={d.province} onValueChange={(v) => update(key, 'province', v)}>
