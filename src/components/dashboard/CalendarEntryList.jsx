@@ -2,12 +2,19 @@ import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/format';
 
-const TYPE_LABEL = { event: 'Event', tema: 'Tema', broadcast: 'Broadcast', program: 'Program' };
+const TYPE_LABEL = { event: 'Event', canvassing: 'Canvassing', kol: 'KOL', visit_donatur: 'Visit Donatur', visit_corporate: 'Visit Corporate', corporate: 'Corporate', crm: 'CRM', ads: 'Ads', tema: 'Tema', broadcast: 'Broadcast', program: 'Program' };
 const TYPE_TONE = {
-  event: 'bg-emerald-100 text-emerald-700',
-  tema: 'bg-amber-100 text-amber-700',
-  broadcast: 'bg-violet-100 text-violet-700',
-  program: 'bg-teal-100 text-teal-700',
+  event: 'bg-emerald-500',
+  canvassing: 'bg-blue-500',
+  kol: 'bg-amber-500',
+  visit_donatur: 'bg-violet-500',
+  visit_corporate: 'bg-rose-500',
+  corporate: 'bg-blue-500',
+  crm: 'bg-violet-500',
+  ads: 'bg-rose-500',
+  tema: 'bg-amber-500',
+  broadcast: 'bg-violet-500',
+  program: 'bg-teal-500',
 };
 
 export default function CalendarEntryList({ entries, isAdmin, onDelete, heading = 'Input Manual Bulan Ini' }) {
@@ -22,10 +29,10 @@ export default function CalendarEntryList({ entries, isAdmin, onDelete, heading 
             <span className="min-w-0">
               <span className="flex items-center gap-1.5">
                 <span
-                  className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${TYPE_TONE[e.type] || 'bg-slate-100 text-slate-600'}`}
-                >
-                  {TYPE_LABEL[e.type] || 'Manual'}
-                </span>
+                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${TYPE_TONE[e.type] || 'bg-slate-400'}`}
+                  title={TYPE_LABEL[e.type] || 'Manual'}
+                  aria-label={TYPE_LABEL[e.type] || 'Manual'}
+                />
                 <span className="truncate text-slate-700">{e.title}</span>
               </span>
               <span className="block text-[11px] text-slate-400">
