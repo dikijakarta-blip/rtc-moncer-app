@@ -1,7 +1,7 @@
 {
   "name": "RumahTahfizhActivityReport",
   "type": "object",
-  "title": "Laporan Pekanan Program dan Pendampingan Rumah Tahfizh",
+  "title": "Laporan Pembinaan, Akademik, dan Syiar Rumah Tahfizh",
   "properties": {
     "week_period": {
       "type": "string",
@@ -19,8 +19,11 @@
     },
     "activity_type": {
       "type": "string",
-      "title": "Jenis Kegiatan",
+      "title": "Jenis Laporan",
       "enum": [
+        "A. Pembinaan Rumah Tahfizh",
+        "B. Laporan Akademik Rumah Tahfizh",
+        "C. Syiar Rumah Tahfizh",
         "Pendampingan Rumah Tahfizh",
         "Pemutakhiran Data Rumah Tahfizh",
         "Pelaporan Perkembangan Akademik Rumah Tahfizh"
@@ -56,18 +59,26 @@
         "Pertemuan daring",
         "Pembaruan database",
         "Rekap laporan akademik",
+        "Kajian/taushiyah",
+        "Kegiatan masyarakat",
+        "Publikasi media sosial",
+        "Open house/promosi",
+        "Wisuda/tasmi",
+        "Tasmi",
+        "Muhadhoroh",
+        "Khotmil Quran",
         "Lainnya"
       ]
     },
     "data_update_items": {
       "type": "integer",
-      "title": "Jumlah Data yang Diperbarui",
+      "title": "Jumlah Perubahan Data",
       "minimum": 0,
       "default": 0
     },
     "data_update_details": {
       "type": "string",
-      "title": "Rincian Pemutakhiran Data"
+      "title": "Perubahan Data dan Jumlah Santri"
     },
     "academic_period": {
       "type": "string",
@@ -76,9 +87,35 @@
     },
     "students_reported": {
       "type": "integer",
-      "title": "Jumlah Santri yang Dilaporkan",
+      "title": "Jumlah Santri/Jangkauan",
       "minimum": 0,
       "default": 0
+    },
+    "student_name": {
+      "type": "string",
+      "title": "Nama Santri"
+    },
+    "student_status": {
+      "type": "string",
+      "title": "Status Santri",
+      "enum": [
+        "Masih Aktif",
+        "Sudah Selesai",
+        "Sudah Keluar"
+      ]
+    },
+    "student_program": {
+      "type": "string",
+      "title": "Program Santri",
+      "enum": [
+        "Tahsin",
+        "Tahfizh",
+        "Itqan"
+      ]
+    },
+    "achievement": {
+      "type": "string",
+      "title": "Capaian Juz yang Sudah Dikuasai"
     },
     "ziyadah_summary": {
       "type": "string",
@@ -92,17 +129,31 @@
       "type": "string",
       "title": "Kegiatan dan Hasil"
     },
+    "event_type": {
+      "type": "string",
+      "title": "Kegiatan Syiar",
+      "enum": [
+        "Tasmi",
+        "Muhadhoroh",
+        "Khotmil Quran"
+      ]
+    },
+    "event_time": {
+      "type": "string",
+      "title": "Jam Kegiatan",
+      "pattern": "^([01]\\\\d|2[0-3]):[0-5]\\\\d$"
+    },
     "outcome": {
       "type": "string",
-      "title": "Capaian/Output"
+      "title": "Keterangan/Capaian"
     },
     "obstacles": {
       "type": "string",
-      "title": "Kendala dan Kebutuhan Dukungan"
+      "title": "Masalah yang Dihadapi"
     },
     "next_action": {
       "type": "string",
-      "title": "Rencana Tindak Lanjut"
+      "title": "Solusi Masalah"
     },
     "status": {
       "type": "string",
