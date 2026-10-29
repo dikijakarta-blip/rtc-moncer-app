@@ -1,0 +1,105 @@
+{
+  "name": "ProgramDevelopmentReport",
+  "type": "object",
+  "title": "Laporan Pekanan Tim Pengembangan Program",
+  "properties": {
+    "week_period": {
+      "type": "string",
+      "title": "Periode Laporan (Pekan)",
+      "description": "Format YYYY-MM-DD atau rentang tanggal"
+    },
+    "report_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Laporan"
+    },
+    "pic": {
+      "type": "string",
+      "title": "Penanggung Jawab",
+      "default": "Tia Mustika"
+    },
+    "program_name": {
+      "type": "string",
+      "title": "Nama Program"
+    },
+    "development_stage": {
+      "type": "string",
+      "title": "Status Progres",
+      "enum": [
+        "Belum Dimulai",
+        "Sedang Berjalan",
+        "Uji Coba",
+        "Siap Diluncurkan",
+        "Selesai"
+      ],
+      "default": "Belum Dimulai"
+    },
+    "progress_percent": {
+      "type": "number",
+      "title": "Persentase Progres (%)",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 0
+    },
+    "development_details": {
+      "type": "string",
+      "title": "Progres Pengembangan"
+    },
+    "beneficiary_target": {
+      "type": "integer",
+      "title": "Target Penerima Manfaat",
+      "minimum": 0,
+      "default": 0
+    },
+    "potential_amount": {
+      "type": "number",
+      "title": "Potensi Donasi/Pendapatan (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "partnership_prospects": {
+      "type": "string",
+      "title": "Calon Mitra dan Progres Penjajakan"
+    },
+    "weekly_achievements": {
+      "type": "string",
+      "title": "Capaian Pekanan"
+    },
+    "obstacles": {
+      "type": "string",
+      "title": "Kendala dan Kebutuhan Dukungan"
+    },
+    "next_week_plan": {
+      "type": "string",
+      "title": "Rencana Pekan Depan dan Target Penyelesaian"
+    }
+  },
+  "required": [
+    "week_period",
+    "report_date",
+    "pic",
+    "program_name",
+    "development_stage"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
