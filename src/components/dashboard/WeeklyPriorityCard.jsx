@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ClipboardList, Save, RefreshCw } from 'lucide-react';
 import { format, startOfWeek } from 'date-fns';
 
-const UNITS = ['CRM', 'Crowdfunding & Digital Platform', 'Social Media Content', 'Digital Ads Campaign', 'Partnership & Corporate', 'Canvassing & Direct Fundraising', 'Event & Community Fundraising', 'Direct Donor', 'Program & Penyaluran', 'Pendampingan Rumah Tahfizh', 'Tahfizh Quality Assurance', 'Finance', 'General Affairs & HR', 'Pesantren Tahfizh Albina Global'];
+const UNITS = ['CRM', 'Crowdfunding & Digital Platform', 'Social Media Content', 'Digital Ads Campaign', 'Partnership & Corporate', 'Canvassing & Direct Fundraising', 'Event & Community Fundraising', 'Direct Donor', 'Divisi Program', 'Pendampingan Rumah Tahfizh', 'Tahfizh Quality Assurance', 'Finance', 'General Affairs & HR', 'Pesantren Tahfizh Albina Global'];
 const STATUSES = ['Belum Terlaksana', 'Sedang Dilaksanakan', 'Ditunda', 'Selesai'];
 const blank = () => ({ task: '', deadline: '', pic: '', status: 'Belum Terlaksana' });
 
