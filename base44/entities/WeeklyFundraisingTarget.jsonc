@@ -1,11 +1,16 @@
 {
   "type": "object",
-  "title": "Target Penghimpunan Pekanan",
+  "title": "Target Penghimpunan Bulanan",
   "properties": {
+    "month_start": {
+      "type": "string",
+      "format": "date",
+      "title": "Awal Bulan"
+    },
     "week_start": {
       "type": "string",
       "format": "date",
-      "title": "Awal Pekan"
+      "title": "Awal Pekan (Data Lama)"
     },
     "category": {
       "type": "string",
@@ -31,7 +36,7 @@
     }
   },
   "required": [
-    "week_start",
+    "month_start",
     "category",
     "unit",
     "target_amount"
