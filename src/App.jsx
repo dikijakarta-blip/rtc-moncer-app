@@ -22,6 +22,7 @@ import Program from '@/pages/Program';
 import WorkPlans from '@/pages/WorkPlans';
 import KPIs from '@/pages/KPIs';
 import Budget from '@/pages/Budget';
+import FinanceGeneralAffairs from '@/pages/FinanceGeneralAffairs';
 import Staff from '@/pages/Staff';
 import FinanceGAReport from '@/pages/FinanceGAReport';
 import Progress from '@/pages/Progress';
@@ -77,6 +78,7 @@ const AuthenticatedApp = () => {
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/insights" element={<Insights />} />
           <Route path="/budget" element={<Budget />} />
+          <Route path="/finance-general-affairs" element={<FinanceGeneralAffairs />} />
           <Route path="/staff" element={<Staff />} />
           <Route path="/finance-ga-report" element={<FinanceGAReport />} />
           <Route path="/promotions" element={<Navigate to="/fundraising-activity" replace />} />
