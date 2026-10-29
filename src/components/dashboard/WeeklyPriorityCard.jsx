@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ClipboardList, Save, RefreshCw } from 'lucide-react';
 import { format, startOfWeek } from 'date-fns';
 
-const UNITS = ['CRM', 'Crowdfunding & Digital Platform', 'Social Media Content', 'Digital Ads Campaign', 'Partnership & Corporate', 'Canvassing & Direct Fundraising', 'Event & Community Fundraising', 'Direct Donor', 'Divisi Program', 'Pendampingan Rumah Tahfizh', 'Tahfizh Quality Assurance', 'Finance', 'General Affairs & HR', 'Pesantren Tahfizh Albina Global'];
+const UNITS = ['CRM', 'Crowdfunding & Digital Platform', 'Social Media Content', 'Digital Ads Campaign', 'Partnership & Corporate', 'Canvassing & Direct Fundraising', 'Event & Community Fundraising', 'Direct Donor', 'Divisi Program', 'Pendampingan Rumah Tahfizh', 'Finance & General Affairs', 'Pesantren Tahfizh Albina Global'];
 const STATUSES = ['Belum Terlaksana', 'Sedang Dilaksanakan', 'Ditunda', 'Selesai'];
 const blank = () => ({ task: '', deadline: '', pic: '', status: 'Belum Terlaksana' });
 
@@ -27,7 +27,7 @@ export default function WeeklyPriorityCard() {
       setRecords(items);
       const next = {};
       UNITS.forEach((unit) => {
-        const r = items.find((item) => item.unit === unit || (unit === 'Divisi Program' && item.unit === 'Program & Penyaluran'));
+        const r = items.find((item) => item.unit === unit || (unit === 'Divisi Program' && item.unit === 'Program & Penyaluran') || (unit === 'Finance & General Affairs' && (item.unit === 'Finance' || item.unit === 'General Affairs & HR')));
         next[unit] = r ? { task: r.task || '', deadline: r.deadline || '', status: r.status || STATUSES[0] } : blank();
       });
       setDrafts(next);
@@ -42,7 +42,7 @@ export default function WeeklyPriorityCard() {
     if (!d.task.trim() || !d.deadline) { setError('Lengkapi tugas prioritas dan deadline sebelum menyimpan.'); return; }
     setSaving(unit); setError('');
     try {
-      const existing = records.find((r) => r.unit === unit || (unit === 'Divisi Program' && r.unit === 'Program & Penyaluran'));
+      const existing = records.find((r) => r.unit === unit || (unit === 'Divisi Program' && r.unit === 'Program & Penyaluran') || (unit === 'Finance & General Affairs' && (r.unit === 'Finance' || r.unit === 'General Affairs & HR')));
       const payload = { week_start: weekStart, unit, task: d.task.trim(), deadline: d.deadline, status: d.status || STATUSES[0] };
       if (existing) await base44.entities.WeeklyPriority.update(existing.id, payload);
       else await base44.entities.WeeklyPriority.create(payload);
@@ -56,12 +56,12 @@ export default function WeeklyPriorityCard() {
   return <Card className="overflow-hidden border-emerald-100">
     <CardHeader className="bg-gradient-to-r from-emerald-50 to-white pb-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><CardTitle className="flex items-center gap-2 text-base sm:text-lg"><ClipboardList className="h-5 w-5 text-emerald-700" />14 Prioritas Kerja Pekan Ini</CardTitle><p className="mt-1 text-sm text-slate-500">Satu tugas utama untuk setiap unit kerja, lengkap dengan deadline dan status.</p></div>
+        <div><CardTitle className="flex items-center gap-2 text-base sm:text-lg"><ClipboardList className="h-5 w-5 text-emerald-700" />12 Prioritas Kerja Pekan Ini</CardTitle><p className="mt-1 text-sm text-slate-500">Satu tugas utama untuk setiap unit kerja, lengkap dengan deadline dan status.</p></div>
         <Button variant="outline" size="sm" onClick={load} disabled={loading}><RefreshCw className="mr-2 h-4 w-4" />Muat Ulang</Button>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-600">
         <label className="flex items-center gap-2">Awal pekan<Input type="date" className="h-8 w-36 bg-white" value={weekStart} onChange={(e) => setWeekStart(e.target.value)} /></label>
-        <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5">{filled}/14 tugas terisi</span>
+        <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5">{filled}/{UNITS.length} tugas terisi</span>
         <span className="rounded-full bg-emerald-100 px-3 py-1.5 text-emerald-800">{completed} selesai tersimpan</span>
       </div>
     </CardHeader>
