@@ -142,8 +142,6 @@ export default function DirectiveCard({ editable = false }) {
               <div className="space-y-1"><Label>Tanggal Arahan</Label><Input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
               <div className="space-y-1"><Label>Pemberi Arahan</Label><Input value={form.issuer} onChange={e => setForm({ ...form, issuer: e.target.value })} placeholder="Nama/jabatan pemberi arahan" /></div>
               <div className="space-y-1 sm:col-span-2"><div className="flex items-center justify-between gap-2"><Label>Uraian / Instruksi / Pertanyaan</Label><Button type="button" variant="outline" size="sm" onClick={() => toggleNumbering('detail')}>1. Penomoran</Button></div><Textarea required rows={4} value={form.detail} onChange={e => setForm({ ...form, detail: e.target.value })} placeholder="Tuliskan arahan; gunakan baris baru untuk setiap poin" /></div>
-              <div className="space-y-1 sm:col-span-2"><div className="flex items-center justify-between gap-2"><Label>Follow Up Manajemen</Label><Button type="button" variant="outline" size="sm" onClick={() => toggleNumbering('title')}>1. Penomoran</Button></div><Textarea rows={3} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Tuliskan tindak lanjut; gunakan baris baru untuk setiap poin" /></div>
-
             </div>
             {formError && <p className="text-sm text-red-600">{formError}</p>}
             <Button type="submit" disabled={saving || !form.detail.trim()}>{editingId ? <Pencil className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}{saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Catatan'}</Button>
