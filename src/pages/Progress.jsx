@@ -181,7 +181,7 @@ export default function Progress() {
         {[
           { label: 'Laporan Pembinaan', value: fmtNum(stats.mentoring), icon: ClipboardCheck },
           { label: 'Laporan Akademik', value: fmtNum(stats.updates), icon: GraduationCap },
-          { label: 'Laporan Syiar', value: fmtNum(stats.academic), icon: Database }
+          { label: 'Laporan Syiar', value: fmtNum(stats.academic), icon: Database },
           { label: 'Kegiatan Selesai', value: fmtNum(stats.completed), icon: RefreshCw }
         ].map(item => {
           const Icon = item.icon;
@@ -209,21 +209,16 @@ export default function Progress() {
             <div className="space-y-1.5"><label className={labelClass}>Nama Rumah Tahfizh *</label><input required list="rumah-tahfizh-options" value={form.rumah_tahfizh_name} onChange={e => setField('rumah_tahfizh_name', e.target.value)} className={fieldClass} placeholder="Nama cabang" /><datalist id="rumah-tahfizh-options">{branches.map(branch => <option key={branch.id} value={branch.name} />)}</datalist></div>
             <div className="space-y-1.5"><label className={labelClass}>Kategori</label><select value={form.partnership} onChange={e => setField('partnership', e.target.value)} className={fieldClass}><option value="binaan">Binaan</option><option value="mandiri">Mandiri</option></select></div>
             <div className="space-y-1.5"><label className={labelClass}>Tanggal Kegiatan</label><input type="date" value={form.activity_date} onChange={e => setField('activity_date', e.target.value)} className={fieldClass} /></div>
-            <div className="space-y-1.5"><label className={labelClass}>Metode/Kanal Kegiatan</label><select value={form.activity_method} onChange={e => setField('activity_method', e.target.value)} className={fieldClass}>{['Kunjungan langsung','Telepon/WhatsApp','Pertemuan daring','Pembaruan database','Rekap laporan akademik','Lainnya'].map(m => <option key={m}>{m}</option>)}</select></div>
+            <div className="space-y-1.5"><label className={labelClass}>Metode/Kanal Kegiatan</label><select value={form.activity_method} onChange={e => setField('activity_method', e.target.value)} className={fieldClass}>{(form.activity_type === ACTIVITY_TYPES[2] ? ['Kajian/taushiyah','Kegiatan masyarakat','Publikasi media sosial','Open house/promosi','Wisuda/tasmi','Lainnya'] : ['Kunjungan langsung','Telepon/WhatsApp','Pertemuan daring','Koordinasi pengasuh','Lainnya']).map(m => <option key={m}>{m}</option>)}</select></div>
 
             {form.activity_type === ACTIVITY_TYPES[1] && <>
-              <div className="space-y-1.5"><label className={labelClass}>Jumlah Data yang Diperbarui</label><input type="number" min="0" step="1" value={form.data_update_items} onChange={e => setField('data_update_items', e.target.value)} className={fieldClass} /></div>
-              <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Rincian Pemutakhiran Data</label><textarea rows={3} value={form.data_update_details} onChange={e => setField('data_update_details', e.target.value)} placeholder="Misalnya: alamat, kontak pimpinan, jumlah santri/guru, status rumah tahfizh, foto bangunan." className={textareaClass} /></div>
-            </>}
-
-            {form.activity_type === ACTIVITY_TYPES[2] && <>
               <div className="space-y-1.5"><label className={labelClass}>Periode Akademik</label><input type="month" value={form.academic_period} onChange={e => setField('academic_period', e.target.value)} className={fieldClass} /></div>
               <div className="space-y-1.5"><label className={labelClass}>Jumlah Santri yang Dilaporkan</label><input type="number" min="0" step="1" value={form.students_reported} onChange={e => setField('students_reported', e.target.value)} className={fieldClass} /></div>
               <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Ringkasan Perkembangan Ziyadah</label><textarea rows={2} value={form.ziyadah_summary} onChange={e => setField('ziyadah_summary', e.target.value)} placeholder="Capaian hafalan baru, jumlah juz, atau tren perkembangan." className={textareaClass} /></div>
               <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Ringkasan Perkembangan Mutqin</label><textarea rows={2} value={form.mutqin_summary} onChange={e => setField('mutqin_summary', e.target.value)} placeholder="Capaian murajaah/mutqin dan catatan kualitas hafalan." className={textareaClass} /></div>
             </>}
 
-            {form.activity_type === ACTIVITY_TYPES[0] && <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Fokus Pendampingan</label><textarea rows={3} value={form.activity_summary} onChange={e => setField('activity_summary', e.target.value)} placeholder="Materi pendampingan, konsultasi pengasuh/guru, evaluasi pembelajaran, atau tindak lanjut cabang." className={textareaClass} /></div>}
+            {form.activity_type === ACTIVITY_TYPES[0] && <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Fokus Pembinaan</label><textarea rows={3} value={form.activity_summary} onChange={e => setField('activity_summary', e.target.value)} placeholder="Materi pendampingan, konsultasi pengasuh/guru, evaluasi pembelajaran, atau tindak lanjut cabang." className={textareaClass} /></div>}
             {form.activity_type !== ACTIVITY_TYPES[0] && <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Kegiatan dan Hasil</label><textarea rows={3} value={form.activity_summary} onChange={e => setField('activity_summary', e.target.value)} placeholder="Uraikan kegiatan yang dilakukan dan hasilnya." className={textareaClass} /></div>}
 
             <div className="space-y-1.5 md:col-span-2"><label className={labelClass}>Capaian/Output</label><textarea rows={2} value={form.outcome} onChange={e => setField('outcome', e.target.value)} placeholder="Hasil terukur dari kegiatan pekan ini." className={textareaClass} /></div>
