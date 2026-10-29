@@ -19,9 +19,9 @@ const weekLabel = (date) => {
   return `${fmt(start)} – ${fmt(end)}`;
 };
 const ACTIVITY_TYPES = [
-  'Pendampingan Rumah Tahfizh',
-  'Pemutakhiran Data Rumah Tahfizh',
-  'Pelaporan Perkembangan Akademik Rumah Tahfizh'
+  'A. Pembinaan Rumah Tahfizh',
+  'B. Laporan Akademik Rumah Tahfizh',
+  'C. Syiar Rumah Tahfizh'
 ];
 const STATUS_OPTIONS = ['Belum Dimulai', 'Sedang Berjalan', 'Menunggu Data', 'Selesai'];
 const EMPTY_FORM = {
@@ -70,7 +70,7 @@ export default function Progress() {
 
   const stats = useMemo(() => ({
     mentoring: rows.filter(r => r.activity_type === ACTIVITY_TYPES[0]).length,
-    updates: rows.filter(r => r.activity_type === ACTIVITY_TYPES[1]).reduce((sum, r) => sum + (Number(r.data_update_items) || 0), 0),
+    updates: rows.filter(r => r.activity_type === ACTIVITY_TYPES[1]).length,
     academic: rows.filter(r => r.activity_type === ACTIVITY_TYPES[2]).length,
     completed: rows.filter(r => r.status === 'Selesai').length
   }), [rows]);
@@ -171,7 +171,7 @@ export default function Progress() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Laporan Tim Program &amp; Penyaluran</h1>
-          <p className="mt-1 text-sm text-slate-500">Monitoring pendampingan, pemutakhiran data, dan perkembangan akademik Rumah Tahfizh.</p>
+          <p className="mt-1 text-sm text-slate-500">Rekap terstruktur: pembinaan, laporan akademik, dan syiar Rumah Tahfizh.</p>
           <p className="mt-1 text-sm font-medium text-emerald-800">Penanggung Jawab: Tia Mustika · Periode laporan: Mingguan</p>
         </div>
         <Button type="button" variant="outline" onClick={resetForm}><Plus className="mr-2 h-4 w-4" />Laporan Baru</Button>
@@ -179,9 +179,9 @@ export default function Progress() {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: 'Kegiatan Pendampingan', value: fmtNum(stats.mentoring), icon: ClipboardCheck },
-          { label: 'Data Rumah Tahfizh Diperbarui', value: fmtNum(stats.updates), icon: Database },
-          { label: 'Laporan Akademik', value: fmtNum(stats.academic), icon: GraduationCap },
+          { label: 'Laporan Pembinaan', value: fmtNum(stats.mentoring), icon: ClipboardCheck },
+          { label: 'Laporan Akademik', value: fmtNum(stats.updates), icon: GraduationCap },
+          { label: 'Laporan Syiar', value: fmtNum(stats.academic), icon: Database }
           { label: 'Kegiatan Selesai', value: fmtNum(stats.completed), icon: RefreshCw }
         ].map(item => {
           const Icon = item.icon;
