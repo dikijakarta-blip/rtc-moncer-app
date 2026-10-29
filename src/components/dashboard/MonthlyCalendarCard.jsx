@@ -120,7 +120,7 @@ export default function MonthlyCalendarCard({ viewDate = new Date() }) {
     <Card>
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
         <div>
-          <CardTitle className="text-base">Kalender Event &amp; Tema Fundraising</CardTitle>
+          <CardTitle className="text-base">Kalender Kegiatan</CardTitle>
           <p className="text-xs text-slate-400 mt-1">{formatMonthLong(viewDate)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
