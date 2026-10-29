@@ -53,6 +53,7 @@ export default function ConventionalFundraising() {
               <div className="min-w-0">
                 <h2 className="text-base font-bold leading-snug text-slate-900">{team.title}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">{team.description}</p>
+                {index === 0 && <p className="mt-2 text-sm font-semibold text-emerald-800">Penanggung Jawab: Diki Alauddin <span className="font-normal">(Ad Interim)</span></p>}
                 {index > 0 && <span className="mt-4 inline-flex rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-slate-600">Form laporan akan dikembangkan pada tahap berikutnya</span>}
               </div>
             </div>
