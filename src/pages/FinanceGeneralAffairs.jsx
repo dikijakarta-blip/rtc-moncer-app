@@ -139,6 +139,43 @@ export default function FinanceGeneralAffairs() {
   };
   const exportPpdFormPDF = async r => {
     const doc = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const pageW=210, margin=14, contentW=pageW-margin*2; let y=12;
+    try {
+      const img=new Image(); img.crossOrigin='anonymous';
+      const logoData=await new Promise((resolve,reject)=>{img.onload=()=>{try{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);resolve(c.toDataURL('image/png'));}catch(e){reject(e);}};img.onerror=reject;img.src='https://media.base44.com/images/public/6aca025e0da378023296f12b/1cf504eae_1001505749.png';});
+      doc.addImage(logoData,'PNG',(pageW-42)/2,y,42,27); y+=31;
+    } catch(e) { console.warn('Logo tidak dapat dimuat ke PDF.',e); }
+    doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('AJUAN PPD',pageW/2,y,{align:'center'});y+=12;
+    const drawTable=(headers,rows,widths,fontSize=9)=>{
+      const draw=(cells,header=false,bold=false)=>{
+        doc.setFont('helvetica',header||bold?'bold':'normal');doc.setFontSize(header?8:fontSize);
+        const wrapped=cells.map((v,i)=>doc.splitTextToSize(String(v??'-'),widths[i]-3));
+        const h=Math.max(8,...wrapped.map(a=>a.length*4+3));
+        if(y+h>280){doc.addPage('a4','portrait');y=15;}
+        let x=margin;
+        wrapped.forEach((lines,i)=>{if(header){doc.setFillColor(239,243,242);doc.rect(x,y,widths[i],h,'FD');}else doc.rect(x,y,widths[i],h);if(header)doc.rect(x,y,widths[i],h);const align=header?'center':((i===0||headers[i]==='Quantity')?'center':(headers[i]?.includes('Harga')?'right':'left'));const tx=align==='right'?x+widths[i]-1.5:align==='center'?x+widths[i]/2:x+1.5;doc.text(lines,tx,y+4.5,{align});x+=widths[i];});
+        y+=h;
+      };
+      draw(headers,true);
+      rows.forEach(row=>draw(row,false));
+    };
+    const metaHeaders=['Nama Ajuan','Pengaju','Divisi','Tujuan','Rekening Pencairan','Deadline Pencairan'];
+    const metaValues=[r.name,r.requested_by,r.division,r.purpose||'-',r.disbursement_account,formatDate(r.deadline)];
+    const metaW=[contentW*0.18,contentW*0.18,contentW*0.14,contentW*0.16,contentW*0.18,contentW*0.16];
+    drawTable(metaHeaders,[metaValues],metaW,8); y+=7;
+    const itemHeaders=['No.','Rincian Ajuan','Quantity','Harga Satuan','Harga Total'];
+    const itemWidths=[10,contentW*0.39,20,contentW*0.23,contentW*0.23];
+    const itemRows=(r.items||[]).map((it,i)=>[i+1,it.item,it.quantity,formatRupiah(num(it.price)),formatRupiah(num(it.amount??num(it.quantity)*num(it.price)))]);
+    itemRows.push(['','','','Jumlah',formatRupiah(num(r.total_amount))]);
+    drawTable(itemHeaders,itemRows,itemWidths,9);
+    y+=3;doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('Keterangan',margin,y);y+=5;
+    doc.setFont('helvetica','normal');doc.setFontSize(9);const noteLines=doc.splitTextToSize(String(r.notes||'-'),contentW);if(y+noteLines.length*4>280){doc.addPage('a4','portrait');y=15;}doc.text(noteLines,margin,y);y+=Math.max(10,noteLines.length*4+8);
+    if(y>245){doc.addPage('a4','portrait');y=15;}
+    doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('Tanggal: '+formatDate(r.date),margin,y);
+    doc.setFont('helvetica','bold');doc.text('Tanda Tangan',pageW/2+12,y);doc.setFont('helvetica','normal');doc.text(String(r.requested_by||''),pageW/2+12,y+28);
+    doc.save('Ajuan_PPD_'+String(r.name||'').replace(/[^a-z0-9_-]/gi,'_')+'.pdf');
+  };
+    const doc = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
     const pageW = 210, margin = 14, contentW = pageW - margin*2;
     let y = 12;
     try {
