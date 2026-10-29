@@ -5,6 +5,7 @@ import { formatDate } from '@/lib/format';
 const TYPE_LABEL = { event: 'Event', canvassing: 'Canvassing', kol: 'KOL', visit_donatur: 'Visit Donatur', visit_corporate: 'Visit Corporate', corporate: 'Corporate', crm: 'CRM', ads: 'Ads', tema: 'Tema', broadcast: 'Broadcast', program: 'Program' };
 const TYPE_TONE = {
   event: 'bg-emerald-500',
+  broadcast: 'bg-cyan-500',
   canvassing: 'bg-blue-500',
   kol: 'bg-amber-500',
   visit_donatur: 'bg-violet-500',
