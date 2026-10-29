@@ -57,7 +57,7 @@ export default function OrgChart({ rows = [] }) {
                   <div key={s.id} className="rounded-xl border border-emerald-100 bg-white p-3 shadow-sm shadow-slate-900/[0.03]">
                     <p className="break-words text-sm font-bold leading-snug text-slate-900">{s.name?.trim()}</p>
                     <p className="mt-1 inline-flex max-w-full rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold leading-snug text-emerald-800">
-                      {s.position}
+                      {s.name?.trim().toLowerCase() === 'isra' ? 'Supervisor' : s.position}
                     </p>
                     {(() => {
                       const units = division === 'Divisi Pengembangan Bisnis' && s.name?.trim().toLowerCase() === 'diki alauddin'
