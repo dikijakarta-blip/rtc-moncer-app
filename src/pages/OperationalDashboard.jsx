@@ -238,7 +238,6 @@ export default function Home() {
               )}
             </div>
 
-            <NewDonorsField record={monthlyTarget} month={currentMonth} />
           </CardContent>
         </Card>
       </div>
