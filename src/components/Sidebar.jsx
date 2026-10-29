@@ -44,7 +44,7 @@ export default function Sidebar({ open, onClose }) {
             <Image src={LOGO_URL} className="h-10 w-10 rounded-lg shrink-0" fittingType="fit" />
             <div>
               <p className="font-bold text-white text-sm leading-tight">RTC Monitor Center (MONCER)</p>
-              <p className="text-xs text-slate-400">Dashboard Eksekutif Harian</p>
+              <p className="text-xs text-slate-400">RTC Command Center</p>
             </div>
           </div>
           <Button variant="ghost" size="icon" className="lg:hidden text-slate-300 hover:text-white" onClick={onClose}>
