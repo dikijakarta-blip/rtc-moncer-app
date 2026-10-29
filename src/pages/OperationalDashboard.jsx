@@ -174,7 +174,7 @@ export default function Home() {
                     <tr key={staff.id} className="border-b last:border-0 hover:bg-slate-50/70">
                       <td className="px-4 py-3 font-medium text-slate-900">{staff.name || '-'}</td>
                       <td className="px-4 py-3 text-slate-600">{staff.position || '-'}</td>
-                      <td className="px-4 py-3 text-slate-600">{staff.team || '-'}</td>
+                      <td className="px-4 py-3 text-slate-600">{staff.name?.trim().toLowerCase() === 'diki alauddin' ? <ol className="list-decimal space-y-1 pl-5"><li>{staff.team || '-'}</li><li>Divisi Pengembangan Bisnis</li></ol> : staff.team || '-'}</td>
                       <td className="px-4 py-3 text-slate-600">{(() => { const units = Array.isArray(staff.work_area) ? staff.work_area : staff.work_area ? [staff.work_area] : []; return units.length > 1 ? <ol className="list-decimal space-y-1 pl-5">{units.map((unit, index) => <li key={`${unit}-${index}`}>{unit}</li>)}</ol> : units[0] || '-'; })()}</td>
                     </tr>
                   ))}
