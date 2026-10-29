@@ -70,10 +70,23 @@ export default function WeeklyPriorityCard() {
     } catch (e) { console.error(e); setError('Gagal menyimpan. Pastikan akun memiliki akses admin.'); }
     finally { setSaving(''); }
   };
+  const saveTarget = async (category, unit) => {
+    const draft = targetDrafts[unit] || { target_amount: 0, notes: '' };
+    setTargetSaving(unit); setError('');
+    try {
+      const existing = fundraisingTargets.find(item => item.unit === unit);
+      const payload = { week_start: weekStart, category, unit, target_amount: Math.max(0, Number(draft.target_amount || 0)), notes: draft.notes || '' };
+      if (existing) await base44.entities.WeeklyFundraisingTarget.update(existing.id, payload);
+      else await base44.entities.WeeklyFundraisingTarget.create(payload);
+      await load();
+    } catch (e) { console.error(e); setError('Target penghimpunan gagal disimpan. Periksa akses admin dan koneksi.'); }
+    finally { setTargetSaving(''); }
+  };
+  const targetGroupTotal = group => group.units.reduce((sum, unit) => sum + Number(targetDrafts[unit]?.target_amount || 0), 0);
   const filled = UNITS.filter((u) => (drafts[u]?.task || '').trim()).length;
   const completed = UNITS.filter((unit) => drafts[unit]?.status === 'Selesai').length;
 
-  return <Card className="overflow-hidden border-emerald-100">
+  return <div className="space-y-5"><Card className="overflow-hidden border-emerald-100">
     <CardHeader className="bg-gradient-to-r from-emerald-50 to-white pb-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><CardTitle className="flex items-center gap-2 text-base sm:text-lg"><ClipboardList className="h-5 w-5 text-emerald-700" />12 Prioritas Kerja Pekan Ini</CardTitle><p className="mt-1 text-sm text-slate-500">Satu tugas utama untuk setiap unit kerja, lengkap dengan deadline dan status.</p></div>
@@ -92,5 +105,14 @@ export default function WeeklyPriorityCard() {
           return <tr key={unit} className="align-top hover:bg-slate-50/70"><td className="px-3 py-3 text-center font-semibold text-emerald-800">{index + 1}</td><td className="px-3 py-3 font-medium leading-snug text-slate-800">{unit}</td><td className="px-3 py-3"><Input className="min-w-60" value={d.task} placeholder="Tulis satu tugas utama pekan ini" onChange={(e) => change(unit, 'task', e.target.value)} /></td><td className="px-3 py-3"><Input className="min-w-36" type="date" value={d.deadline} onChange={(e) => change(unit, 'deadline', e.target.value)} /></td><td className="px-3 py-3"><Select value={d.status} onValueChange={(v) => change(unit, 'status', v)}><SelectTrigger className="min-w-44"><SelectValue /></SelectTrigger><SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></td><td className="px-3 py-3"><Button size="sm" onClick={() => saveUnit(unit)} disabled={saving === unit || loading}><Save className="mr-2 h-3.5 w-3.5" />{saving === unit ? 'Menyimpan...' : 'Simpan'}</Button></td></tr>;
         })}</tbody></table></div>}
     </CardContent>
-  </Card>;
+  </Card>
+  <Card className="overflow-hidden border-emerald-100">
+    <CardHeader className="bg-gradient-to-r from-emerald-50 to-white pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-3"><div><CardTitle className="text-base sm:text-lg">Target Penghimpunan Pekan Ini</CardTitle><p className="mt-1 text-sm text-slate-500">Target per unit kerja sesuai awal pekan yang dipilih di atas.</p></div><div className="rounded-lg border border-emerald-100 bg-white px-4 py-2"><p className="text-xs text-slate-500">Total Target Pekanan</p><p className="text-lg font-bold text-emerald-800">{money(FUNDRAISING_GROUPS.reduce((sum, group) => sum + targetGroupTotal(group), 0))}</p></div></div>
+    </CardHeader>
+    <CardContent className="space-y-5 p-3 sm:p-5">
+      {FUNDRAISING_GROUPS.map(group => <section key={group.category} className="overflow-hidden rounded-xl border border-slate-200"><div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-4 py-3"><h3 className="font-semibold text-slate-800">{group.category}</h3><span className="text-sm font-semibold text-emerald-800">Subtotal: {money(targetGroupTotal(group))}</span></div><div className="overflow-x-auto"><table className="w-full min-w-[540px] border-collapse text-left text-sm"><thead className="text-xs uppercase tracking-wide text-slate-500"><tr><th className="border-b px-4 py-3">Unit Kerja</th><th className="w-56 border-b px-4 py-3">Target Penghimpunan (Rp)</th><th className="w-32 border-b px-4 py-3">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{group.units.map(unit => <tr key={unit} className="hover:bg-slate-50/70"><td className="px-4 py-3 font-medium text-slate-700">{unit}</td><td className="px-4 py-3"><Input type="number" min="0" step="1000" value={targetDrafts[unit]?.target_amount ?? 0} onChange={e=>setTargetDrafts(prev=>({...prev,[unit]:{...prev[unit],target_amount:Number(e.target.value)}}))} aria-label={'Target penghimpunan '+unit}/><p className="mt-1 text-xs text-slate-400">{money(targetDrafts[unit]?.target_amount)}</p></td><td className="px-4 py-3"><Button size="sm" onClick={()=>saveTarget(group.category,unit)} disabled={targetSaving===unit || loading}><Save className="mr-2 h-3.5 w-3.5"/>{targetSaving===unit?'Menyimpan...':'Simpan'}</Button></td></tr>)}</tbody></table></div></section>)}
+      <p className="text-xs text-slate-500">Target per unit dijumlahkan otomatis menjadi subtotal kategori dan total target pekanan. Data target tersimpan terpisah dari tabel prioritas kerja.</p>
+    </CardContent>
+  </Card></div>;
 }
