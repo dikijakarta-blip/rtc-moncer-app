@@ -1,6 +1,7 @@
 import PartnershipCorporatePanel from '@/components/fundraising/PartnershipCorporatePanel';
 import EventCommunityFundraisingPanel from '@/components/fundraising/EventCommunityFundraisingPanel';
 import CanvassingDirectFundraisingPanel from '@/components/fundraising/CanvassingDirectFundraisingPanel';
+import DirectDonorPanel from '@/components/fundraising/DirectDonorPanel';
 
 const teams = [
   {
@@ -60,11 +61,12 @@ export default function ConventionalFundraising() {
                 <h2 className="text-sm font-bold leading-snug text-slate-900 sm:text-base">{team.title}</h2>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">{team.description}</p>
                 <p className="mt-2 inline-flex rounded-full bg-white/80 px-2.5 py-1 text-xs font-semibold text-slate-700">Penanggung Jawab: {team.owner}</p>
-                {index === 2 && <p className="mt-1 text-xs text-slate-500">Form khusus Direct Donor belum dipisahkan dari monitoring donatur.</p>}
+
               </div>
             </div>
             {index === 0 && <div className="mt-5 border-t border-emerald-200 pt-5"><PartnershipCorporatePanel /></div>}
             {index === 1 && <div className="mt-5 border-t border-sky-200 pt-5"><EventCommunityFundraisingPanel /></div>}
+            {index === 2 && <div className="mt-5 border-t border-amber-200 pt-5"><DirectDonorPanel /></div>}
             {index === 3 && <div className="mt-5 border-t border-violet-200 pt-5"><CanvassingDirectFundraisingPanel /></div>}
           </section>
         ))}
