@@ -139,7 +139,7 @@ export default function FinanceGeneralAffairs() {
   };
   const exportPpdFormPDF = async r => {
     const doc = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
-    const pageW=210, margin=14, contentW=pageW-margin*2; let y=12;
+    const pageW=210, margin=20, contentW=pageW-margin*2; let y=20;
     try {
       const img=new Image(); img.crossOrigin='anonymous';
       const logoData=await new Promise((resolve,reject)=>{img.onload=()=>{try{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);resolve(c.toDataURL('image/png'));}catch(e){reject(e);}};img.onerror=reject;img.src='https://media.base44.com/images/public/6aca025e0da378023296f12b/1cf504eae_1001505749.png';});
@@ -183,7 +183,7 @@ export default function FinanceGeneralAffairs() {
     const dateLabel = formatDate(r.date);
     w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Ajuan PPD - ${escP(r.name)}</title>
 <style>
-@page{size:A4 portrait;margin:14mm}
+@page{size:A4 portrait;margin:20mm 20mm 14mm}
 *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#17212b;margin:0;font-size:11pt}
 .header{text-align:center;margin-bottom:18px}.logo{width:155px;height:auto;max-height:105px;object-fit:contain;margin-bottom:8px}
 h1{font-size:18pt;letter-spacing:.6px;margin:0 0 18px;text-align:center}
@@ -193,7 +193,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed} .items th,.i
 .total td{font-weight:bold}.total-label{text-align:right}
 .sign{display:flex;justify-content:space-between;gap:32px;margin-top:22px}.sign div{width:48%;min-height:100px}.sign-title{font-weight:bold;margin-bottom:8px}.sign-space{height:65px}
 .notes{margin-top:12px}.notes strong{display:block;margin-bottom:5px}.notes-box{min-height:45px;white-space:pre-wrap}
-@media print{html,body{width:182mm!important;margin:0!important;padding:0!important}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}tr{break-inside:avoid}.items{break-inside:auto}}
+@media print{html,body{width:auto!important;margin:0!important;padding:0!important}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}tr{break-inside:avoid}.items{break-inside:auto}}
 </style></head><body>
 <div class="header"><img class="logo" src="https://media.base44.com/images/public/6aca025e0da378023296f12b/1cf504eae_1001505749.png" alt="Logo Rumah Tahfizh Center"><h1>AJUAN PPD</h1></div>
 <table class="meta"><thead><tr><th>Nama Ajuan</th><th>Pengaju</th><th>Divisi</th><th>Tujuan</th><th>Rekening Pencairan</th><th>Deadline Pencairan</th></tr></thead><tbody><tr><td>${escP(r.name)}</td><td>${escP(r.requested_by)}</td><td>${escP(r.division)}</td><td>${escP(r.purpose || '-')}</td><td>${escP(r.disbursement_account)}</td><td>${escP(formatDate(r.deadline))}</td></tr></tbody></table>
