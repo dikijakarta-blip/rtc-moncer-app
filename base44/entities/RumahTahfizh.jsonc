@@ -7,12 +7,13 @@
     },
     "partnership": {
       "type": "string",
-      "title": "Binaan/Mandiri",
+      "title": "Status",
       "enum": [
-        "binaan",
+        "wakaf",
+        "kerja_sama",
         "mandiri"
       ],
-      "default": "binaan"
+      "default": "kerja_sama"
     },
     "city": {
       "type": "string",
@@ -24,7 +25,7 @@
     },
     "status": {
       "type": "string",
-      "title": "Status",
+      "title": "Jenis Layanan",
       "enum": [
         "mukim",
         "nonmukim",
