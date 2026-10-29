@@ -1,5 +1,6 @@
 import PartnershipCorporatePanel from '@/components/fundraising/PartnershipCorporatePanel';
 import EventCommunityFundraisingPanel from '@/components/fundraising/EventCommunityFundraisingPanel';
+import CanvassingDirectFundraisingPanel from '@/components/fundraising/CanvassingDirectFundraisingPanel';
 
 const teams = [
   {
@@ -60,6 +61,7 @@ export default function ConventionalFundraising() {
             </div>
             {index === 0 && <div className="mt-5 border-t border-emerald-200 pt-5"><PartnershipCorporatePanel /></div>}
             {index === 1 && <div className="mt-5 border-t border-sky-200 pt-5"><EventCommunityFundraisingPanel /></div>}
+            {index === 3 && <div className="mt-5 border-t border-violet-200 pt-5"><CanvassingDirectFundraisingPanel /></div>}
           </section>
         ))}
       </div>
