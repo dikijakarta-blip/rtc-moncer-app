@@ -130,8 +130,7 @@ export default function FinanceGeneralAffairs() {
   const ppdColumns = [
     {label:'Tanggal',value:r=>formatDate(r.date)}, {label:'Nama Ajuan',key:'name'}, {label:'Pengaju',key:'requested_by'},
     {label:'Divisi',key:'division'}, {label:'Total (Rp)',value:r=>num(r.total_amount)}, {label:'Deadline',value:r=>formatDate(r.deadline)},
-    {label:'Rekening Pencairan',key:'disbursement_account'}, {label:'Status',value:r=>r.status || 'Menunggu'},
-    {label:'Nominal Disetujui',value:r=>num(r.approved_amount)}, {label:'Realisasi',value:r=>num(r.realization_amount)}, {label:'Catatan',key:'notes'}
+    {label:'Rekening Pencairan',key:'disbursement_account'}, {label:'Catatan',key:'notes'}
   ];
   const exportPpdExcel = () => {
     const data = ppdRows.map(r=>({'Tanggal':formatDate(r.date),'Nama Ajuan':r.name,'Pengaju':r.requested_by,'Divisi':r.division,'Total (Rp)':num(r.total_amount),'Deadline':formatDate(r.deadline),'Rekening Pencairan':r.disbursement_account,'Status':r.status || 'Menunggu','Nominal Disetujui':num(r.approved_amount),'Realisasi':num(r.realization_amount),'Catatan':r.notes || ''}));
