@@ -55,7 +55,7 @@ export default function WeeklyPriorityCard() {
     } catch (e) { console.error(e); setError('Data prioritas gagal dimuat. Silakan muat ulang.'); }
     finally { setLoading(false); }
   };
-  useEffect(() => { load(); }, [weekStart]);
+  useEffect(() => { load(); }, [weekStart, monthStart]);
 
   const change = (unit, key, value) => setDrafts((prev) => ({ ...prev, [unit]: { ...prev[unit], [key]: value } }));
   const saveUnit = async (unit) => {
