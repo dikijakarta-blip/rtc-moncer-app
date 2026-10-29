@@ -60,9 +60,10 @@ export default function OrgChart({ rows = [] }) {
                       {s.name?.trim().toLowerCase() === 'isra' ? 'Supervisor' : s.position}
                     </p>
                     {(() => {
-                      const units = division === 'Divisi Pengembangan Bisnis' && s.name?.trim().toLowerCase() === 'diki alauddin'
+                      const isDiki = s.name?.trim().toLowerCase() === 'diki alauddin';
+                      const units = division === 'Divisi Pengembangan Bisnis' && isDiki
                         ? (s.work_area || []).filter((unit) => unit === 'Pesantren Albina Global')
-                        : (Array.isArray(s.work_area) ? s.work_area : []);
+                        : (Array.isArray(s.work_area) ? s.work_area : []).filter((unit) => !(isDiki && unit === 'Pesantren Albina Global'));
                       return units.length > 0 && (
                         <div className="mt-3 space-y-2">
                           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Unit Kerja</p>
