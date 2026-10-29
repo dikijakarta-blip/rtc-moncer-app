@@ -44,11 +44,11 @@ export default function WeeklyPriorityCard() {
   const change = (unit, key, value) => setDrafts((prev) => ({ ...prev, [unit]: { ...prev[unit], [key]: value } }));
   const saveUnit = async (unit) => {
     const d = drafts[unit] || blank();
-    if (!d.task.trim() || !d.deadline || !d.pic) { setError('Lengkapi tugas prioritas, deadline, dan PIC sebelum menyimpan.'); return; }
+    if (!d.task.trim() || !d.deadline) { setError('Lengkapi tugas prioritas dan deadline sebelum menyimpan.'); return; }
     setSaving(unit); setError('');
     try {
       const existing = records.find((r) => r.unit === unit);
-      const payload = { week_start: weekStart, unit, task: d.task.trim(), deadline: d.deadline, pic: d.pic, status: d.status || STATUSES[0] };
+      const payload = { week_start: weekStart, unit, task: d.task.trim(), deadline: d.deadline, status: d.status || STATUSES[0] };
       if (existing) await base44.entities.WeeklyPriority.update(existing.id, payload);
       else await base44.entities.WeeklyPriority.create(payload);
       await load();
@@ -61,7 +61,7 @@ export default function WeeklyPriorityCard() {
   return <Card className="overflow-hidden border-emerald-100">
     <CardHeader className="bg-gradient-to-r from-emerald-50 to-white pb-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><CardTitle className="flex items-center gap-2 text-base sm:text-lg"><ClipboardList className="h-5 w-5 text-emerald-700" />14 Prioritas Kerja Pekan Ini</CardTitle><p className="mt-1 text-sm text-slate-500">Satu tugas utama untuk setiap unit kerja, lengkap dengan deadline, PIC, dan status.</p></div>
+        <div><CardTitle className="flex items-center gap-2 text-base sm:text-lg"><ClipboardList className="h-5 w-5 text-emerald-700" />14 Prioritas Kerja Pekan Ini</CardTitle><p className="mt-1 text-sm text-slate-500">Satu tugas utama untuk setiap unit kerja, lengkap dengan deadline dan status.</p></div>
         <Button variant="outline" size="sm" onClick={load} disabled={loading}><RefreshCw className="mr-2 h-4 w-4" />Muat Ulang</Button>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-600">
@@ -72,9 +72,9 @@ export default function WeeklyPriorityCard() {
     </CardHeader>
     <CardContent className="p-3 sm:p-5">
       {error && <p className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-      {loading ? <p className="py-8 text-center text-sm text-slate-500">Memuat prioritas pekanan...</p> : <div className="w-full overflow-x-auto rounded-lg border border-slate-200"><table className="w-full min-w-[1050px] border-collapse text-left text-sm"><thead className="bg-emerald-50 text-xs uppercase tracking-wide text-slate-600"><tr><th className="w-12 border-b px-3 py-3 text-center">No.</th><th className="w-56 border-b px-3 py-3">Unit Kerja</th><th className="min-w-64 border-b px-3 py-3">Tugas Prioritas</th><th className="w-40 border-b px-3 py-3">Deadline</th><th className="w-52 border-b px-3 py-3">PIC</th><th className="w-52 border-b px-3 py-3">Status</th><th className="w-40 border-b px-3 py-3">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{UNITS.map((unit, index) => {
+      {loading ? <p className="py-8 text-center text-sm text-slate-500">Memuat prioritas pekanan...</p> : <div className="w-full overflow-x-auto rounded-lg border border-slate-200"><table className="w-full min-w-[850px] border-collapse text-left text-sm"><thead className="bg-emerald-50 text-xs uppercase tracking-wide text-slate-600"><tr><th className="w-12 border-b px-3 py-3 text-center">No.</th><th className="w-56 border-b px-3 py-3">Unit Kerja</th><th className="min-w-64 border-b px-3 py-3">Tugas Prioritas</th><th className="w-40 border-b px-3 py-3">Deadline</th><th className="w-52 border-b px-3 py-3">Status</th><th className="w-40 border-b px-3 py-3">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{UNITS.map((unit, index) => {
           const d = drafts[unit] || blank();
-          return <tr key={unit} className="align-top hover:bg-slate-50/70"><td className="px-3 py-3 text-center font-semibold text-emerald-800">{index + 1}</td><td className="px-3 py-3 font-medium leading-snug text-slate-800">{unit}</td><td className="px-3 py-3"><Input className="min-w-60" value={d.task} placeholder="Tulis satu tugas utama pekan ini" onChange={(e) => change(unit, 'task', e.target.value)} /></td><td className="px-3 py-3"><Input className="min-w-36" type="date" value={d.deadline} onChange={(e) => change(unit, 'deadline', e.target.value)} /></td><td className="px-3 py-3"><Select value={d.pic} onValueChange={(v) => change(unit, 'pic', v)}><SelectTrigger className="min-w-44"><SelectValue placeholder="Pilih PIC" /></SelectTrigger><SelectContent>{staff.map((s) => <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>)}</SelectContent></Select></td><td className="px-3 py-3"><Select value={d.status} onValueChange={(v) => change(unit, 'status', v)}><SelectTrigger className="min-w-44"><SelectValue /></SelectTrigger><SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></td><td className="px-3 py-3"><Button size="sm" onClick={() => saveUnit(unit)} disabled={saving === unit || loading}><Save className="mr-2 h-3.5 w-3.5" />{saving === unit ? 'Menyimpan...' : 'Simpan'}</Button></td></tr>;
+          return <tr key={unit} className="align-top hover:bg-slate-50/70"><td className="px-3 py-3 text-center font-semibold text-emerald-800">{index + 1}</td><td className="px-3 py-3 font-medium leading-snug text-slate-800">{unit}</td><td className="px-3 py-3"><Input className="min-w-60" value={d.task} placeholder="Tulis satu tugas utama pekan ini" onChange={(e) => change(unit, 'task', e.target.value)} /></td><td className="px-3 py-3"><Input className="min-w-36" type="date" value={d.deadline} onChange={(e) => change(unit, 'deadline', e.target.value)} /></td><td className="px-3 py-3"><Select value={d.status} onValueChange={(v) => change(unit, 'status', v)}><SelectTrigger className="min-w-44"><SelectValue /></SelectTrigger><SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></td><td className="px-3 py-3"><Button size="sm" onClick={() => saveUnit(unit)} disabled={saving === unit || loading}><Save className="mr-2 h-3.5 w-3.5" />{saving === unit ? 'Menyimpan...' : 'Simpan'}</Button></td></tr>;
         })}</tbody></table></div>}
     </CardContent>
   </Card>;
