@@ -137,6 +137,41 @@ export default function FinanceGeneralAffairs() {
     const ws = XLSX.utils.json_to_sheet(data); const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Ajuan PPD'); XLSX.writeFile(wb, 'Laporan_Ajuan_PPD.xlsx');
   };
+  const printPpdForm = r => {
+    const w = window.open('', '_blank');
+    if (!w) { alert('Izinkan pop-up di browser untuk mencetak form PPD.'); return; }
+    const escP = v => String(v ?? '-').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const items = (r.items || []).map((it,i) => '<tr><td class="center">'+(i+1)+'</td><td>'+escP(it.item)+'</td><td class="center">'+escP(it.quantity)+'</td><td class="num">'+escP(formatRupiah(num(it.price)))+'</td><td class="num">'+escP(formatRupiah(num(it.amount ?? num(it.quantity)*num(it.price))))+'</td></tr>').join('');
+    const dateLabel = formatDate(r.date);
+    w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Ajuan PPD - ${escP(r.name)}</title>
+<style>
+@page{size:A4 portrait;margin:14mm}
+*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#17212b;margin:0;font-size:11pt}
+.header{text-align:center;margin-bottom:18px}.logo{width:155px;height:auto;max-height:105px;object-fit:contain;margin-bottom:8px}
+h1{font-size:18pt;letter-spacing:.6px;margin:0 0 18px;text-align:center}
+.meta{width:100%;border-collapse:collapse;margin:0 0 16px}.meta td{padding:4px 3px;vertical-align:top}.meta td:first-child{width:180px;font-weight:bold}.meta td:nth-child(2){width:12px}
+table.items{width:100%;border-collapse:collapse;table-layout:fixed} .items th,.items td{border:1px solid #333;padding:7px 6px;vertical-align:top}
+.items th{text-align:center;background:#f0f3f2;font-size:10pt}.center{text-align:center}.num{text-align:right;white-space:nowrap}
+.total td{font-weight:bold}.total-label{text-align:right}
+.sign{display:flex;justify-content:space-between;gap:32px;margin-top:22px}.sign div{width:48%;min-height:100px}.sign-title{font-weight:bold;margin-bottom:8px}.sign-space{height:65px}
+.notes{margin-top:12px}.notes strong{display:block;margin-bottom:5px}.notes-box{min-height:45px;white-space:pre-wrap}
+@media print{tr{break-inside:avoid} .items{break-inside:auto}}
+</style></head><body>
+<div class="header"><img class="logo" src="https://media.base44.com/images/public/6aca025e0da378023296f12b/1cf504eae_1001505749.png" alt="Logo Rumah Tahfizh Center"><h1>AJUAN PPD</h1></div>
+<table class="meta">
+<tr><td>Nama Ajuan</td><td>:</td><td>${escP(r.name)}</td></tr>
+<tr><td>Pengaju</td><td>:</td><td>${escP(r.requested_by)}</td></tr>
+<tr><td>Divisi</td><td>:</td><td>${escP(r.division)}</td></tr>
+<tr><td>Deadline Pencairan</td><td>:</td><td>${escP(formatDate(r.deadline))}</td></tr>
+</table>
+<table class="items"><thead><tr><th style="width:8%">No.</th><th style="width:38%">Rincian Ajuan</th><th style="width:12%">Quantity</th><th style="width:21%">Harga Satuan (Rp)</th><th style="width:21%">Harga Total (Rp)</th></tr></thead>
+<tbody>${items}<tr class="total"><td colspan="4" class="total-label">Jumlah Total</td><td class="num">${escP(formatRupiah(num(r.total_amount)))}</td></tr></tbody></table>
+<div class="sign"><div><div class="sign-title">Tanggal</div><div>${escP(dateLabel)}</div></div><div style="text-align:center"><div class="sign-title">Tanda Tangan Pengaju</div><div class="sign-space"></div><div>${escP(r.requested_by)}</div></div></div>
+<div class="notes"><strong>Keterangan</strong><div class="notes-box">${escP(r.notes || '-')}</div></div>
+</body></html>`);
+    w.document.close(); w.focus();
+    setTimeout(() => { w.print(); }, 500);
+  };
   const openPpdManager = r => {
     setManagingPpd(r);
     setPpdWorkflowForm({status:r.status || 'Menunggu',finance_note:r.finance_note || '',approved_amount:num(r.approved_amount ?? r.total_amount),rejection_reason:r.rejection_reason || '',realization_date:r.realization_date || today(),realization_amount:num(r.realization_amount ?? r.approved_amount ?? r.total_amount),realization_account:r.realization_account || r.disbursement_account || '',transfer_reference:r.transfer_reference || '',realization_notes:r.realization_notes || ''});
