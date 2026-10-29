@@ -1,0 +1,61 @@
+{
+  "type": "object",
+  "title": "Target Penghimpunan Pekanan",
+  "properties": {
+    "week_start": {
+      "type": "string",
+      "format": "date",
+      "title": "Awal Pekan"
+    },
+    "category": {
+      "type": "string",
+      "title": "Kategori",
+      "enum": [
+        "Digital Fundraising",
+        "Conventional Fundraising",
+        "Albina"
+      ]
+    },
+    "unit": {
+      "type": "string",
+      "title": "Unit Kerja"
+    },
+    "target_amount": {
+      "type": "number",
+      "title": "Target Penghimpunan",
+      "default": 0
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "week_start",
+    "category",
+    "unit",
+    "target_amount"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "WeeklyFundraisingTarget"
+}

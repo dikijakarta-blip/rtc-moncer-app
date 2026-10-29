@@ -9,7 +9,13 @@ import { format, startOfWeek } from 'date-fns';
 
 const UNITS = ['CRM', 'Crowdfunding & Digital Platform', 'Social Media Content', 'Digital Ads Campaign', 'Partnership & Corporate', 'Canvassing & Direct Fundraising', 'Event & Community Fundraising', 'Direct Donor', 'Divisi Program', 'Pendampingan Rumah Tahfizh', 'Finance & General Affairs', 'Pesantren Tahfizh Albina Global'];
 const STATUSES = ['Belum Terlaksana', 'Sedang Dilaksanakan', 'Ditunda', 'Selesai'];
+const FUNDRAISING_GROUPS = [
+  { category: 'Digital Fundraising', units: ['CRM', 'Crowdfunding & Digital Platform', 'Social Media Content', 'Digital Ads Campaign'] },
+  { category: 'Conventional Fundraising', units: ['Partnership & Corporate', 'Canvassing & Direct Fundraising', 'Event & Community Fundraising', 'Direct Donor'] },
+  { category: 'Albina', units: ['Pesantren Tahfizh Albina Global'] },
+];
 const blank = () => ({ task: '', deadline: '', pic: '', status: 'Belum Terlaksana' });
+const money = value => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(value || 0));
 
 export default function WeeklyPriorityCard() {
   const [weekStart, setWeekStart] = useState(format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd'));
@@ -18,12 +24,26 @@ export default function WeeklyPriorityCard() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState('');
   const [error, setError] = useState('');
+  const [fundraisingTargets, setFundraisingTargets] = useState([]);
+  const [targetDrafts, setTargetDrafts] = useState({});
+  const [targetSaving, setTargetSaving] = useState('');
 
   const load = async () => {
     setLoading(true); setError('');
     try {
-      const priorityRes = await base44.entities.WeeklyPriority.filter({ week_start: weekStart }, { limit: 100 });
+      const [priorityRes, targetRes] = await Promise.all([
+        base44.entities.WeeklyPriority.filter({ week_start: weekStart }, { limit: 100 }),
+        base44.entities.WeeklyFundraisingTarget.filter({ week_start: weekStart }, { limit: 100 }),
+      ]);
       const items = priorityRes.items || [];
+      const targetItems = targetRes.items || [];
+      setFundraisingTargets(targetItems);
+      const nextTargets = {};
+      FUNDRAISING_GROUPS.forEach(group => group.units.forEach(unit => {
+        const found = targetItems.find(item => item.unit === unit);
+        nextTargets[unit] = { target_amount: found ? Number(found.target_amount || 0) : 0, notes: found?.notes || '' };
+      }));
+      setTargetDrafts(nextTargets);
       setRecords(items);
       const next = {};
       UNITS.forEach((unit) => {
