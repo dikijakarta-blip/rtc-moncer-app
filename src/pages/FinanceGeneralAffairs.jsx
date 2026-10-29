@@ -113,6 +113,30 @@ export default function FinanceGeneralAffairs() {
     } catch(err) { console.error(err); alert('Ajuan PPD gagal disimpan. Periksa koneksi atau hak akses, lalu coba lagi.'); }
     finally { setPpdSaving(false); }
   };
+  const editPpd = r => {
+    if (!isAdmin && r.requested_by !== (user?.full_name || user?.name)) return;
+    if (!['Menunggu','Perlu Revisi'].includes(r.status || 'Menunggu')) { alert('Ajuan hanya dapat diedit saat berstatus Menunggu atau Perlu Revisi.'); return; }
+    setPpdEditing(r);
+    setPpdForm({date:r.date || today(),name:r.name || '',requested_by:r.requested_by || '',division:r.division || 'Fundraising',items:(r.items?.length ? r.items : [{item:'',quantity:1,price:0,amount:0}]).map(i=>({...i})),total_amount:num(r.total_amount),deadline:r.deadline || today(),disbursement_account:r.disbursement_account || '',notes:r.notes || ''});
+    setShowPpdForm(true); setManagingPpd(null);
+  };
+  const deletePpd = async r => {
+    if (!isAdmin && r.requested_by !== (user?.full_name || user?.name)) return;
+    if (!confirm('Hapus ajuan PPD ' + r.name + '? Data yang dihapus tidak dapat dipulihkan.')) return;
+    try { await base44.entities.PPDRequest.delete(r.id); if (managingPpd?.id === r.id) setManagingPpd(null); await load(); }
+    catch (err) { console.error(err); alert('Ajuan PPD gagal dihapus.'); }
+  };
+  const ppdColumns = [
+    {label:'Tanggal',value:r=>formatDate(r.date)}, {label:'Nama Ajuan',key:'name'}, {label:'Pengaju',key:'requested_by'},
+    {label:'Divisi',key:'division'}, {label:'Total (Rp)',value:r=>num(r.total_amount)}, {label:'Deadline',value:r=>formatDate(r.deadline)},
+    {label:'Rekening Pencairan',key:'disbursement_account'}, {label:'Status',value:r=>r.status || 'Menunggu'},
+    {label:'Nominal Disetujui',value:r=>num(r.approved_amount)}, {label:'Realisasi',value:r=>num(r.realization_amount)}, {label:'Catatan',key:'notes'}
+  ];
+  const exportPpdExcel = () => {
+    const data = ppdRows.map(r=>({'Tanggal':formatDate(r.date),'Nama Ajuan':r.name,'Pengaju':r.requested_by,'Divisi':r.division,'Total (Rp)':num(r.total_amount),'Deadline':formatDate(r.deadline),'Rekening Pencairan':r.disbursement_account,'Status':r.status || 'Menunggu','Nominal Disetujui':num(r.approved_amount),'Realisasi':num(r.realization_amount),'Catatan':r.notes || ''}));
+    const ws = XLSX.utils.json_to_sheet(data); const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Ajuan PPD'); XLSX.writeFile(wb, 'Laporan_Ajuan_PPD.xlsx');
+  };
   const openPpdManager = r => {
     setManagingPpd(r);
     setPpdWorkflowForm({status:r.status || 'Menunggu',finance_note:r.finance_note || '',approved_amount:num(r.approved_amount ?? r.total_amount),rejection_reason:r.rejection_reason || '',realization_date:r.realization_date || today(),realization_amount:num(r.realization_amount ?? r.approved_amount ?? r.total_amount),realization_account:r.realization_account || r.disbursement_account || '',transfer_reference:r.transfer_reference || '',realization_notes:r.realization_notes || ''});
