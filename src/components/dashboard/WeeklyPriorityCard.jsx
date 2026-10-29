@@ -27,7 +27,7 @@ export default function WeeklyPriorityCard() {
       setRecords(items);
       const next = {};
       UNITS.forEach((unit) => {
-        const r = items.find((item) => item.unit === unit);
+        const r = items.find((item) => item.unit === unit || (unit === 'Divisi Program' && item.unit === 'Program & Penyaluran'));
         next[unit] = r ? { task: r.task || '', deadline: r.deadline || '', status: r.status || STATUSES[0] } : blank();
       });
       setDrafts(next);
@@ -42,7 +42,7 @@ export default function WeeklyPriorityCard() {
     if (!d.task.trim() || !d.deadline) { setError('Lengkapi tugas prioritas dan deadline sebelum menyimpan.'); return; }
     setSaving(unit); setError('');
     try {
-      const existing = records.find((r) => r.unit === unit);
+      const existing = records.find((r) => r.unit === unit || (unit === 'Divisi Program' && r.unit === 'Program & Penyaluran'));
       const payload = { week_start: weekStart, unit, task: d.task.trim(), deadline: d.deadline, status: d.status || STATUSES[0] };
       if (existing) await base44.entities.WeeklyPriority.update(existing.id, payload);
       else await base44.entities.WeeklyPriority.create(payload);
