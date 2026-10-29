@@ -22,7 +22,7 @@ const NAV = [
     { to: '/program', label: 'Dashboard Program & Rumah Tahfizh', icon: School },
     { to: '/progress', label: 'Laporan Tim Program & Penyaluran', icon: Activity }
   ]},
-  { label: 'Finance & General Affairs', icon: Building2, children: [
+  { label: 'Divisi Finance & GA', icon: Building2, children: [
     { to: '/budget', label: 'Anggaran & Pengelolaan Keuangan', icon: PiggyBank },
     { to: '/staff', label: 'Staf & Absensi', icon: Users },
     { to: '/finance-general-affairs', label: 'Laporan Tim Finance & General Affairs', icon: Activity }
@@ -34,7 +34,7 @@ const NAV = [
 
 export default function Sidebar({ open, onClose }) {
   const { user, logout } = useAuth();
-  const [expanded, setExpanded] = useState({ 'Divisi Fundraising': true });
+  const [expanded, setExpanded] = useState({ 'Divisi Fundraising': true, 'Divisi Finance & GA': true });
   return (
     <>
       {open && <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={onClose} />}
