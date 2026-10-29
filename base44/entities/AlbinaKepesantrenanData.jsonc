@@ -33,7 +33,9 @@
         "Tidak Aktif",
         "Dalam Perbaikan",
         "Penuh",
-        "Tersedia"
+        "Tersedia",
+        "Lulus",
+        "Keluar"
       ],
       "default": "Aktif"
     },
