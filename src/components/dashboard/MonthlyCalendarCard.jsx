@@ -79,7 +79,7 @@ export default function MonthlyCalendarCard({ viewDate = new Date() }) {
       };
       entries.forEach((e) => {
         if (!e.end_date && e.date < start) return;
-        const tone = ({event:'bg-emerald-100 text-emerald-700',broadcast:'bg-cyan-100 text-cyan-700',canvassing:'bg-blue-100 text-blue-700',kol:'bg-amber-100 text-amber-700',visit_donatur:'bg-violet-100 text-violet-700',visit_corporate:'bg-rose-100 text-rose-700',corporate:'bg-blue-100 text-blue-700',crm:'bg-violet-100 text-violet-700',ads:'bg-rose-100 text-rose-700',tema:'bg-amber-100 text-amber-700',broadcast:'bg-violet-100 text-violet-700',program:'bg-teal-100 text-teal-700'})[e.type] || 'bg-teal-100 text-teal-700';
+        const tone = ({event:'bg-emerald-100 text-emerald-700',broadcast:'bg-cyan-100 text-cyan-700',canvassing:'bg-blue-100 text-blue-700',kol:'bg-amber-100 text-amber-700',visit_donatur:'bg-violet-100 text-violet-700',visit_corporate:'bg-rose-100 text-rose-700',corporate:'bg-blue-100 text-blue-700',crm:'bg-violet-100 text-violet-700',ads:'bg-rose-100 text-rose-700',tema:'bg-amber-100 text-amber-700',program:'bg-teal-100 text-teal-700'})[e.type] || 'bg-teal-100 text-teal-700';
         const label = entryLabel(e);
         const from = e.date < start ? start : e.date;
         const to = e.end_date && e.end_date > end ? end : (e.end_date || e.date);
