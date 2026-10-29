@@ -121,9 +121,12 @@ export default function Staff() {
                     <TableCell className="text-slate-600">{s.position || '-'}</TableCell>
                     <TableCell className="text-slate-600">{toDivision(s.team) || '-'}</TableCell>
                     <TableCell className="text-slate-600">
-                      {(Array.isArray(s.work_area) ? s.work_area : s.work_area ? [s.work_area] : []).length
-                        ? (Array.isArray(s.work_area) ? s.work_area : [s.work_area]).join(', ')
-                        : '-'}
+                      {(() => {
+                        const units = Array.isArray(s.work_area) ? s.work_area : s.work_area ? [s.work_area] : [];
+                        return units.length > 1 ? (
+                          <ol className="list-decimal space-y-1 pl-5">{units.map((unit, index) => <li key={`${unit}-${index}`}>{unit}</li>)}</ol>
+                        ) : units[0] || '-';
+                      })()}
                     </TableCell>
                     <TableCell className="text-slate-600">{s.phone || '-'}</TableCell>
                     <TableCell className="text-slate-600">{s.birth_date ? formatDate(s.birth_date) : '-'}</TableCell>
