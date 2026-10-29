@@ -196,16 +196,10 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed} .items th,.i
 @media print{html,body{width:182mm!important;margin:0!important;padding:0!important}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}tr{break-inside:avoid}.items{break-inside:auto}}
 </style></head><body>
 <div class="header"><img class="logo" src="https://media.base44.com/images/public/6aca025e0da378023296f12b/1cf504eae_1001505749.png" alt="Logo Rumah Tahfizh Center"><h1>AJUAN PPD</h1></div>
-<table class="meta">
-<tr><td>Nama Ajuan</td><td>:</td><td>${escP(r.name)}</td></tr>
-<tr><td>Pengaju</td><td>:</td><td>${escP(r.requested_by)}</td></tr>
-<tr><td>Divisi</td><td>:</td><td>${escP(r.division)}</td></tr>
-<tr><td>Deadline Pencairan</td><td>:</td><td>${escP(formatDate(r.deadline))}</td></tr>
-</table>
-<table class="items"><thead><tr><th style="width:8%">No.</th><th style="width:38%">Rincian Ajuan</th><th style="width:12%">Quantity</th><th style="width:21%">Harga Satuan (Rp)</th><th style="width:21%">Harga Total (Rp)</th></tr></thead>
-<tbody>${items}<tr class="total"><td colspan="4" class="total-label">Jumlah Total</td><td class="num">${escP(formatRupiah(num(r.total_amount)))}</td></tr></tbody></table>
-<div class="sign"><div><div class="sign-title">Tanggal</div><div>${escP(dateLabel)}</div></div><div style="text-align:center"><div class="sign-title">Tanda Tangan Pengaju</div><div class="sign-space"></div><div>${escP(r.requested_by)}</div></div></div>
-<div class="notes"><strong>Keterangan</strong><div class="notes-box">${escP(r.notes || '-')}</div></div>
+<table class="meta"><thead><tr><th>Nama Ajuan</th><th>Pengaju</th><th>Divisi</th><th>Tujuan</th><th>Rekening Pencairan</th><th>Deadline Pencairan</th></tr></thead><tbody><tr><td>${escP(r.name)}</td><td>${escP(r.requested_by)}</td><td>${escP(r.division)}</td><td>${escP(r.purpose || '-')}</td><td>${escP(r.disbursement_account)}</td><td>${escP(formatDate(r.deadline))}</td></tr></tbody></table>
+<table class="items"><thead><tr><th style="width:8%">No.</th><th style="width:39%">Rincian Ajuan</th><th style="width:13%">Quantity</th><th style="width:20%">Harga Satuan</th><th style="width:20%">Harga Total</th></tr></thead>
+<tbody>${items}<tr class="total"><td colspan="4" class="total-label">Jumlah</td><td class="num">${escP(formatRupiah(num(r.total_amount)))}</td></tr><tr><td colspan="5"><strong>Keterangan</strong><div class="notes-box">${escP(r.notes || '-')}</div></td></tr></tbody></table>
+<div class="sign"><div><div class="sign-title">Tanggal</div><div>${escP(dateLabel)}</div></div><div style="text-align:center"><div class="sign-title">Tanda Tangan</div><div class="sign-space"></div><div>${escP(r.requested_by)}</div></div></div>
 </body></html>`);
     w.document.close(); w.focus();
     const logoImg = w.document.querySelector('.logo');
