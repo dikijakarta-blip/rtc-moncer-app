@@ -14,7 +14,6 @@ const blank = () => ({ task: '', deadline: '', pic: '', status: 'Belum Terlaksan
 export default function WeeklyPriorityCard() {
   const [weekStart, setWeekStart] = useState(format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd'));
   const [records, setRecords] = useState([]);
-  const [staff, setStaff] = useState([]);
   const [drafts, setDrafts] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState('');
@@ -23,17 +22,13 @@ export default function WeeklyPriorityCard() {
   const load = async () => {
     setLoading(true); setError('');
     try {
-      const [priorityRes, staffRes] = await Promise.all([
-        base44.entities.WeeklyPriority.filter({ week_start: weekStart }, { limit: 100 }),
-        base44.entities.Staff.filter({}, { sort: 'name', limit: 200 }),
-      ]);
+      const priorityRes = await base44.entities.WeeklyPriority.filter({ week_start: weekStart }, { limit: 100 });
       const items = priorityRes.items || [];
       setRecords(items);
-      setStaff((staffRes.items || []).filter((s) => s.active !== false));
       const next = {};
       UNITS.forEach((unit) => {
         const r = items.find((item) => item.unit === unit);
-        next[unit] = r ? { task: r.task || '', deadline: r.deadline || '', pic: r.pic || '', status: r.status || STATUSES[0] } : blank();
+        next[unit] = r ? { task: r.task || '', deadline: r.deadline || '', status: r.status || STATUSES[0] } : blank();
       });
       setDrafts(next);
     } catch (e) { console.error(e); setError('Data prioritas gagal dimuat. Silakan muat ulang.'); }
