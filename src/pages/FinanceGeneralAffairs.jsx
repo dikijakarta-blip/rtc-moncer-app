@@ -15,6 +15,7 @@ import { formatRupiah, formatDate } from '@/lib/format';
 import { format } from 'date-fns';
 import ReportActions from '@/components/ReportActions';
 import * as XLSX from 'xlsx';
+import { jsPDF } from 'jspdf';
 import { savePDF, printReport } from '@/lib/report';
 
 const today = () => new Date().toISOString().slice(0,10);
@@ -137,6 +138,40 @@ export default function FinanceGeneralAffairs() {
     const ws = XLSX.utils.json_to_sheet(data); const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Ajuan PPD'); XLSX.writeFile(wb, 'Laporan_Ajuan_PPD.xlsx');
   };
+  const exportPpdFormPDF = async r => {
+    const doc = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const pageW = 210, margin = 14, contentW = pageW - margin*2;
+    let y = 12;
+    try {
+      const img = new Image(); img.crossOrigin = 'anonymous';
+      const logoData = await new Promise((resolve,reject)=>{img.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext('2d').drawImage(img,0,0);resolve(canvas.toDataURL('image/png'));}catch(e){reject(e);}};img.onerror=reject;img.src='https://media.base44.com/images/public/6aca025e0da378023296f12b/1cf504eae_1001505749.png';});
+      doc.addImage(logoData,'PNG',(pageW-42)/2,y,42,27); y+=31;
+    } catch(e) { console.warn('Logo tidak dapat dimuat ke PDF, melanjutkan tanpa logo.',e); }
+    doc.setFont('helvetica','bold'); doc.setFontSize(16); doc.text('AJUAN PPD',pageW/2,y,{align:'center'}); y+=12;
+    doc.setFontSize(10); const meta=[['Nama Ajuan',r.name],['Pengaju',r.requested_by],['Divisi',r.division],['Deadline Pencairan',formatDate(r.deadline)]];
+    meta.forEach(([label,value])=>{doc.setFont('helvetica','bold');doc.text(label,margin,y);doc.setFont('helvetica','normal');doc.text(':',margin+42,y);const lines=doc.splitTextToSize(String(value||'-'),contentW-48);doc.text(lines,margin+47,y);y+=Math.max(6,lines.length*5);});
+    y+=4;
+    const widths=[10,contentW*0.38,20,contentW*0.21,contentW*0.21];
+    const headers=['No.','Rincian Ajuan','Quantity','Harga Satuan (Rp)','Harga Total (Rp)'];
+    const drawRow=(cells,opts={})=>{
+      const fontSize=opts.header?8:9;doc.setFont('helvetica',opts.bold||opts.header?'bold':'normal');doc.setFontSize(fontSize);
+      const wrapped=cells.map((v,i)=>doc.splitTextToSize(String(v??'-'),widths[i]-3));
+      const rowH=Math.max(8,...wrapped.map(lines=>lines.length*4+3));
+      if(y+rowH>280){doc.addPage('a4','portrait');y=15;}
+      let x=margin;
+      wrapped.forEach((lines,i)=>{doc.setDrawColor(70);doc.rect(x,y,widths[i],rowH);if(opts.header)doc.setFillColor(239,243,242);if(opts.header)doc.rect(x,y,widths[i],rowH,'FD');const align=(i===0||i===2)?'center':(i>=3?'right':'left');const tx=align==='right'?x+widths[i]-1.5:align==='center'?x+widths[i]/2:x+1.5;doc.text(lines,tx,y+4.5,{align});x+=widths[i];});
+      y+=rowH;
+    };
+    drawRow(headers,{header:true,bold:true});
+    (r.items||[]).forEach((it,i)=>drawRow([i+1,it.item,it.quantity,formatRupiah(num(it.price)),formatRupiah(num(it.amount??num(it.quantity)*num(it.price)))]));
+    drawRow(['','','','Jumlah Total',formatRupiah(num(r.total_amount))],{bold:true});
+    y+=10;
+    if(y>255){doc.addPage('a4','portrait');y=15;}
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('Tanggal',margin,y);doc.setFont('helvetica','normal');doc.text(formatDate(r.date),margin,y+7);
+    doc.setFont('helvetica','bold');doc.text('Tanda Tangan Pengaju',pageW-margin,y,{align:'right'});doc.setFont('helvetica','normal');doc.text(String(r.requested_by||''),pageW-margin,y+30,{align:'right'});
+    y+=42;doc.setFont('helvetica','bold');doc.text('Keterangan',margin,y);doc.setFont('helvetica','normal');const notes=doc.splitTextToSize(String(r.notes||'-'),contentW);doc.text(notes,margin,y+6);
+    doc.save('Ajuan_PPD_'+String(r.name||'').replace(/[^a-z0-9_-]/gi,'_')+'.pdf');
+  };
   const printPpdForm = r => {
     const w = window.open('', '_blank');
     if (!w) { alert('Izinkan pop-up di browser untuk mencetak form PPD.'); return; }
@@ -155,7 +190,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed} .items th,.i
 .total td{font-weight:bold}.total-label{text-align:right}
 .sign{display:flex;justify-content:space-between;gap:32px;margin-top:22px}.sign div{width:48%;min-height:100px}.sign-title{font-weight:bold;margin-bottom:8px}.sign-space{height:65px}
 .notes{margin-top:12px}.notes strong{display:block;margin-bottom:5px}.notes-box{min-height:45px;white-space:pre-wrap}
-@media print{tr{break-inside:avoid} .items{break-inside:auto}}
+@media print{html,body{width:182mm!important;margin:0!important;padding:0!important}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}tr{break-inside:avoid}.items{break-inside:auto}}
 </style></head><body>
 <div class="header"><img class="logo" src="https://media.base44.com/images/public/6aca025e0da378023296f12b/1cf504eae_1001505749.png" alt="Logo Rumah Tahfizh Center"><h1>AJUAN PPD</h1></div>
 <table class="meta">
@@ -170,7 +205,9 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed} .items th,.i
 <div class="notes"><strong>Keterangan</strong><div class="notes-box">${escP(r.notes || '-')}</div></div>
 </body></html>`);
     w.document.close(); w.focus();
-    setTimeout(() => { w.print(); }, 500);
+    const logoImg = w.document.querySelector('.logo');
+    const doPrint = () => setTimeout(() => { w.focus(); w.print(); }, 300);
+    if (logoImg.complete && logoImg.naturalWidth > 0) doPrint(); else { logoImg.onload = doPrint; logoImg.onerror = doPrint; setTimeout(doPrint, 1800); }
   };
   const openPpdManager = r => {
     setManagingPpd(r);
@@ -250,7 +287,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed} .items th,.i
         <div className="flex gap-2"><Button type="submit" disabled={ppdSaving}>{ppdSaving?'Menyimpan...':ppdEditing?'Simpan Perubahan':'Kirim Ajuan PPD'}</Button><Button type="button" variant="outline" onClick={()=>{setShowPpdForm(false);setPpdEditing(null);}}>Batal</Button></div>
       </form></CardContent>}
       <CardContent className="pt-0"><div className="mb-3 flex items-center justify-between gap-2"><h3 className="font-semibold">Riwayat Ajuan PPD</h3><span className="text-xs text-slate-500">{ppdRows.length} ajuan</span></div>
-        <div className="overflow-x-auto rounded-lg border"><Table><TableHeader><TableRow><TableHead>Tanggal</TableHead><TableHead>Nama Ajuan</TableHead><TableHead>Pengaju</TableHead><TableHead>Divisi</TableHead><TableHead>Total</TableHead><TableHead>Deadline</TableHead><TableHead>Rekening Pencairan</TableHead><TableHead>Status</TableHead><TableHead>Aksi</TableHead></TableRow></TableHeader><TableBody>{ppdRows.length ? ppdRows.map(r=><TableRow key={r.id}><TableCell className="whitespace-nowrap">{formatDate(r.date)}</TableCell><TableCell className="font-medium">{r.name}</TableCell><TableCell>{r.requested_by}</TableCell><TableCell>{r.division}</TableCell><TableCell className="whitespace-nowrap">{formatRupiah(r.total_amount)}</TableCell><TableCell className="whitespace-nowrap">{formatDate(r.deadline)}</TableCell><TableCell>{r.disbursement_account}</TableCell><TableCell><div className="space-y-1"><Badge variant={r.status==='Disetujui'||r.status==='Dicairkan'?'default':r.status==='Ditolak'||r.status==='Perlu Revisi'?'destructive':'secondary'}>{r.status||'Menunggu'}</Badge>{r.realization_amount>0&&<p className="text-xs text-slate-500">Realisasi: {formatRupiah(r.realization_amount)}</p>}</div></TableCell><TableCell><div className="flex flex-wrap gap-1">{(isAdmin || r.requested_by === (user?.full_name || user?.name)) && ['Menunggu','Perlu Revisi',undefined].includes(r.status) && <Button type="button" size="icon" variant="ghost" title="Edit ajuan" onClick={()=>editPpd(r)}><Pencil className="h-4 w-4"/></Button>}{(isAdmin || r.requested_by === (user?.full_name || user?.name)) && <Button type="button" size="icon" variant="ghost" title="Hapus ajuan" onClick={()=>deletePpd(r)}><Trash2 className="h-4 w-4 text-red-500"/></Button>}<Button type="button" size="icon" variant="ghost" title="Cetak form A4" onClick={()=>printPpdForm(r)}><FileText className="h-4 w-4"/></Button><Button type="button" size="sm" variant="outline" onClick={()=>openPpdManager(r)}>{isAdmin?'Kelola':'Detail'}</Button></div></TableCell></TableRow>) : <TableRow><TableCell colSpan={9} className="py-8 text-center text-sm text-slate-400">Belum ada ajuan PPD.</TableCell></TableRow>}</TableBody></Table></div>
+        <div className="overflow-x-auto rounded-lg border"><Table><TableHeader><TableRow><TableHead>Tanggal</TableHead><TableHead>Nama Ajuan</TableHead><TableHead>Pengaju</TableHead><TableHead>Divisi</TableHead><TableHead>Total</TableHead><TableHead>Deadline</TableHead><TableHead>Rekening Pencairan</TableHead><TableHead>Status</TableHead><TableHead>Aksi</TableHead></TableRow></TableHeader><TableBody>{ppdRows.length ? ppdRows.map(r=><TableRow key={r.id}><TableCell className="whitespace-nowrap">{formatDate(r.date)}</TableCell><TableCell className="font-medium">{r.name}</TableCell><TableCell>{r.requested_by}</TableCell><TableCell>{r.division}</TableCell><TableCell className="whitespace-nowrap">{formatRupiah(r.total_amount)}</TableCell><TableCell className="whitespace-nowrap">{formatDate(r.deadline)}</TableCell><TableCell>{r.disbursement_account}</TableCell><TableCell><div className="space-y-1"><Badge variant={r.status==='Disetujui'||r.status==='Dicairkan'?'default':r.status==='Ditolak'||r.status==='Perlu Revisi'?'destructive':'secondary'}>{r.status||'Menunggu'}</Badge>{r.realization_amount>0&&<p className="text-xs text-slate-500">Realisasi: {formatRupiah(r.realization_amount)}</p>}</div></TableCell><TableCell><div className="flex flex-wrap gap-1">{(isAdmin || r.requested_by === (user?.full_name || user?.name)) && ['Menunggu','Perlu Revisi',undefined].includes(r.status) && <Button type="button" size="icon" variant="ghost" title="Edit ajuan" onClick={()=>editPpd(r)}><Pencil className="h-4 w-4"/></Button>}{(isAdmin || r.requested_by === (user?.full_name || user?.name)) && <Button type="button" size="icon" variant="ghost" title="Hapus ajuan" onClick={()=>deletePpd(r)}><Trash2 className="h-4 w-4 text-red-500"/></Button>}<Button type="button" size="icon" variant="ghost" title="Cetak form A4" onClick={()=>printPpdForm(r)}><FileText className="h-4 w-4"/></Button><Button type="button" size="icon" variant="ghost" title="Ekspor form PPD ke PDF A4" onClick={()=>exportPpdFormPDF(r)}><FileText className="h-4 w-4 text-emerald-700"/></Button><Button type="button" size="sm" variant="outline" onClick={()=>openPpdManager(r)}>{isAdmin?'Kelola':'Detail'}</Button></div></TableCell></TableRow>) : <TableRow><TableCell colSpan={9} className="py-8 text-center text-sm text-slate-400">Belum ada ajuan PPD.</TableCell></TableRow>}</TableBody></Table></div>
         {managingPpd && <div className="mt-5 rounded-xl border bg-slate-50 p-4 space-y-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold">Kelola PPD: {managingPpd.name}</h3><p className="text-sm text-slate-500">Pengajuan {managingPpd.requested_by} · {managingPpd.division} · Total {formatRupiah(managingPpd.total_amount)}</p></div><Button type="button" variant="ghost" onClick={()=>setManagingPpd(null)}>Tutup</Button></div>
           <div className="rounded-lg border bg-white p-3"><p className="font-medium text-sm mb-2">Rincian item</p><div className="space-y-1">{(managingPpd.items||[]).map((it,i)=><div key={i} className="flex justify-between gap-3 text-sm"><span>{it.item} × {it.quantity}</span><span className="whitespace-nowrap">{formatRupiah(it.amount ?? num(it.quantity)*num(it.price))}</span></div>)}</div><p className="text-xs text-slate-500 mt-2">Deadline: {formatDate(managingPpd.deadline)} · Rekening tujuan: {managingPpd.disbursement_account}</p></div>
           {isAdmin ? <form onSubmit={updatePpdWorkflow} className="space-y-4"><div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><Field label="Status PPD"><Select value={ppdWorkflowForm.status} onValueChange={v=>setPpdWorkflowForm(p=>({...p,status:v}))}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{['Menunggu','Diproses','Perlu Revisi','Disetujui','Ditolak','Dicairkan'].map(s=><SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></Field><Field label="Nominal Disetujui (Rp)"><Input type="number" min="0" value={ppdWorkflowForm.approved_amount} onChange={e=>setPpdWorkflowForm(p=>({...p,approved_amount:Number(e.target.value)}))}/></Field><Field label="Catatan Finance"><Input value={ppdWorkflowForm.finance_note} onChange={e=>setPpdWorkflowForm(p=>({...p,finance_note:e.target.value}))} placeholder="Hasil pemeriksaan / arahan Finance"/></Field></div>
