@@ -1,0 +1,70 @@
+{
+  "type": "object",
+  "title": "Prioritas Kerja Pekanan",
+  "properties": {
+    "week_start": {
+      "type": "string",
+      "format": "date",
+      "title": "Awal Pekan"
+    },
+    "unit": {
+      "type": "string",
+      "title": "Unit Kerja"
+    },
+    "task": {
+      "type": "string",
+      "title": "Prioritas/Tugas"
+    },
+    "deadline": {
+      "type": "string",
+      "format": "date",
+      "title": "Deadline"
+    },
+    "pic": {
+      "type": "string",
+      "title": "PIC"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Belum Terlaksana",
+        "Sedang Dilaksanakan",
+        "Ditunda",
+        "Selesai"
+      ],
+      "default": "Belum Terlaksana"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "week_start",
+    "unit",
+    "task",
+    "deadline",
+    "pic",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "WeeklyPriority"
+}
