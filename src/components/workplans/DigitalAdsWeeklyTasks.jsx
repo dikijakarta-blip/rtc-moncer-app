@@ -3,11 +3,11 @@ import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { ClipboardList, Plus, Pencil, Trash2, Target, CalendarDays } from 'lucide-react';
+import { ClipboardList, Plus, CalendarDays } from 'lucide-react';
 import WorkPlanDialog from '@/components/workplans/WorkPlanDialog';
+import WorkPlanKanban from '@/components/workplans/WorkPlanKanban';
 
 const TEAM = 'Digital Ads Campaign';
-const parseTasks = value => String(value || '').split(/\r?\n/).map(line => line.replace(/^\s*\d+[.)]\s*/, '').trim()).filter(Boolean);
 
 export default function DigitalAdsWeeklyTasks({ month, editable = false }) {
   const { user } = useAuth();
@@ -45,14 +45,7 @@ export default function DigitalAdsWeeklyTasks({ month, editable = false }) {
       {editable && isAdmin && <Button size="sm" onClick={openAdd}><Plus className="mr-1 h-4 w-4"/>Tambah Tugas Pekanan</Button>}
     </div>
     <CardContent className="p-4 md:p-5">
-      {loading ? <p className="py-5 text-center text-sm text-slate-500">Memuat tugas pekanan...</p> : items.length === 0 ? <div className="py-5 text-center"><CalendarDays className="mx-auto mb-2 h-7 w-7 text-amber-700"/><p className="text-sm font-semibold text-slate-800">Belum ada tugas dan target pekanan.</p><p className="mt-1 text-xs text-slate-600">{editable && isAdmin ? 'Tambahkan tugas dan pilih periode Mingguan.' : 'Menunggu penetapan Superadmin melalui Monthly Strategy.'}</p></div> : <div className="grid gap-3 md:grid-cols-2">
-        {items.map((item,index)=><div key={item.id} className="rounded-xl border border-amber-200 bg-white p-4">
-          <div className="flex items-start justify-between gap-3"><div className="min-w-0 flex-1"><p className="text-xs font-bold uppercase tracking-wide text-amber-800">Prioritas {index+1} · Mingguan</p><h3 className="mt-1 font-semibold text-slate-900">{item.title || 'Tugas Digital Ads'}</h3>{item.assigned_to && <p className="mt-1 text-xs text-slate-500">PIC: {item.assigned_to}</p>}</div>{editable && isAdmin && <div className="flex gap-1"><Button size="icon" variant="ghost" onClick={()=>openEdit(item)} aria-label="Edit tugas"><Pencil className="h-4 w-4"/></Button><Button size="icon" variant="ghost" onClick={()=>remove(item)} aria-label="Hapus tugas"><Trash2 className="h-4 w-4 text-red-500"/></Button></div>}</div>
-          {parseTasks(item.technique).length>0 && <div className="mt-3"><p className="mb-1 text-xs font-semibold text-slate-600">Aktivitas</p><ol className="list-decimal space-y-1 pl-5 text-sm text-slate-700">{parseTasks(item.technique).map((task,i)=><li key={i}>{task}</li>)}</ol></div>}
-          {item.target && <div className="mt-3 flex items-start gap-2 rounded-lg bg-amber-50 p-3"><Target className="mt-0.5 h-4 w-4 shrink-0 text-amber-800"/><div><p className="text-xs font-bold text-amber-900">Target Terukur</p><p className="whitespace-pre-line text-sm text-slate-800">{item.target}</p></div></div>}
-          {item.description && <p className="mt-3 whitespace-pre-line text-sm text-slate-600">{item.description}</p>}
-        </div>)}
-      </div>}
+      {loading ? <p className="py-5 text-center text-sm text-slate-500">Memuat tugas pekanan...</p> : items.length === 0 ? <div className="py-5 text-center"><CalendarDays className="mx-auto mb-2 h-7 w-7 text-amber-700"/><p className="text-sm font-semibold text-slate-800">Belum ada tugas dan target pekanan.</p><p className="mt-1 text-xs text-slate-600">{editable && isAdmin ? 'Tambahkan tugas dan pilih periode Mingguan.' : 'Menunggu penetapan Superadmin melalui Monthly Strategy.'}</p></div> : <WorkPlanKanban items={items} editable={editable} isAdmin={isAdmin} onEdit={openEdit} onRemove={remove}/>}
     </CardContent>
     {editable && isAdmin && <WorkPlanDialog open={dialogOpen} onClose={()=>setDialogOpen(false)} plan={selected} onSaved={load} defaultTeam={TEAM} defaultMonth={month}/>}
   </Card>;
