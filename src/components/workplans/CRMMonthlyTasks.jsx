@@ -40,7 +40,7 @@ export default function CRMMonthlyTasks({ month, editable = false }) {
   const openEdit = item => { setSelected(item); setDialogOpen(true); };
 
   return (
-    <Card className="border-emerald-200 bg-white shadow-sm">
+    <Card className={`border-emerald-300 bg-white shadow-sm ${editable ? "" : "animate-pulse ring-2 ring-emerald-100"}`}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4 md:p-5">
         <div className="flex items-center gap-3">
           <div className="rounded-xl bg-emerald-100 p-3 text-emerald-800"><ClipboardList className="h-5 w-5" /></div>
