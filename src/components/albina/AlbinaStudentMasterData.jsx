@@ -88,7 +88,8 @@ export default function AlbinaStudentMasterData() {
         siblings_count: form.siblings_count === '' ? null : Number(form.siblings_count),
         father_income: form.father_income === '' ? null : Number(form.father_income),
         mother_income: form.mother_income === '' ? null : Number(form.mother_income),
-        graduation_year: form.graduation_year === '' ? null : Number(form.graduation_year)
+        graduation_year: form.graduation_year === '' ? null : Number(form.graduation_year),
+        semester: form.semester === '' ? null : Number(form.semester)
       };
       if (editingId) await base44.entities.AlbinaKepesantrenanData.update(editingId, payload);
       else await base44.entities.AlbinaKepesantrenanData.create(payload);
@@ -122,7 +123,11 @@ export default function AlbinaStudentMasterData() {
   );
   const SelectField = ({ name, label, options }) => (
     <label className={labelClass}>{label}
-      <select className={inputClass} value={form[name] ?? ''} onChange={e => setField(name, e.target.value)}>
+      <select className={inputClass} value={form[name] ?? ''} onChange={e => {
+          const value = e.target.value;
+          if (name === 'albina_program') setForm(prev => ({ ...prev, albina_program: value, class_placement: '', campus: '', faculty: '', major: '', semester: '' }));
+          else setField(name, value);
+        }}>
         {options.map(option => <option key={option} value={option}>{option || 'Pilih...'}</option>)}
       </select>
     </label>
@@ -250,7 +255,7 @@ export default function AlbinaStudentMasterData() {
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 p-4"><div><h3 className="font-semibold text-slate-900">Daftar Data Induk Santri</h3><p className="text-xs text-slate-500">{rows.length} santri tercatat</p></div><Button type="button" variant="outline" onClick={load}>Muat Ulang</Button></div>
       {loading ? <p className="p-5 text-sm text-slate-500">Memuat data santri...</p> : rows.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">Belum ada data induk santri.</p> :
-        <div className="overflow-x-auto"><table className="w-full min-w-[1050px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Nama Santri</th><th className="px-4 py-3">NIS</th><th className="px-4 py-3">NIK / NISN</th><th className="px-4 py-3">Jenis Kelamin</th><th className="px-4 py-3">Program / Kelas</th><th className="px-4 py-3">Tempat Tinggal</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map(row=><tr key={row.id}><td className="px-4 py-3"><div className="font-semibold text-slate-800">{row.name}</div><div className="text-xs text-slate-500">{row.nickname || ''}</div></td><td className="px-4 py-3">{row.nis || row.identifier || '—'}</td><td className="px-4 py-3">{row.nik || '—'}<div className="text-xs text-slate-500">{row.nisn || ''}</div></td><td className="px-4 py-3">{row.albina_program || '—'}{row.class_placement ? <div className="text-xs text-slate-500">Kelas {row.class_placement}</div> : null}</td><td className="px-4 py-3">{row.residence_type || '—'}</td><td className="px-4 py-3">{row.student_status || row.status || 'Aktif'}</td><td className="px-4 py-3"><div className="flex gap-2"><Button type="button" size="sm" variant="outline" onClick={()=>edit(row)}><Pencil className="mr-1 h-3.5 w-3.5"/>Edit</Button><Button type="button" size="sm" variant="ghost" onClick={()=>remove(row)}><Trash2 className="mr-1 h-3.5 w-3.5 text-red-600"/>Hapus</Button></div></td></tr>)}</tbody></table></div>
+        <div className="overflow-x-auto"><table className="w-full min-w-[1050px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Nama Santri</th><th className="px-4 py-3">NIS</th><th className="px-4 py-3">NIK / NISN</th><th className="px-4 py-3">Jenis Kelamin</th><th className="px-4 py-3">Program / Kelas</th><th className="px-4 py-3">Tempat Tinggal</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map(row=><tr key={row.id}><td className="px-4 py-3"><div className="font-semibold text-slate-800">{row.name}</div><div className="text-xs text-slate-500">{row.nickname || ''}</div></td><td className="px-4 py-3">{row.nis || row.identifier || '—'}</td><td className="px-4 py-3">{row.nik || '—'}<div className="text-xs text-slate-500">{row.nisn || ''}</div></td><td className="px-4 py-3">{row.gender || '—'}</td><td className="px-4 py-3">{row.albina_program || '—'}{row.class_placement ? <div className="text-xs text-slate-500">Kelas {row.class_placement}</div> : null}{row.albina_program === 'Tahfizh Camp Mahasiswi' ? <div className="text-xs text-slate-500">{[row.campus, row.faculty, row.major, row.semester ? 'Semester ' + row.semester : ''].filter(Boolean).join(' · ')}</div> : null}</td><td className="px-4 py-3">{row.residence_type || '—'}</td><td className="px-4 py-3">{row.student_status || row.status || 'Aktif'}</td><td className="px-4 py-3"><div className="flex gap-2"><Button type="button" size="sm" variant="outline" onClick={()=>edit(row)}><Pencil className="mr-1 h-3.5 w-3.5"/>Edit</Button><Button type="button" size="sm" variant="ghost" onClick={()=>remove(row)}><Trash2 className="mr-1 h-3.5 w-3.5 text-red-600"/>Hapus</Button></div></td></tr>)}</tbody></table></div>
       }
     </div>
   </div>;
