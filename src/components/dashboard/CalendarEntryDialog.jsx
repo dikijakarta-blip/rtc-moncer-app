@@ -67,6 +67,7 @@ export default function CalendarEntryDialog({ open, onClose, type = 'event', def
               <option value="kol">KOL</option>
               <option value="visit_donatur">Visit Donatur</option>
               <option value="visit_corporate">Visit Corporate</option>
+              <option value="crm">Tugas CRM</option>
             </select>
           </div>
           <div className="space-y-1.5">
