@@ -246,7 +246,7 @@ function AlbinaFinanceManager() {
         base44.entities.AlbinaStudentBilling.list('-created_date', 2000)
       ]);
       setStudents((studentRes.items || []).filter(s => (s.student_status || s.status || 'Aktif') === 'Aktif'));
-      setBills(billRes.items || []);
+      setBills(Array.isArray(billRes) ? billRes : (billRes.items || []));
     } catch (e) { console.error(e); setError('Data keuangan belum dapat dimuat.'); }
     finally { setLoading(false); }
   };
