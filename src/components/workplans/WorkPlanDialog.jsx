@@ -108,6 +108,22 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
               <SelectContent>{divisionOptions.map((d) => <SelectItem key={d} value={d}>{d === 'all' ? 'Semua Divisi' : d}</SelectItem>)}</SelectContent>
             </Select>
           </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label>Periode Pelaksanaan</Label>
+              <Select value={form.period || 'bulanan'} onValueChange={(v) => setForm({ ...form, period: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent><SelectItem value="harian">Harian</SelectItem><SelectItem value="pekanan">Pekanan</SelectItem><SelectItem value="bulanan">Bulanan</SelectItem></SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Status</Label>
+              <Select value={form.status || 'belum'} onValueChange={(v) => setForm({ ...form, status: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent><SelectItem value="belum">Belum</SelectItem><SelectItem value="sedang_dijadwalkan">Sedang Dijadwalkan</SelectItem><SelectItem value="sedang_berjalan">Sedang Berjalan</SelectItem><SelectItem value="selesai">Selesai</SelectItem></SelectContent>
+              </Select>
+            </div>
+          </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <Label>Aktivitas</Label>
