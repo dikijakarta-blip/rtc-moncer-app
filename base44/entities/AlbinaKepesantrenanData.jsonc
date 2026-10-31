@@ -60,6 +60,17 @@
       "minimum": 0,
       "default": 0
     },
+    "occupant_ids": {
+      "type": "array",
+      "title": "ID Santri Penghuni Kamar",
+      "items": {
+        "type": "string"
+      }
+    },
+    "room_leader_id": {
+      "type": "string",
+      "title": "ID Ketua Kamar"
+    },
     "details": {
       "type": "string",
       "title": "Detail / Keterangan"
