@@ -28,7 +28,7 @@ export default function DigitalSummaryCard() {
         const monthRange = { $gte: monthStart, $lte: monthEnd };
 
         const [byond, crowd, metaAgg, metaLatest] = await withRetry(() => Promise.all([
-          base44.entities.DigitalCollection.filter({ channel: 'byond' }, { sort: '-date', limit: 60 }),
+          base44.entities.DigitalCollection.filter({ channel: { $in: ['byond', 'bank_mbanking'] } }, { sort: '-date', limit: 60 }),
           base44.entities.DigitalCollection.filter(
             { channel: { $in: ['kitabisa', 'crowdfunding', 'marketplace'] } },
             { sort: '-date', limit: 1 }
@@ -84,7 +84,7 @@ export default function DigitalSummaryCard() {
           </div>
         ) : (
           <div className="divide-y divide-slate-100">
-            <Row label="Byond" sublabel="Penghimpunan terakhir">
+            <Row label="Mobile Banking (termasuk BYOND BSI)" sublabel="Penghimpunan terakhir">
               <div className="grid grid-cols-2 gap-2">
                 {ZIS.map(({ category, label }) => {
                   const rec = data.zis[category];
