@@ -22,7 +22,9 @@ const ACTIVITY_TYPES = [
   'Ucapan Terima Kasih Donatur Lunas Komitmen',
 ];
 const today = () => new Date().toLocaleDateString('en-CA');
-const EMPTY_FORM = { date: today(), activity_type: ACTIVITY_TYPES[0], theme: '', contact_count: '0', cost_amount: '' };
+const SEGMENTS = ['Donatur Baru','Donatur Aktif','Donatur Rutin','Donatur Dormant','Donatur Prioritas','Calon Donatur'];
+const CHANNELS = ['WhatsApp','Telepon','Email','SMS','Lainnya'];
+const EMPTY_FORM = { date: today(), activity_type: ACTIVITY_TYPES[0], theme: '', segment: 'Donatur Aktif', channel: 'WhatsApp', contact_count: '0', response_count: '0', followup_count: '0', conversion_count: '0', donation_amount: '0', cost_amount: '' };
 const currentMonth = () => today().slice(0, 7);
 const EMPTY_DONOR_REPORT = { month: currentMonth(), active_donors: '0', routine_donors: '0', new_donors: '0', paid_commitment_donors: '0', notes: '' };
 
@@ -95,6 +97,10 @@ export default function FundraisingActivity() {
   };
 
   const selectedDonorReport = donorReports.find(item => item.month === currentMonth());
+  const monthRows = rows.filter(row => (row.date || '').slice(0, 7) === currentMonth());
+  const monthTotals = monthRows.reduce((acc, row) => ({ contacts: acc.contacts + Number(row.contact_count || 0), responses: acc.responses + Number(row.response_count || 0), followups: acc.followups + Number(row.followup_count || 0), conversions: acc.conversions + Number(row.conversion_count || 0), donations: acc.donations + Number(row.donation_amount || 0) }), { contacts: 0, responses: 0, followups: 0, conversions: 0, donations: 0 });
+  const responseRate = monthTotals.contacts ? (monthTotals.responses / monthTotals.contacts * 100) : 0;
+  const conversionRate = monthTotals.responses ? (monthTotals.conversions / monthTotals.responses * 100) : 0;
 
   const resetForm = () => { setForm({ ...EMPTY_FORM, date: today() }); setEditingId(null); setError(''); };
   const handleSave = async (e) => {
@@ -104,11 +110,18 @@ export default function FundraisingActivity() {
       setError('Tanggal, jenis aktivitas, dan tema wajib diisi.');
       return;
     }
-    const count = Number(form.contact_count);
-    if (!Number.isInteger(count) || count < 0) {
-      setError('Jumlah kontak harus berupa bilangan bulat minimal 0.');
+    const numericFields = ['contact_count','response_count','followup_count','conversion_count'];
+    const counts = numericFields.map(key => Number(form[key]));
+    if (counts.some(value => !Number.isInteger(value) || value < 0)) {
+      setError('Jumlah kontak, respons, follow-up, dan konversi harus bilangan bulat minimal 0.');
       return;
     }
+    if (counts[1] > counts[0] || counts[2] > counts[0] || counts[3] > counts[1]) {
+      setError('Respons dan follow-up tidak boleh melebihi kontak; konversi tidak boleh melebihi respons.');
+      return;
+    }
+    const donationAmount = Number(form.donation_amount || 0);
+    if (!Number.isFinite(donationAmount) || donationAmount < 0) { setError('Nominal donasi harus berupa angka minimal 0.'); return; }
     setSaving(true);
     try {
       const costAmount = form.cost_amount === '' ? null : Number(form.cost_amount);
@@ -117,7 +130,7 @@ export default function FundraisingActivity() {
         setSaving(false);
         return;
       }
-      const payload = { date: form.date, activity_type: form.activity_type, theme: form.theme.trim(), contact_count: count, cost_amount: costAmount };
+      const payload = { date: form.date, activity_type: form.activity_type, theme: form.theme.trim(), segment: form.segment, channel: form.channel, contact_count: counts[0], response_count: counts[1], followup_count: counts[2], conversion_count: counts[3], donation_amount: donationAmount, cost_amount: costAmount };
       if (editingId) await base44.entities.CRMActivityReport.update(editingId, payload);
       else await base44.entities.CRMActivityReport.create(payload);
       resetForm();
@@ -130,7 +143,7 @@ export default function FundraisingActivity() {
 
   const startEdit = (row) => {
     setEditingId(row.id);
-    setForm({ date: row.date || today(), activity_type: row.activity_type || ACTIVITY_TYPES[0], theme: row.theme || '', contact_count: String(row.contact_count ?? 0), cost_amount: row.cost_amount == null ? '' : String(row.cost_amount) });
+    setForm({ date: row.date || today(), activity_type: row.activity_type || ACTIVITY_TYPES[0], theme: row.theme || '', segment: row.segment || 'Donatur Aktif', channel: row.channel || 'WhatsApp', contact_count: String(row.contact_count ?? 0), response_count: String(row.response_count ?? 0), followup_count: String(row.followup_count ?? 0), conversion_count: String(row.conversion_count ?? 0), donation_amount: String(row.donation_amount ?? 0), cost_amount: row.cost_amount == null ? '' : String(row.cost_amount) });
     setError('');
   };
 
@@ -210,13 +223,15 @@ export default function FundraisingActivity() {
             <div><h3 className="text-sm font-semibold text-slate-800">{editingId ? 'Edit Aktivitas CRM' : 'Tabel Input Aktivitas Harian'}</h3><p className="text-xs text-slate-500">Isi satu baris untuk setiap aktivitas CRM yang dilakukan.</p></div>
             {editingId && <Button type="button" size="sm" variant="outline" onClick={resetForm}><X className="mr-1 h-4 w-4" />Batal Edit</Button>}
           </div>
-          <div className="overflow-x-auto"><table className="w-full min-w-[1050px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-3">Tanggal *</th><th className="px-3 py-3">Jenis Aktivitas *</th><th className="px-3 py-3">Tema / Materi *</th><th className="px-3 py-3">Jumlah Kontak *</th><th className="px-3 py-3">Biaya (Rp)</th><th className="px-3 py-3">Aksi</th></tr></thead>
+          <div className="overflow-x-auto"><table className="w-full min-w-[1650px] text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-3">Tanggal *</th><th className="px-3 py-3">Jenis Aktivitas *</th><th className="px-3 py-3">Segmen Donatur</th><th className="px-3 py-3">Kanal</th><th className="px-3 py-3">Tema / Materi *</th><th className="px-3 py-3">Kontak</th><th className="px-3 py-3">Respons</th><th className="px-3 py-3">Follow-up</th><th className="px-3 py-3">Konversi</th><th className="px-3 py-3">Donasi (Rp)</th><th className="px-3 py-3">Biaya (Rp)</th><th className="px-3 py-3">Aksi</th></tr></thead>
             <tbody><tr className="align-top">
               <td className="px-2 py-3"><input aria-label="Tanggal" type="date" required value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} className="h-10 w-full min-w-[135px] rounded-md border border-slate-300 bg-white px-2 text-sm" /></td>
               <td className="px-2 py-3"><select aria-label="Jenis Aktivitas" required value={form.activity_type} onChange={e => setForm({ ...form, activity_type: e.target.value })} className="h-10 w-full min-w-[220px] rounded-md border border-slate-300 bg-white px-2 text-sm">{ACTIVITY_TYPES.map(type => <option key={type} value={type}>{type}</option>)}</select></td>
+              <td className="px-2 py-3"><select aria-label="Segmen donatur" value={form.segment} onChange={e => setForm({ ...form, segment: e.target.value })} className="h-10 w-full min-w-[150px] rounded-md border border-slate-300 bg-white px-2 text-sm">{SEGMENTS.map(v => <option key={v}>{v}</option>)}</select></td>
+              <td className="px-2 py-3"><select aria-label="Kanal komunikasi" value={form.channel} onChange={e => setForm({ ...form, channel: e.target.value })} className="h-10 w-full min-w-[120px] rounded-md border border-slate-300 bg-white px-2 text-sm">{CHANNELS.map(v => <option key={v}>{v}</option>)}</select></td>
               <td className="px-2 py-3"><input aria-label="Tema atau materi" required value={form.theme} onChange={e => setForm({ ...form, theme: e.target.value })} placeholder="Tema / materi aktivitas" className="h-10 w-full min-w-[190px] rounded-md border border-slate-300 bg-white px-2 text-sm" /></td>
-              <td className="px-2 py-3"><input aria-label="Jumlah kontak" required type="number" min="0" step="1" value={form.contact_count} onChange={e => setForm({ ...form, contact_count: e.target.value })} className="h-10 w-full min-w-[110px] rounded-md border border-slate-300 bg-white px-2 text-sm" /></td>
+              {['contact_count','response_count','followup_count','conversion_count','donation_amount'].map((key, i) => <td key={key} className="px-2 py-3"><input aria-label={['Kontak','Respons','Follow-up','Konversi','Nominal donasi'][i]} type="number" required min="0" step={i === 4 ? '1' : '1'} value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} className="h-10 w-full min-w-[100px] rounded-md border border-slate-300 bg-white px-2 text-sm" /></td>)}
               <td className="px-2 py-3"><input aria-label="Biaya" type="number" min="0" step="1" value={form.cost_amount} onChange={e => setForm({ ...form, cost_amount: e.target.value })} placeholder="Opsional" className="h-10 w-full min-w-[130px] rounded-md border border-slate-300 bg-white px-2 text-sm" /></td>
               <td className="whitespace-nowrap px-2 py-3"><Button type="submit" size="sm" disabled={saving}><Save className="mr-1 h-4 w-4" />{saving ? 'Menyimpan' : editingId ? 'Simpan' : 'Tambah'}</Button></td>
             </tr></tbody>
@@ -230,26 +245,32 @@ export default function FundraisingActivity() {
           <div><h2 className="font-semibold text-slate-900">Rekap Aktivitas Harian CRM</h2><p className="text-xs text-slate-500">Riwayat seluruh aktivitas yang telah diinput, diurutkan dari tanggal terbaru.</p></div>
           <div className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">{rows.length} aktivitas tercatat</div>
         </div>
-        <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-lg border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">Total Aktivitas</p><p className="mt-1 text-xl font-bold text-slate-900">{rows.length.toLocaleString('id-ID')}</p></div>
-          <div className="rounded-lg border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">Total Kontak Terjangkau</p><p className="mt-1 text-xl font-bold text-slate-900">{rows.reduce((sum, row) => sum + Number(row.contact_count || 0), 0).toLocaleString('id-ID')}</p></div>
-          <div className="rounded-lg border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">Total Biaya Aktivitas</p><p className="mt-1 text-xl font-bold text-slate-900">Rp {rows.reduce((sum, row) => sum + Number(row.cost_amount || 0), 0).toLocaleString('id-ID')}</p></div>
+        <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          {[{label:'Aktivitas Bulan Ini',value:monthRows.length.toLocaleString('id-ID')},{label:'Kontak Dijangkau',value:monthTotals.contacts.toLocaleString('id-ID')},{label:'Respons Donatur',value:monthTotals.responses.toLocaleString('id-ID')},{label:'Tingkat Respons',value:responseRate.toFixed(1)+'%'},{label:'Konversi Donasi',value:monthTotals.conversions.toLocaleString('id-ID')}].map(item => <div key={item.label} className="rounded-lg border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">{item.label}</p><p className="mt-1 text-xl font-bold text-slate-900">{item.value}</p></div>)}
+          <div className="rounded-lg border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">Tingkat Konversi</p><p className="mt-1 text-xl font-bold text-slate-900">{conversionRate.toFixed(1)}%</p></div>
+          <div className="rounded-lg border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">Penghimpunan dari CRM</p><p className="mt-1 text-xl font-bold text-slate-900">Rp {monthTotals.donations.toLocaleString('id-ID')}</p></div>
         </div>
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="overflow-x-auto"><table className="w-full min-w-[900px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-3">No.</th><th className="px-3 py-3">Tanggal</th><th className="px-3 py-3">Jenis Aktivitas</th><th className="px-3 py-3">Tema / Materi</th><th className="px-3 py-3 text-right">Jumlah Kontak</th><th className="px-3 py-3 text-right">Biaya (Rp)</th><th className="px-3 py-3">Aksi</th></tr></thead>
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-3">No.</th><th className="px-3 py-3">Tanggal</th><th className="px-3 py-3">Jenis Aktivitas</th><th className="px-3 py-3">Segmen</th><th className="px-3 py-3">Kanal</th><th className="px-3 py-3">Tema / Materi</th><th className="px-3 py-3 text-right">Kontak</th><th className="px-3 py-3 text-right">Respons</th><th className="px-3 py-3 text-right">Follow-up</th><th className="px-3 py-3 text-right">Konversi</th><th className="px-3 py-3 text-right">Donasi (Rp)</th><th className="px-3 py-3 text-right">Biaya (Rp)</th><th className="px-3 py-3">Aksi</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
-              {loading ? <tr><td colSpan={7} className="px-3 py-8 text-center text-slate-500">Memuat rekap aktivitas...</td></tr> : rows.length === 0 ? <tr><td colSpan={7} className="px-3 py-8 text-center text-slate-500">Belum ada aktivitas CRM yang tercatat.</td></tr> : rows.map((row, index) => <tr key={row.id} className="hover:bg-slate-50">
+              {loading ? <tr><td colSpan={12} className="px-3 py-8 text-center text-slate-500">Memuat rekap aktivitas...</td></tr> : rows.length === 0 ? <tr><td colSpan={12} className="px-3 py-8 text-center text-slate-500">Belum ada aktivitas CRM yang tercatat.</td></tr> : rows.map((row, index) => <tr key={row.id} className="hover:bg-slate-50">
                 <td className="px-3 py-3 text-slate-500">{index + 1}</td>
                 <td className="whitespace-nowrap px-3 py-3">{row.date ? new Date(row.date + 'T00:00:00').toLocaleDateString('id-ID') : '-'}</td>
                 <td className="px-3 py-3">{row.activity_type || '-'}</td>
+                <td className="px-3 py-3">{row.segment || '-'}</td>
+                <td className="px-3 py-3">{row.channel || '-'}</td>
                 <td className="px-3 py-3">{row.theme || '-'}</td>
                 <td className="px-3 py-3 text-right tabular-nums">{Number(row.contact_count || 0).toLocaleString('id-ID')}</td>
+                <td className="px-3 py-3 text-right tabular-nums">{Number(row.response_count || 0).toLocaleString('id-ID')}</td>
+                <td className="px-3 py-3 text-right tabular-nums">{Number(row.followup_count || 0).toLocaleString('id-ID')}</td>
+                <td className="px-3 py-3 text-right tabular-nums">{Number(row.conversion_count || 0).toLocaleString('id-ID')}</td>
+                <td className="px-3 py-3 text-right tabular-nums">{Number(row.donation_amount || 0).toLocaleString('id-ID')}</td>
                 <td className="px-3 py-3 text-right tabular-nums">{row.cost_amount == null ? '-' : Number(row.cost_amount).toLocaleString('id-ID')}</td>
                 <td className="whitespace-nowrap px-3 py-3"><div className="flex items-center gap-1"><Button type="button" size="sm" variant="outline" onClick={() => startEdit(row)}><Pencil className="h-3.5 w-3.5" /></Button>{isAdmin && <Button type="button" size="sm" variant="outline" onClick={() => handleDelete(row)}><Trash2 className="h-3.5 w-3.5 text-red-600" /></Button>}</div></td>
               </tr>)}
             </tbody>
-            {!loading && rows.length > 0 && <tfoot className="border-t-2 border-slate-200 bg-slate-50 font-semibold"><tr><td colSpan={4} className="px-3 py-3 text-right">Total</td><td className="px-3 py-3 text-right">{rows.reduce((sum, row) => sum + Number(row.contact_count || 0), 0).toLocaleString('id-ID')}</td><td className="px-3 py-3 text-right">{rows.reduce((sum, row) => sum + Number(row.cost_amount || 0), 0).toLocaleString('id-ID')}</td><td /></tr></tfoot>}
+            {!loading && rows.length > 0 && <tfoot className="border-t-2 border-slate-200 bg-slate-50 font-semibold"><tr><td colSpan={6} className="px-3 py-3 text-right">Total</td><td className="px-3 py-3 text-right">{rows.reduce((sum, row) => sum + Number(row.contact_count || 0), 0).toLocaleString('id-ID')}</td><td className="px-3 py-3 text-right">{rows.reduce((sum, row) => sum + Number(row.response_count || 0), 0).toLocaleString('id-ID')}</td><td className="px-3 py-3 text-right">{rows.reduce((sum, row) => sum + Number(row.followup_count || 0), 0).toLocaleString('id-ID')}</td><td className="px-3 py-3 text-right">{rows.reduce((sum, row) => sum + Number(row.conversion_count || 0), 0).toLocaleString('id-ID')}</td><td className="px-3 py-3 text-right">{rows.reduce((sum, row) => sum + Number(row.donation_amount || 0), 0).toLocaleString('id-ID')}</td><td className="px-3 py-3 text-right">{rows.reduce((sum, row) => sum + Number(row.cost_amount || 0), 0).toLocaleString('id-ID')}</td><td /></tr></tfoot>}
           </table></div>
         </div>
       </div>
