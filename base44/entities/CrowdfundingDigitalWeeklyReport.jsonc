@@ -13,6 +13,18 @@
       "format": "date",
       "title": "Tanggal Akhir Pekan"
     },
+    "week_number": {
+      "type": "integer",
+      "title": "Pekan ke- (ISO 8601)"
+    },
+    "year": {
+      "type": "integer",
+      "title": "Tahun Pekan"
+    },
+    "unit": {
+      "type": "string",
+      "title": "Unit Kerja"
+    },
     "report_date": {
       "type": "string",
       "format": "date",
@@ -22,59 +34,113 @@
       "type": "string",
       "title": "Nama Staf"
     },
-    "weekly_target": {
-      "type": "number",
-      "minimum": 0,
-      "default": 0,
-      "title": "Target Penghimpunan Pekanan (Rp)"
-    },
-    "funds_received": {
-      "type": "number",
-      "minimum": 0,
-      "default": 0,
-      "title": "Realisasi Penghimpunan (Rp)"
-    },
-    "transaction_count": {
-      "type": "integer",
-      "minimum": 0,
-      "default": 0,
-      "title": "Jumlah Transaksi"
-    },
-    "campaign_progress": {
-      "type": "string",
-      "title": "Progres Crowdfunding / Campaign"
-    },
-    "platform_activities": {
-      "type": "string",
-      "title": "Aktivitas Pengelolaan Platform"
-    },
-    "traffic_leads": {
-      "type": "string",
-      "title": "Traffic, Leads, dan Konversi"
-    },
-    "completed_work": {
-      "type": "string",
-      "title": "Laporan Aktivitas dan Hasil Pekan Ini"
-    },
-    "obstacles": {
-      "type": "string",
-      "title": "Kendala dan Kebutuhan Dukungan"
+    "activities": {
+      "type": "array",
+      "title": "Aktivitas Pekanan",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Tanggal Aktivitas"
+          },
+          "category": {
+            "type": "string",
+            "title": "Kategori Aktivitas"
+          },
+          "activity_type": {
+            "type": "string",
+            "title": "Jenis Aktivitas"
+          },
+          "campaign_platform": {
+            "type": "string",
+            "title": "Campaign / Platform Terkait"
+          },
+          "description": {
+            "type": "string",
+            "title": "Uraian Pekerjaan"
+          },
+          "output": {
+            "type": "string",
+            "title": "Output / Hasil"
+          },
+          "obstacles": {
+            "type": "string",
+            "title": "Kendala"
+          },
+          "next_action": {
+            "type": "string",
+            "title": "Rencana Tindak Lanjut"
+          },
+          "doc_link": {
+            "type": "string",
+            "title": "Link Dokumentasi"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "enum": [
+              "Selesai",
+              "Dalam Proses"
+            ],
+            "default": "Selesai"
+          }
+        }
+      }
     },
     "next_week_plan": {
       "type": "string",
       "title": "Rencana Kerja Pekan Berikutnya"
     },
+    "weekly_target": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0,
+      "title": "Target Penghimpunan Pekanan (Rp) - historis"
+    },
+    "funds_received": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0,
+      "title": "Realisasi Penghimpunan (Rp) - historis"
+    },
+    "transaction_count": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "title": "Jumlah Transaksi - historis"
+    },
+    "campaign_progress": {
+      "type": "string",
+      "title": "Progres Crowdfunding / Campaign - historis"
+    },
+    "platform_activities": {
+      "type": "string",
+      "title": "Aktivitas Pengelolaan Platform - historis"
+    },
+    "traffic_leads": {
+      "type": "string",
+      "title": "Traffic, Leads, dan Konversi - historis"
+    },
+    "completed_work": {
+      "type": "string",
+      "title": "Laporan Aktivitas dan Hasil Pekan Ini - historis"
+    },
+    "obstacles": {
+      "type": "string",
+      "title": "Kendala dan Kebutuhan Dukungan - historis"
+    },
     "next_week_target": {
       "type": "number",
       "minimum": 0,
       "default": 0,
-      "title": "Target Penghimpunan Pekan Berikutnya (Rp)"
+      "title": "Target Penghimpunan Pekan Berikutnya (Rp) - historis"
     }
   },
   "required": [
     "week_start",
     "week_end",
-    "report_date",
     "staff_name"
   ],
   "rls": {
