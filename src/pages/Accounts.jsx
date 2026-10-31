@@ -71,13 +71,13 @@ export default function Accounts() {
   useEffect(() => { loadDigitalRows(); }, [digitalMonth]);
 
   const digitalChannels = [
-    { key: 'byond', label: 'Mbanking / BYOND BSI', icon: Smartphone, hint: 'Input kategori zakat, infak, sedekah, dan lainnya' },
+    { key: 'bank_mbanking', label: 'Mobile Banking (termasuk BYOND BSI)', icon: Smartphone, hint: 'Input kategori zakat, infak, sedekah, dan lainnya melalui mobile banking termasuk BYOND BSI' },
     { key: 'crowdfunding', label: 'Crowdfunding', icon: Globe, hint: 'Kitabisa, Sedekah Online, Amal Sholeh, dan platform lain' },
     { key: 'marketplace', label: 'Marketplace', icon: Store, hint: 'Shopee, Tokopedia, dan marketplace lain' },
   ];
-  const digitalTotal = (channel) => digitalRows.filter((row) => channel === 'byond' ? ['byond', 'bank_mbanking'].includes(row.channel) : row.channel === channel).reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
+  const digitalTotal = (channel) => digitalRows.filter((row) => channel === 'bank_mbanking' ? ['byond', 'bank_mbanking'].includes(row.channel) : row.channel === channel).reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
   const digitalChannelName = (row) => {
-    if (['byond', 'bank_mbanking'].includes(row.channel)) return 'Mbanking / BYOND BSI';
+    if (['byond', 'bank_mbanking'].includes(row.channel)) return 'Mobile Banking (termasuk BYOND BSI)';
     if (row.channel === 'marketplace') return `Marketplace${row.channel_name ? ` / ${row.channel_name}` : ''}`;
     return `Crowdfunding${row.channel_name ? ` / ${row.channel_name}` : ''}`;
   };
@@ -138,7 +138,7 @@ export default function Accounts() {
                 <div className="flex items-center gap-2"><Icon className="h-5 w-5 text-teal-700" /><h3 className="font-semibold text-slate-900">{channel.label}</h3></div>
                 <p className="text-xs text-slate-500 min-h-8">{channel.hint}</p>
                 <p className="text-xl font-bold text-teal-800">{formatRupiah(digitalTotal(channel.key))}</p>
-                <Button className="w-full" onClick={() => setDigitalDialog({ open: true, channel: channel.key, record: null })}><Plus className="h-4 w-4 mr-1" /> Input {channel.key === 'byond' ? 'Mbanking' : channel.label}</Button>
+                <Button className="w-full" onClick={() => setDigitalDialog({ open: true, channel: channel.key, record: null })}><Plus className="h-4 w-4 mr-1" /> Input {channel.label}</Button>
               </div>;
             })}
           </div>
