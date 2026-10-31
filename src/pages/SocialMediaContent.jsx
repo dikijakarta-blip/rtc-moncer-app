@@ -1,0 +1,2 @@
+import Promotions from '@/pages/Promotions';
+export default function SocialMediaContent(){return <div className="space-y-5"><header><p className="text-sm font-semibold text-teal-700">DIVISI FUNDRAISING · DIGITAL</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Laporan Social Media Content</h1><p className="mt-1 text-sm text-slate-500">Pengelolaan kalender konten, publikasi, campaign media sosial, dan kerja sama KOL.</p></header><Promotions/></div>;}
