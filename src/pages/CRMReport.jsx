@@ -251,10 +251,10 @@ export default function FundraisingActivity() {
           <div className="rounded-lg border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">Penghimpunan dari CRM</p><p className="mt-1 text-xl font-bold text-slate-900">Rp {monthTotals.donations.toLocaleString('id-ID')}</p></div>
         </div>
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-          <div className="overflow-x-auto"><table className="w-full min-w-[900px] text-left text-sm">
+          <div className="overflow-x-auto"><table className="w-full min-w-[1500px] text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-3">No.</th><th className="px-3 py-3">Tanggal</th><th className="px-3 py-3">Jenis Aktivitas</th><th className="px-3 py-3">Segmen</th><th className="px-3 py-3">Kanal</th><th className="px-3 py-3">Tema / Materi</th><th className="px-3 py-3 text-right">Kontak</th><th className="px-3 py-3 text-right">Respons</th><th className="px-3 py-3 text-right">Follow-up</th><th className="px-3 py-3 text-right">Konversi</th><th className="px-3 py-3 text-right">Donasi (Rp)</th><th className="px-3 py-3 text-right">Biaya (Rp)</th><th className="px-3 py-3">Aksi</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
-              {loading ? <tr><td colSpan={12} className="px-3 py-8 text-center text-slate-500">Memuat rekap aktivitas...</td></tr> : rows.length === 0 ? <tr><td colSpan={12} className="px-3 py-8 text-center text-slate-500">Belum ada aktivitas CRM yang tercatat.</td></tr> : rows.map((row, index) => <tr key={row.id} className="hover:bg-slate-50">
+              {loading ? <tr><td colSpan={13} className="px-3 py-8 text-center text-slate-500">Memuat rekap aktivitas...</td></tr> : rows.length === 0 ? <tr><td colSpan={13} className="px-3 py-8 text-center text-slate-500">Belum ada aktivitas CRM yang tercatat.</td></tr> : rows.map((row, index) => <tr key={row.id} className="hover:bg-slate-50">
                 <td className="px-3 py-3 text-slate-500">{index + 1}</td>
                 <td className="whitespace-nowrap px-3 py-3">{row.date ? new Date(row.date + 'T00:00:00').toLocaleDateString('id-ID') : '-'}</td>
                 <td className="px-3 py-3">{row.activity_type || '-'}</td>
