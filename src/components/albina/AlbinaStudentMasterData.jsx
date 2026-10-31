@@ -19,7 +19,7 @@ const emptyForm = () => ({
   mother_occupation: '', mother_income: '', mother_phone: '', mother_status: 'Hidup',
   guardian_name: '', guardian_relationship: '', guardian_nik: '', guardian_occupation: '', guardian_phone: '',
   social_cards: [], previous_school: '', previous_school_npsn: '', previous_diploma_number: '', previous_exam_number: '',
-  graduation_year: '', education_level: 'SMP', class_placement: '', dorm_placement: '', halaqah_group: '',
+  graduation_year: '', education_level: 'SMP', albina_program: '', class_placement: '', campus: '', faculty: '', major: '', semester: '', dorm_placement: '', halaqah_group: '',
   medical_history: '', allergies: '', blood_type: '', vaccination_notes: '', physical_condition: '',
   student_status: 'Aktif', admission_date: '', exit_date: '', achievements: '', discipline_records: '',
   permission_records: '', semester_grades: '', residence_status: 'Mukim',
@@ -67,6 +67,8 @@ export default function AlbinaStudentMasterData() {
     e.preventDefault(); setError(''); setSuccess('');
     if (!form.name.trim()) { setError('Nama lengkap santri wajib diisi.'); return; }
     if (!form.nis.trim()) { setError('Nomor Induk Santri (NIS) wajib diisi.'); return; }
+    if (!form.albina_program) { setError('Pilih program utama santri terlebih dahulu.'); return; }
+    if (form.albina_program.startsWith('SMP') && !form.class_placement.trim()) { setError('Kelas wajib diisi untuk program SMP.'); return; }
     const duplicateNis = rows.some(row => (row.nis || row.identifier || '').trim().toLowerCase() === form.nis.trim().toLowerCase() && row.id !== editingId);
     if (duplicateNis) { setError('NIS sudah digunakan santri lain. Pastikan kombinasi kode pesantren, tahun masuk, dan nomor urut unik.'); return; }
     if (photoFile && (!photoFile.type.startsWith('image/') || photoFile.size > 5 * 1024 * 1024)) { setError('Pas foto harus berupa gambar dengan ukuran maksimal 5 MB.'); return; }
@@ -203,8 +205,15 @@ export default function AlbinaStudentMasterData() {
           <Field name="previous_diploma_number" label="Nomor Ijazah / SKHUN" />
           <Field name="previous_exam_number" label="Nomor Peserta Ujian" />
           <Field name="graduation_year" label="Tahun Lulus" type="number" min="1900" max="2100" />
-          <SelectField name="education_level" label="Jenjang / Program" options={['TK','SD','SMP','SMA','MA','Kuliah','Tahfizh','Lainnya']} />
-          <Field name="class_placement" label="Kelas Formal / Diniyah" />
+          <SelectField name="albina_program" label="Program Utama Albina Global *" options={['','SMP Reguler','SMP Full Day','SMP Boarding','Tahfizh Camp Mahasiswi','Tahfizh Intensif']} />
+          {form.albina_program?.startsWith('SMP') && <Field name="class_placement" label="Kelas *" placeholder="Contoh: VII, VIII, IX" required />}
+          {form.albina_program === 'Tahfizh Camp Mahasiswi' && <>
+            <Field name="campus" label="Kampus" placeholder="Nama perguruan tinggi" />
+            <Field name="faculty" label="Fakultas" />
+            <Field name="major" label="Jurusan" />
+            <Field name="semester" label="Semester" type="number" min="1" max="14" />
+          </>}
+          <SelectField name="education_level" label="Jenjang Pendidikan" options={['TK','SD','SMP','SMA','MA','Kuliah','Tahfizh','Lainnya']} />
           <Field name="dorm_placement" label="Penempatan Kamar / Asrama" />
           <Field name="halaqah_group" label="Kelompok Halaqah" />
         </div>
@@ -241,7 +250,7 @@ export default function AlbinaStudentMasterData() {
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 p-4"><div><h3 className="font-semibold text-slate-900">Daftar Data Induk Santri</h3><p className="text-xs text-slate-500">{rows.length} santri tercatat</p></div><Button type="button" variant="outline" onClick={load}>Muat Ulang</Button></div>
       {loading ? <p className="p-5 text-sm text-slate-500">Memuat data santri...</p> : rows.length === 0 ? <p className="p-8 text-center text-sm text-slate-500">Belum ada data induk santri.</p> :
-        <div className="overflow-x-auto"><table className="w-full min-w-[1050px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Nama Santri</th><th className="px-4 py-3">NIS</th><th className="px-4 py-3">NIK / NISN</th><th className="px-4 py-3">Jenis Kelamin</th><th className="px-4 py-3">Tempat Tinggal</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map(row=><tr key={row.id}><td className="px-4 py-3"><div className="font-semibold text-slate-800">{row.name}</div><div className="text-xs text-slate-500">{row.nickname || ''}</div></td><td className="px-4 py-3">{row.nis || row.identifier || '—'}</td><td className="px-4 py-3">{row.nik || '—'}<div className="text-xs text-slate-500">{row.nisn || ''}</div></td><td className="px-4 py-3">{row.gender || '—'}</td><td className="px-4 py-3">{row.residence_type || '—'}</td><td className="px-4 py-3">{row.student_status || row.status || 'Aktif'}</td><td className="px-4 py-3"><div className="flex gap-2"><Button type="button" size="sm" variant="outline" onClick={()=>edit(row)}><Pencil className="mr-1 h-3.5 w-3.5"/>Edit</Button><Button type="button" size="sm" variant="ghost" onClick={()=>remove(row)}><Trash2 className="mr-1 h-3.5 w-3.5 text-red-600"/>Hapus</Button></div></td></tr>)}</tbody></table></div>
+        <div className="overflow-x-auto"><table className="w-full min-w-[1050px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Nama Santri</th><th className="px-4 py-3">NIS</th><th className="px-4 py-3">NIK / NISN</th><th className="px-4 py-3">Jenis Kelamin</th><th className="px-4 py-3">Program / Kelas</th><th className="px-4 py-3">Tempat Tinggal</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map(row=><tr key={row.id}><td className="px-4 py-3"><div className="font-semibold text-slate-800">{row.name}</div><div className="text-xs text-slate-500">{row.nickname || ''}</div></td><td className="px-4 py-3">{row.nis || row.identifier || '—'}</td><td className="px-4 py-3">{row.nik || '—'}<div className="text-xs text-slate-500">{row.nisn || ''}</div></td><td className="px-4 py-3">{row.albina_program || '—'}{row.class_placement ? <div className="text-xs text-slate-500">Kelas {row.class_placement}</div> : null}</td><td className="px-4 py-3">{row.residence_type || '—'}</td><td className="px-4 py-3">{row.student_status || row.status || 'Aktif'}</td><td className="px-4 py-3"><div className="flex gap-2"><Button type="button" size="sm" variant="outline" onClick={()=>edit(row)}><Pencil className="mr-1 h-3.5 w-3.5"/>Edit</Button><Button type="button" size="sm" variant="ghost" onClick={()=>remove(row)}><Trash2 className="mr-1 h-3.5 w-3.5 text-red-600"/>Hapus</Button></div></td></tr>)}</tbody></table></div>
       }
     </div>
   </div>;
