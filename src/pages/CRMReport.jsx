@@ -8,6 +8,7 @@ import Promotions from '@/pages/Promotions';
 import DigitalSummaryGroups from '@/components/digital/DigitalSummaryGroups';
 import DigitalCollectionDialog from '@/components/digital/DigitalCollectionDialog';
 import DigitalAdsReportPanel from '@/components/fundraising/DigitalAdsReportPanel';
+import CRMMonthlyTasks from '@/components/workplans/CRMMonthlyTasks';
 
 const ACTIVITY_TYPES = [
   'WhatsApp Broadcast',
@@ -216,6 +217,7 @@ export default function FundraisingActivity() {
 
   return (
     <div className="space-y-6">
+      <CRMMonthlyTasks month={currentMonth()} />
       <section className="rounded-xl border border-pink-200 bg-pink-50 p-4 md:p-5">
         <div className="mb-5 border-b border-slate-100 pb-4">
           <div className="mb-1 flex items-center gap-2">
