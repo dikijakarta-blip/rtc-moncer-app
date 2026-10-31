@@ -15,7 +15,7 @@ const categories = [
   { value: 'Data Staf', label: 'Data Staf', icon: Users, description: 'Identitas, jabatan, kontak, dan status kerja staf.' },
   { value: 'Data Santri', label: 'Data Murid / Santri', icon: GraduationCap, description: 'Identitas, kelas/program, dan status santri.' },
   { value: 'Fasilitas', label: 'Fasilitas', icon: Boxes, description: 'Gedung, kamar, ruang belajar, dan fasilitas pendukung.' },
-  { value: 'Kapasitas Pesantren', label: 'Kapasitas Pesantren', icon: Building2, description: 'Pendataan jumlah ranjang, kasur, dan lemari pakaian.' },
+  { value: 'Kapasitas Pesantren', label: 'Pemetaan Asrama', icon: Building2, description: 'Pemetaan kamar, santri penghuni, dan ketua kamar.' },
 ];
 const blank = { category: 'Struktur Organisasi', name: '', identifier: '', role_or_type: '', status: 'Aktif', phone: '', date_value: '', quantity: '', capacity: '', details: '', notes: '' };
 const inputClass = 'mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100';
@@ -88,11 +88,12 @@ function KepesantrenanManager() {
   const isFacility = category === 'Fasilitas';
   const isCapacity = category === 'Kapasitas Pesantren';
   const isStructure = category === 'Struktur Organisasi';
+  const categoryLabel = categories.find(item => item.value === category)?.label || category;
 
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">Input {category}</h2>
+        <h2 className="text-lg font-semibold text-slate-900">Input {categoryLabel}</h2>
         <p className="mt-1 text-sm text-slate-500">Isi formulir, tekan Simpan, lalu data akan masuk ke daftar di bawah. Data dapat diedit atau dihapus kembali.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -107,7 +108,7 @@ function KepesantrenanManager() {
 
       <form onSubmit={save} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="mb-5 flex items-center justify-between gap-3">
-          <div><h3 className="font-semibold text-slate-900">{editingId ? 'Edit Data' : 'Form Input Data'}</h3><p className="text-xs text-slate-500">Kategori: {category}</p></div>
+          <div><h3 className="font-semibold text-slate-900">{editingId ? 'Edit Data' : 'Form Input Data'}</h3><p className="text-xs text-slate-500">Kategori: {categoryLabel}</p></div>
           {editingId && <button type="button" onClick={reset} className="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-sm"><X className="h-4 w-4" /> Batal Edit</button>}
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -163,7 +164,7 @@ function KepesantrenanManager() {
       </form>
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-        <div className="flex items-center justify-between border-b border-slate-200 p-4"><div><h3 className="font-semibold text-slate-900">Daftar {category}</h3><p className="text-xs text-slate-500">{rows.length} data tercatat</p></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">{loading ? 'Memuat...' : 'Tersimpan'}</span></div>
+        <div className="flex items-center justify-between border-b border-slate-200 p-4"><div><h3 className="font-semibold text-slate-900">Daftar {categoryLabel}</h3><p className="text-xs text-slate-500">{rows.length} data tercatat</p></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">{loading ? 'Memuat...' : 'Tersimpan'}</span></div>
         {loading ? <p className="p-5 text-sm text-slate-500">Memuat data...</p> : rows.length === 0 ? <div className="p-8 text-center"><Building2 className="mx-auto mb-2 h-8 w-8 text-slate-300" /><p className="font-medium text-slate-700">Belum ada data {category.toLowerCase()}.</p><p className="mt-1 text-sm text-slate-500">Gunakan formulir di atas untuk menambahkan data pertama.</p></div> : (
           <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Nama / Judul</th><th className="px-4 py-3">Kode</th><th className="px-4 py-3">{isCapacity ? 'Jenis Fasilitas' : 'Jabatan / Jenis'}</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">{isCapacity ? 'Jumlah Fasilitas' : 'Jumlah / Kapasitas'}</th><th className="px-4 py-3">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map(row => <tr key={row.id} className="align-top"><td className="px-4 py-3"><div className="font-medium text-slate-800">{row.name}</div>{row.phone && <div className="mt-1 text-xs text-slate-500">{row.phone}</div>}{row.details && <div className="mt-1 max-w-xs whitespace-pre-wrap text-xs text-slate-500">{row.details}</div>}{isCapacity && <div className="mt-1 max-w-xs text-xs text-slate-500">Penghuni: {(row.occupant_ids || []).map(id => students.find(s => s.id === id)?.full_name).filter(Boolean).join(', ') || '—'}<br/>Ketua kamar: {students.find(s => s.id === row.room_leader_id)?.full_name || '—'}</div>}</td><td className="px-4 py-3">{fmt(row.identifier)}</td><td className="px-4 py-3">{fmt(row.role_or_type)}</td><td className="px-4 py-3"><span className="rounded-full bg-slate-100 px-2 py-1 text-xs">{fmt(row.status)}</span></td><td className="px-4 py-3">{isCapacity ? numberFmt(row.quantity) : isFacility ? <>{numberFmt(row.quantity)} / {numberFmt(row.capacity)}</> : '—'}</td><td className="px-4 py-3"><div className="flex gap-2"><button type="button" onClick={() => edit(row)} className="rounded-lg border p-2 text-slate-600 hover:bg-slate-50" title="Edit"><Pencil className="h-4 w-4" /></button><button type="button" onClick={() => remove(row)} className="rounded-lg border p-2 text-red-600 hover:bg-red-50" title="Hapus"><Trash2 className="h-4 w-4" /></button></div></td></tr>)}</tbody></table></div>
         )}
