@@ -22,6 +22,7 @@ const LEGEND = [
   { label: 'KOL', tone: 'bg-amber-100 text-amber-700' },
   { label: 'Visit Donatur', tone: 'bg-violet-100 text-violet-700' },
   { label: 'Visit Corporate', tone: 'bg-rose-100 text-rose-700' },
+  { label: 'Aktivitas CRM', tone: 'bg-fuchsia-100 text-fuchsia-700' },
   { label: 'Hari besar nasional', tone: 'bg-red-100 text-red-700' },
   { label: 'Hari besar internasional', tone: 'bg-violet-100 text-violet-700' },
 ];
@@ -62,6 +63,32 @@ export default function MonthlyCalendarCard({ viewDate = new Date() }) {
       ]);
 
       const map = {};
+
+      // Kalender kerja CRM November 2026: agenda berulang berdasarkan ritme kerja mingguan.
+      if (format(now, 'yyyy-MM') === '2026-11') {
+        const crmRoutine = {
+          1: ['Review database donatur, segmentasi, dan susun prioritas follow-up pekan ini'],
+          2: ['WhatsApp broadcast: campaign utama dan impact story', 'Catat respons dan tindak lanjut penerima broadcast'],
+          3: ['WhatsApp personal untuk donatur prioritas dan donatur rutin', 'Follow-up calon donatur dan komitmen yang belum terealisasi'],
+          4: ['Kirim laporan hafalan santri dan update program', 'Ajakan titip doa serta dokumentasi respons donatur'],
+          5: ['Ucapan terima kasih donatur', 'Kirim newsletter / berita penyaluran dan rekap respons pekanan'],
+          6: ['Reaktivasi donatur dormant dan tindak lanjut prospek yang belum merespons'],
+          0: ['Evaluasi pekanan CRM dan siapkan daftar komunikasi pekan berikutnya'],
+        };
+        const day = new Date(now.getFullYear(), now.getMonth(), 1);
+        while (day.getMonth() === now.getMonth()) {
+          const dateKey = format(day, 'yyyy-MM-dd');
+          (crmRoutine[day.getDay()] || []).forEach((activity) => {
+            (map[dateKey] = map[dateKey] || []).push({
+              label: `CRM: ${activity}`,
+              title: `Aktivitas CRM — ${activity}. Setelah aktivitas, catat jumlah kontak, respons, follow-up, konversi, dan donasi pada Laporan CRM.`,
+              tone: 'bg-fuchsia-100 text-fuchsia-700',
+            });
+          });
+          day.setDate(day.getDate() + 1);
+        }
+      }
+
       (planRes.items || []).forEach((w) => {
         if (!w.due_date) return;
         (map[w.due_date] = map[w.due_date] || []).push({
