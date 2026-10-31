@@ -110,6 +110,10 @@ export default function FundraisingActivity() {
   const editFollowUp = (item) => { setFollowUpEditingId(item.id); setFollowUpForm({ donor_name: item.donor_name || '', donor_contact: item.donor_contact || '', donor_segment: item.donor_segment || 'Donatur Prioritas', last_contact_date: item.last_contact_date || '', communication_result: item.communication_result || '', donation_potential: String(item.donation_potential ?? 0), next_followup_date: item.next_followup_date || today(), status: item.status || 'Perlu Follow-up', notes: item.notes || '', actual_donation: String(item.actual_donation ?? 0) }); setFollowUpError(''); };
   const deleteFollowUp = async (item) => { if (!isAdmin || !confirm(`Hapus monitoring follow-up ${item.donor_name}?`)) return; try { await base44.entities.CRMDonorFollowUp.delete(item.id); await loadFollowUps(); } catch (e) { console.error(e); setFollowUpError('Data follow-up gagal dihapus.'); } };
   const updateFollowUpStatus = async (item, status) => { try { await base44.entities.CRMDonorFollowUp.update(item.id, { status }); await loadFollowUps(); } catch (e) { console.error(e); setFollowUpError('Status follow-up gagal diperbarui.'); } };
+  const openFollowUpList = followUps.filter(item => !['Berhasil Donasi','Tidak Berminat'].includes(item.status));
+  const overdueFollowUps = openFollowUpList.filter(item => item.next_followup_date && item.next_followup_date < today());
+  const dueTodayFollowUps = openFollowUpList.filter(item => item.next_followup_date === today());
+  const upcomingFollowUps = openFollowUpList.filter(item => item.next_followup_date > today() && item.next_followup_date <= new Date(Date.now() + 3 * 86400000).toLocaleDateString('en-CA'));
 
   const handleDonorReportSave = async (e) => {
     e.preventDefault();
@@ -310,6 +314,15 @@ export default function FundraisingActivity() {
           </table></div>
         </div>
       <div className="mt-6 border-t border-slate-200 pt-5">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div><h2 className="font-semibold text-slate-900">Pengingat Follow-up CRM</h2><p className="text-xs text-slate-500">Pengingat otomatis berdasarkan jadwal yang dicatat staf CRM.</p></div>
+          <span className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700">{openFollowUpList.length} tindak lanjut aktif</span>
+        </div>
+        <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="rounded-xl border border-red-200 bg-red-50 p-4"><div className="text-xs font-semibold uppercase tracking-wide text-red-700">Terlambat</div><div className="mt-1 text-2xl font-bold text-red-800">{overdueFollowUps.length}</div><p className="text-xs text-red-700">Jadwal sudah terlewati</p>{overdueFollowUps.slice(0,4).map(x=><div key={x.id} className="mt-2 border-t border-red-200 pt-2 text-sm text-red-900"><b>{x.donor_name}</b><div className="text-xs">Jadwal: {x.next_followup_date}</div></div>)}</div>
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4"><div className="text-xs font-semibold uppercase tracking-wide text-amber-800">Jatuh Tempo Hari Ini</div><div className="mt-1 text-2xl font-bold text-amber-900">{dueTodayFollowUps.length}</div><p className="text-xs text-amber-800">Perlu ditindaklanjuti hari ini</p>{dueTodayFollowUps.slice(0,4).map(x=><div key={x.id} className="mt-2 border-t border-amber-200 pt-2 text-sm text-amber-950"><b>{x.donor_name}</b><div className="text-xs">{x.donor_contact || 'Kontak belum dicatat'}</div></div>)}</div>
+          <div className="rounded-xl border border-blue-200 bg-blue-50 p-4"><div className="text-xs font-semibold uppercase tracking-wide text-blue-800">Akan Jatuh Tempo (3 Hari)</div><div className="mt-1 text-2xl font-bold text-blue-900">{upcomingFollowUps.length}</div><p className="text-xs text-blue-800">Persiapan tindak lanjut</p>{upcomingFollowUps.slice(0,4).map(x=><div key={x.id} className="mt-2 border-t border-blue-200 pt-2 text-sm text-blue-950"><b>{x.donor_name}</b><div className="text-xs">Jadwal: {x.next_followup_date}</div></div>)}</div>
+        </div>
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div><h2 className="font-semibold text-slate-900">Monitoring Follow-up Donatur</h2><p className="text-xs text-slate-500">Catat komunikasi, potensi donasi, jadwal tindak lanjut, dan hasil akhirnya.</p></div>
           <div className="flex gap-2 text-xs"><span className="rounded-lg bg-amber-50 px-3 py-2 font-medium text-amber-800">{followUps.filter(x => x.status === 'Perlu Follow-up').length} perlu follow-up</span><span className="rounded-lg bg-red-50 px-3 py-2 font-medium text-red-700">{followUps.filter(x => x.next_followup_date < today() && !['Berhasil Donasi','Tidak Berminat'].includes(x.status)).length} terlambat</span></div>
