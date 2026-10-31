@@ -224,6 +224,35 @@ export default function FundraisingActivity() {
           {error && <p className="border-t border-red-100 bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>}
         </form>
       </div>
+
+      <div className="mt-6 border-t border-slate-200 pt-5">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div><h2 className="font-semibold text-slate-900">Rekap Aktivitas Harian CRM</h2><p className="text-xs text-slate-500">Riwayat seluruh aktivitas yang telah diinput, diurutkan dari tanggal terbaru.</p></div>
+          <div className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">{rows.length} aktivitas tercatat</div>
+        </div>
+        <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="rounded-lg border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">Total Aktivitas</p><p className="mt-1 text-xl font-bold text-slate-900">{rows.length.toLocaleString('id-ID')}</p></div>
+          <div className="rounded-lg border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">Total Kontak Terjangkau</p><p className="mt-1 text-xl font-bold text-slate-900">{rows.reduce((sum, row) => sum + Number(row.contact_count || 0), 0).toLocaleString('id-ID')}</p></div>
+          <div className="rounded-lg border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">Total Biaya Aktivitas</p><p className="mt-1 text-xl font-bold text-slate-900">Rp {rows.reduce((sum, row) => sum + Number(row.cost_amount || 0), 0).toLocaleString('id-ID')}</p></div>
+        </div>
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="overflow-x-auto"><table className="w-full min-w-[900px] text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-3">No.</th><th className="px-3 py-3">Tanggal</th><th className="px-3 py-3">Jenis Aktivitas</th><th className="px-3 py-3">Tema / Materi</th><th className="px-3 py-3 text-right">Jumlah Kontak</th><th className="px-3 py-3 text-right">Biaya (Rp)</th><th className="px-3 py-3">Aksi</th></tr></thead>
+            <tbody className="divide-y divide-slate-100">
+              {loading ? <tr><td colSpan={7} className="px-3 py-8 text-center text-slate-500">Memuat rekap aktivitas...</td></tr> : rows.length === 0 ? <tr><td colSpan={7} className="px-3 py-8 text-center text-slate-500">Belum ada aktivitas CRM yang tercatat.</td></tr> : rows.map((row, index) => <tr key={row.id} className="hover:bg-slate-50">
+                <td className="px-3 py-3 text-slate-500">{index + 1}</td>
+                <td className="whitespace-nowrap px-3 py-3">{row.date ? new Date(row.date + 'T00:00:00').toLocaleDateString('id-ID') : '-'}</td>
+                <td className="px-3 py-3">{row.activity_type || '-'}</td>
+                <td className="px-3 py-3">{row.theme || '-'}</td>
+                <td className="px-3 py-3 text-right tabular-nums">{Number(row.contact_count || 0).toLocaleString('id-ID')}</td>
+                <td className="px-3 py-3 text-right tabular-nums">{row.cost_amount == null ? '-' : Number(row.cost_amount).toLocaleString('id-ID')}</td>
+                <td className="whitespace-nowrap px-3 py-3"><div className="flex items-center gap-1"><Button type="button" size="sm" variant="outline" onClick={() => startEdit(row)}><Pencil className="h-3.5 w-3.5" /></Button>{isAdmin && <Button type="button" size="sm" variant="outline" onClick={() => handleDelete(row)}><Trash2 className="h-3.5 w-3.5 text-red-600" /></Button>}</div></td>
+              </tr>)}
+            </tbody>
+            {!loading && rows.length > 0 && <tfoot className="border-t-2 border-slate-200 bg-slate-50 font-semibold"><tr><td colSpan={4} className="px-3 py-3 text-right">Total</td><td className="px-3 py-3 text-right">{rows.reduce((sum, row) => sum + Number(row.contact_count || 0), 0).toLocaleString('id-ID')}</td><td className="px-3 py-3 text-right">{rows.reduce((sum, row) => sum + Number(row.cost_amount || 0), 0).toLocaleString('id-ID')}</td><td /></tr></tfoot>}
+          </table></div>
+        </div>
+      </div>
       </section>
 
     </div>
