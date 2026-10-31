@@ -114,7 +114,7 @@ export default function Accounts() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Rekening, Transaksi, Mbanking, Crowdfunding dan Marketplace</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Rekening, Transaksi, Mobile Banking, Crowdfunding dan Marketplace</h1>
           <p className="text-slate-500 text-sm mt-1">Kelola rekening dan input penghimpunan harian</p>
         </div>
       </div>
@@ -124,7 +124,7 @@ export default function Accounts() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-slate-900">Input Manual Penghimpunan Digital</h2>
-              <p className="text-sm text-slate-500">Catat penghimpunan Mbanking, Crowdfunding, dan Marketplace. Data akan terhubung dengan ringkasan di RTC Monthly Strategy.</p>
+              <p className="text-sm text-slate-500">Catat penghimpunan mobile banking (termasuk BYOND BSI), crowdfunding, dan marketplace. Data akan terhubung dengan ringkasan di RTC Monthly Strategy.</p>
             </div>
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <label htmlFor="account-digital-month">Bulan</label>
