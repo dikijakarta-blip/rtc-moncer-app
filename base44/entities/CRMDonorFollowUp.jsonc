@@ -1,0 +1,95 @@
+{
+  "name": "CRMDonorFollowUp",
+  "type": "object",
+  "title": "Monitoring Follow-up Donatur CRM",
+  "properties": {
+    "donor_name": {
+      "type": "string",
+      "title": "Nama Donatur"
+    },
+    "donor_contact": {
+      "type": "string",
+      "title": "Kontak Donatur"
+    },
+    "donor_segment": {
+      "type": "string",
+      "title": "Segmen Donatur",
+      "enum": [
+        "Donatur Baru",
+        "Donatur Aktif",
+        "Donatur Rutin",
+        "Donatur Dormant",
+        "Donatur Prioritas",
+        "Calon Donatur"
+      ]
+    },
+    "last_contact_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Komunikasi Terakhir"
+    },
+    "communication_result": {
+      "type": "string",
+      "title": "Hasil Komunikasi"
+    },
+    "donation_potential": {
+      "type": "number",
+      "title": "Potensi Donasi (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "next_followup_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Jadwal Follow-up Berikutnya"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status Follow-up",
+      "enum": [
+        "Perlu Follow-up",
+        "Menunggu Respons",
+        "Berhasil Donasi",
+        "Tidak Berminat"
+      ],
+      "default": "Perlu Follow-up"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    },
+    "actual_donation": {
+      "type": "number",
+      "title": "Nominal Donasi Aktual (Rp)",
+      "minimum": 0,
+      "default": 0
+    }
+  },
+  "required": [
+    "donor_name",
+    "donor_segment",
+    "next_followup_date",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

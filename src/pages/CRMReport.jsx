@@ -44,6 +44,13 @@ export default function FundraisingActivity() {
   const [donorError, setDonorError] = useState('');
   const [digitalDialogOpen, setDigitalDialogOpen] = useState(false);
   const [digitalRefreshKey, setDigitalRefreshKey] = useState(0);
+  const [followUps, setFollowUps] = useState([]);
+  const [followUpLoading, setFollowUpLoading] = useState(true);
+  const [followUpSaving, setFollowUpSaving] = useState(false);
+  const [followUpError, setFollowUpError] = useState('');
+  const [followUpEditingId, setFollowUpEditingId] = useState(null);
+  const EMPTY_FOLLOWUP = { donor_name: '', donor_contact: '', donor_segment: 'Donatur Prioritas', last_contact_date: today(), communication_result: '', donation_potential: '0', next_followup_date: today(), status: 'Perlu Follow-up', notes: '', actual_donation: '0' };
+  const [followUpForm, setFollowUpForm] = useState(EMPTY_FOLLOWUP);
 
   const loadRows = useCallback(async () => {
     setLoading(true);
@@ -74,6 +81,35 @@ export default function FundraisingActivity() {
   }, []);
 
   useEffect(() => { loadDonorReports(); }, [loadDonorReports]);
+
+  const loadFollowUps = useCallback(async () => {
+    setFollowUpLoading(true);
+    try {
+      const res = await base44.entities.CRMDonorFollowUp.filter({}, { sort: 'next_followup_date', limit: 500 });
+      setFollowUps(res.items || []);
+    } catch (e) { console.error(e); setFollowUpError('Data follow-up belum dapat dimuat.'); }
+    finally { setFollowUpLoading(false); }
+  }, []);
+  useEffect(() => { loadFollowUps(); }, [loadFollowUps]);
+
+  const resetFollowUp = () => { setFollowUpForm({ ...EMPTY_FOLLOWUP, last_contact_date: today(), next_followup_date: today() }); setFollowUpEditingId(null); setFollowUpError(''); };
+  const saveFollowUp = async (e) => {
+    e.preventDefault(); setFollowUpError('');
+    if (!followUpForm.donor_name.trim() || !followUpForm.next_followup_date) { setFollowUpError('Nama donatur dan jadwal follow-up wajib diisi.'); return; }
+    const potential = Number(followUpForm.donation_potential || 0); const actual = Number(followUpForm.actual_donation || 0);
+    if (!Number.isFinite(potential) || potential < 0 || !Number.isFinite(actual) || actual < 0) { setFollowUpError('Nominal harus berupa angka minimal 0.'); return; }
+    setFollowUpSaving(true);
+    try {
+      const payload = { ...followUpForm, donor_name: followUpForm.donor_name.trim(), donor_contact: followUpForm.donor_contact.trim(), communication_result: followUpForm.communication_result.trim(), notes: followUpForm.notes.trim(), donation_potential: potential, actual_donation: actual };
+      if (followUpEditingId) await base44.entities.CRMDonorFollowUp.update(followUpEditingId, payload);
+      else await base44.entities.CRMDonorFollowUp.create(payload);
+      resetFollowUp(); await loadFollowUps();
+    } catch (e) { console.error(e); setFollowUpError('Gagal menyimpan data follow-up. Periksa akses akun lalu coba kembali.'); }
+    finally { setFollowUpSaving(false); }
+  };
+  const editFollowUp = (item) => { setFollowUpEditingId(item.id); setFollowUpForm({ donor_name: item.donor_name || '', donor_contact: item.donor_contact || '', donor_segment: item.donor_segment || 'Donatur Prioritas', last_contact_date: item.last_contact_date || '', communication_result: item.communication_result || '', donation_potential: String(item.donation_potential ?? 0), next_followup_date: item.next_followup_date || today(), status: item.status || 'Perlu Follow-up', notes: item.notes || '', actual_donation: String(item.actual_donation ?? 0) }); setFollowUpError(''); };
+  const deleteFollowUp = async (item) => { if (!isAdmin || !confirm(`Hapus monitoring follow-up ${item.donor_name}?`)) return; try { await base44.entities.CRMDonorFollowUp.delete(item.id); await loadFollowUps(); } catch (e) { console.error(e); setFollowUpError('Data follow-up gagal dihapus.'); } };
+  const updateFollowUpStatus = async (item, status) => { try { await base44.entities.CRMDonorFollowUp.update(item.id, { status }); await loadFollowUps(); } catch (e) { console.error(e); setFollowUpError('Status follow-up gagal diperbarui.'); } };
 
   const handleDonorReportSave = async (e) => {
     e.preventDefault();
