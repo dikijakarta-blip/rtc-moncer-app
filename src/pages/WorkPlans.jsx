@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Target, Save } from 'lucide-react';
 import PeriodPicker from '@/components/workplans/PeriodPicker';
 import MonthlyCalendarCard from '@/components/dashboard/MonthlyCalendarCard';
+import CRMMonthlyTasks from '@/components/workplans/CRMMonthlyTasks';
 import { currentPeriod, isValidPeriod, periodLabel } from '@/lib/workPlanPeriods';
 
 export default function WorkPlans() {
@@ -169,6 +170,8 @@ export default function WorkPlans() {
           </form> : <div className="space-y-2"><p className="text-base font-semibold text-emerald-950">{monthlyTheme?.theme || 'Tema utama bulan ini belum ditetapkan.'}</p>{monthlyTheme?.focus && <p className="text-sm text-slate-700"><strong>Fokus:</strong> {monthlyTheme.focus}</p>}</div>}
         </CardContent>
       </Card>
+
+      <CRMMonthlyTasks month={period} editable />
 
       <MonthlyCalendarCard viewDate={new Date(`${period}-01T12:00:00`)} />
 
