@@ -17,12 +17,7 @@ const NAV = [
     { to: '/collection-input', label: 'Input Penghimpunan', icon: CalendarPlus },
   ]},
   { to: '/digital-fundraising', label: 'Divisi Digital Fundraising', icon: Smartphone, direct: true },
-  { label: 'Conventional Fundraising', icon: Handshake, children: [
-    { to: '/partnership-corporate-fundraising', label: 'Partnership & Corporate Fundraising', icon: Building2 },
-    { to: '/canvassing-direct-fundraising', label: 'Canvassing & Direct Fundraising', icon: Users },
-    { to: '/event-community-fundraising', label: 'Event & Community Fundraising', icon: CalendarPlus },
-    { to: '/direct-donor', label: 'Direct Donor', icon: Activity },
-  ]},
+  { to: '/conventional-fundraising', label: 'Conventional Fundraising', icon: Handshake, direct: true },
   { label: 'Divisi Program', icon: BookOpen, children: [
     { to: '/program', label: 'Dashboard Program & Rumah Tahfizh', icon: School },
     { to: '/progress', label: 'Laporan Tim Program & Penyaluran', icon: Activity }
