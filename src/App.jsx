@@ -32,6 +32,10 @@ import CrowdfundingDigitalPlatform from '@/pages/CrowdfundingDigitalPlatform';
 import SocialMediaContent from '@/pages/SocialMediaContent';
 import DigitalAdsCampaign from '@/pages/DigitalAdsCampaign';
 import ConventionalFundraising from '@/pages/ConventionalFundraising';
+import PartnershipCorporateFundraising from '@/pages/PartnershipCorporateFundraising';
+import CanvassingDirectFundraising from '@/pages/CanvassingDirectFundraising';
+import EventCommunityFundraising from '@/pages/EventCommunityFundraising';
+import DirectDonor from '@/pages/DirectDonor';
 import Gallery from '@/pages/Gallery';
 import Insights from '@/pages/Insights';
 import Notifications from '@/pages/Notifications';
@@ -84,6 +88,10 @@ const AuthenticatedApp = () => {
           <Route path="/social-media-content" element={<SocialMediaContent />} />
           <Route path="/digital-ads-campaign" element={<DigitalAdsCampaign />} />
           <Route path="/conventional-fundraising" element={<ConventionalFundraising />} />
+          <Route path="/partnership-corporate-fundraising" element={<PartnershipCorporateFundraising />} />
+          <Route path="/canvassing-direct-fundraising" element={<CanvassingDirectFundraising />} />
+          <Route path="/event-community-fundraising" element={<EventCommunityFundraising />} />
+          <Route path="/direct-donor" element={<DirectDonor />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/insights" element={<Insights />} />
           <Route path="/budget" element={<Budget />} />
