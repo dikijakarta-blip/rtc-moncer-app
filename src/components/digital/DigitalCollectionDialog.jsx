@@ -11,7 +11,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 export const DIGITAL_CHANNELS = [
   { value: 'crowdfunding', label: 'Crowdfunding' },
   { value: 'marketplace', label: 'Marketplace' },
-  { value: 'byond', label: 'BYOND BSI' },
+  { value: 'bank_mbanking', label: 'Mobile Banking (termasuk BYOND BSI)' },
 ];
 
 export const PLATFORM_OPTIONS = {
@@ -26,7 +26,7 @@ export const DIGITAL_CATEGORIES = [
   { value: 'lainnya', label: 'Lainnya' },
 ];
 
-const CHANNEL_LABEL = Object.fromEntries(DIGITAL_CHANNELS.map((c) => [c.value, c.label]));
+const CHANNEL_LABEL = { ...Object.fromEntries(DIGITAL_CHANNELS.map((c) => [c.value, c.label])), byond: 'Mobile Banking (termasuk BYOND BSI)' };
 const CATEGORY_LABEL = Object.fromEntries(DIGITAL_CATEGORIES.map((c) => [c.value, c.label]));
 
 export const channelLabel = (r) =>
@@ -55,10 +55,10 @@ export default function DigitalCollectionDialog({ open, onClose, record, onSaved
   useEffect(() => {
     if (!open) return;
     setError('');
-    if (!record) return setForm({ ...EMPTY, channel: defaultChannel, category: defaultChannel === 'byond' ? 'infak' : 'zakat' });
+    if (!record) return setForm({ ...EMPTY, channel: ['byond', 'bank_mbanking'].includes(defaultChannel) ? 'bank_mbanking' : defaultChannel, category: ['byond', 'bank_mbanking'].includes(defaultChannel) ? 'infak' : 'zakat' });
     setForm({
       date: record.date || format(new Date(), 'yyyy-MM-dd'),
-      channel: CHANNEL_LABEL[record.channel] ? record.channel : 'crowdfunding',
+      channel: ['byond', 'bank_mbanking'].includes(record.channel) ? 'bank_mbanking' : (CHANNEL_LABEL[record.channel] ? record.channel : 'crowdfunding'),
       channel_name: record.channel_name || '',
       category: record.category || 'lainnya',
       theme: record.theme || '',
