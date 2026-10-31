@@ -339,6 +339,48 @@ function AlbinaFinanceManager() {
       <div className="grid gap-3 border-b bg-slate-50 p-4 sm:grid-cols-2"><label className="text-xs font-medium text-slate-600">Filter Santri<select className={inputClass} value={filterStudent} onChange={e=>setFilterStudent(e.target.value)}><option value="">Semua Santri</option>{students.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><label className="text-xs font-medium text-slate-600">Status Pembayaran<select className={inputClass} value={filterStatus} onChange={e=>setFilterStatus(e.target.value)}>{['Semua','Belum Dibayar','Dibayar Sebagian','Lunas','Dibebaskan'].map(x=><option key={x}>{x}</option>)}</select></label></div>
       {loading ? <p className="p-5 text-sm text-slate-500">Memuat data...</p> : visibleBills.length===0 ? <p className="p-8 text-center text-sm text-slate-500">Belum ada tagihan sesuai filter.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[1050px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-3 py-3">Santri</th><th className="px-3 py-3">Komponen / Periode</th><th className="px-3 py-3">Tagihan</th><th className="px-3 py-3">Deduksi</th><th className="px-3 py-3">Dibayar</th><th className="px-3 py-3">Sisa</th><th className="px-3 py-3">Status</th><th className="px-3 py-3">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{visibleBills.map(b=>{const t=totals(b);return <tr key={b.id} className="align-top"><td className="px-3 py-3"><div className="font-medium">{b.student_name}</div><div className="text-xs text-slate-500">{b.student_program || '—'}</div></td><td className="px-3 py-3">{b.component}<div className="text-xs text-slate-500">{b.billing_month || '—'}{b.due_date?' · Tempo '+b.due_date:''}</div></td><td className="px-3 py-3">{money(t.gross)}</td><td className="px-3 py-3"><div>{b.deduction_type==='Tidak Ada'?'—':b.deduction_type+' · '+money(t.deduction)}</div>{b.deduction_reason&&<div className="max-w-[180px] text-xs text-slate-500">{b.deduction_reason}</div>}</td><td className="px-3 py-3">{money(t.paid)}<div className="text-xs text-slate-500">{(b.payments||[]).length} transaksi</div></td><td className="px-3 py-3 font-semibold">{money(t.remaining)}</td><td className="px-3 py-3"><span className={'rounded-full px-2 py-1 text-xs font-semibold '+(t.status==='Lunas'?'bg-emerald-100 text-emerald-700':t.status==='Dibayar Sebagian'?'bg-amber-100 text-amber-700':t.status==='Dibebaskan'?'bg-blue-100 text-blue-700':'bg-red-50 text-red-700')}>{t.status}</span></td><td className="px-3 py-3"><button disabled={t.remaining<=0} onClick={()=>{setPaymentFor(b.id);setError('');}} type="button" className="rounded-lg border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 disabled:opacity-40">Catat Bayar</button>{(b.payments||[]).length>0&&<details className="mt-2"><summary className="cursor-pointer text-xs text-slate-500">Riwayat</summary><div className="mt-1 space-y-1 text-xs text-slate-500">{b.payments.map((p,i)=><div key={i}>{p.payment_date} · {money(p.amount)} · {p.payment_method}{p.reference?' · '+p.reference:''}</div>)}</div></details>}</td></tr>})}</tbody></table></div>}
     </section>
+    <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <div><h3 className="font-semibold text-slate-900">Laporan Tunggakan Bulanan</h3><p className="mt-1 text-xs text-slate-500">Rekap kewajiban SPP per periode, termasuk pembayaran yang belum lunas.</p></div>
+      {(() => {
+        const monthly = bills.filter(b => b.component === 'SPP Bulanan').reduce((acc,b) => {
+          const key = b.billing_month || 'Periode tidak ditentukan';
+          if (!acc[key]) acc[key] = { billed:0, paid:0, remaining:0, students:new Set(), overdue:new Set() };
+          const t=totals(b); acc[key].billed+=t.net; acc[key].paid+=t.paid; acc[key].remaining+=t.remaining;
+          if(t.remaining>0) acc[key].students.add(b.student_id);
+          if(t.remaining>0 && b.due_date && b.due_date < new Date().toISOString().slice(0,10)) acc[key].overdue.add(b.student_id);
+          return acc;
+        }, {});
+        const rows=Object.entries(monthly).sort(([a],[b])=>b.localeCompare(a));
+        return rows.length ? <div className="overflow-x-auto"><table className="w-full min-w-[700px] text-left text-sm"><thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="p-3">Periode SPP</th><th className="p-3">Tagihan Bersih</th><th className="p-3">Dibayar</th><th className="p-3">Tunggakan</th><th className="p-3">Santri Menunggak</th><th className="p-3">Lewat Tempo</th></tr></thead><tbody className="divide-y">{rows.map(([month,v])=><tr key={month}><td className="p-3 font-medium">{month}</td><td className="p-3">{money(v.billed)}</td><td className="p-3">{money(v.paid)}</td><td className="p-3 font-semibold text-red-700">{money(v.remaining)}</td><td className="p-3">{v.students.size} santri</td><td className="p-3">{v.overdue.size} santri</td></tr>)}</tbody></table></div> : <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-500">Belum ada tagihan SPP untuk direkap.</p>;
+      })()}
+    </section>
+    <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <div><h3 className="font-semibold text-slate-900">Rekap Pembayaran per Program</h3><p className="mt-1 text-xs text-slate-500">Perbandingan tagihan bersih, pembayaran yang diterima, dan kewajiban tersisa berdasarkan program santri.</p></div>
+      {(() => {
+        const grouped=bills.reduce((acc,b)=>{
+          const key=b.student_program || 'Program belum ditentukan';
+          if(!acc[key]) acc[key]={billed:0,paid:0,remaining:0,students:new Set()};
+          const t=totals(b); acc[key].billed+=t.net; acc[key].paid+=t.paid; acc[key].remaining+=t.remaining;
+          if(t.remaining>0) acc[key].students.add(b.student_id);
+          return acc;
+        },{});
+        const rows=Object.entries(grouped).sort((a,b)=>b[1].remaining-a[1].remaining);
+        return rows.length ? <div className="overflow-x-auto"><table className="w-full min-w-[700px] text-left text-sm"><thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="p-3">Program</th><th className="p-3">Tagihan Bersih</th><th className="p-3">Pembayaran</th><th className="p-3">Sisa Kewajiban</th><th className="p-3">Santri Menunggak</th></tr></thead><tbody className="divide-y">{rows.map(([program,v])=><tr key={program}><td className="p-3 font-medium">{program}</td><td className="p-3">{money(v.billed)}</td><td className="p-3">{money(v.paid)}</td><td className="p-3 font-semibold text-red-700">{money(v.remaining)}</td><td className="p-3">{v.students.size} santri</td></tr>)}</tbody><tfoot className="border-t-2 bg-slate-50 font-semibold"><tr><td className="p-3">TOTAL</td><td className="p-3">{money(summary.tagihan)}</td><td className="p-3">{money(summary.dibayar)}</td><td className="p-3 text-red-700">{money(summary.sisa)}</td><td className="p-3">{new Set(bills.filter(b=>totals(b).remaining>0).map(b=>b.student_id)).size} santri</td></tr></tfoot></table></div> : <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-500">Belum ada data pembayaran untuk direkap per program.</p>;
+      })()}
+    </section>
+    <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <div><h3 className="font-semibold text-slate-900">Daftar Santri dengan Tunggakan</h3><p className="mt-1 text-xs text-slate-500">Daftar kewajiban yang masih harus ditindaklanjuti.</p></div>
+      {(() => {
+        const debtors=Object.values(bills.reduce((acc,b)=>{
+          const t=totals(b); if(t.remaining<=0) return acc;
+          if(!acc[b.student_id]) acc[b.student_id]={id:b.student_id,name:b.student_name,program:b.student_program,remaining:0,items:[]};
+          acc[b.student_id].remaining+=t.remaining;
+          acc[b.student_id].items.push((b.component==='SPP Bulanan' ? 'SPP '+(b.billing_month||'') : b.component)+' ('+money(t.remaining)+')');
+          return acc;
+        },{})).sort((a,b)=>b.remaining-a.remaining);
+        return debtors.length ? <div className="overflow-x-auto"><table className="w-full min-w-[650px] text-left text-sm"><thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="p-3">Nama Santri</th><th className="p-3">Program</th><th className="p-3">Rincian Tunggakan</th><th className="p-3">Total Kewajiban</th></tr></thead><tbody className="divide-y">{debtors.map(d=><tr key={d.id}><td className="p-3 font-medium">{d.name}</td><td className="p-3">{d.program||'—'}</td><td className="p-3 text-xs text-slate-600">{d.items.join('; ')}</td><td className="p-3 font-semibold text-red-700">{money(d.remaining)}</td></tr>)}</tbody></table></div> : <p className="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-700">Tidak ada tunggakan tercatat. Semua tagihan yang sudah dibuat berstatus lunas atau dibebaskan.</p>;
+      })()}
+    </section>
   </div>;
 }
 
