@@ -70,7 +70,7 @@ export default function WorkPlans() {
         { key: 'berbuat_baik', label: 'Berbuat Baik', pattern: /berbuat baik/i },
       ];
       setDigitalBreakdown([
-        { key: 'byond', label: 'BYOND / Mbanking', amount: byondCategories.reduce((sum, row) => sum + row.amount, 0), categories: byondCategories },
+        { key: 'bank_mbanking', label: 'Mobile Banking (termasuk BYOND BSI)', amount: byondCategories.reduce((sum, row) => sum + row.amount, 0), categories: byondCategories },
         ...platforms.map((platform) => ({
           key: platform.key,
           label: platform.label,
