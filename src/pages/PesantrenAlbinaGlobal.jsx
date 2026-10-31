@@ -216,6 +216,132 @@ function KepesantrenanManager() {
   );
 }
 
+
+function AlbinaFinanceManager() {
+  const [students, setStudents] = useState([]);
+  const [bills, setBills] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [filterStudent, setFilterStudent] = useState('');
+  const [filterStatus, setFilterStatus] = useState('Semua');
+  const [form, setForm] = useState({ student_id:'', component:'Uang Pendaftaran', billing_month:'', due_date:'', billed_amount:'', deduction_type:'Tidak Ada', deduction_amount:'0', deduction_reason:'', notes:'' });
+  const [paymentFor, setPaymentFor] = useState(null);
+  const [payment, setPayment] = useState({ amount:'', payment_date:new Date().toISOString().slice(0,10), payment_method:'Transfer Bank', reference:'', notes:'' });
+  const money = value => 'Rp ' + Number(value || 0).toLocaleString('id-ID');
+  const totals = bill => {
+    const gross = Number(bill.billed_amount || 0);
+    const deduction = Math.min(gross, Number(bill.deduction_amount || 0));
+    const paid = (bill.payments || []).reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const net = Math.max(0, gross - deduction);
+    const remaining = Math.max(0, net - paid);
+    return { gross, deduction, paid, net, remaining, status: remaining <= 0 ? 'Lunas' : paid > 0 ? 'Dibayar Sebagian' : deduction >= gross && gross > 0 ? 'Dibebaskan' : 'Belum Dibayar' };
+  };
+  const load = async () => {
+    setLoading(true); setError('');
+    try {
+      const [studentRes, billRes] = await Promise.all([
+        base44.entities.AlbinaKepesantrenanData.filter({ category:'Data Santri' }, { sort:'name', limit:2000 }),
+        base44.entities.AlbinaStudentBilling.list('-created_date', 2000)
+      ]);
+      setStudents((studentRes.items || []).filter(s => (s.student_status || s.status || 'Aktif') === 'Aktif'));
+      setBills(billRes.items || []);
+    } catch (e) { console.error(e); setError('Data keuangan belum dapat dimuat.'); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { load(); }, []);
+  const setField = (key,value) => setForm(prev => ({...prev,[key]:value}));
+  const selectedStudent = students.find(s => s.id === form.student_id);
+  const submitBill = async e => {
+    e.preventDefault(); setError(''); setSuccess('');
+    if (!selectedStudent) { setError('Pilih santri dari Data Induk Santri.'); return; }
+    const amount = Number(form.billed_amount || 0);
+    const deduction = Number(form.deduction_amount || 0);
+    if (amount <= 0) { setError('Nominal tagihan harus lebih dari nol.'); return; }
+    if (deduction < 0 || deduction > amount) { setError('Nominal deduksi tidak boleh melebihi tagihan.'); return; }
+    if (form.component === 'SPP Bulanan' && !form.billing_month) { setError('Pilih bulan tagihan SPP.'); return; }
+    setSaving(true);
+    try {
+      await base44.entities.AlbinaStudentBilling.create({
+        student_id:selectedStudent.id, student_name:selectedStudent.name, student_program:selectedStudent.albina_program || '',
+        component:form.component, billing_month:form.component === 'SPP Bulanan' ? form.billing_month : '',
+        due_date:form.due_date, billed_amount:amount, deduction_type:form.deduction_type,
+        deduction_amount:form.deduction_type === 'Tidak Ada' ? 0 : deduction,
+        deduction_reason:form.deduction_type === 'Tidak Ada' ? '' : form.deduction_reason,
+        payments:[], notes:form.notes
+      });
+      setForm({ student_id:'', component:'Uang Pendaftaran', billing_month:'', due_date:'', billed_amount:'', deduction_type:'Tidak Ada', deduction_amount:'0', deduction_reason:'', notes:'' });
+      setSuccess('Tagihan berhasil ditambahkan.'); await load();
+    } catch(e) { console.error(e); setError('Tagihan gagal disimpan.'); }
+    finally { setSaving(false); }
+  };
+  const addPayment = async e => {
+    e.preventDefault(); if (!paymentFor) return;
+    const bill = bills.find(b => b.id === paymentFor);
+    if (!bill) return;
+    const amount = Number(payment.amount || 0);
+    const current = totals(bill);
+    if (amount <= 0 || amount > current.remaining) { setError('Nominal pembayaran harus lebih dari nol dan tidak melebihi sisa tagihan.'); return; }
+    setSaving(true); setError('');
+    try {
+      await base44.entities.AlbinaStudentBilling.update(bill.id, { payments:[...(bill.payments || []), {...payment, amount}] });
+      setPaymentFor(null); setPayment({ amount:'', payment_date:new Date().toISOString().slice(0,10), payment_method:'Transfer Bank', reference:'', notes:'' });
+      setSuccess('Pembayaran berhasil dicatat.'); await load();
+    } catch(e) { console.error(e); setError('Pembayaran gagal dicatat.'); }
+    finally { setSaving(false); }
+  };
+  const visibleBills = bills.filter(b => (!filterStudent || b.student_id === filterStudent) && (filterStatus === 'Semua' || totals(b).status === filterStatus)).sort((a,b) => (b.created_date || '').localeCompare(a.created_date || ''));
+  const summary = bills.reduce((acc,b) => { const t=totals(b); acc.tagihan+=t.net; acc.dibayar+=t.paid; acc.sisa+=t.remaining; if(t.status==='Lunas') acc.lunas++; else if(t.status==='Dibayar Sebagian') acc.sebagian++; else acc.belum++; return acc; }, {tagihan:0,dibayar:0,sisa:0,lunas:0,sebagian:0,belum:0});
+  return <div className="space-y-5">
+    <div><h2 className="text-lg font-semibold text-slate-900">Data Keuangan Santri</h2><p className="mt-1 text-sm text-slate-500">Pantau tagihan, deduksi, pembayaran bertahap, dan tunggakan setiap santri berdasarkan Data Induk Santri.</p></div>
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {[['Total Tagihan Bersih',money(summary.tagihan)],['Total Pembayaran',money(summary.dibayar)],['Sisa Tagihan',money(summary.sisa)],['Tagihan Lunas',summary.lunas+' tagihan']].map(([label,value])=><div key={label} className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">{label}</p><p className="mt-1 text-lg font-bold text-slate-900">{value}</p></div>)}
+    </div>
+    <form onSubmit={submitBill} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <h3 className="mb-4 font-semibold text-slate-900">Buat Tagihan Santri</h3>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <label className="block text-sm font-medium text-slate-700">Nama Santri *
+          <select required className="${inputClass}" value={form.student_id} onChange={e=>setField('student_id',e.target.value)}><option value="">Pilih santri aktif</option>{students.map(s=><option key={s.id} value={s.id}>{s.name}{s.albina_program?' · '+s.albina_program:''}</option>)}</select>
+        </label>
+        <label className="block text-sm font-medium text-slate-700">Komponen Tagihan *
+          <select className="${inputClass}" value={form.component} onChange={e=>setField('component',e.target.value)}><option>Uang Pendaftaran</option><option>Uang Pangkal</option><option>SPP Bulanan</option></select>
+        </label>
+        {form.component === 'SPP Bulanan' && <label className="block text-sm font-medium text-slate-700">Bulan Tagihan *<input required type="month" className="${inputClass}" value={form.billing_month} onChange={e=>setField('billing_month',e.target.value)}/></label>}
+        <label className="block text-sm font-medium text-slate-700">Nominal Tagihan (Rp) *<input required min="1" type="number" className="${inputClass}" value={form.billed_amount} onChange={e=>setField('billed_amount',e.target.value)} placeholder="Contoh: 1650000"/></label>
+        <label className="block text-sm font-medium text-slate-700">Jatuh Tempo<input type="date" className="${inputClass}" value={form.due_date} onChange={e=>setField('due_date',e.target.value)}/></label>
+        <label className="block text-sm font-medium text-slate-700">Jenis Deduksi
+          <select className="${inputClass}" value={form.deduction_type} onChange={e=>setField('deduction_type',e.target.value)}><option>Tidak Ada</option><option>Diskon</option><option>Beasiswa</option></select>
+        </label>
+        {form.deduction_type !== 'Tidak Ada' && <>
+          <label className="block text-sm font-medium text-slate-700">Nominal Deduksi (Rp)<input min="0" type="number" className="${inputClass}" value={form.deduction_amount} onChange={e=>setField('deduction_amount',e.target.value)}/></label>
+          <label className="block text-sm font-medium text-slate-700 lg:col-span-2">Alasan / Keterangan Deduksi<input className="${inputClass}" value={form.deduction_reason} onChange={e=>setField('deduction_reason',e.target.value)} placeholder="Contoh: Beasiswa prestasi 50%"/></label>
+        </>}
+        <label className="block text-sm font-medium text-slate-700 sm:col-span-2 lg:col-span-3">Catatan<textarea rows="2" className="${inputClass}" value={form.notes} onChange={e=>setField('notes',e.target.value)}/></label>
+      </div>
+      {error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {success && <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{success}</p>}
+      <button disabled={saving} className="mt-4 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{saving?'Menyimpan...':'Simpan Tagihan'}</button>
+    </form>
+    {paymentFor && <form onSubmit={addPayment} className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">
+      <div className="mb-3 flex items-center justify-between"><h3 className="font-semibold text-slate-900">Catat Pembayaran</h3><button type="button" onClick={()=>setPaymentFor(null)} className="text-sm text-slate-500">Tutup</button></div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <label className="text-sm font-medium">Nominal (Rp)<input required type="number" min="1" className="${inputClass}" value={payment.amount} onChange={e=>setPayment(p=>({...p,amount:e.target.value}))}/></label>
+        <label className="text-sm font-medium">Tanggal<input required type="date" className="${inputClass}" value={payment.payment_date} onChange={e=>setPayment(p=>({...p,payment_date:e.target.value}))}/></label>
+        <label className="text-sm font-medium">Metode<select className="${inputClass}" value={payment.payment_method} onChange={e=>setPayment(p=>({...p,payment_method:e.target.value}))}><option>Transfer Bank</option><option>Tunai</option><option>QRIS</option><option>Lainnya</option></select></label>
+        <label className="text-sm font-medium">No. Referensi<input className="${inputClass}" value={payment.reference} onChange={e=>setPayment(p=>({...p,reference:e.target.value}))}/></label>
+        <label className="text-sm font-medium sm:col-span-2">Catatan<input className="${inputClass}" value={payment.notes} onChange={e=>setPayment(p=>({...p,notes:e.target.value}))}/></label>
+      </div>
+      <button disabled={saving} className="mt-3 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">{saving?'Menyimpan...':'Simpan Pembayaran'}</button>
+    </form>}
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4"><div><h3 className="font-semibold text-slate-900">Monitoring Tagihan per Santri</h3><p className="text-xs text-slate-500">{visibleBills.length} tagihan ditampilkan · {summary.sebagian} sebagian · {summary.belum} belum dibayar</p></div><button onClick={load} type="button" className="rounded-lg border px-3 py-2 text-sm">Muat Ulang</button></div>
+      <div className="grid gap-3 border-b bg-slate-50 p-4 sm:grid-cols-2"><label className="text-xs font-medium text-slate-600">Filter Santri<select className="${inputClass}" value={filterStudent} onChange={e=>setFilterStudent(e.target.value)}><option value="">Semua Santri</option>{students.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><label className="text-xs font-medium text-slate-600">Status Pembayaran<select className="${inputClass}" value={filterStatus} onChange={e=>setFilterStatus(e.target.value)}>{['Semua','Belum Dibayar','Dibayar Sebagian','Lunas','Dibebaskan'].map(x=><option key={x}>{x}</option>)}</select></label></div>
+      {loading ? <p className="p-5 text-sm text-slate-500">Memuat data...</p> : visibleBills.length===0 ? <p className="p-8 text-center text-sm text-slate-500">Belum ada tagihan sesuai filter.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[1050px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-3 py-3">Santri</th><th className="px-3 py-3">Komponen / Periode</th><th className="px-3 py-3">Tagihan</th><th className="px-3 py-3">Deduksi</th><th className="px-3 py-3">Dibayar</th><th className="px-3 py-3">Sisa</th><th className="px-3 py-3">Status</th><th className="px-3 py-3">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{visibleBills.map(b=>{const t=totals(b);return <tr key={b.id} className="align-top"><td className="px-3 py-3"><div className="font-medium">{b.student_name}</div><div className="text-xs text-slate-500">{b.student_program || '—'}</div></td><td className="px-3 py-3">{b.component}<div className="text-xs text-slate-500">{b.billing_month || '—'}{b.due_date?' · Tempo '+b.due_date:''}</div></td><td className="px-3 py-3">{money(t.gross)}</td><td className="px-3 py-3"><div>{b.deduction_type==='Tidak Ada'?'—':b.deduction_type+' · '+money(t.deduction)}</div>{b.deduction_reason&&<div className="max-w-[180px] text-xs text-slate-500">{b.deduction_reason}</div>}</td><td className="px-3 py-3">{money(t.paid)}<div className="text-xs text-slate-500">{(b.payments||[]).length} transaksi</div></td><td className="px-3 py-3 font-semibold">{money(t.remaining)}</td><td className="px-3 py-3"><span className={'rounded-full px-2 py-1 text-xs font-semibold '+(t.status==='Lunas'?'bg-emerald-100 text-emerald-700':t.status==='Dibayar Sebagian'?'bg-amber-100 text-amber-700':t.status==='Dibebaskan'?'bg-blue-100 text-blue-700':'bg-red-50 text-red-700')}>{t.status}</span></td><td className="px-3 py-3"><button disabled={t.remaining<=0} onClick={()=>{setPaymentFor(b.id);setError('');}} type="button" className="rounded-lg border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 disabled:opacity-40">Catat Bayar</button>{(b.payments||[]).length>0&&<details className="mt-2"><summary className="cursor-pointer text-xs text-slate-500">Riwayat</summary><div className="mt-1 space-y-1 text-xs text-slate-500">{b.payments.map((p,i)=><div key={i}>{p.payment_date} · {money(p.amount)} · {p.payment_method}{p.reference?' · '+p.reference:''}</div>)}</div></details>}</td></tr>})}</tbody></table></div>}
+    </section>
+  </div>;
+}
+
 function ModulePlaceholder({ title, description, items }) {
   return <div className="space-y-5"><div><h2 className="text-lg font-semibold text-slate-900">{title}</h2><p className="mt-1 text-sm text-slate-500">{description}</p></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{items.map(({ title: itemTitle, description: itemDescription, icon: Icon }) => <div key={itemTitle} className="rounded-xl border border-slate-200 bg-white p-5"><div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"><Icon className="h-5 w-5" /></div><h3 className="font-semibold text-slate-800">{itemTitle}</h3><p className="mt-1 text-sm text-slate-500">{itemDescription}</p><div className="mt-4 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-400">Belum ada data — siap disusun</div></div>)}</div></div>;
 }
@@ -227,7 +353,7 @@ export default function PesantrenAlbinaGlobal() {
     <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
       <div className="overflow-x-auto pb-1"><TabsList className="inline-flex h-auto min-w-full justify-start gap-1 rounded-xl bg-slate-100 p-1 md:min-w-0">{modules.map(({ value, label, icon: Icon }) => <TabsTrigger key={value} value={value} className="gap-2 whitespace-nowrap px-3 py-2.5"><Icon className="h-4 w-4" />{label}</TabsTrigger>)}</TabsList></div>
       <TabsContent value="kepesantrenan" className="mt-0"><KepesantrenanManager /></TabsContent>
-      <TabsContent value="keuangan" className="mt-0"><ModulePlaceholder title="Data Keuangan" description="Ruang kerja pencatatan dan pemantauan arus kas pesantren." items={[{title:'Pemasukan',description:'Catatan sumber pemasukan, tanggal, nominal, dan keterangan.',icon:ArrowDownToLine},{title:'Pengeluaran',description:'Catatan biaya operasional, kategori, penerima, dan bukti transaksi.',icon:ArrowUpFromLine},{title:'Saldo',description:'Ringkasan saldo awal, total pemasukan, total pengeluaran, dan saldo akhir.',icon:Landmark}]} /></TabsContent>
+      <TabsContent value="keuangan" className="mt-0"><AlbinaFinanceManager /></TabsContent>
       <TabsContent value="bisnis" className="mt-0"><ModulePlaceholder title="Unit Bisnis" description="Pendataan unit usaha pesantren dan pemantauan kinerja usaha." items={[{title:'Daftar Unit Bisnis',description:'Nama unit, penanggung jawab, status operasional, dan model usaha.',icon:BriefcaseBusiness},{title:'Pendapatan & Biaya',description:'Pencatatan omzet, biaya, dan hasil usaha per periode.',icon:Wallet},{title:'Evaluasi Kinerja',description:'Target, realisasi, kendala, dan rencana pengembangan unit bisnis.',icon:BookOpen}]} /></TabsContent>
       <TabsContent value="program" className="mt-0"><ModulePlaceholder title="Program Pesantren" description="Perencanaan, pelaksanaan, dan evaluasi program pendidikan serta kegiatan pesantren." items={[{title:'Daftar Program',description:'Nama program, tujuan, sasaran, jadwal, dan penanggung jawab.',icon:BookOpen},{title:'Pelaksanaan & Capaian',description:'Realisasi kegiatan, indikator capaian, dan dokumentasi.',icon:GraduationCap},{title:'Anggaran Program',description:'Rencana anggaran, realisasi biaya, dan evaluasi penggunaan dana.',icon:Wallet}]} /></TabsContent>
       <TabsContent value="psb" className="mt-0"><ModulePlaceholder title="Penerimaan Santri Baru (PSB)" description="Ruang kerja untuk memantau proses penerimaan santri baru dari pendaftaran hingga daftar ulang." items={[{title:'Informasi & Gelombang',description:'Tahun ajaran, gelombang pendaftaran, persyaratan, dan jadwal.',icon:BookOpen},{title:'Data Pendaftar',description:'Identitas calon santri, asal sekolah, kontak wali, dan pilihan program.',icon:Users},{title:'Seleksi & Daftar Ulang',description:'Status seleksi, hasil penerimaan, kelengkapan berkas, dan daftar ulang.',icon:UserPlus}]} /></TabsContent>
