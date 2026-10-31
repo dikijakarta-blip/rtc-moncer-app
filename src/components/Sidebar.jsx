@@ -15,7 +15,10 @@ const NAV = [
   { label: 'Divisi Fundraising', icon: Wallet, children: [
     { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
     { to: '/collection-input', label: 'Input Penghimpunan', icon: CalendarPlus },
-    { to: '/conventional-fundraising', label: 'Laporan Tim Conventional Fundraising', icon: Activity },
+    { to: '/partnership-corporate-fundraising', label: 'Partnership & Corporate Fundraising', icon: Building2 },
+    { to: '/canvassing-direct-fundraising', label: 'Canvassing & Direct Fundraising', icon: Users },
+    { to: '/event-community-fundraising', label: 'Event & Community Fundraising', icon: CalendarPlus },
+    { to: '/direct-donor', label: 'Direct Donor', icon: Activity },
   ]},
   { label: 'Divisi Digital Fundraising', icon: Smartphone, children: [
     { to: '/crm-report', label: 'Laporan CRM', icon: Users },
