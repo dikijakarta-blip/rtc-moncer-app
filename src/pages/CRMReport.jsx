@@ -205,34 +205,23 @@ export default function FundraisingActivity() {
           <p className="text-xs text-slate-500">Isi satu baris untuk setiap aktivitas yang dilakukan.</p>
         </div>
 
-        <form onSubmit={handleSave} className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-700">Tanggal <span className="text-red-500">*</span></label>
-            <input type="date" required value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" />
+        <form onSubmit={handleSave} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
+            <div><h3 className="text-sm font-semibold text-slate-800">{editingId ? 'Edit Aktivitas CRM' : 'Tabel Input Aktivitas Harian'}</h3><p className="text-xs text-slate-500">Isi satu baris untuk setiap aktivitas CRM yang dilakukan.</p></div>
+            {editingId && <Button type="button" size="sm" variant="outline" onClick={resetForm}><X className="mr-1 h-4 w-4" />Batal Edit</Button>}
           </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-700">Jenis Aktivitas <span className="text-red-500">*</span></label>
-            <select required value={form.activity_type} onChange={e => setForm({ ...form, activity_type: e.target.value })} className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100">
-              {ACTIVITY_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
-            </select>
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-700">Tema <span className="text-red-500">*</span></label>
-            <input required value={form.theme} onChange={e => setForm({ ...form, theme: e.target.value })} placeholder="Masukkan tema aktivitas" className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-700">Jumlah Kontak <span className="text-red-500">*</span></label>
-            <input required type="number" min="0" step="1" value={form.contact_count} onChange={e => setForm({ ...form, contact_count: e.target.value })} className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-700">Jumlah Biaya (bila ada)</label>
-            <input type="number" min="0" step="1" value={form.cost_amount} onChange={e => setForm({ ...form, cost_amount: e.target.value })} placeholder="Opsional, dalam rupiah" className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" />
-          </div>
-          <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-4">
-            <Button type="submit" disabled={saving}><Save className="mr-2 h-4 w-4" />{saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Tambah Laporan'}</Button>
-            {editingId && <Button type="button" variant="outline" onClick={resetForm}><X className="mr-2 h-4 w-4" />Batal Edit</Button>}
-          </div>
-          {error && <p className="text-sm text-red-600 md:col-span-2 xl:col-span-4">{error}</p>}
+          <div className="overflow-x-auto"><table className="w-full min-w-[1050px] text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-3 py-3">Tanggal *</th><th className="px-3 py-3">Jenis Aktivitas *</th><th className="px-3 py-3">Tema / Materi *</th><th className="px-3 py-3">Jumlah Kontak *</th><th className="px-3 py-3">Biaya (Rp)</th><th className="px-3 py-3">Aksi</th></tr></thead>
+            <tbody><tr className="align-top">
+              <td className="px-2 py-3"><input aria-label="Tanggal" type="date" required value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} className="h-10 w-full min-w-[135px] rounded-md border border-slate-300 bg-white px-2 text-sm" /></td>
+              <td className="px-2 py-3"><select aria-label="Jenis Aktivitas" required value={form.activity_type} onChange={e => setForm({ ...form, activity_type: e.target.value })} className="h-10 w-full min-w-[220px] rounded-md border border-slate-300 bg-white px-2 text-sm">{ACTIVITY_TYPES.map(type => <option key={type} value={type}>{type}</option>)}</select></td>
+              <td className="px-2 py-3"><input aria-label="Tema atau materi" required value={form.theme} onChange={e => setForm({ ...form, theme: e.target.value })} placeholder="Tema / materi aktivitas" className="h-10 w-full min-w-[190px] rounded-md border border-slate-300 bg-white px-2 text-sm" /></td>
+              <td className="px-2 py-3"><input aria-label="Jumlah kontak" required type="number" min="0" step="1" value={form.contact_count} onChange={e => setForm({ ...form, contact_count: e.target.value })} className="h-10 w-full min-w-[110px] rounded-md border border-slate-300 bg-white px-2 text-sm" /></td>
+              <td className="px-2 py-3"><input aria-label="Biaya" type="number" min="0" step="1" value={form.cost_amount} onChange={e => setForm({ ...form, cost_amount: e.target.value })} placeholder="Opsional" className="h-10 w-full min-w-[130px] rounded-md border border-slate-300 bg-white px-2 text-sm" /></td>
+              <td className="whitespace-nowrap px-2 py-3"><Button type="submit" size="sm" disabled={saving}><Save className="mr-1 h-4 w-4" />{saving ? 'Menyimpan' : editingId ? 'Simpan' : 'Tambah'}</Button></td>
+            </tr></tbody>
+          </table></div>
+          {error && <p className="border-t border-red-100 bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>}
         </form>
       </div>
       </section>
