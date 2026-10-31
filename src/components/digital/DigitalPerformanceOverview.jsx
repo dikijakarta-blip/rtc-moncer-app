@@ -8,8 +8,7 @@ const money = value => formatRupiah(Number(value) || 0);
 const CHANNELS = [
   { key: 'crowdfunding', label: 'Crowdfunding' },
   { key: 'marketplace', label: 'Marketplace' },
-  { key: 'byond', label: 'BYOND BSI' },
-  { key: 'bank_mbanking', label: 'Mobile Banking' },
+  { key: 'bank_mbanking', label: 'Mobile Banking (termasuk BYOND BSI)', aliases: ['bank_mbanking', 'byond'] },
 ];
 
 export default function DigitalPerformanceOverview({ month, refreshKey = 0 }) {
@@ -41,11 +40,12 @@ export default function DigitalPerformanceOverview({ month, refreshKey = 0 }) {
   const total = rows.reduce((sum, row) => sum + Number(row.amount || 0), 0);
   const transactions = rows.reduce((sum, row) => sum + Number(row.transaction_count || 0), 0);
   const average = transactions ? total / transactions : 0;
-  const filteredRows = filter === 'all' ? rows : rows.filter(row => row.channel === filter);
+  const selectedChannel = CHANNELS.find(channel => channel.key === filter);
+  const filteredRows = filter === 'all' ? rows : rows.filter(row => (selectedChannel?.aliases || [filter]).includes(row.channel));
   const channelTotals = CHANNELS.map(channel => ({
     ...channel,
-    amount: rows.filter(row => row.channel === channel.key).reduce((sum, row) => sum + Number(row.amount || 0), 0),
-    count: rows.filter(row => row.channel === channel.key).reduce((sum, row) => sum + Number(row.transaction_count || 0), 0),
+    amount: rows.filter(row => (channel.aliases || [channel.key]).includes(row.channel)).reduce((sum, row) => sum + Number(row.amount || 0), 0),
+    count: rows.filter(row => (channel.aliases || [channel.key]).includes(row.channel)).reduce((sum, row) => sum + Number(row.transaction_count || 0), 0),
   }));
 
   return <section className="space-y-4">
