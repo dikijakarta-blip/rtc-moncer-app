@@ -40,15 +40,22 @@ function KepesantrenanManager() {
     try {
       const res = await base44.entities.AlbinaKepesantrenanData.filter({ category }, { sort: '-created_date', limit: 500 });
       setRows(res.items || []);
-      if (category === 'Kapasitas Pesantren') {
-        const [masterRes, legacyRes] = await Promise.all([
-          base44.entities.AlbinaKepesantrenanData.filter({ category: 'Data Santri' }, { sort: 'name', limit: 2000 }),
+      if (category === 'Kapasitas Pesantren' || category === 'Program Utama') {
+        const masterRes = await base44.entities.AlbinaKepesantrenanData.filter({ category: 'Data Santri' }, { sort: 'name', limit: 2000 });
+        const masterStudents = (masterRes.items || []).filter(s => (s.student_status || s.status || 'Aktif') === 'Aktif');
+        if (category === 'Program Utama') {
+          setStudents(masterStudents);
+        } else {
+        const [legacyRes] = await Promise.all([
           base44.entities.Santri.filter({ residence_status: 'Mukim' }, { sort: 'full_name', limit: 2000 })
         ]);
-        const masterStudents = (masterRes.items || []).filter(s => (s.student_status || s.status || 'Aktif') === 'Aktif').map(s => ({ ...s, display_name: s.name }));
+        const masterStudentsWithName = masterStudents.map(s => ({ ...s, display_name: s.name }));
         const legacyStudents = (legacyRes.items || []).map(s => ({ ...s, display_name: s.full_name }));
-        const byId = new Map([...legacyStudents, ...masterStudents].map(s => [s.id, s]));
+        const byId = new Map([...legacyStudents, ...masterStudentsWithName].map(s => [s.id, s]));
         setStudents([...byId.values()].sort((a, b) => (a.display_name || '').localeCompare(b.display_name || '')));
+        }
+      } else {
+        setStudents([]);
       }
     } catch (e) {
       console.error(e); setError('Data belum dapat dimuat. Periksa koneksi lalu coba muat ulang.');
@@ -185,6 +192,19 @@ function KepesantrenanManager() {
           <button type="button" onClick={load} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700"><RefreshCw className="h-4 w-4" /> Muat Ulang</button>
         </div>
       </form>
+
+      {isProgram && <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+        <div><h3 className="font-semibold text-slate-900">Daftar Santri per Program Utama</h3><p className="mt-1 text-xs text-slate-500">Nama santri diambil langsung dari Data Induk Santri dan dikelompokkan berdasarkan pilihan Program Utama.</p></div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {['SMP Reguler','SMP Full Day','SMP Boarding','Tahfizh Camp Mahasiswi','Tahfizh Intensif'].map(program => {
+            const members = students.filter(student => student.albina_program === program).sort((a,b) => (a.name || '').localeCompare(b.name || ''));
+            return <div key={program} className="rounded-xl border border-slate-200 p-3">
+              <div className="mb-2 flex items-center justify-between gap-2"><h4 className="text-sm font-semibold text-slate-800">{program}</h4><span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">{members.length} santri</span></div>
+              {members.length ? <ul className="max-h-52 space-y-2 overflow-y-auto">{members.map(student => <li key={student.id} className="border-t border-slate-100 pt-2 text-sm text-slate-700"><span className="font-medium">{student.name}</span>{student.class_placement && <span className="ml-1 text-xs text-slate-500">· Kelas {student.class_placement}</span>}{program === 'Tahfizh Camp Mahasiswi' && <div className="text-xs text-slate-500">{[student.campus, student.faculty, student.major, student.semester ? 'Semester ' + student.semester : ''].filter(Boolean).join(' · ')}</div>}</li>)}</ul> : <p className="text-xs text-slate-400">Belum ada santri terdaftar pada program ini.</p>}
+            </div>;
+          })}
+        </div>
+      </section>}
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div className="flex items-center justify-between border-b border-slate-200 p-4"><div><h3 className="font-semibold text-slate-900">Daftar {categoryLabel}</h3><p className="text-xs text-slate-500">{rows.length} data tercatat</p></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">{loading ? 'Memuat...' : 'Tersimpan'}</span></div>
