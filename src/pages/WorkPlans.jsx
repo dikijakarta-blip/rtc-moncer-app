@@ -9,6 +9,7 @@ import MonthlyCalendarCard from '@/components/dashboard/MonthlyCalendarCard';
 import CRMMonthlyTasks from '@/components/workplans/CRMMonthlyTasks';
 import DigitalPlatformMonthlyTasks from '@/components/workplans/DigitalPlatformMonthlyTasks';
 import SocialMediaMonthlyTasks from '@/components/workplans/SocialMediaMonthlyTasks';
+import DigitalAdsWeeklyTasks from '@/components/workplans/DigitalAdsWeeklyTasks';
 import { currentPeriod, isValidPeriod, periodLabel } from '@/lib/workPlanPeriods';
 
 export default function WorkPlans() {
@@ -176,6 +177,7 @@ export default function WorkPlans() {
       <CRMMonthlyTasks month={period} editable />
       <DigitalPlatformMonthlyTasks month={period} editable />
       <SocialMediaMonthlyTasks month={period} editable />
+      <DigitalAdsWeeklyTasks month={period} editable />
 
       <MonthlyCalendarCard viewDate={new Date(`${period}-01T12:00:00`)} />
 
