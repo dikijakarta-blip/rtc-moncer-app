@@ -26,7 +26,8 @@ const numberFmt = v => v === undefined || v === null || v === '' ? '—' : Numbe
 function KepesantrenanManager() {
   const [category, setCategory] = useState('Struktur Organisasi');
   const [rows, setRows] = useState([]);
-  const [form, setForm] = useState({ ...blank });
+  const [students, setStudents] = useState([]);
+  const [form, setForm] = useState({ ...blank, occupant_ids: [], room_leader_id: '' });
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -38,6 +39,10 @@ function KepesantrenanManager() {
     try {
       const res = await base44.entities.AlbinaKepesantrenanData.filter({ category }, { sort: '-created_date', limit: 500 });
       setRows(res.items || []);
+      if (category === 'Kapasitas Pesantren') {
+        const studentRes = await base44.entities.Santri.filter({ residence_status: 'Mukim' }, { sort: 'full_name', limit: 2000 });
+        setStudents(studentRes.items || []);
+      }
     } catch (e) {
       console.error(e); setError('Data belum dapat dimuat. Periksa koneksi lalu coba muat ulang.');
     } finally { setLoading(false); }
@@ -45,14 +50,19 @@ function KepesantrenanManager() {
 
   useEffect(() => { setForm({ ...blank, category }); setEditingId(null); setSuccess(''); load(); }, [category, load]);
   const setField = (key, value) => setForm(p => ({ ...p, [key]: value }));
-  const reset = () => { setForm({ ...blank, category }); setEditingId(null); setError(''); setSuccess(''); };
+  const reset = () => { setForm({ ...blank, category, occupant_ids: [], room_leader_id: '' }); setEditingId(null); setError(''); setSuccess(''); };
+  const toggleOccupant = (studentId, checked) => setForm(p => {
+    const occupant_ids = checked ? [...(p.occupant_ids || []), studentId] : (p.occupant_ids || []).filter(id => id !== studentId);
+    return { ...p, occupant_ids, room_leader_id: occupant_ids.includes(p.room_leader_id) ? p.room_leader_id : '' };
+  });
 
   const save = async e => {
     e.preventDefault(); setError(''); setSuccess('');
     if (!form.name.trim()) { setError('Nama/Judul wajib diisi.'); return; }
     if (category === 'Kapasitas Pesantren' && !form.role_or_type) { setError('Pilih jenis fasilitas terlebih dahulu.'); return; }
+    if (category === 'Kapasitas Pesantren' && form.room_leader_id && !(form.occupant_ids || []).includes(form.room_leader_id)) { setError('Ketua kamar harus dipilih dari santri penghuni kamar.'); return; }
     setSaving(true);
-    const payload = { ...form, category, name: form.name.trim(), identifier: form.identifier.trim(), role_or_type: form.role_or_type.trim(), phone: form.phone.trim(), details: form.details.trim(), notes: form.notes.trim(), quantity: form.quantity === '' ? 0 : Number(form.quantity), capacity: form.capacity === '' ? 0 : Number(form.capacity) };
+    const payload = { ...form, category, name: form.name.trim(), identifier: form.identifier.trim(), role_or_type: form.role_or_type.trim(), phone: form.phone.trim(), details: form.details.trim(), notes: form.notes.trim(), quantity: form.quantity === '' ? 0 : Number(form.quantity), capacity: form.capacity === '' ? 0 : Number(form.capacity), occupant_ids: category === 'Kapasitas Pesantren' ? (form.occupant_ids || []) : [], room_leader_id: category === 'Kapasitas Pesantren' ? (form.room_leader_id || '') : '' };
     try {
       if (editingId) await base44.entities.AlbinaKepesantrenanData.update(editingId, payload);
       else await base44.entities.AlbinaKepesantrenanData.create(payload);
@@ -62,7 +72,7 @@ function KepesantrenanManager() {
   };
 
   const edit = row => {
-    setForm({ ...blank, ...row, category, quantity: row.quantity ?? '', capacity: row.capacity ?? '' });
+    setForm({ ...blank, ...row, category, quantity: row.quantity ?? '', capacity: row.capacity ?? '', occupant_ids: row.occupant_ids || [], room_leader_id: row.room_leader_id || '' });
     setEditingId(row.id); setError(''); setSuccess('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -124,6 +134,16 @@ function KepesantrenanManager() {
           {(isCapacity || isFacility) && <label className={labelClass}>{isCapacity ? 'Jumlah Fasilitas' : 'Jumlah Unit'}
             <input className={inputClass} type="number" min="0" value={form.quantity} onChange={e => setField('quantity', e.target.value)} placeholder="Masukkan jumlah" />
           </label>}
+          {isCapacity && <div className="sm:col-span-2 lg:col-span-3 rounded-xl border border-slate-200 p-4">
+            <div className="mb-2"><p className="text-sm font-semibold text-slate-800">Nama Santri Penghuni</p><p className="text-xs text-slate-500">Pilih dari data induk santri dengan status mukim.</p></div>
+            <div className="max-h-52 overflow-y-auto rounded-lg border border-slate-100 p-3">
+              {students.length ? <div className="grid gap-2 sm:grid-cols-2">{students.map(student => <label key={student.id} className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={(form.occupant_ids || []).includes(student.id)} onChange={e => toggleOccupant(student.id, e.target.checked)} className="h-4 w-4 rounded border-slate-300 text-emerald-600"/><span>{student.full_name}</span></label>)}</div> : <p className="text-sm text-slate-500">Belum ada data santri mukim di data induk.</p>}
+            </div>
+            <p className="mt-2 text-xs text-slate-500">{(form.occupant_ids || []).length} santri dipilih</p>
+          </div>}
+          {isCapacity && <label className={labelClass}>Ketua Kamar
+            <select className={inputClass} value={form.room_leader_id || ''} onChange={e => setField('room_leader_id', e.target.value)}><option value="">Pilih ketua kamar</option>{students.filter(student => (form.occupant_ids || []).includes(student.id)).map(student => <option key={student.id} value={student.id}>{student.full_name}</option>)}</select>
+          </label>}
           {isFacility && <label className={labelClass}>Kapasitas Maksimal
             <input className={inputClass} type="number" min="0" value={form.capacity} onChange={e => setField('capacity', e.target.value)} />
           </label>}
@@ -145,7 +165,7 @@ function KepesantrenanManager() {
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div className="flex items-center justify-between border-b border-slate-200 p-4"><div><h3 className="font-semibold text-slate-900">Daftar {category}</h3><p className="text-xs text-slate-500">{rows.length} data tercatat</p></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">{loading ? 'Memuat...' : 'Tersimpan'}</span></div>
         {loading ? <p className="p-5 text-sm text-slate-500">Memuat data...</p> : rows.length === 0 ? <div className="p-8 text-center"><Building2 className="mx-auto mb-2 h-8 w-8 text-slate-300" /><p className="font-medium text-slate-700">Belum ada data {category.toLowerCase()}.</p><p className="mt-1 text-sm text-slate-500">Gunakan formulir di atas untuk menambahkan data pertama.</p></div> : (
-          <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Nama / Judul</th><th className="px-4 py-3">Kode</th><th className="px-4 py-3">{isCapacity ? 'Jenis Fasilitas' : 'Jabatan / Jenis'}</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">{isCapacity ? 'Jumlah Fasilitas' : 'Jumlah / Kapasitas'}</th><th className="px-4 py-3">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map(row => <tr key={row.id} className="align-top"><td className="px-4 py-3"><div className="font-medium text-slate-800">{row.name}</div>{row.phone && <div className="mt-1 text-xs text-slate-500">{row.phone}</div>}{row.details && <div className="mt-1 max-w-xs whitespace-pre-wrap text-xs text-slate-500">{row.details}</div>}</td><td className="px-4 py-3">{fmt(row.identifier)}</td><td className="px-4 py-3">{fmt(row.role_or_type)}</td><td className="px-4 py-3"><span className="rounded-full bg-slate-100 px-2 py-1 text-xs">{fmt(row.status)}</span></td><td className="px-4 py-3">{isCapacity ? numberFmt(row.quantity) : isFacility ? <>{numberFmt(row.quantity)} / {numberFmt(row.capacity)}</> : '—'}</td><td className="px-4 py-3"><div className="flex gap-2"><button type="button" onClick={() => edit(row)} className="rounded-lg border p-2 text-slate-600 hover:bg-slate-50" title="Edit"><Pencil className="h-4 w-4" /></button><button type="button" onClick={() => remove(row)} className="rounded-lg border p-2 text-red-600 hover:bg-red-50" title="Hapus"><Trash2 className="h-4 w-4" /></button></div></td></tr>)}</tbody></table></div>
+          <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Nama / Judul</th><th className="px-4 py-3">Kode</th><th className="px-4 py-3">{isCapacity ? 'Jenis Fasilitas' : 'Jabatan / Jenis'}</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">{isCapacity ? 'Jumlah Fasilitas' : 'Jumlah / Kapasitas'}</th><th className="px-4 py-3">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map(row => <tr key={row.id} className="align-top"><td className="px-4 py-3"><div className="font-medium text-slate-800">{row.name}</div>{row.phone && <div className="mt-1 text-xs text-slate-500">{row.phone}</div>}{row.details && <div className="mt-1 max-w-xs whitespace-pre-wrap text-xs text-slate-500">{row.details}</div>}{isCapacity && <div className="mt-1 max-w-xs text-xs text-slate-500">Penghuni: {(row.occupant_ids || []).map(id => students.find(s => s.id === id)?.full_name).filter(Boolean).join(', ') || '—'}<br/>Ketua kamar: {students.find(s => s.id === row.room_leader_id)?.full_name || '—'}</div>}</td><td className="px-4 py-3">{fmt(row.identifier)}</td><td className="px-4 py-3">{fmt(row.role_or_type)}</td><td className="px-4 py-3"><span className="rounded-full bg-slate-100 px-2 py-1 text-xs">{fmt(row.status)}</span></td><td className="px-4 py-3">{isCapacity ? numberFmt(row.quantity) : isFacility ? <>{numberFmt(row.quantity)} / {numberFmt(row.capacity)}</> : '—'}</td><td className="px-4 py-3"><div className="flex gap-2"><button type="button" onClick={() => edit(row)} className="rounded-lg border p-2 text-slate-600 hover:bg-slate-50" title="Edit"><Pencil className="h-4 w-4" /></button><button type="button" onClick={() => remove(row)} className="rounded-lg border p-2 text-red-600 hover:bg-red-50" title="Hapus"><Trash2 className="h-4 w-4" /></button></div></td></tr>)}</tbody></table></div>
         )}
       </div>
     </div>
