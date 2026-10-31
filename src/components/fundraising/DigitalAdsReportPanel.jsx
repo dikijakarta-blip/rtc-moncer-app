@@ -84,6 +84,19 @@ export default function DigitalAdsReportPanel() {
     catch (e) { console.error(e); setError('Laporan gagal dihapus.'); }
   };
 
+  const currentMonth = TODAY().slice(0, 7);
+  const monthRows = rows.filter(row => String(row.start_date || '').slice(0, 7) === currentMonth);
+  const sum = key => monthRows.reduce((total, row) => total + (Number(row[key]) || 0), 0);
+  const spend = sum('cost');
+  const impressions = sum('impressions');
+  const clicks = sum('link_clicks');
+  const leads = sum('leads');
+  const donations = sum('verified_donations');
+  const donors = sum('new_donors');
+  const ctr = impressions > 0 ? clicks / impressions * 100 : 0;
+  const cpl = leads > 0 ? spend / leads : 0;
+  const roas = spend > 0 ? donations / spend : 0;
+
   return <section className="space-y-4 rounded-xl border border-amber-200 bg-amber-50 p-4 md:p-5">
     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-sky-100 pb-3">
       <div className="flex items-start gap-3"><div className="rounded-xl bg-sky-100 p-3 text-sky-800"><Megaphone className="h-5 w-5" /></div><div><h2 className="text-lg font-bold text-slate-900">Laporan Unit Kerja Digital Ads</h2><p className="mt-1 text-xs font-semibold text-sky-800">Penanggung Jawab: Isra</p><p className="mt-1 text-sm text-slate-600">Catat performa campaign iklan, biaya, leads, donatur baru, dan donasi terverifikasi.</p></div></div>
@@ -106,7 +119,24 @@ export default function DigitalAdsReportPanel() {
       <div className="flex flex-wrap gap-2"><Button type="submit" disabled={saving} className="bg-sky-700 text-white hover:bg-sky-800"><Save className="mr-2 h-4 w-4" />{saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Laporan'}</Button><Button type="button" variant="outline" onClick={reset}><X className="mr-2 h-4 w-4" />Batal</Button></div>
       {error && <p className="text-sm text-red-600">{error}</p>}
     </form>}
-    {notice && <p className="text-sm font-medium text-emerald-700">{notice}</p>}
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-bold text-slate-900">Ringkasan Kinerja Bulan Berjalan</h3><p className="text-xs text-slate-500">Akumulasi campaign berdasarkan tanggal mulai pada bulan ini.</p></div><span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-800">{monthRows.length} campaign</span></div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {[
+          ['Belanja Iklan', money(spend)],
+          ['Impressions', impressions.toLocaleString('id-ID')],
+          ['Klik Tautan', clicks.toLocaleString('id-ID')],
+          ['CTR Gabungan', ctr.toFixed(2) + '%'],
+          ['Leads', leads.toLocaleString('id-ID')],
+          ['Biaya / Lead', leads ? money(cpl) : '—'],
+          ['Donatur Baru', donors.toLocaleString('id-ID')],
+          ['Donasi Terverifikasi', money(donations)],
+          ['ROAS Donasi', spend ? roas.toFixed(2) + 'x' : '—'],
+        ].map(([label,value]) => <div key={label} className="rounded-lg border border-slate-100 bg-slate-50 p-3"><p className="text-xs text-slate-500">{label}</p><p className="mt-1 break-words text-base font-bold text-slate-900">{value}</p></div>)}
+      </div>
+      <p className="mt-3 text-xs text-slate-500">CTR = klik ÷ impressions. Biaya/Lead = belanja iklan ÷ leads. ROAS Donasi = donasi terverifikasi ÷ belanja iklan.</p>
+    </div>
+    {notice && <p className="text-sm font-medium text-emerald-700">{notice}</p>
     {!showForm && error && <p className="text-sm text-red-600">{error}</p>}
     <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold text-slate-900">Data Campaign Digital Ads</h3><span className="text-xs text-slate-500">{rows.length} campaign tercatat</span></div>
     <div className="overflow-x-auto rounded-lg border border-sky-100 bg-white"><table className="w-full min-w-[1450px] text-left text-sm"><thead className="bg-sky-100/70 text-xs uppercase tracking-wide text-slate-600"><tr>{['Nama Campaign','Platform','Tema Ads','Tujuan','Periode','Biaya','Impressions','Reach','Klik Tautan','CTR','CPC','Leads','Donatur Baru','Donasi Terverifikasi','Aksi'].map(h => <th key={h} className="px-3 py-3 font-semibold">{h}</th>)}</tr></thead><tbody className="divide-y divide-slate-100">{loading ? <tr><td colSpan={15} className="py-8 text-center text-slate-400">Memuat data...</td></tr> : rows.length === 0 ? <tr><td colSpan={15} className="py-8 text-center text-slate-400">Belum ada laporan Digital Ads.</td></tr> : rows.map(row => <tr key={row.id} className="align-top hover:bg-sky-50/40"><td className="max-w-[220px] px-3 py-3"><p className="font-semibold text-slate-900">{row.campaign_name}</p><p className="mt-1 text-xs text-slate-500">{row.target_audience || 'Audience belum diisi'}{row.region ? ` · ${row.region}` : ''}</p></td><td className="px-3 py-3">{row.platform === 'lainnya' ? row.platform_other || 'Lainnya' : PLATFORM_LABEL[row.platform] || row.platform}</td><td className="max-w-[200px] px-3 py-3">{row.ads_theme || '—'}</td><td className="px-3 py-3">{OBJECTIVE_LABEL[row.objective] || row.objective}</td><td className="whitespace-nowrap px-3 py-3">{formatDate(row.start_date)} – {formatDate(row.end_date)}</td><td className="whitespace-nowrap px-3 py-3">{money(row.cost)}</td><td className="px-3 py-3">{Number(row.impressions || 0).toLocaleString('id-ID')}</td><td className="px-3 py-3">{Number(row.reach || 0).toLocaleString('id-ID')}</td><td className="px-3 py-3">{Number(row.link_clicks || 0).toLocaleString('id-ID')}</td><td className="whitespace-nowrap px-3 py-3">{Number(row.click_through_rate || 0).toLocaleString('id-ID')}%</td><td className="whitespace-nowrap px-3 py-3">{money(row.cost_per_click)}</td><td className="px-3 py-3">{Number(row.leads || 0).toLocaleString('id-ID')}</td><td className="px-3 py-3">{Number(row.new_donors || 0).toLocaleString('id-ID')}</td><td className="whitespace-nowrap px-3 py-3">{money(row.verified_donations)}</td><td className="whitespace-nowrap px-3 py-3"><Button type="button" size="sm" variant="ghost" onClick={() => startEdit(row)}><Pencil className="mr-1 h-4 w-4" />Edit</Button>{isAdmin && <Button type="button" size="sm" variant="ghost" onClick={() => remove(row)}><Trash2 className="mr-1 h-4 w-4 text-red-500" />Hapus</Button>}</td></tr>)}</tbody></table></div>
