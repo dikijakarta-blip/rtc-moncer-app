@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Wallet, ClipboardList, Target, LogOut, X, Smartphone, Megaphone, PiggyBank, Users, Activity, CalendarPlus, School, Gauge, ChevronDown, BookOpen, Building2, Banknote, FileText, Images } from 'lucide-react';
+import { LayoutDashboard, Wallet, ClipboardList, Target, LogOut, X, Smartphone, Megaphone, PiggyBank, Users, Activity, CalendarPlus, School, Gauge, ChevronDown, BookOpen, Building2, Banknote, FileText, Images, Handshake } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/AuthContext';
@@ -15,6 +15,8 @@ const NAV = [
   { label: 'Divisi Fundraising', icon: Wallet, children: [
     { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
     { to: '/collection-input', label: 'Input Penghimpunan', icon: CalendarPlus },
+  ]},
+  { label: 'Conventional Fundraising', icon: Handshake, children: [
     { to: '/partnership-corporate-fundraising', label: 'Partnership & Corporate Fundraising', icon: Building2 },
     { to: '/canvassing-direct-fundraising', label: 'Canvassing & Direct Fundraising', icon: Users },
     { to: '/event-community-fundraising', label: 'Event & Community Fundraising', icon: CalendarPlus },
@@ -42,7 +44,7 @@ const NAV = [
 
 export default function Sidebar({ open, onClose }) {
   const { user, logout } = useAuth();
-  const [expanded, setExpanded] = useState({ 'Divisi Fundraising': true, 'Divisi Digital Fundraising': true, 'Divisi Finance & GA': true });
+  const [expanded, setExpanded] = useState({ 'Divisi Fundraising': true, 'Conventional Fundraising': true, 'Divisi Digital Fundraising': true, 'Divisi Finance & GA': true });
   return (
     <>
       {open && <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={onClose} />}
