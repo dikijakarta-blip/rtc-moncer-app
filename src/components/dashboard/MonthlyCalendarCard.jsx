@@ -27,7 +27,7 @@ const LEGEND = [
   { label: 'Hari besar internasional', tone: 'bg-violet-100 text-violet-700' },
 ];
 
-export default function MonthlyCalendarCard({ viewDate = new Date() }) {
+export default function MonthlyCalendarCard({ viewDate = new Date(), crmMode = false }) {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const [items, setItems] = useState({});
@@ -98,7 +98,7 @@ export default function MonthlyCalendarCard({ viewDate = new Date() }) {
         });
       });
 
-      const entries = entryRes.items || [];
+      const entries = (entryRes.items || []).filter((entry) => !crmMode || entry.type === 'crm');
       const isEvent = (e) => e.type === 'event';
       const entryLabel = (e) => {
         const base = e.end_date && e.end_date !== e.date ? `${e.title} (${format(e.date, 'd')}–${format(e.end_date, 'd MMM')})` : e.title;
@@ -148,14 +148,14 @@ export default function MonthlyCalendarCard({ viewDate = new Date() }) {
     <Card>
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0">
         <div>
-          <CardTitle className="text-base">Kalender Kegiatan</CardTitle>
+          <CardTitle className="text-base">{crmMode ? 'Kalender Kerja CRM' : 'Kalender Kegiatan'}</CardTitle>
           <p className="text-xs text-slate-400 mt-1">{formatMonthLong(viewDate)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {isAdmin && (
             <>
-              <Button size="sm" variant="outline" onClick={() => setDialogType('event')}>
-                <Plus className="h-3.5 w-3.5 mr-1" /> Tambah Kegiatan
+              <Button size="sm" variant="outline" onClick={() => setDialogType(crmMode ? 'crm' : 'event')}>
+                <Plus className="h-3.5 w-3.5 mr-1" /> {crmMode ? 'Tambah Tugas CRM' : 'Tambah Kegiatan'}
               </Button>
             </>
           )}
@@ -177,11 +177,11 @@ export default function MonthlyCalendarCard({ viewDate = new Date() }) {
               monthDate={viewDate}
               emptyText="Belum ada event, tema, atau hari besar bulan ini."
             />
-            <CalendarLegend items={LEGEND} />
+            <CalendarLegend items={crmMode ? [{ label: 'Tugas CRM', tone: 'bg-violet-100 text-violet-700' }] : LEGEND} />
             <CalendarEntryList entries={manual} isAdmin={isAdmin} onDelete={handleDelete} />
           </>
         )}
-        <div className="mt-5"><ManagementAgendaCard /></div>
+        {!crmMode && <div className="mt-5"><ManagementAgendaCard /></div>}
       </CardContent>
       <CalendarEntryDialog
         open={!!dialogType}
