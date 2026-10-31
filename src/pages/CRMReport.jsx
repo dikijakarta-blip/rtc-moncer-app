@@ -114,6 +114,16 @@ export default function FundraisingActivity() {
   const overdueFollowUps = openFollowUpList.filter(item => item.next_followup_date && item.next_followup_date < today());
   const dueTodayFollowUps = openFollowUpList.filter(item => item.next_followup_date === today());
   const upcomingFollowUps = openFollowUpList.filter(item => item.next_followup_date > today() && item.next_followup_date <= new Date(Date.now() + 3 * 86400000).toLocaleDateString('en-CA'));
+  useEffect(() => {
+    if (followUpLoading || !('Notification' in window) || Notification.permission !== 'granted') return;
+    const dueCount = overdueFollowUps.length + dueTodayFollowUps.length;
+    if (!dueCount) return;
+    const key = `crm-followup-reminder-${today()}`;
+    if (window.localStorage.getItem(key) === 'shown') return;
+    new Notification('Pengingat Follow-up CRM', { body: `${overdueFollowUps.length} follow-up terlambat dan ${dueTodayFollowUps.length} jatuh tempo hari ini. Silakan buka daftar monitoring.` });
+    window.localStorage.setItem(key, 'shown');
+  }, [followUpLoading, overdueFollowUps.length, dueTodayFollowUps.length]);
+
   const enableFollowUpBrowserNotifications = async () => {
     if (!('Notification' in window)) { setFollowUpError('Browser ini belum mendukung notifikasi. Gunakan panel Pengingat Follow-up di halaman CRM.'); return; }
     const permission = await Notification.requestPermission();
