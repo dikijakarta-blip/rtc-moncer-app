@@ -16,12 +16,7 @@ const NAV = [
     { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
     { to: '/collection-input', label: 'Input Penghimpunan', icon: CalendarPlus },
   ]},
-  { label: 'Divisi Digital Fundraising', icon: Smartphone, children: [
-    { to: '/crm-report', label: 'Laporan CRM', icon: Users },
-    { to: '/crowdfunding-digital', label: 'Laporan Crowdfunding & Digital Platform', icon: Wallet },
-    { to: '/social-media-content', label: 'Laporan Social Media Content', icon: Megaphone },
-    { to: '/digital-ads-campaign', label: 'Laporan Digital Ads Campaign', icon: Activity },
-  ]},
+  { to: '/digital-fundraising', label: 'Divisi Digital Fundraising', icon: Smartphone, direct: true },
   { label: 'Conventional Fundraising', icon: Handshake, children: [
     { to: '/partnership-corporate-fundraising', label: 'Partnership & Corporate Fundraising', icon: Building2 },
     { to: '/canvassing-direct-fundraising', label: 'Canvassing & Direct Fundraising', icon: Users },
