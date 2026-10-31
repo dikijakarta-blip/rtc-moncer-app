@@ -80,12 +80,12 @@ export default function DigitalSummaryGroups({ month, refreshKey = 0 }) {
         emptyText="Belum ada data marketplace."
       />
       <DigitalGroupCard
-        title="BYOND BSI"
+        title="Mobile Banking (termasuk BYOND BSI)"
         icon={Smartphone}
         iconClass="text-emerald-500"
         total={data.byond.total}
         rows={data.byond.rows}
-        emptyText="Belum ada data BYOND BSI."
+        emptyText="Belum ada data Mobile Banking / BYOND BSI."
       />
     </div>
   );
