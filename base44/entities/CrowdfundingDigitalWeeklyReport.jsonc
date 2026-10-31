@@ -1,0 +1,101 @@
+{
+  "name": "CrowdfundingDigitalWeeklyReport",
+  "type": "object",
+  "title": "Laporan Pekanan Crowdfunding & Digital Platform",
+  "properties": {
+    "week_start": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Mulai Pekan"
+    },
+    "week_end": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Akhir Pekan"
+    },
+    "report_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Pengisian"
+    },
+    "staff_name": {
+      "type": "string",
+      "title": "Nama Staf"
+    },
+    "weekly_target": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0,
+      "title": "Target Penghimpunan Pekanan (Rp)"
+    },
+    "funds_received": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0,
+      "title": "Realisasi Penghimpunan (Rp)"
+    },
+    "transaction_count": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "title": "Jumlah Transaksi"
+    },
+    "campaign_progress": {
+      "type": "string",
+      "title": "Progres Crowdfunding / Campaign"
+    },
+    "platform_activities": {
+      "type": "string",
+      "title": "Aktivitas Pengelolaan Platform"
+    },
+    "traffic_leads": {
+      "type": "string",
+      "title": "Traffic, Leads, dan Konversi"
+    },
+    "completed_work": {
+      "type": "string",
+      "title": "Laporan Aktivitas dan Hasil Pekan Ini"
+    },
+    "obstacles": {
+      "type": "string",
+      "title": "Kendala dan Kebutuhan Dukungan"
+    },
+    "next_week_plan": {
+      "type": "string",
+      "title": "Rencana Kerja Pekan Berikutnya"
+    },
+    "next_week_target": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0,
+      "title": "Target Penghimpunan Pekan Berikutnya (Rp)"
+    }
+  },
+  "required": [
+    "week_start",
+    "week_end",
+    "report_date",
+    "staff_name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
