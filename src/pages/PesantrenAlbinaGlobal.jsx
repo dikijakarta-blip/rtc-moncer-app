@@ -104,7 +104,7 @@ function KepesantrenanManager() {
           <button type="button" key={value} onClick={() => setCategory(value)} className={'rounded-xl border p-3 text-left transition ' + (category === value ? 'border-emerald-500 bg-emerald-50 ring-1 ring-emerald-200' : 'border-slate-200 bg-white hover:border-emerald-300')}>
             <Icon className={'mb-2 h-5 w-5 ' + (category === value ? 'text-emerald-700' : 'text-slate-500')} />
             <span className="block text-sm font-semibold text-slate-800">{label}</span>
-            <span className="mt-1 block text-xs text-slate-500">{value === 'Data Santri' ? 'Biodata lengkap santri' : label === 'Data Staf' ? 'Identitas dan penugasan' : label === 'Struktur Organisasi' ? 'Jabatan dan koordinasi' : label === 'Fasilitas' ? 'Sarana dan prasarana' : 'Pemetaan kamar dan penghuni'}</span>
+            <span className="mt-1 block text-xs text-slate-500">{value === 'Data Santri' ? 'Biodata lengkap santri' : label === 'Program Utama' ? 'Program unggulan pesantren' : label === 'Data Staf' ? 'Identitas dan penugasan' : label === 'Struktur Organisasi' ? 'Jabatan dan koordinasi' : label === 'Fasilitas' ? 'Sarana dan prasarana' : 'Pemetaan kamar dan penghuni'}</span>
           </button>
         ))}
       </div>
@@ -123,7 +123,7 @@ function KepesantrenanManager() {
           <button type="button" key={value} onClick={() => setCategory(value)} className={'rounded-xl border p-3 text-left transition ' + (category === value ? 'border-emerald-500 bg-emerald-50 ring-1 ring-emerald-200' : 'border-slate-200 bg-white hover:border-emerald-300')}>
             <Icon className={'mb-2 h-5 w-5 ' + (category === value ? 'text-emerald-700' : 'text-slate-500')} />
             <span className="block text-sm font-semibold text-slate-800">{label}</span>
-            <span className="mt-1 block text-xs text-slate-500">{label === 'Data Santri' ? 'Identitas dan status' : label === 'Data Staf' ? 'Identitas dan penugasan' : label === 'Struktur Organisasi' ? 'Jabatan dan koordinasi' : label === 'Fasilitas' ? 'Sarana dan prasarana' : 'Daya tampung'}</span>
+            <span className="mt-1 block text-xs text-slate-500">{label === 'Data Santri' ? 'Identitas dan status' : label === 'Program Utama' ? 'Program unggulan pesantren' : label === 'Data Staf' ? 'Identitas dan penugasan' : label === 'Struktur Organisasi' ? 'Jabatan dan koordinasi' : label === 'Fasilitas' ? 'Sarana dan prasarana' : 'Daya tampung'}</span>
           </button>
         ))}
       </div>
