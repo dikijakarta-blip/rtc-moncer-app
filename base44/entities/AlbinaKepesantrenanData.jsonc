@@ -301,9 +301,38 @@
       "type": "string",
       "title": "Jenjang / Program"
     },
+    "albina_program": {
+      "type": "string",
+      "title": "Program Utama Albina Global",
+      "enum": [
+        "SMP Reguler",
+        "SMP Full Day",
+        "SMP Boarding",
+        "Tahfizh Camp Mahasiswi",
+        "Tahfizh Intensif"
+      ]
+    },
     "class_placement": {
       "type": "string",
       "title": "Kelas Formal / Diniyah"
+    },
+    "campus": {
+      "type": "string",
+      "title": "Kampus"
+    },
+    "faculty": {
+      "type": "string",
+      "title": "Fakultas"
+    },
+    "major": {
+      "type": "string",
+      "title": "Jurusan"
+    },
+    "semester": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 14,
+      "title": "Semester"
     },
     "dorm_placement": {
       "type": "string",
