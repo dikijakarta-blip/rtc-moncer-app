@@ -9,6 +9,7 @@ import DigitalSummaryGroups from '@/components/digital/DigitalSummaryGroups';
 import DigitalCollectionDialog from '@/components/digital/DigitalCollectionDialog';
 import DigitalAdsReportPanel from '@/components/fundraising/DigitalAdsReportPanel';
 import CRMMonthlyTasks from '@/components/workplans/CRMMonthlyTasks';
+import MonthlyCalendarCard from '@/components/dashboard/MonthlyCalendarCard';
 
 const ACTIVITY_TYPES = [
   'WhatsApp Broadcast',
@@ -387,6 +388,7 @@ export default function FundraisingActivity() {
       </div>
       </section>
 
+      <MonthlyCalendarCard viewDate={new Date(`${currentMonth()}-01T12:00:00`)} crmMode />
     </div>
   );
 }
