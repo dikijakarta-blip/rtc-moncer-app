@@ -158,7 +158,7 @@ function KepesantrenanManager() {
             <input className={inputClass} type="number" min="0" value={form.quantity} onChange={e => setField('quantity', e.target.value)} placeholder="Masukkan jumlah" />
           </label>}
           {isCapacity && <div className="sm:col-span-2 lg:col-span-3 rounded-xl border border-slate-200 p-4">
-            <div className="mb-2"><p className="text-sm font-semibold text-slate-800">Nama Santri Penghuni</p><p className="text-xs text-slate-500">Pilih dari data induk santri dengan status mukim.</p></div>
+            <div className="mb-2"><p className="text-sm font-semibold text-slate-800">Nama Santri Penghuni</p><p className="text-xs text-slate-500">Pilih santri berstatus Aktif dari Data Induk Santri.</p></div>
             <div className="max-h-52 overflow-y-auto rounded-lg border border-slate-100 p-3">
               {students.length ? <div className="grid gap-2 sm:grid-cols-2">{students.map(student => <label key={student.id} className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={(form.occupant_ids || []).includes(student.id)} onChange={e => toggleOccupant(student.id, e.target.checked)} className="h-4 w-4 rounded border-slate-300 text-emerald-600"/><span>{student.display_name}</span></label>)}</div> : <p className="text-sm text-slate-500">Belum ada data santri mukim di data induk.</p>}
             </div>
