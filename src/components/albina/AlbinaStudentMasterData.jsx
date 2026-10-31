@@ -67,6 +67,9 @@ export default function AlbinaStudentMasterData() {
     e.preventDefault(); setError(''); setSuccess('');
     if (!form.name.trim()) { setError('Nama lengkap santri wajib diisi.'); return; }
     if (!form.nis.trim()) { setError('Nomor Induk Santri (NIS) wajib diisi.'); return; }
+    const duplicateNis = rows.some(row => (row.nis || row.identifier || '').trim().toLowerCase() === form.nis.trim().toLowerCase() && row.id !== editingId);
+    if (duplicateNis) { setError('NIS sudah digunakan santri lain. Pastikan kombinasi kode pesantren, tahun masuk, dan nomor urut unik.'); return; }
+    if (photoFile && (!photoFile.type.startsWith('image/') || photoFile.size > 5 * 1024 * 1024)) { setError('Pas foto harus berupa gambar dengan ukuran maksimal 5 MB.'); return; }
     setSaving(true);
     try {
       let photo_uri = form.photo_uri || '';
