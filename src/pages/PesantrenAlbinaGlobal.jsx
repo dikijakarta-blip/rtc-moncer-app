@@ -314,6 +314,12 @@ function AlbinaFinanceManager() {
     setSaving(true); setError('');
     try {
       await base44.entities.AlbinaStudentBilling.update(bill.id, { payments:[...(bill.payments || []), {...payment, amount}] });
+      await base44.entities.AlbinaCashTransaction.create({
+        transaction_type:'Penerimaan', category:bill.component, transaction_date:payment.payment_date, amount,
+        student_id:bill.student_id, student_name:bill.student_name, student_program:bill.student_program || '',
+        payment_method:payment.payment_method, reference:payment.reference || '',
+        description:(bill.component==='SPP Bulanan' ? 'Pembayaran SPP '+(bill.billing_month || '') : 'Pembayaran '+bill.component)+(payment.notes ? ' · '+payment.notes : '')
+      });
       setPaymentFor(null); setPayment({ amount:'', payment_date:new Date().toISOString().slice(0,10), payment_method:'Transfer Bank', reference:'', notes:'' });
       setSuccess('Pembayaran berhasil dicatat.'); await load();
     } catch(e) { console.error(e); setError('Pembayaran gagal dicatat.'); }
