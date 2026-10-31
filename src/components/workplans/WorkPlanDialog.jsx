@@ -68,7 +68,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
     setTechniqueItems(parseTechniques(plan?.technique || ''));
   }, [open, plan, defaultTeam, defaultMonth]);
 
-  const divisionOptions = ['Fundraising', 'CRM', 'Crowdfunding & Digital Platform', 'Program', 'Finance & General Affairs', 'Pesantren Albina'];
+  const divisionOptions = ['Fundraising', 'CRM', 'Crowdfunding & Digital Platform', 'Social Media Content', 'Program', 'Finance & General Affairs', 'Pesantren Albina'];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
