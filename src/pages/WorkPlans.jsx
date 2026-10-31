@@ -173,7 +173,7 @@ export default function WorkPlans() {
       </Card>
 
       <CRMMonthlyTasks month={period} editable />
-      <DigitalPlatformMonthlyTasks month={period} />
+      <DigitalPlatformMonthlyTasks month={period} editable />
 
       <MonthlyCalendarCard viewDate={new Date(`${period}-01T12:00:00`)} />
 
