@@ -40,7 +40,7 @@ export default function DigitalPlatformMonthlyTasks({ month, editable = false })
   const openEdit = item => { setSelected(item); setDialogOpen(true); };
 
   return (
-    <Card className="border-amber-300 bg-white shadow-sm ring-2 ring-amber-100 animate-pulse">
+    <Card className="animate-[pulse_0.8s_ease-in-out_infinite] border-2 border-amber-500 bg-amber-50/70 shadow-[0_0_0_4px_rgba(245,158,11,0.24),0_8px_28px_rgba(245,158,11,0.22)] ring-4 ring-amber-300">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4 md:p-5">
         <div className="flex items-center gap-3">
           <div className="rounded-xl bg-amber-100 p-3 text-amber-800"><ClipboardList className="h-5 w-5" /></div>
