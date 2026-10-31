@@ -27,6 +27,10 @@ import FinanceGeneralAffairs from '@/pages/FinanceGeneralAffairs';
 import Staff from '@/pages/Staff';
 import Progress from '@/pages/Progress';
 import FundraisingActivity from '@/pages/FundraisingActivity';
+import CRMReport from '@/pages/CRMReport';
+import CrowdfundingDigitalPlatform from '@/pages/CrowdfundingDigitalPlatform';
+import SocialMediaContent from '@/pages/SocialMediaContent';
+import DigitalAdsCampaign from '@/pages/DigitalAdsCampaign';
 import ConventionalFundraising from '@/pages/ConventionalFundraising';
 import Gallery from '@/pages/Gallery';
 import Insights from '@/pages/Insights';
@@ -74,7 +78,11 @@ const AuthenticatedApp = () => {
           <Route path="/work-plans" element={<WorkPlans />} />
           <Route path="/kpis" element={<KPIs />} />
           <Route path="/progress" element={<Progress />} />
-          <Route path="/fundraising-activity" element={<FundraisingActivity />} />
+          <Route path="/fundraising-activity" element={<Navigate to="/crm-report" replace />} />
+          <Route path="/crm-report" element={<CRMReport />} />
+          <Route path="/crowdfunding-digital" element={<CrowdfundingDigitalPlatform />} />
+          <Route path="/social-media-content" element={<SocialMediaContent />} />
+          <Route path="/digital-ads-campaign" element={<DigitalAdsCampaign />} />
           <Route path="/conventional-fundraising" element={<ConventionalFundraising />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/insights" element={<Insights />} />
