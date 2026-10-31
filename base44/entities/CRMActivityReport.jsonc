@@ -28,9 +28,58 @@
       "type": "string",
       "title": "Tema"
     },
+    "segment": {
+      "type": "string",
+      "title": "Segmen Donatur",
+      "enum": [
+        "Donatur Baru",
+        "Donatur Aktif",
+        "Donatur Rutin",
+        "Donatur Dormant",
+        "Donatur Prioritas",
+        "Calon Donatur"
+      ],
+      "default": "Donatur Aktif"
+    },
+    "channel": {
+      "type": "string",
+      "title": "Kanal Komunikasi",
+      "enum": [
+        "WhatsApp",
+        "Telepon",
+        "Email",
+        "SMS",
+        "Lainnya"
+      ],
+      "default": "WhatsApp"
+    },
     "contact_count": {
       "type": "integer",
-      "title": "Jumlah Kontak",
+      "title": "Jumlah Kontak Terkirim / Dijangkau",
+      "minimum": 0,
+      "default": 0
+    },
+    "response_count": {
+      "type": "integer",
+      "title": "Jumlah Respons",
+      "minimum": 0,
+      "default": 0
+    },
+    "followup_count": {
+      "type": "integer",
+      "title": "Jumlah Perlu Follow-up",
+      "minimum": 0,
+      "default": 0
+    },
+    "conversion_count": {
+      "type": "integer",
+      "title": "Jumlah Konversi Donasi",
+      "minimum": 0,
+      "default": 0
+    },
+    "donation_amount": {
+      "type": "number",
+      "title": "Nominal Donasi (Rp)",
       "minimum": 0,
       "default": 0
     },
