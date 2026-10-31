@@ -220,6 +220,9 @@ function KepesantrenanManager() {
 function AlbinaFinanceManager() {
   const [students, setStudents] = useState([]);
   const [bills, setBills] = useState([]);
+  const [cashTransactions, setCashTransactions] = useState([]);
+  const [cashForm, setCashForm] = useState({ transaction_type:'Penerimaan', category:'Uang Pendaftaran', transaction_date:new Date().toISOString().slice(0,10), amount:'', student_id:'', payment_method:'Tunai', reference:'', description:'' });
+  const [cashMonth, setCashMonth] = useState(new Date().toISOString().slice(0,7));
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -241,17 +244,42 @@ function AlbinaFinanceManager() {
   const load = async () => {
     setLoading(true); setError('');
     try {
-      const [studentRes, billRes] = await Promise.all([
+      const [studentRes, billRes, cashRes] = await Promise.all([
         base44.entities.AlbinaKepesantrenanData.filter({ category:'Data Santri' }, { sort:'name', limit:2000 }),
-        base44.entities.AlbinaStudentBilling.list('-created_date', 2000)
+        base44.entities.AlbinaStudentBilling.list('-created_date', 2000),
+        base44.entities.AlbinaCashTransaction.list('-transaction_date', 5000)
       ]);
       setStudents((studentRes.items || []).filter(s => (s.student_status || s.status || 'Aktif') === 'Aktif'));
       setBills(Array.isArray(billRes) ? billRes : (billRes.items || []));
+      setCashTransactions(Array.isArray(cashRes) ? cashRes : (cashRes.items || []));
     } catch (e) { console.error(e); setError('Data keuangan belum dapat dimuat.'); }
     finally { setLoading(false); }
   };
   useEffect(() => { load(); }, []);
   const setField = (key,value) => setForm(prev => ({...prev,[key]:value}));
+  const setCashField = (key,value) => setCashForm(prev => ({...prev,[key]:value}));
+  const selectedCashStudent = students.find(s => s.id === cashForm.student_id);
+  const submitCashTransaction = async e => {
+    e.preventDefault(); setError(''); setSuccess('');
+    const amount = Number(cashForm.amount || 0);
+    if (amount <= 0) { setError('Nominal transaksi harus lebih dari nol.'); return; }
+    if (cashForm.transaction_type === 'Penerimaan' && cashForm.category === 'Lainnya' && !cashForm.description.trim()) { setError('Keterangan wajib diisi untuk penerimaan kategori Lainnya.'); return; }
+    if (cashForm.transaction_type === 'Pengeluaran' && !cashForm.description.trim()) { setError('Keterangan pengeluaran wajib diisi.'); return; }
+    if (cashForm.transaction_type === 'Saldo Awal' && cashForm.category !== 'Saldo Awal Kas') { setError('Kategori saldo awal tidak valid.'); return; }
+    setSaving(true);
+    try {
+      await base44.entities.AlbinaCashTransaction.create({
+        ...cashForm, amount, student_id: selectedCashStudent?.id || '', student_name: selectedCashStudent?.name || '',
+        student_program: selectedCashStudent?.albina_program || '',
+        category: cashForm.transaction_type === 'Saldo Awal' ? 'Saldo Awal Kas' : cashForm.category,
+        payment_method: cashForm.transaction_type === 'Pengeluaran' ? (cashForm.payment_method || 'Tunai') : cashForm.payment_method,
+        description: cashForm.description.trim(), reference: cashForm.reference.trim()
+      });
+      setCashForm({ transaction_type:'Penerimaan', category:'Uang Pendaftaran', transaction_date:new Date().toISOString().slice(0,10), amount:'', student_id:'', payment_method:'Tunai', reference:'', description:'' });
+      setSuccess('Transaksi kas berhasil dicatat.'); await load();
+    } catch(e) { console.error(e); setError('Transaksi kas gagal disimpan.'); }
+    finally { setSaving(false); }
+  };
   const selectedStudent = students.find(s => s.id === form.student_id);
   const submitBill = async e => {
     e.preventDefault(); setError(''); setSuccess('');
@@ -293,11 +321,47 @@ function AlbinaFinanceManager() {
   };
   const visibleBills = bills.filter(b => (!filterStudent || b.student_id === filterStudent) && (filterStatus === 'Semua' || totals(b).status === filterStatus)).sort((a,b) => (b.created_date || '').localeCompare(a.created_date || ''));
   const summary = bills.reduce((acc,b) => { const t=totals(b); acc.tagihan+=t.net; acc.dibayar+=t.paid; acc.sisa+=t.remaining; if(t.status==='Lunas') acc.lunas++; else if(t.status==='Dibayar Sebagian') acc.sebagian++; else acc.belum++; return acc; }, {tagihan:0,dibayar:0,sisa:0,lunas:0,sebagian:0,belum:0});
+  const monthStart = cashMonth + '-01';
+  const monthEnd = cashMonth + '-31';
+  const monthTransactions = cashTransactions.filter(t => t.transaction_date >= monthStart && t.transaction_date <= monthEnd);
+  const sumByType = (items,type) => items.filter(t=>t.transaction_type===type).reduce((sum,t)=>sum+Number(t.amount||0),0);
+  const monthlyReceipts = sumByType(monthTransactions,'Penerimaan');
+  const monthlyExpenses = sumByType(monthTransactions,'Pengeluaran');
+  const openingBalance = cashTransactions.filter(t=>t.transaction_date < monthStart).reduce((sum,t)=>sum+(t.transaction_type==='Penerimaan'?Number(t.amount||0):t.transaction_type==='Pengeluaran'?-Number(t.amount||0):Number(t.amount||0)),0);
+  const openingBalanceForMonth = openingBalance + sumByType(monthTransactions.filter(t=>t.transaction_type==='Saldo Awal'),'Saldo Awal');
+  const closingBalance = openingBalanceForMonth + monthlyReceipts - monthlyExpenses;
+  const cashRows = [...monthTransactions].sort((a,b)=>(b.transaction_date||'').localeCompare(a.transaction_date||''));
   return <div className="space-y-5">
     <div><h2 className="text-lg font-semibold text-slate-900">Data Keuangan Santri</h2><p className="mt-1 text-sm text-slate-500">Pantau tagihan, deduksi, pembayaran bertahap, dan tunggakan setiap santri berdasarkan Data Induk Santri.</p></div>
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {[['Total Tagihan Bersih',money(summary.tagihan)],['Total Pembayaran',money(summary.dibayar)],['Sisa Tagihan',money(summary.sisa)],['Tagihan Lunas',summary.lunas+' tagihan']].map(([label,value])=><div key={label} className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">{label}</p><p className="mt-1 text-lg font-bold text-slate-900">{value}</p></div>)}
     </div>
+    <form onSubmit={submitCashTransaction} className="rounded-2xl border border-emerald-200 bg-white p-4 sm:p-5">
+      <div className="mb-4"><h3 className="font-semibold text-slate-900">Input Kas Harian Pesantren</h3><p className="mt-1 text-xs text-slate-500">Catat penerimaan, pengeluaran, atau saldo awal kas. Penerimaan dari tagihan santri dicatat di sini untuk pembukuan kas.</p></div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <label className="block text-sm font-medium text-slate-700">Jenis Transaksi *<select className={inputClass} value={cashForm.transaction_type} onChange={e=>{const type=e.target.value;setCashForm(p=>({...p,transaction_type:type,category:type==='Penerimaan'?'Uang Pendaftaran':type==='Pengeluaran'?'Operasional Pesantren':'Saldo Awal Kas',student_id:''}));}}><option>Penerimaan</option><option>Pengeluaran</option><option>Saldo Awal</option></select></label>
+        <label className="block text-sm font-medium text-slate-700">Tanggal Transaksi *<input required type="date" className={inputClass} value={cashForm.transaction_date} onChange={e=>setCashField('transaction_date',e.target.value)}/></label>
+        <label className="block text-sm font-medium text-slate-700">Nominal (Rp) *<input required min="1" type="number" className={inputClass} value={cashForm.amount} onChange={e=>setCashField('amount',e.target.value)} placeholder="Masukkan nominal"/></label>
+        {cashForm.transaction_type !== 'Saldo Awal' && <label className="block text-sm font-medium text-slate-700">{cashForm.transaction_type==='Penerimaan'?'Sumber Penerimaan':'Kategori Pengeluaran'} *<select className={inputClass} value={cashForm.category} onChange={e=>setCashField('category',e.target.value)}>{(cashForm.transaction_type==='Penerimaan'?['Uang Pendaftaran','Uang Pangkal','SPP Bulanan','Lainnya']:['Operasional Pesantren','Gaji dan Honor','Konsumsi dan Dapur','Pendidikan dan Tahfizh','Sarana dan Prasarana','Transportasi','Kesehatan','Lainnya']).map(x=><option key={x}>{x}</option>)}</select></label>}
+        {cashForm.transaction_type==='Saldo Awal' && <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Masukkan saldo kas/bank yang tersedia pada tanggal awal pencatatan.</div>}
+        {cashForm.transaction_type==='Penerimaan' && cashForm.category!=='Lainnya' && <label className="block text-sm font-medium text-slate-700">Nama Santri (opsional)<select className={inputClass} value={cashForm.student_id} onChange={e=>setCashField('student_id',e.target.value)}><option value="">Pilih jika terkait santri</option>{students.map(s=><option key={s.id} value={s.id}>{s.name}{s.albina_program?' · '+s.albina_program:''}</option>)}</select></label>}
+        {cashForm.transaction_type!=='Saldo Awal' && <label className="block text-sm font-medium text-slate-700">Metode {cashForm.transaction_type==='Penerimaan'?'Penerimaan':'Pembayaran'}<select className={inputClass} value={cashForm.payment_method} onChange={e=>setCashField('payment_method',e.target.value)}><option>Tunai</option><option>Transfer Bank</option><option>QRIS</option><option>Lainnya</option></select></label>}
+        <label className="block text-sm font-medium text-slate-700">No. Referensi / Bukti<input className={inputClass} value={cashForm.reference} onChange={e=>setCashField('reference',e.target.value)} placeholder="Nomor kuitansi / transfer"/></label>
+        <label className="block text-sm font-medium text-slate-700 sm:col-span-2 lg:col-span-3">{cashForm.transaction_type==='Penerimaan'&&cashForm.category!=='Lainnya'?'Keterangan (opsional)':'Keterangan *'}<textarea rows="2" className={inputClass} value={cashForm.description} onChange={e=>setCashField('description',e.target.value)} placeholder={cashForm.transaction_type==='Penerimaan'&&cashForm.category!=='Lainnya'?'Catatan penerimaan':'Tuliskan rincian transaksi'} required={cashForm.transaction_type==='Pengeluaran'||(cashForm.transaction_type==='Penerimaan'&&cashForm.category==='Lainnya')}/></label>
+      </div>
+      {error&&<p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}{success&&<p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{success}</p>}
+      <button disabled={saving} className="mt-4 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{saving?'Menyimpan...':'Simpan Transaksi Kas'}</button>
+    </form>
+    <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-semibold text-slate-900">Neraca Kas Bulanan</h3><p className="mt-1 text-xs text-slate-500">Ringkasan saldo awal, penerimaan, pengeluaran, dan saldo akhir berdasarkan buku kas harian.</p></div><label className="text-xs font-medium text-slate-600">Periode<input type="month" className={inputClass} value={cashMonth} onChange={e=>setCashMonth(e.target.value)}/></label></div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[['Saldo Awal',openingBalanceForMonth],['Total Penerimaan',monthlyReceipts],['Total Pengeluaran',monthlyExpenses],['Saldo Akhir',closingBalance]].map(([label,value])=><div key={label} className="rounded-xl border border-slate-200 bg-slate-50 p-4"><p className="text-xs text-slate-500">{label}</p><p className={'mt-1 text-lg font-bold '+(label==='Total Pengeluaran'?'text-red-700':label==='Saldo Akhir'?'text-emerald-700':'text-slate-900')}>{money(value)}</p></div>)}</div>
+      <div className="overflow-x-auto"><table className="w-full min-w-[650px] text-sm"><tbody className="divide-y"><tr><td className="p-3">Saldo awal kas</td><td className="p-3 text-right">{money(openingBalanceForMonth)}</td></tr><tr><td className="p-3">Tambah: penerimaan bulan berjalan</td><td className="p-3 text-right text-emerald-700">{money(monthlyReceipts)}</td></tr><tr><td className="p-3">Kurang: pengeluaran bulan berjalan</td><td className="p-3 text-right text-red-700">({money(monthlyExpenses)})</td></tr><tr className="bg-slate-50 font-bold"><td className="p-3">Saldo kas akhir bulan</td><td className="p-3 text-right">{money(closingBalance)}</td></tr></tbody></table></div>
+      <p className="text-xs text-slate-500">Catatan: laporan ini adalah neraca kas sederhana (cash position), bukan neraca akuntansi penuh yang mencakup aset tetap, piutang, utang, dan ekuitas.</p>
+    </section>
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <div className="border-b p-4"><h3 className="font-semibold text-slate-900">Riwayat Kas Bulan {cashMonth}</h3><p className="text-xs text-slate-500">{cashRows.length} transaksi tercatat pada periode ini.</p></div>
+      {cashRows.length===0?<p className="p-5 text-sm text-slate-500">Belum ada transaksi kas pada bulan ini.</p>:<div className="overflow-x-auto"><table className="w-full min-w-[800px] text-left text-sm"><thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="p-3">Tanggal</th><th className="p-3">Jenis</th><th className="p-3">Kategori</th><th className="p-3">Keterangan / Santri</th><th className="p-3">Metode</th><th className="p-3 text-right">Nominal</th></tr></thead><tbody className="divide-y">{cashRows.map(t=><tr key={t.id}><td className="p-3">{t.transaction_date}</td><td className="p-3">{t.transaction_type}</td><td className="p-3">{t.category}</td><td className="p-3">{t.description||t.student_name||'—'}{t.student_name&&<div className="text-xs text-slate-500">{t.student_name}</div>}</td><td className="p-3">{t.payment_method||'—'}</td><td className={'p-3 text-right font-semibold '+(t.transaction_type==='Pengeluaran'?'text-red-700':'text-emerald-700')}>{t.transaction_type==='Pengeluaran'?'- ':t.transaction_type==='Penerimaan'?'+ ':''}{money(t.amount)}</td></tr>)}</tbody></table></div>}
+    </section>
     <form onSubmit={submitBill} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <h3 className="mb-4 font-semibold text-slate-900">Buat Tagihan Santri</h3>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
