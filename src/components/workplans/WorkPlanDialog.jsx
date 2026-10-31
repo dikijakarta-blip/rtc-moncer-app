@@ -68,7 +68,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
     setTechniqueItems(parseTechniques(plan?.technique || ''));
   }, [open, plan, defaultTeam, defaultMonth]);
 
-  const divisionOptions = ['Fundraising', 'CRM', 'Crowdfunding & Digital Platform', 'Social Media Content', 'Program', 'Finance & General Affairs', 'Pesantren Albina'];
+  const divisionOptions = ['Fundraising', 'CRM', 'Crowdfunding & Digital Platform', 'Social Media Content', 'Digital Ads Campaign', 'Program', 'Finance & General Affairs', 'Pesantren Albina'];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -113,14 +113,14 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
               <Label>Periode Pelaksanaan</Label>
               <Select value={form.period || 'bulanan'} onValueChange={(v) => setForm({ ...form, period: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent><SelectItem value="harian">Harian</SelectItem><SelectItem value="pekanan">Pekanan</SelectItem><SelectItem value="bulanan">Bulanan</SelectItem></SelectContent>
+                <SelectContent><SelectItem value="harian">Harian</SelectItem><SelectItem value="mingguan">Mingguan</SelectItem><SelectItem value="bulanan">Bulanan</SelectItem></SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
               <Label>Status</Label>
               <Select value={form.status || 'belum'} onValueChange={(v) => setForm({ ...form, status: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent><SelectItem value="belum">Belum</SelectItem><SelectItem value="sedang_dijadwalkan">Sedang Dijadwalkan</SelectItem><SelectItem value="sedang_berjalan">Sedang Berjalan</SelectItem><SelectItem value="selesai">Selesai</SelectItem></SelectContent>
+                <SelectContent><SelectItem value="belum">Belum</SelectItem><SelectItem value="sedang_dijadwalkan">Sedang Dijadwalkan</SelectItem><SelectItem value="selesai">Selesai</SelectItem></SelectContent>
               </Select>
             </div>
           </div>
