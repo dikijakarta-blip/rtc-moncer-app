@@ -242,7 +242,7 @@ export default function FundraisingActivity() {
           <div>
             <h2 className="text-lg font-bold text-slate-900">Laporan Unit Kerja Crowdfunding dan Digital Platform</h2>
             <p className="mt-1 text-xs font-semibold text-blue-800">Penanggung Jawab: Isra</p>
-            <p className="mt-1 text-sm text-slate-600">Ringkasan penghimpunan melalui crowdfunding, marketplace, dan BYOND/mbanking pada bulan berjalan.</p>
+            <p className="mt-1 text-sm text-slate-600">Ringkasan penghimpunan melalui crowdfunding, marketplace, dan mobile banking termasuk BYOND BSI pada bulan berjalan.</p>
           </div>
           <Button type="button" onClick={() => setDigitalDialogOpen(true)} className="bg-blue-700 text-white hover:bg-blue-800">
             <Plus className="mr-2 h-4 w-4" /> Input Laporan Digital
