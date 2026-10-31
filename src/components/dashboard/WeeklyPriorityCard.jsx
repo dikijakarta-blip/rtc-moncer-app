@@ -47,7 +47,11 @@ export default function WeeklyPriorityCard() {
       if (existing) await base44.entities.WeeklyPriority.update(existing.id, payload);
       else await base44.entities.WeeklyPriority.create(payload);
       await load();
-    } catch (e) { console.error(e); setError('Gagal menyimpan. Pastikan akun memiliki akses admin.'); }
+    } catch (e) {
+      console.error(e);
+      const raw = e?.response?.data?.message || e?.data?.message || e?.message;
+      setError(raw ? `Gagal menyimpan: ${raw}` : 'Gagal menyimpan. Pastikan akun memiliki akses admin.');
+    }
     finally { setSaving(''); }
   };
   const filled = UNITS.filter((u) => (drafts[u]?.task || '').trim()).length;
