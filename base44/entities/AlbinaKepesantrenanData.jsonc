@@ -8,6 +8,7 @@
       "enum": [
         "Struktur Organisasi",
         "Data Staf",
+        "Program Utama",
         "Data Santri",
         "Fasilitas",
         "Kapasitas Pesantren"
