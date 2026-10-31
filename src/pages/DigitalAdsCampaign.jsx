@@ -1,0 +1,2 @@
+import DigitalAdsReportPanel from '@/components/fundraising/DigitalAdsReportPanel';
+export default function DigitalAdsCampaign(){return <div className="space-y-5"><header><p className="text-sm font-semibold text-amber-700">DIVISI FUNDRAISING · DIGITAL</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Laporan Digital Ads Campaign</h1><p className="mt-1 text-sm text-slate-500">Monitoring performa iklan berbayar, biaya, jangkauan, leads, donatur baru, dan donasi terverifikasi.</p></header><DigitalAdsReportPanel/></div>;}
