@@ -31,6 +31,7 @@ import CRMReport from '@/pages/CRMReport';
 import CrowdfundingDigitalPlatform from '@/pages/CrowdfundingDigitalPlatform';
 import SocialMediaContent from '@/pages/SocialMediaContent';
 import DigitalAdsCampaign from '@/pages/DigitalAdsCampaign';
+import DigitalFundraising from '@/pages/DigitalFundraising';
 import ConventionalFundraising from '@/pages/ConventionalFundraising';
 import PartnershipCorporateFundraising from '@/pages/PartnershipCorporateFundraising';
 import CanvassingDirectFundraising from '@/pages/CanvassingDirectFundraising';
@@ -83,6 +84,7 @@ const AuthenticatedApp = () => {
           <Route path="/kpis" element={<KPIs />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/fundraising-activity" element={<Navigate to="/crm-report" replace />} />
+          <Route path="/digital-fundraising" element={<DigitalFundraising />} />
           <Route path="/crm-report" element={<CRMReport />} />
           <Route path="/crowdfunding-digital" element={<CrowdfundingDigitalPlatform />} />
           <Route path="/social-media-content" element={<SocialMediaContent />} />
