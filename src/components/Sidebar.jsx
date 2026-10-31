@@ -15,11 +15,13 @@ const NAV = [
   { label: 'Divisi Fundraising', icon: Wallet, children: [
     { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
     { to: '/collection-input', label: 'Input Penghimpunan', icon: CalendarPlus },
+    { to: '/conventional-fundraising', label: 'Laporan Tim Conventional Fundraising', icon: Activity },
+  ]},
+  { label: 'Divisi Digital Fundraising', icon: Smartphone, children: [
     { to: '/crm-report', label: 'Laporan CRM', icon: Users },
     { to: '/crowdfunding-digital', label: 'Laporan Crowdfunding & Digital Platform', icon: Wallet },
     { to: '/social-media-content', label: 'Laporan Social Media Content', icon: Megaphone },
     { to: '/digital-ads-campaign', label: 'Laporan Digital Ads Campaign', icon: Activity },
-    { to: '/conventional-fundraising', label: 'Laporan Tim Conventional Fundraising', icon: Activity },
   ]},
   { label: 'Divisi Program', icon: BookOpen, children: [
     { to: '/program', label: 'Dashboard Program & Rumah Tahfizh', icon: School },
@@ -37,7 +39,7 @@ const NAV = [
 
 export default function Sidebar({ open, onClose }) {
   const { user, logout } = useAuth();
-  const [expanded, setExpanded] = useState({ 'Divisi Fundraising': true, 'Divisi Finance & GA': true });
+  const [expanded, setExpanded] = useState({ 'Divisi Fundraising': true, 'Divisi Digital Fundraising': true, 'Divisi Finance & GA': true });
   return (
     <>
       {open && <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={onClose} />}
