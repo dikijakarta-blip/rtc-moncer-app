@@ -1,0 +1,140 @@
+{
+  "name": "DirectorImprovementFocus",
+  "type": "object",
+  "title": "Fokus Perbaikan Direktur",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Judul Fokus"
+    },
+    "description": {
+      "type": "string",
+      "title": "Uraian"
+    },
+    "category": {
+      "type": "string",
+      "title": "Kategori",
+      "enum": [
+        "Penghimpunan",
+        "Program dan Penyaluran",
+        "Keuangan",
+        "SDM dan Organisasi",
+        "Operasional",
+        "Pesantren Albina Global",
+        "Teknologi dan Digitalisasi",
+        "Tata Kelola dan Kepatuhan",
+        "Lainnya"
+      ]
+    },
+    "priority": {
+      "type": "string",
+      "title": "Prioritas",
+      "enum": [
+        "Tinggi",
+        "Sedang",
+        "Rendah"
+      ],
+      "default": "Sedang"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Belum Ditindaklanjuti",
+        "Dalam Proses",
+        "Menunggu Keputusan",
+        "Selesai",
+        "Ditunda"
+      ],
+      "default": "Belum Ditindaklanjuti"
+    },
+    "source_module": {
+      "type": "string",
+      "title": "Sumber",
+      "enum": [
+        "Manual/Direktur",
+        "Dashboard Penghimpunan",
+        "Rencana Kerja Divisi",
+        "Kalender Kegiatan",
+        "Laporan Keuangan",
+        "Data Pesantren Albina Global",
+        "Lainnya"
+      ],
+      "default": "Manual/Direktur"
+    },
+    "period": {
+      "type": "string",
+      "title": "Periode",
+      "description": "Format YYYY-MM"
+    },
+    "responsible_person": {
+      "type": "string",
+      "title": "Penanggung Jawab"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tenggat"
+    },
+    "created_by_name": {
+      "type": "string",
+      "title": "Dibuat Oleh"
+    },
+    "updated_by_name": {
+      "type": "string",
+      "title": "Terakhir Diubah Oleh"
+    },
+    "change_history": {
+      "type": "array",
+      "title": "Riwayat Perubahan",
+      "items": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "by",
+          "at"
+        ]
+      }
+    }
+  },
+  "required": [
+    "title",
+    "category",
+    "priority",
+    "status",
+    "source_module"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
