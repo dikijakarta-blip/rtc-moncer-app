@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { BookOpen, Users, UserCheck, Wallet, Plus, Pencil, Trash2, Archive, RefreshCw, Save, X } from 'lucide-react';
+import PSBCommitteeManager from '@/components/albina/PSBCommitteeManager';
 
 const SECTIONS = [
   { key: 'Informasi & Gelombang', title: 'Informasi & Gelombang', desc: 'Atur tahun ajaran, periode pendaftaran, gelombang, persyaratan, dan pengumuman.', icon: BookOpen },
@@ -85,6 +86,7 @@ export default function PSBManager() {
         <h3 className="mt-3 font-semibold text-slate-800">{title}</h3><p className="mt-1 text-xs leading-5 text-slate-500">{desc}</p>
       </button>)}
     </div>
+    {section==='Informasi & Gelombang'&&<PSBCommitteeManager />}
     <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-semibold text-slate-900">{section}</h3><p className="mt-1 text-xs text-slate-500">Kelola data dengan tambah, edit, dan arsipkan.</p></div><div className="flex gap-2"><Button type="button" variant="outline" size="sm" onClick={load}><RefreshCw className="mr-2 h-4 w-4"/>Muat Ulang</Button><Button type="button" size="sm" onClick={()=>beginCreate(section)}><Plus className="mr-2 h-4 w-4"/>Tambah Data</Button></div></div>
       {error&&<div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
