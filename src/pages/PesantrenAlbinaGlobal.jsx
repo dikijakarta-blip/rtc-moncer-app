@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Building2, Wallet, BriefcaseBusiness, BookOpen, UserPlus, Users, GraduationCap, Boxes, Network, ArrowDownToLine, ArrowUpFromLine, Landmark, Plus, Pencil, Trash2, Save, X, RefreshCw } from 'lucide-react';
 import AlbinaStudentMasterData from '@/components/albina/AlbinaStudentMasterData';
+import KantinManager from '@/components/albina/KantinManager';
 
 const modules = [
   { value: 'kepesantrenan', label: 'Data Kepesantrenan', icon: Building2 },
@@ -466,7 +467,7 @@ export default function PesantrenAlbinaGlobal() {
       <div className="overflow-x-auto pb-1"><TabsList className="inline-flex h-auto min-w-full justify-start gap-1 rounded-xl bg-slate-100 p-1 md:min-w-0">{modules.map(({ value, label, icon: Icon }) => <TabsTrigger key={value} value={value} className="gap-2 whitespace-nowrap px-3 py-2.5"><Icon className="h-4 w-4" />{label}</TabsTrigger>)}</TabsList></div>
       <TabsContent value="kepesantrenan" className="mt-0"><KepesantrenanManager /></TabsContent>
       <TabsContent value="keuangan" className="mt-0"><AlbinaFinanceManager /></TabsContent>
-      <TabsContent value="bisnis" className="mt-0"><ModulePlaceholder title="Unit Bisnis" description="Pendataan unit usaha pesantren dan pemantauan kinerja usaha." items={[{title:'Daftar Unit Bisnis',description:'Nama unit, penanggung jawab, status operasional, dan model usaha.',icon:BriefcaseBusiness},{title:'Pendapatan & Biaya',description:'Pencatatan omzet, biaya, dan hasil usaha per periode.',icon:Wallet},{title:'Evaluasi Kinerja',description:'Target, realisasi, kendala, dan rencana pengembangan unit bisnis.',icon:BookOpen}]} /></TabsContent>
+      <TabsContent value="bisnis" className="mt-0"><KantinManager /></TabsContent>
       <TabsContent value="program" className="mt-0"><ModulePlaceholder title="Program Pesantren" description="Perencanaan, pelaksanaan, dan evaluasi program pendidikan serta kegiatan pesantren." items={[{title:'Daftar Program',description:'Nama program, tujuan, sasaran, jadwal, dan penanggung jawab.',icon:BookOpen},{title:'Pelaksanaan & Capaian',description:'Realisasi kegiatan, indikator capaian, dan dokumentasi.',icon:GraduationCap},{title:'Anggaran Program',description:'Rencana anggaran, realisasi biaya, dan evaluasi penggunaan dana.',icon:Wallet}]} /></TabsContent>
       <TabsContent value="psb" className="mt-0"><ModulePlaceholder title="Penerimaan Santri Baru (PSB)" description="Ruang kerja untuk memantau proses penerimaan santri baru dari pendaftaran hingga daftar ulang." items={[{title:'Informasi & Gelombang',description:'Tahun ajaran, gelombang pendaftaran, persyaratan, dan jadwal.',icon:BookOpen},{title:'Data Pendaftar',description:'Identitas calon santri, asal sekolah, kontak wali, dan pilihan program.',icon:Users},{title:'Seleksi & Daftar Ulang',description:'Status seleksi, hasil penerimaan, kelengkapan berkas, dan daftar ulang.',icon:UserPlus}]} /></TabsContent>
     </Tabs>
