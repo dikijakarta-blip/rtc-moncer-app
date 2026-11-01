@@ -1,13 +1,13 @@
 import { useCallback,useEffect,useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Plus,Pencil,Trash2,Save,X,RefreshCw,MessageCircle,ExternalLink } from 'lucide-react';
+import { Plus,Pencil,Trash2,Save,X,RefreshCw,MessageCircle,ExternalLink,Send,AlertCircle } from 'lucide-react';
 
 const blank={title:'',category:'Pengumuman',target_program:'Semua Program',publish_date:new Date().toISOString().slice(0,10),content:'',attachment_url:'',status:'Draft',notes:''};
 const input='mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100';
 const label='block text-sm font-medium text-slate-700';
 export default function AlbinaParentInformation(){
- const [rows,setRows]=useState([]),[form,setForm]=useState(blank),[editingId,setEditingId]=useState(null),[showForm,setShowForm]=useState(false),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState('');
- const load=useCallback(async()=>{setLoading(true);setError('');try{const r=await base44.entities.AlbinaParentInformation.filter({}, {sort:'-publish_date',limit:500});setRows(r.items||[]);}catch(e){console.error(e);setError('Informasi belum dapat dimuat. Silakan muat ulang.');}finally{setLoading(false);}},[]);
+ const [rows,setRows]=useState([]),[students,setStudents]=useState([]),[form,setForm]=useState(blank),[editingId,setEditingId]=useState(null),[showForm,setShowForm]=useState(false),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState(''),[sendingFor,setSendingFor]=useState(null);
+ const load=useCallback(async()=>{setLoading(true);setError('');try{const [r,s]=await Promise.all([base44.entities.AlbinaParentInformation.filter({}, {sort:'-publish_date',limit:500}),base44.entities.AlbinaKepesantrenanData.filter({category:'Data Santri'}, {sort:'name',limit:2000})]);setRows(r.items||[]);setStudents((s.items||[]).filter(x=>(x.student_status||x.status||'Aktif')==='Aktif'));}catch(e){console.error(e);setError('Informasi belum dapat dimuat. Silakan muat ulang.');}finally{setLoading(false);}},[]);
  useEffect(()=>{load();},[load]);
  const set=(k,v)=>setForm(p=>({...p,[k]:v}));
  const reset=()=>{setForm(blank);setEditingId(null);setShowForm(false);setError('');};
@@ -22,7 +22,7 @@ export default function AlbinaParentInformation(){
    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     <label className={label+' sm:col-span-2 lg:col-span-3'}>Judul Informasi *<input required className={input} value={form.title} onChange={e=>set('title',e.target.value)} placeholder="Contoh: Jadwal Libur Semester"/></label>
     <label className={label}>Kategori<select className={input} value={form.category} onChange={e=>set('category',e.target.value)}>{['Pengumuman','Akademik','Tahfizh','Keuangan','Kegiatan','Kedisiplinan','Lainnya'].map(x=><option key={x}>{x}</option>)}</select></label>
-    <label className={label}>Sasaran<select className={input} value={form.target_program} onChange={e=>set('target_program',e.target.value)}>{['Semua Program','SMP Full Day','Tahfizh Camp','Tahfizh Intensif','Orangtua Santri Mukim','Orangtua Santri Non-Mukim'].map(x=><option key={x}>{x}</option>)}</select></label>
+    <label className={label}>Sasaran<select className={input} value={form.target_program} onChange={e=>set('target_program',e.target.value)}>{['Semua Program','SMP Reguler','SMP Full Day','SMP Boarding','Tahfizh Camp Mahasiswi','Tahfizh Intensif','Orangtua Santri Mukim','Orangtua Santri Non-Mukim'].map(x=><option key={x}>{x}</option>)}</select></label>
     <label className={label}>Tanggal Informasi<input type="date" className={input} value={form.publish_date||''} onChange={e=>set('publish_date',e.target.value)}/></label>
     <label className={label+' sm:col-span-2 lg:col-span-3'}>Isi Informasi *<textarea required rows={6} className={input} value={form.content} onChange={e=>set('content',e.target.value)} placeholder="Tuliskan informasi secara lengkap dan jelas..."/></label>
     <label className={label+' sm:col-span-2'}>Link Lampiran (opsional)<input type="url" className={input} value={form.attachment_url} onChange={e=>set('attachment_url',e.target.value)} placeholder="https://..."/></label>
