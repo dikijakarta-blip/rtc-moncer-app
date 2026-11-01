@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Building2, Wallet, BriefcaseBusiness, BookOpen, UserPlus, Users, GraduationCap, Boxes, Network, ArrowDownToLine, ArrowUpFromLine, Landmark, Plus, Pencil, Trash2, Save, X, RefreshCw } from 'lucide-react';
+import { Building2, Wallet, BriefcaseBusiness, BookOpen, UserPlus, Users, GraduationCap, Boxes, Network, Plus, Pencil, Trash2, Save, X, RefreshCw } from 'lucide-react';
 import AlbinaStudentMasterData from '@/components/albina/AlbinaStudentMasterData';
 import KantinManager from '@/components/albina/KantinManager';
 
