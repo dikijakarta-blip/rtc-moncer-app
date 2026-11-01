@@ -19,7 +19,7 @@ const emptyForm = () => ({
   mother_occupation: '', mother_income: '', mother_phone: '', mother_status: 'Hidup',
   guardian_name: '', guardian_relationship: '', guardian_nik: '', guardian_occupation: '', guardian_phone: '',
   social_cards: [], previous_school: '', previous_school_npsn: '', previous_diploma_number: '', previous_exam_number: '',
-  graduation_year: '', education_level: 'SMP', albina_program: '', class_placement: '', campus: '', faculty: '', major: '', semester: '', dorm_placement: '', halaqah_group: '',
+  graduation_year: '', education_level: 'SMP', albina_program: '', class_placement: '', campus: '', faculty: '', major: '', semester: '', duration_years: '', dorm_placement: '', halaqah_group: '',
   medical_history: '', allergies: '', blood_type: '', vaccination_notes: '', physical_condition: '',
   student_status: 'Aktif', admission_date: '', exit_date: '', achievements: '', discipline_records: '',
   permission_records: '', semester_grades: '', residence_status: 'Mukim',
@@ -68,7 +68,9 @@ export default function AlbinaStudentMasterData() {
     if (!form.name.trim()) { setError('Nama lengkap santri wajib diisi.'); return; }
     if (!form.nis.trim()) { setError('Nomor Induk Santri (NIS) wajib diisi.'); return; }
     if (!form.albina_program) { setError('Pilih program utama santri terlebih dahulu.'); return; }
-    if (form.albina_program.startsWith('SMP') && !form.class_placement.trim()) { setError('Kelas wajib diisi untuk program SMP.'); return; }
+    if (['SMP Reguler','SMP Boarding','SMP Full Day'].includes(form.albina_program) && !String(form.class_placement || '').trim()) { setError('Kelas wajib diisi untuk program RG, BD, dan FD.'); return; }
+    if (form.albina_program === 'Tahfizh Camp Mahasiswi' && !String(form.semester || '').trim()) { setError('Semester wajib diisi untuk program TC.'); return; }
+    if (form.albina_program === 'Tahfizh Intensif' && !String(form.duration_years || '').trim()) { setError('Tahun durasi bergabung wajib diisi untuk program TI.'); return; }
     const duplicateNis = rows.some(row => (row.nis || row.identifier || '').trim().toLowerCase() === form.nis.trim().toLowerCase() && row.id !== editingId);
     if (duplicateNis) { setError('NIS sudah digunakan santri lain. Pastikan kombinasi kode pesantren, tahun masuk, dan nomor urut unik.'); return; }
     if (photoFile && (!photoFile.type.startsWith('image/') || photoFile.size > 5 * 1024 * 1024)) { setError('Pas foto harus berupa gambar dengan ukuran maksimal 5 MB.'); return; }
@@ -89,7 +91,8 @@ export default function AlbinaStudentMasterData() {
         father_income: form.father_income === '' ? null : Number(form.father_income),
         mother_income: form.mother_income === '' ? null : Number(form.mother_income),
         graduation_year: form.graduation_year === '' ? null : Number(form.graduation_year),
-        semester: form.semester === '' ? null : Number(form.semester)
+        semester: form.semester === '' ? null : Number(form.semester),
+        duration_years: form.duration_years === '' ? null : Number(form.duration_years)
       };
       if (editingId) await base44.entities.AlbinaKepesantrenanData.update(editingId, payload);
       else await base44.entities.AlbinaKepesantrenanData.create(payload);
@@ -125,7 +128,7 @@ export default function AlbinaStudentMasterData() {
     <label className={labelClass}>{label}
       <select className={inputClass} value={form[name] ?? ''} onChange={e => {
           const value = e.target.value;
-          if (name === 'albina_program') setForm(prev => ({ ...prev, albina_program: value, class_placement: '', campus: '', faculty: '', major: '', semester: '' }));
+          if (name === 'albina_program') setForm(prev => ({ ...prev, albina_program: value, class_placement: '', campus: '', faculty: '', major: '', semester: '', duration_years: '' }));
           else setField(name, value);
         }}>
         {options.map(option => <option key={option} value={option}>{option || 'Pilih...'}</option>)}
@@ -211,13 +214,14 @@ export default function AlbinaStudentMasterData() {
           <Field name="previous_exam_number" label="Nomor Peserta Ujian" />
           <Field name="graduation_year" label="Tahun Lulus" type="number" min="1900" max="2100" />
           <SelectField name="albina_program" label="Program Utama Albina Global *" options={['','SMP Reguler','SMP Full Day','SMP Boarding','Tahfizh Camp Mahasiswi','Tahfizh Intensif']} />
-          {form.albina_program?.startsWith('SMP') && <Field name="class_placement" label="Kelas *" placeholder="Contoh: VII, VIII, IX" required />}
+          {['SMP Reguler','SMP Boarding','SMP Full Day'].includes(form.albina_program) && <Field name="class_placement" label="Kelas *" placeholder="Contoh: VII, VIII, IX" required />}
           {form.albina_program === 'Tahfizh Camp Mahasiswi' && <>
             <Field name="campus" label="Kampus" placeholder="Nama perguruan tinggi" />
             <Field name="faculty" label="Fakultas" />
             <Field name="major" label="Jurusan" />
-            <Field name="semester" label="Semester" type="number" min="1" max="14" />
+            <Field name="semester" label="Semester *" type="number" min="1" max="14" required />
           </>}
+          {form.albina_program === 'Tahfizh Intensif' && <Field name="duration_years" label="Tahun Durasi Bergabung *" type="number" min="1" max="10" placeholder="Contoh: 1, 2, atau 3" required />}
           <SelectField name="education_level" label="Jenjang Pendidikan" options={['TK','SD','SMP','SMA','MA','Kuliah','Tahfizh','Lainnya']} />
           <Field name="dorm_placement" label="Penempatan Kamar / Asrama" />
           <Field name="halaqah_group" label="Kelompok Halaqah" />
