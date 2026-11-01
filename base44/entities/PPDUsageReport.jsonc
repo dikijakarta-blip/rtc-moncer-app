@@ -1,0 +1,86 @@
+{
+  "type": "object",
+  "title": "Laporan Penggunaan Dana PPD",
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "title": "ID Ajuan PPD"
+    },
+    "request_code": {
+      "type": "string",
+      "title": "Kode Ajuan PPD"
+    },
+    "report_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Laporan"
+    },
+    "used_amount": {
+      "type": "number",
+      "title": "Nominal Penggunaan"
+    },
+    "usage_details": {
+      "type": "string",
+      "title": "Rincian Penggunaan"
+    },
+    "evidence_url": {
+      "type": "string",
+      "title": "Link Bukti Pengeluaran"
+    },
+    "report_notes": {
+      "type": "string",
+      "title": "Catatan / Kendala"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status Verifikasi",
+      "enum": [
+        "Menunggu Verifikasi",
+        "Perlu Revisi",
+        "Terverifikasi"
+      ],
+      "default": "Menunggu Verifikasi"
+    },
+    "finance_note": {
+      "type": "string",
+      "title": "Catatan Finance"
+    },
+    "verified_by": {
+      "type": "string",
+      "title": "Diverifikasi Oleh"
+    },
+    "verified_at": {
+      "type": "string",
+      "title": "Waktu Verifikasi"
+    }
+  },
+  "required": [
+    "request_id",
+    "request_code",
+    "report_date",
+    "used_amount",
+    "usage_details"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "PPDUsageReport"
+}
