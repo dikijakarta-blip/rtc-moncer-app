@@ -141,8 +141,8 @@ export default function FinanceGeneralAffairs() {
     setPpdReportSaving(true);
     try {
       const actor = user?.full_name || user?.name || user?.email || 'Pengaju';
-      const reportText = 'LAPORAN PENGGUNAAN DANA (' + ppdReportForm.report_date + ')\\nNominal digunakan: ' + formatRupiah(num(ppdReportForm.used_amount)) + '\\nRincian: ' + ppdReportForm.usage_details.trim() + '\\nBukti: ' + (ppdReportForm.evidence_url.trim() || '-') + '\\nCatatan: ' + (ppdReportForm.report_notes.trim() || '-');
-      const previous = target.realization_notes ? target.realization_notes + '\\n\\n---\\n' : '';
+      const reportText = 'LAPORAN PENGGUNAAN DANA (' + ppdReportForm.report_date + ')\nNominal digunakan: ' + formatRupiah(num(ppdReportForm.used_amount)) + '\nRincian: ' + ppdReportForm.usage_details.trim() + '\nBukti: ' + (ppdReportForm.evidence_url.trim() || '-') + '\nCatatan: ' + (ppdReportForm.report_notes.trim() || '-');
+      const previous = target.realization_notes ? target.realization_notes + '\n\n---\n' : '';
       const history = [...(target.workflow_history || []), {status:target.status || 'Dicairkan',action:'Laporan penggunaan dana',by:actor,at:new Date().toISOString(),note:'Penggunaan ' + formatRupiah(num(ppdReportForm.used_amount))}];
       await base44.entities.PPDRequest.update(target.id,{realization_notes:previous + reportText,workflow_history:history});
       setPpdReportForm({request_id:'',report_date:today(),used_amount:0,usage_details:'',evidence_url:'',report_notes:''});
