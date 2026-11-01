@@ -61,7 +61,7 @@ export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
     if (!date) return setError('Pilih tanggal kegiatan.');
     setSaving(true);
     try {
-      const payload = { caption: caption.trim(), date, file_uri: \`gdrive:\${fileId}\`, crop_position: cropPosition };
+      const payload = { caption: caption.trim(), date, file_uri: 'gdrive:' + fileId, crop_position: cropPosition };
       if (record) await base44.entities.GalleryPhoto.update(record.id, payload);
       else await base44.entities.GalleryPhoto.create(payload);
       await onSaved();
