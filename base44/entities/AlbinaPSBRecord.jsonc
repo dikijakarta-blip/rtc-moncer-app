@@ -61,6 +61,30 @@
       "minimum": 0,
       "title": "Uang Kegiatan"
     },
+    "equipment_fee": {
+      "type": "number",
+      "minimum": 0,
+      "title": "Biaya Perlengkapan"
+    },
+    "books_description": {
+      "type": "string",
+      "title": "Buku / Perlengkapan Pembelajaran"
+    },
+    "uniform_sets": {
+      "type": "number",
+      "minimum": 0,
+      "title": "Jumlah Set Seragam"
+    },
+    "meals_school_day_count": {
+      "type": "number",
+      "minimum": 0,
+      "title": "Frekuensi Makan Hari Sekolah"
+    },
+    "meals_boarding_day_count": {
+      "type": "number",
+      "minimum": 0,
+      "title": "Frekuensi Makan Saat Boarding"
+    },
     "monthly_fee": {
       "type": "number",
       "minimum": 0,
