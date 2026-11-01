@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Save, Plus, Pencil, Trash2, UserRound, MapPinned, Users, GraduationCap, HeartPulse, ClipboardList, Upload } from 'lucide-react';
+import { Save, Plus, Pencil, Trash2, UserRound, MapPinned, Users, GraduationCap, HeartPulse, ClipboardList } from 'lucide-react';
 
 const CATEGORY = 'Data Santri';
 const inputClass = 'mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100';
