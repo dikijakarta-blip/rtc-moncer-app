@@ -1,0 +1,57 @@
+{
+  "name": "KantinInventoryBatch",
+  "type": "object",
+  "title": "Batch Persediaan FIFO",
+  "properties": {
+    "product_id": {
+      "type": "string",
+      "title": "ID Barang"
+    },
+    "product_name": {
+      "type": "string",
+      "title": "Nama Barang"
+    },
+    "purchase_id": {
+      "type": "string",
+      "title": "ID Pembelian"
+    },
+    "purchase_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Masuk"
+    },
+    "quantity_received": {
+      "type": "number",
+      "title": "Jumlah Diterima",
+      "minimum": 0
+    },
+    "quantity_remaining": {
+      "type": "number",
+      "title": "Sisa Stok Batch",
+      "minimum": 0
+    },
+    "unit_cost": {
+      "type": "number",
+      "title": "HPP per Unit",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "product_id",
+    "product_name",
+    "purchase_date",
+    "quantity_received",
+    "quantity_remaining",
+    "unit_cost"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

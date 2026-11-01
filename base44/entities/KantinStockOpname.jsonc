@@ -1,0 +1,90 @@
+{
+  "name": "KantinStockOpname",
+  "type": "object",
+  "title": "Stok Opname Kantin",
+  "properties": {
+    "opname_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Opname"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Draft",
+        "Diajukan",
+        "Disetujui",
+        "Ditolak"
+      ],
+      "default": "Draft"
+    },
+    "items": {
+      "type": "array",
+      "title": "Rincian Opname",
+      "items": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string"
+          },
+          "product_name": {
+            "type": "string"
+          },
+          "system_qty": {
+            "type": "number"
+          },
+          "actual_qty": {
+            "type": "number"
+          },
+          "difference": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "product_id",
+          "product_name",
+          "system_qty",
+          "actual_qty",
+          "difference"
+        ]
+      }
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    },
+    "submitted_by": {
+      "type": "string",
+      "title": "Diajukan Oleh"
+    },
+    "approved_by": {
+      "type": "string",
+      "title": "Disetujui Oleh"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Waktu Persetujuan"
+    },
+    "approval_note": {
+      "type": "string",
+      "title": "Catatan Persetujuan"
+    }
+  },
+  "required": [
+    "opname_date",
+    "status",
+    "items"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

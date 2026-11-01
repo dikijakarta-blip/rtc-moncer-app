@@ -1,0 +1,55 @@
+{
+  "name": "KantinExpense",
+  "type": "object",
+  "title": "Pengeluaran Kantin",
+  "properties": {
+    "expense_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    },
+    "category": {
+      "type": "string",
+      "title": "Kategori"
+    },
+    "description": {
+      "type": "string",
+      "title": "Uraian"
+    },
+    "amount": {
+      "type": "number",
+      "title": "Nominal",
+      "minimum": 0
+    },
+    "payment_method": {
+      "type": "string",
+      "title": "Metode",
+      "enum": [
+        "Tunai",
+        "Transfer",
+        "QRIS"
+      ],
+      "default": "Tunai"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "expense_date",
+    "category",
+    "description",
+    "amount"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

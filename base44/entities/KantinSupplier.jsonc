@@ -1,0 +1,45 @@
+{
+  "name": "KantinSupplier",
+  "type": "object",
+  "title": "Pemasok Kantin",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Nama Pemasok"
+    },
+    "contact_person": {
+      "type": "string",
+      "title": "Kontak Person"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Nomor Telepon"
+    },
+    "address": {
+      "type": "string",
+      "title": "Alamat"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    },
+    "active": {
+      "type": "boolean",
+      "title": "Aktif",
+      "default": true
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

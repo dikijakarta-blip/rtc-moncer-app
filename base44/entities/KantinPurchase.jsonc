@@ -1,0 +1,96 @@
+{
+  "name": "KantinPurchase",
+  "type": "object",
+  "title": "Pembelian Barang Kantin",
+  "properties": {
+    "purchase_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Pembelian"
+    },
+    "supplier_id": {
+      "type": "string",
+      "title": "ID Pemasok"
+    },
+    "supplier_name": {
+      "type": "string",
+      "title": "Nama Pemasok"
+    },
+    "items": {
+      "type": "array",
+      "title": "Rincian Barang",
+      "items": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "string"
+          },
+          "product_name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unit_cost": {
+            "type": "number"
+          },
+          "line_total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "product_id",
+          "product_name",
+          "quantity",
+          "unit_cost",
+          "line_total"
+        ]
+      }
+    },
+    "total_amount": {
+      "type": "number",
+      "title": "Total Pembelian",
+      "default": 0
+    },
+    "paid_amount": {
+      "type": "number",
+      "title": "Jumlah Dibayar",
+      "default": 0
+    },
+    "payment_status": {
+      "type": "string",
+      "title": "Status Pembayaran",
+      "enum": [
+        "Lunas",
+        "Sebagian",
+        "Kredit"
+      ],
+      "default": "Lunas"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Jatuh Tempo"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "purchase_date",
+    "items",
+    "total_amount",
+    "payment_status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

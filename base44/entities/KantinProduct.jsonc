@@ -1,0 +1,56 @@
+{
+  "name": "KantinProduct",
+  "type": "object",
+  "title": "Master Barang Kantin",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Nama Barang"
+    },
+    "sku": {
+      "type": "string",
+      "title": "Kode/SKU"
+    },
+    "category": {
+      "type": "string",
+      "title": "Kategori"
+    },
+    "unit": {
+      "type": "string",
+      "title": "Satuan",
+      "default": "pcs"
+    },
+    "sell_price": {
+      "type": "number",
+      "title": "Harga Jual",
+      "minimum": 0,
+      "default": 0
+    },
+    "min_stock": {
+      "type": "number",
+      "title": "Stok Minimum",
+      "minimum": 0,
+      "default": 0
+    },
+    "active": {
+      "type": "boolean",
+      "title": "Aktif",
+      "default": true
+    }
+  },
+  "required": [
+    "name",
+    "unit",
+    "sell_price"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
