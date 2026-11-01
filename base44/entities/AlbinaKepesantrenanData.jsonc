@@ -334,6 +334,18 @@
       "maximum": 14,
       "title": "Semester"
     },
+    "class_promotion_year": {
+      "type": "integer",
+      "minimum": 2000,
+      "maximum": 2100,
+      "title": "Tahun Terakhir Kenaikan Kelas Otomatis"
+    },
+    "semester_promotion_year": {
+      "type": "integer",
+      "minimum": 2000,
+      "maximum": 2100,
+      "title": "Tahun Terakhir Penambahan Semester Otomatis"
+    },
     "dorm_placement": {
       "type": "string",
       "title": "Kamar / Asrama"
