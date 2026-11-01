@@ -8,6 +8,17 @@ import { Save, Plus, Pencil, Trash2, UserRound, MapPinned, Users, GraduationCap,
 const CATEGORY = 'Data Santri';
 const inputClass = 'mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100';
 const labelClass = 'block text-sm font-medium text-slate-700';
+const SMP_PROGRAMS = ['SMP Reguler', 'SMP Boarding', 'SMP Full Day'];
+const nextSmpClass = value => {
+  const match = String(value || '').match(/^(\\s*(?:kelas\\s*)?)(VIII|VII|IX|8|7|9)(.*)$/i);
+  if (!match) return null;
+  const next = { VII: 'VIII', VIII: 'IX', IX: 'IX', 7: '8', 8: '9', 9: '9' }[match[2].toUpperCase()];
+  return match[1] + next + match[3];
+};
+const currentAcademicYear = () => {
+  const now = new Date();
+  return { year: now.getFullYear(), month: now.getMonth() + 1 };
+};
 const emptyForm = () => ({
   name: '', nis: '', nik: '', nisn: '', nickname: '', arabic_name: '', birth_place: '', student_birth_date: '',
   gender: 'Laki-laki', religion: 'Islam', birth_order: '', siblings_count: '', special_needs: '', photo_uri: '',
@@ -50,9 +61,49 @@ export default function AlbinaStudentMasterData() {
     setLoading(true); setError('');
     try {
       const res = await base44.entities.AlbinaKepesantrenanData.filter({ category: CATEGORY }, { sort: 'name', limit: 2000 });
-      setRows(res.items || []);
+      const sourceRows = res.items || [];
+      const { year, month } = currentAcademicYear();
+      const pendingUpdates = [];
+
+      sourceRows.forEach(row => {
+        if ((row.student_status || row.status || 'Aktif') !== 'Aktif') return;
+        const update = {};
+        if (SMP_PROGRAMS.includes(row.albina_program)) {
+          const marker = Number(row.class_promotion_year || 0);
+          if (!marker) {
+            update.class_promotion_year = month >= 6 ? year : year - 1;
+          } else if (month >= 6 && marker < year) {
+            const promoted = nextSmpClass(row.class_placement || row.role_or_type);
+            if (promoted) {
+              update.class_placement = promoted;
+              update.role_or_type = promoted;
+              update.class_promotion_year = year;
+            }
+          }
+        } else if (row.albina_program === 'Tahfizh Camp Mahasiswi') {
+          const marker = Number(row.semester_promotion_year || 0);
+          if (!marker) {
+            update.semester_promotion_year = month >= 8 ? year : year - 1;
+          } else if (month >= 8 && marker < year) {
+            const currentSemester = Number(row.semester || 0);
+            if (currentSemester >= 1 && currentSemester < 14) update.semester = currentSemester + 1;
+            update.semester_promotion_year = year;
+          }
+        }
+        if (Object.keys(update).length) pendingUpdates.push({ id: row.id, update });
+      });
+
+      for (let i = 0; i < pendingUpdates.length; i += 20) {
+        await Promise.all(pendingUpdates.slice(i, i + 20).map(item => base44.entities.AlbinaKepesantrenanData.update(item.id, item.update)));
+      }
+      if (pendingUpdates.length) {
+        const refreshed = await base44.entities.AlbinaKepesantrenanData.filter({ category: CATEGORY }, { sort: 'name', limit: 2000 });
+        setRows(refreshed.items || []);
+      } else {
+        setRows(sourceRows);
+      }
     } catch (e) {
-      console.error(e); setError('Data induk santri gagal dimuat. Silakan muat ulang.');
+      console.error(e); setError('Data induk santri atau pembaruan tahun ajaran gagal diproses. Silakan muat ulang.');
     } finally { setLoading(false); }
   };
   useEffect(() => { load(); }, []);
@@ -92,7 +143,9 @@ export default function AlbinaStudentMasterData() {
         mother_income: form.mother_income === '' ? null : Number(form.mother_income),
         graduation_year: form.graduation_year === '' ? null : Number(form.graduation_year),
         semester: form.semester === '' ? null : Number(form.semester),
-        duration_years: form.duration_years === '' ? null : Number(form.duration_years)
+        duration_years: form.duration_years === '' ? null : Number(form.duration_years),
+        class_promotion_year: form.class_promotion_year ?? (SMP_PROGRAMS.includes(form.albina_program) ? (currentAcademicYear().month >= 6 ? currentAcademicYear().year : currentAcademicYear().year - 1) : undefined),
+        semester_promotion_year: form.semester_promotion_year ?? (form.albina_program === 'Tahfizh Camp Mahasiswi' ? (currentAcademicYear().month >= 8 ? currentAcademicYear().year : currentAcademicYear().year - 1) : undefined)
       };
       if (editingId) await base44.entities.AlbinaKepesantrenanData.update(editingId, payload);
       else await base44.entities.AlbinaKepesantrenanData.create(payload);
