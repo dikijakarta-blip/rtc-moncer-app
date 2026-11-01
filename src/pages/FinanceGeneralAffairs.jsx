@@ -53,7 +53,6 @@ export default function FinanceGeneralAffairs() {
   const [ppdWorkflowSaving,setPpdWorkflowSaving] = useState(false);
   const [ppdReportForm,setPpdReportForm] = useState({request_id:'',report_date:today(),used_amount:0,usage_details:'',evidence_url:'',report_notes:''});
   const [ppdReportSaving,setPpdReportSaving] = useState(false);
-  const [ppdReportCode,setPpdReportCode] = useState('');
   const [ppdWorkflowForm,setPpdWorkflowForm] = useState({status:'Menunggu',finance_note:'',approved_amount:0,rejection_reason:'',realization_date:today(),realization_amount:0,realization_account:'',transfer_reference:'',realization_notes:''});
   const [ppdForm,setPpdForm] = useState({ date:today(), name:'', requested_by:user?.full_name || user?.name || '', division:'Fundraising', purpose:'', items:[{item:'',quantity:1,price:0,amount:0}], total_amount:0, deadline:today(), disbursement_account:'', notes:'' });
   const setPpd = (key,value) => setPpdForm(p=>({...p,[key]:value}));
