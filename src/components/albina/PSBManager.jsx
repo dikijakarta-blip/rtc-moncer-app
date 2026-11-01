@@ -46,10 +46,11 @@ export default function PSBManager() {
     e.preventDefault();setError('');setSuccess('');
     const isFee=section==='Biaya Pendidikan per Program';
     if(isFee && !form.program){setError('Pilih program terlebih dahulu.');return;}
-    if(!isFee && !String(form.name||'').trim()){setError('Nama/judul wajib diisi.');return;}
+    const recordName = section==='Data Pendaftar'||section==='Seleksi & Daftar Ulang' ? String(form.candidate_name||'').trim() : String(form.name||'').trim();
+    if(!isFee && !recordName){setError(section==='Data Pendaftar'||section==='Seleksi & Daftar Ulang'?'Nama calon santri wajib diisi.':'Nama/judul wajib diisi.');return;}
     if(isFee && rows.some(r=>r.section_type===section&&r.program===form.program&&r.academic_year===form.academic_year&&r.id!==editingId&&r.status!=='Diarsipkan')){setError('Konfigurasi biaya untuk program dan tahun ajaran ini sudah ada. Edit data yang sudah tersedia.');return;}
     setSaving(true);
-    const payload={...form,section_type:section,name:isFee?(PROGRAMS.find(p=>p.value===form.program)?.label||form.program):form.name.trim(),
+    const payload={...form,section_type:section,name:isFee?(PROGRAMS.find(p=>p.value===form.program)?.label||form.program):recordName,
       registration_fee:Number(form.registration_fee||0),building_fee:Number(form.building_fee||0),activity_fee:Number(form.activity_fee||0),monthly_fee:Number(form.monthly_fee||0)};
     try {
       if(editingId) await base44.entities.AlbinaPSBRecord.update(editingId,payload);
