@@ -41,7 +41,7 @@ export default function PSBManager() {
 
   const visibleRows = useMemo(()=>rows.filter(r=>r.section_type===section && r.status!=='Diarsipkan'),[rows,section]);
   const setField=(key,value)=>setForm(p=>({...p,[key]:value}));
-  const beginCreate=(key)=>{setSection(key);setForm({...EMPTY,section_type:key,academic_year:(new Date().getFullYear())+'/'+(new Date().getFullYear()+1)});setEditingId(null);setShowForm(true);setError('');setSuccess('');};
+  const beginCreate=(key)=>{setSection(key);setForm({...EMPTY,section_type:key,program:key==='Informasi & Gelombang'?'':'RG',academic_year:(new Date().getFullYear())+'/'+(new Date().getFullYear()+1)});setEditingId(null);setShowForm(true);setError('');setSuccess('');};
   const beginEdit=(row)=>{const legacyWave=String(row.wave||'').match(/Gelombang\s*(\d+)/i);setForm({...EMPTY,...row,wave:legacyWave?`Gel ${legacyWave[1]}`:row.wave||''});setEditingId(row.id);setSection(row.section_type);setShowForm(true);setError('');setSuccess('');};
   const closeForm=()=>{setShowForm(false);setEditingId(null);setForm(EMPTY);setError('');};
   const save=async(e)=>{
@@ -54,8 +54,7 @@ export default function PSBManager() {
     if(section==='Informasi & Gelombang'&&(!selectedInfoPrograms.length||!form.wave)){setError('Pilih minimal satu Program dan satu Gelombang.');return;}
     if(isFee && rows.some(r=>r.section_type===section&&r.program===form.program&&r.academic_year===form.academic_year&&r.id!==editingId&&r.status!=='Diarsipkan')){setError('Konfigurasi biaya untuk program dan tahun ajaran ini sudah ada. Edit data yang sudah tersedia.');return;}
     setSaving(true);
-    const infoProgramLabel=selectedInfoPrograms.map(value=>INFO_PROGRAMS.find(p=>p.value===value)?.label||value).join(', ');
-    const payload={...form,section_type:section,name:isFee?(PROGRAMS.find(p=>p.value===form.program)?.label||form.program):section==='Informasi & Gelombang'?`${recordName} — ${infoProgramLabel}`:recordName,
+    const payload={...form,section_type:section,name:isFee?(PROGRAMS.find(p=>p.value===form.program)?.label||form.program):recordName,
       registration_fee:Number(form.registration_fee||0),building_fee:Number(form.building_fee||0),activity_fee:Number(form.activity_fee||0),equipment_fee:Number(form.equipment_fee||0),health_fee:Number(form.health_fee||0),next_year_re_registration_fee:Number(form.next_year_re_registration_fee||0),monthly_fee:Number(form.monthly_fee||0),uniform_sets:Number(form.uniform_sets||0),meals_school_day_count:Number(form.meals_school_day_count||0),meals_boarding_day_count:Number(form.meals_boarding_day_count||0)};
     try {
       if(editingId) await base44.entities.AlbinaPSBRecord.update(editingId,payload);
