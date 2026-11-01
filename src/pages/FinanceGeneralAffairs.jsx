@@ -247,20 +247,26 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed} .items th,.i
     e.preventDefault();
     if(!managingPpd?.id) return;
     const f = ppdWorkflowForm;
-    if(['Perlu Revisi','Ditolak'].includes(f.status) && !f.rejection_reason.trim()) { alert('Isi alasan revisi atau penolakan.'); return; }
+    if(f.status==='Ditolak' && !f.rejection_reason.trim()) { alert('Isi alasan penolakan.'); return; }
     if(['Disetujui','Dicairkan'].includes(f.status) && num(f.approved_amount)<=0) { alert('Nominal disetujui harus lebih dari nol.'); return; }
     if(f.status==='Dicairkan' && (!f.realization_date || num(f.realization_amount)<=0 || !f.realization_account.trim() || !f.transfer_reference.trim())) { alert('Untuk status Dicairkan, lengkapi tanggal realisasi, nominal, rekening sumber, dan nomor referensi/bukti transfer.'); return; }
-    if(f.status==='Dicairkan' && !['Disetujui','Dicairkan'].includes(managingPpd.status)) { alert('Ajuan harus berstatus Disetujui sebelum dicatat sebagai Dicairkan.'); return; }
+    if(f.status==='Dicairkan' && managingPpd.status!=='Disetujui') { alert('Ajuan harus berstatus Disetujui sebelum dicatat sebagai Dicairkan.'); return; }
     setPpdWorkflowSaving(true);
     try {
       const at = new Date().toISOString();
       const actor = user?.full_name || user?.name || user?.email || 'Finance';
-      const history = [...(managingPpd.workflow_history || []), {status:f.status,action:f.status==='Dicairkan'?'Pencatatan realisasi':f.status==='Disetujui'?'Persetujuan Finance':f.status==='Perlu Revisi'?'Permintaan revisi':f.status==='Ditolak'?'Penolakan':'Perubahan status',by:actor,at,note:f.finance_note || f.rejection_reason || f.realization_notes || ''}];
+      const history = [...(managingPpd.workflow_history || []), {status:f.status,action:f.status==='Dicairkan'?'Pencatatan realisasi':f.status==='Disetujui'?'Persetujuan Direktur':f.status==='Ditolak'?'Penolakan':'Pengajuan diterima',by:actor,at,note:f.finance_note || f.rejection_reason || f.realization_notes || ''}];
       const payload = {...f,approved_amount:num(f.approved_amount),realization_amount:num(f.realization_amount),reviewed_by:actor,reviewed_at:at,disbursed_by:f.status==='Dicairkan'?actor:(managingPpd.disbursed_by || ''),workflow_history:history};
       await base44.entities.PPDRequest.update(managingPpd.id,payload);
       setManagingPpd(null); await load();
     } catch(err) { console.error(err); alert('Perubahan PPD gagal disimpan. Pastikan akun memiliki hak akses Finance/admin.'); }
     finally { setPpdWorkflowSaving(false); }
+  };
+  const requestDirectorApproval = () => {
+    if (!managingPpd?.id) return;
+    if (!directorContact?.phone) { alert('Nomor WhatsApp Direktur belum tersedia. Lengkapi nomor staf dengan jabatan Direktur.'); return; }
+    const message = `Assalamu’alaikum, Bapak/Ibu Direktur.\n\nMohon persetujuan pengajuan PPD berikut:\nKode: ${getPpdCode(managingPpd)}\nNama ajuan: ${managingPpd.name}\nPengaju: ${managingPpd.requested_by}\nDivisi: ${managingPpd.division}\nTotal pengajuan: ${formatRupiah(managingPpd.total_amount)}\nNominal disetujui Finance: ${formatRupiah(ppdWorkflowForm.approved_amount)}\nTujuan: ${managingPpd.purpose || '-'}\nDeadline: ${formatDate(managingPpd.deadline)}\nCatatan Finance: ${ppdWorkflowForm.finance_note || '-'}\n\nMohon tinjau pengajuan ini dan tetapkan keputusan Disetujui atau Ditolak di RTC MONCER. Status saat ini tetap Menunggu sampai keputusan dicatat.\n\nTerima kasih.`;
+    openWhatsApp(directorContact.phone,message);
   };
   const startNew = () => { setEditing(null); setForm(emptyForm(tab)); setShowForm(true); };
   const startEdit = r => { setEditing(r); setForm({...emptyForm(r.report_type),...r}); setTab(r.report_type); setShowForm(true); };
