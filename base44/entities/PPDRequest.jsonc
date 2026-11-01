@@ -79,8 +79,6 @@
       "title": "Status Ajuan",
       "enum": [
         "Menunggu",
-        "Diproses",
-        "Perlu Revisi",
         "Disetujui",
         "Ditolak",
         "Dicairkan"
@@ -105,7 +103,7 @@
     },
     "rejection_reason": {
       "type": "string",
-      "title": "Alasan Penolakan/Revisi"
+      "title": "Alasan Penolakan"
     },
     "realization_date": {
       "type": "string",
