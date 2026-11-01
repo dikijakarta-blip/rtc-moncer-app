@@ -11,6 +11,10 @@
       "type": "string",
       "title": "Nama Ajuan"
     },
+    "request_code": {
+      "type": "string",
+      "title": "Kode Ajuan PPD"
+    },
     "requested_by": {
       "type": "string",
       "title": "Yang Mengajukan"
