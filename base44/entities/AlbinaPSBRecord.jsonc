@@ -54,7 +54,7 @@
     "building_fee": {
       "type": "number",
       "minimum": 0,
-      "title": "Uang Gedung"
+      "title": "Uang Pengembangan"
     },
     "activity_fee": {
       "type": "number",
@@ -65,6 +65,16 @@
       "type": "number",
       "minimum": 0,
       "title": "Biaya Perlengkapan"
+    },
+    "health_fee": {
+      "type": "number",
+      "minimum": 0,
+      "title": "Biaya Kesehatan"
+    },
+    "next_year_re_registration_fee": {
+      "type": "number",
+      "minimum": 0,
+      "title": "Daftar Ulang Tahun Berikutnya"
     },
     "books_description": {
       "type": "string",
