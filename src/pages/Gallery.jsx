@@ -93,13 +93,12 @@ export default function Gallery() {
   const visible = filtered.slice(0, Math.max(PAGE_SIZE, photos.length));
   const photoById = useMemo(() => new Map(photos.map((photo) => [photo.id, photo])), [photos]);
   const hasMore = visible.length < filtered.length;
+  const selectedPhoto = selected ? (photoById.get(selected.id) || selected) : null;
 
   const loadMore = async () => {
     const nextEnd = Math.min(visible.length + PAGE_SIZE, filtered.length);
     setLoadingMore(true);
     // Load the next segment of the filtered list, retaining the original Drive ordering.
-    const ids = new Set(filtered.slice(visible.length, nextEnd).map((item) => item.id));
-    const startIndex = files.findIndex((item) => ids.has(item.id));
     const nextFiles = filtered.slice(visible.length, nextEnd);
     const results = await Promise.all(nextFiles.map(async (file) => {
       try {
@@ -174,9 +173,9 @@ export default function Gallery() {
 
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
-          <DialogHeader><DialogTitle className="break-all pr-6">{selected?.name || 'Foto kegiatan'}</DialogTitle></DialogHeader>
-          {selected?.imageUrl ? <img src={selected.imageUrl} alt={selected.name} className="max-h-[68vh] w-full rounded-lg bg-slate-100 object-contain" /> : <div className="flex h-64 items-center justify-center text-sm text-slate-500">Pratinjau foto belum tersedia.</div>}
-          <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-slate-500">{dateLabel(selected?.createdTime)}</p><Button variant="outline" onClick={() => openDriveFile(selected)}><ExternalLink className="mr-2 h-4 w-4" />Buka file di Google Drive</Button></div>
+          <DialogHeader><DialogTitle className="break-all pr-6">{selectedPhoto?.name || 'Foto kegiatan'}</DialogTitle></DialogHeader>
+          {selectedPhoto?.imageUrl ? <img src={selectedPhoto.imageUrl} alt={selectedPhoto.name} className="max-h-[68vh] w-full rounded-lg bg-slate-100 object-contain" /> : <div className="flex h-64 items-center justify-center text-sm text-slate-500">Pratinjau foto belum tersedia.</div>}
+          <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-slate-500">{dateLabel(selectedPhoto?.createdTime)}</p><Button variant="outline" onClick={() => openDriveFile(selectedPhoto)}><ExternalLink className="mr-2 h-4 w-4" />Buka file di Google Drive</Button></div>
         </DialogContent>
       </Dialog>
     </div>
