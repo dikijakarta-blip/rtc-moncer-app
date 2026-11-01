@@ -1,0 +1,108 @@
+{
+  "name": "AlbinaProgramRecord",
+  "type": "object",
+  "title": "Manajemen Program Pesantren Albina",
+  "properties": {
+    "record_type": {
+      "type": "string",
+      "enum": [
+        "Daftar Program",
+        "Pelaksanaan & Capaian",
+        "Anggaran Program"
+      ],
+      "title": "Jenis Data"
+    },
+    "name": {
+      "type": "string",
+      "title": "Nama Program"
+    },
+    "objective": {
+      "type": "string",
+      "title": "Tujuan Program"
+    },
+    "target": {
+      "type": "string",
+      "title": "Sasaran Program"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Mulai"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Selesai"
+    },
+    "responsible_person": {
+      "type": "string",
+      "title": "Penanggung Jawab"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Rencana",
+        "Berjalan",
+        "Selesai",
+        "Ditunda"
+      ],
+      "default": "Rencana",
+      "title": "Status"
+    },
+    "realization": {
+      "type": "string",
+      "title": "Realisasi Kegiatan"
+    },
+    "achievement_indicator": {
+      "type": "string",
+      "title": "Indikator dan Capaian"
+    },
+    "documentation_url": {
+      "type": "string",
+      "title": "Link Dokumentasi"
+    },
+    "budget_planned": {
+      "type": "number",
+      "minimum": 0,
+      "title": "Anggaran Rencana"
+    },
+    "budget_realized": {
+      "type": "number",
+      "minimum": 0,
+      "title": "Realisasi Anggaran"
+    },
+    "budget_notes": {
+      "type": "string",
+      "title": "Evaluasi Penggunaan Dana"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "record_type",
+    "name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
