@@ -1,0 +1,81 @@
+{
+  "name": "AlbinaParentInformation",
+  "type": "object",
+  "title": "Informasi untuk Orangtua Santri",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Judul Informasi"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "Pengumuman",
+        "Akademik",
+        "Tahfizh",
+        "Keuangan",
+        "Kegiatan",
+        "Kedisiplinan",
+        "Lainnya"
+      ],
+      "title": "Kategori"
+    },
+    "target_program": {
+      "type": "string",
+      "title": "Sasaran Program"
+    },
+    "publish_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Informasi"
+    },
+    "content": {
+      "type": "string",
+      "title": "Isi Informasi"
+    },
+    "attachment_url": {
+      "type": "string",
+      "title": "Link Lampiran"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Draft",
+        "Siap Dibagikan",
+        "Arsip"
+      ],
+      "default": "Draft",
+      "title": "Status"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan Internal"
+    }
+  },
+  "required": [
+    "title",
+    "category",
+    "content"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
