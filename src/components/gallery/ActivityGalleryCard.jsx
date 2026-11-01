@@ -4,7 +4,6 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
 import { Image } from '@/components/ui/image';
 
-// Semua foto dibaca dari Google Drive dan ditampilkan tiga foto per tampilan slider.
 export default function ActivityGalleryCard() {
   const [photos, setPhotos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,12 +16,17 @@ export default function ActivityGalleryCard() {
         const response = await base44.functions.invoke('rtcMoncerGallery', { action: 'list-images' });
         const result = response?.data ?? response;
         if (!result?.ok) throw new Error(result?.error || 'Google Drive tidak dapat dibaca.');
-        const items = (result.photos || []).map((photo) => ({
-          ...photo,
-          url: `data:${photo.mimeType || 'image/jpeg'};base64,${photo.base64}`,
-          caption: photo.description || photo.caption || photo.name || 'Foto kegiatan tim',
+        const selected = (result.photos || []).slice(0, 12);
+        const items = await Promise.all(selected.map(async (photo) => {
+          try {
+            const imageResponse = await base44.functions.invoke('rtcMoncerGallery', { action: 'get-image', fileId: photo.id });
+            const image = imageResponse?.data ?? imageResponse;
+            return image?.ok && image?.base64
+              ? { ...photo, url: `data:${image.mimeType || photo.mimeType};base64,${image.base64}`, caption: photo.description || photo.name }
+              : null;
+          } catch { return null; }
         }));
-        if (active) setPhotos(items);
+        if (active) setPhotos(items.filter(Boolean));
       } catch (e) {
         console.error('Gagal memuat slider foto Google Drive:', e);
         if (active) setError(e?.message || 'Foto Google Drive gagal dimuat.');
@@ -48,14 +52,14 @@ export default function ActivityGalleryCard() {
           <div className="px-6 sm:px-10">
             <Carousel opts={{ loop: photos.length > 3, align: 'start', slidesToScroll: 3 }} className="w-full">
               <CarouselContent>
-                {photos.map((photo, index) => (
+                {photos.map((photo) => (
                   <CarouselItem key={photo.id} className="basis-1/3 max-sm:basis-full">
                     <div className="overflow-hidden rounded-lg bg-slate-100">
                       <div className="relative aspect-[4/3]">
-                        <Image src={photo.url} alt={photo.caption} className="h-full w-full" fittingType="fill" />
+                        <Image src={photo.url} alt={photo.caption || photo.name} className="h-full w-full" fittingType="fill" />
                       </div>
                       <div className="min-h-[58px] bg-white px-3 py-2">
-                        <p className="text-sm font-medium text-slate-800 line-clamp-2">{photo.caption}</p>
+                        <p className="text-sm font-medium text-slate-800 line-clamp-2">{photo.caption || photo.name}</p>
                       </div>
                     </div>
                   </CarouselItem>
