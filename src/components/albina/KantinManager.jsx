@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
-import { LayoutDashboard, Package, ShoppingCart, Truck, ClipboardCheck, Wallet, FileBarChart, Plus, RefreshCw, Trash2, Pencil, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { LayoutDashboard, Package, ShoppingCart, Truck, ClipboardCheck, Wallet, FileBarChart, Plus, RefreshCw, Trash2, Pencil, CheckCircle2 } from 'lucide-react';
 
 const tabs = [
   ['dashboard','Dashboard Kantin',LayoutDashboard],['barang','Master Data Barang',Package],
