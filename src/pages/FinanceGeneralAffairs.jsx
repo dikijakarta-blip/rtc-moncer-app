@@ -49,6 +49,8 @@ export default function FinanceGeneralAffairs() {
   const [ppdEditing,setPpdEditing] = useState(null);
   const [managingPpd,setManagingPpd] = useState(null);
   const [ppdWorkflowSaving,setPpdWorkflowSaving] = useState(false);
+  const [ppdReportForm,setPpdReportForm] = useState({request_id:'',report_date:today(),used_amount:0,usage_details:'',evidence_url:'',report_notes:''});
+  const [ppdReportSaving,setPpdReportSaving] = useState(false);
   const [ppdWorkflowForm,setPpdWorkflowForm] = useState({status:'Menunggu',finance_note:'',approved_amount:0,rejection_reason:'',realization_date:today(),realization_amount:0,realization_account:'',transfer_reference:'',realization_notes:''});
   const [ppdForm,setPpdForm] = useState({ date:today(), name:'', requested_by:user?.full_name || user?.name || '', division:'Fundraising', purpose:'', items:[{item:'',quantity:1,price:0,amount:0}], total_amount:0, deadline:today(), disbursement_account:'', notes:'' });
   const setPpd = (key,value) => setPpdForm(p=>({...p,[key]:value}));
@@ -126,6 +128,27 @@ export default function FinanceGeneralAffairs() {
     if (!confirm('Hapus ajuan PPD ' + r.name + '? Data yang dihapus tidak dapat dipulihkan.')) return;
     try { await base44.entities.PPDRequest.delete(r.id); if (managingPpd?.id === r.id) setManagingPpd(null); await load(); }
     catch (err) { console.error(err); alert('Ajuan PPD gagal dihapus.'); }
+  };
+  const eligiblePpdReports = ppdRows.filter(r => r.status === 'Dicairkan' && (isAdmin || r.requested_by === (user?.full_name || user?.name)));
+  const selectedPpdReport = eligiblePpdReports.find(r => r.id === ppdReportForm.request_id);
+  const savePpdReport = async e => {
+    e.preventDefault();
+    const target = eligiblePpdReports.find(r => r.id === ppdReportForm.request_id);
+    if (!target) { alert('Pilih ajuan PPD yang sudah dicairkan.'); return; }
+    if (!ppdReportForm.report_date || num(ppdReportForm.used_amount) < 0 || !ppdReportForm.usage_details.trim()) { alert('Lengkapi tanggal, rincian penggunaan, dan nominal penggunaan dana.'); return; }
+    const ceiling = num(target.realization_amount || target.approved_amount || target.total_amount);
+    if (num(ppdReportForm.used_amount) > ceiling) { alert('Nominal penggunaan tidak boleh melebihi dana yang dicairkan.'); return; }
+    setPpdReportSaving(true);
+    try {
+      const actor = user?.full_name || user?.name || user?.email || 'Pengaju';
+      const reportText = 'LAPORAN PENGGUNAAN DANA (' + ppdReportForm.report_date + ')\\nNominal digunakan: ' + formatRupiah(num(ppdReportForm.used_amount)) + '\\nRincian: ' + ppdReportForm.usage_details.trim() + '\\nBukti: ' + (ppdReportForm.evidence_url.trim() || '-') + '\\nCatatan: ' + (ppdReportForm.report_notes.trim() || '-');
+      const previous = target.realization_notes ? target.realization_notes + '\\n\\n---\\n' : '';
+      const history = [...(target.workflow_history || []), {status:target.status || 'Dicairkan',action:'Laporan penggunaan dana',by:actor,at:new Date().toISOString(),note:'Penggunaan ' + formatRupiah(num(ppdReportForm.used_amount))}];
+      await base44.entities.PPDRequest.update(target.id,{realization_notes:previous + reportText,workflow_history:history});
+      setPpdReportForm({request_id:'',report_date:today(),used_amount:0,usage_details:'',evidence_url:'',report_notes:''});
+      await load(); alert('Laporan penggunaan dana berhasil dikirim.');
+    } catch(err) { console.error(err); alert('Laporan PPD gagal disimpan. Periksa hak akses dan koneksi.'); }
+    finally { setPpdReportSaving(false); }
   };
   const ppdColumns = [
     {label:'Tanggal',value:r=>formatDate(r.date)}, {label:'Nama Ajuan',key:'name'}, {label:'Pengaju',key:'requested_by'},
@@ -294,6 +317,23 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed} .items th,.i
             {managingPpd.workflow_history?.length>0&&<div className="text-sm"><p className="font-medium mb-1">Riwayat Perubahan</p><ul className="list-disc pl-5 space-y-1">{managingPpd.workflow_history.map((h,i)=><li key={i}>{h.status} — {h.by} — {h.at?new Date(h.at).toLocaleString('id-ID'):''}{h.note?` · ${h.note}`:''}</li>)}</ul></div>}
             <div className="flex gap-2"><Button type="submit" disabled={ppdWorkflowSaving}>{ppdWorkflowSaving?'Menyimpan...':'Simpan Perubahan PPD'}</Button><Button type="button" variant="outline" onClick={()=>setManagingPpd(null)}>Batal</Button></div></form> : <div className="text-sm text-slate-600"><p>Detail status: <strong>{managingPpd.status||'Menunggu'}</strong></p><p>Nominal disetujui: {formatRupiah(managingPpd.approved_amount||0)}</p><p>Nominal realisasi: {formatRupiah(managingPpd.realization_amount||0)}</p><p>Catatan Finance: {managingPpd.finance_note||'-'}</p><p>Catatan realisasi: {managingPpd.realization_notes||'-'}</p><p className="mt-2 text-xs">Perubahan status dan pencatatan realisasi hanya dapat dilakukan akun admin/Finance yang memiliki hak kelola.</p></div>}
         </div>}
+      </CardContent>
+    </Card>
+    <Card>
+      <CardHeader><CardTitle className="text-base">Form Pelaporan Penggunaan Dana PPD</CardTitle><p className="text-sm text-slate-500">Diisi oleh pengaju setelah dana PPD dicairkan, sebagai laporan pertanggungjawaban penggunaan dana.</p></CardHeader>
+      <CardContent>
+        {eligiblePpdReports.length === 0 ? <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-500">Belum ada ajuan PPD berstatus Dicairkan yang dapat dilaporkan.</p> : <form onSubmit={savePpdReport} className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Field label="Pilih Ajuan PPD *"><Select value={ppdReportForm.request_id} onValueChange={v=>setPpdReportForm(p=>({...p,request_id:v,used_amount:0}))}><SelectTrigger><SelectValue placeholder="Pilih ajuan yang sudah dicairkan"/></SelectTrigger><SelectContent>{eligiblePpdReports.map(r=><SelectItem key={r.id} value={r.id}>{r.name} — {formatRupiah(r.realization_amount || r.approved_amount || r.total_amount)}</SelectItem>)}</SelectContent></Select></Field>
+            <Field label="Tanggal Laporan *"><Input type="date" value={ppdReportForm.report_date} onChange={e=>setPpdReportForm(p=>({...p,report_date:e.target.value}))} required/></Field>
+            <Field label="Nominal Penggunaan Dana (Rp) *"><Input type="number" min="0" value={ppdReportForm.used_amount} onChange={e=>setPpdReportForm(p=>({...p,used_amount:Number(e.target.value)}))} required/></Field>
+            <div className="rounded-lg bg-slate-50 p-3 text-sm"><p className="text-slate-500">Dana dicairkan</p><p className="font-semibold">{formatRupiah(selectedPpdReport?.realization_amount || selectedPpdReport?.approved_amount || selectedPpdReport?.total_amount || 0)}</p><p className="text-slate-500 mt-2">Sisa dana berdasarkan laporan ini</p><p className="font-semibold">{formatRupiah(Math.max(0,num(selectedPpdReport?.realization_amount || selectedPpdReport?.approved_amount || selectedPpdReport?.total_amount)-num(ppdReportForm.used_amount)))}</p></div>
+          </div>
+          <Field label="Rincian Penggunaan Dana *"><Textarea value={ppdReportForm.usage_details} onChange={e=>setPpdReportForm(p=>({...p,usage_details:e.target.value}))} placeholder="Tuliskan penggunaan dana, barang/jasa yang dibeli, jumlah, dan nominal masing-masing" required/></Field>
+          <Field label="Link Bukti Pengeluaran (Drive)"><Input type="url" value={ppdReportForm.evidence_url} onChange={e=>setPpdReportForm(p=>({...p,evidence_url:e.target.value}))} placeholder="Tempel tautan folder/file bukti transaksi"/></Field>
+          <Field label="Catatan / Kendala"><Textarea value={ppdReportForm.report_notes} onChange={e=>setPpdReportForm(p=>({...p,report_notes:e.target.value}))} placeholder="Catatan tambahan, sisa dana, atau kendala pelaksanaan"/></Field>
+          <div className="flex justify-end"><Button type="submit" disabled={ppdReportSaving || !ppdReportForm.request_id}>{ppdReportSaving?'Mengirim laporan...':'Kirim Laporan PPD'}</Button></div>
+        </form>}
       </CardContent>
     </Card>
     <Tabs value={tab} onValueChange={v=>{setTab(v);setShowForm(false);setEditing(null);}} className="space-y-4">
