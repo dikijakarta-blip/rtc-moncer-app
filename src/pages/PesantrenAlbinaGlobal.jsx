@@ -4,6 +4,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Building2, Wallet, BriefcaseBusiness, BookOpen, UserPlus, Users, GraduationCap, Boxes, Network, Plus, Pencil, Trash2, Save, X, RefreshCw } from 'lucide-react';
 import AlbinaStudentMasterData from '@/components/albina/AlbinaStudentMasterData';
 import KantinManager from '@/components/albina/KantinManager';
+import PSBManager from '@/components/albina/PSBManager';
 
 const modules = [
   { value: 'kepesantrenan', label: 'Data Kepesantrenan', icon: Building2 },
@@ -469,7 +470,7 @@ export default function PesantrenAlbinaGlobal() {
       <TabsContent value="keuangan" className="mt-0"><AlbinaFinanceManager /></TabsContent>
       <TabsContent value="bisnis" className="mt-0"><KantinManager /></TabsContent>
       <TabsContent value="program" className="mt-0"><ModulePlaceholder title="Program Pesantren" description="Perencanaan, pelaksanaan, dan evaluasi program pendidikan serta kegiatan pesantren." items={[{title:'Daftar Program',description:'Nama program, tujuan, sasaran, jadwal, dan penanggung jawab.',icon:BookOpen},{title:'Pelaksanaan & Capaian',description:'Realisasi kegiatan, indikator capaian, dan dokumentasi.',icon:GraduationCap},{title:'Anggaran Program',description:'Rencana anggaran, realisasi biaya, dan evaluasi penggunaan dana.',icon:Wallet}]} /></TabsContent>
-      <TabsContent value="psb" className="mt-0"><ModulePlaceholder title="Penerimaan Santri Baru (PSB)" description="Ruang kerja untuk memantau proses penerimaan santri baru dari pendaftaran hingga daftar ulang." items={[{title:'Informasi & Gelombang',description:'Tahun ajaran, gelombang pendaftaran, persyaratan, dan jadwal.',icon:BookOpen},{title:'Data Pendaftar',description:'Identitas calon santri, asal sekolah, kontak wali, dan pilihan program.',icon:Users},{title:'Seleksi & Daftar Ulang',description:'Status seleksi, hasil penerimaan, kelengkapan berkas, dan daftar ulang.',icon:UserPlus}]} /></TabsContent>
+      <TabsContent value="psb" className="mt-0"><PSBManager /></TabsContent>
     </Tabs>
   </div>;
 }
