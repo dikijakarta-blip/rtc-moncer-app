@@ -24,7 +24,7 @@ function extractDriveFileId(value) {
   return '';
 }
 
-const previewUrl = (id) => id ? \`https://drive.google.com/thumbnail?id=\${encodeURIComponent(id)}&sz=w1200\` : '';
+const previewUrl = (id) => id ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w1200' : '';
 
 export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
   const [caption, setCaption] = useState('');
