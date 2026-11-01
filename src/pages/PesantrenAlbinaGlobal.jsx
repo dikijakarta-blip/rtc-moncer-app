@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Building2, Wallet, BriefcaseBusiness, BookOpen, UserPlus, GraduationCap, Boxes, Network, Plus, Pencil, Trash2, Save, X, RefreshCw } from 'lucide-react';
+import { Building2, Wallet, BriefcaseBusiness, BookOpen, UserPlus, GraduationCap, Boxes, Network, MessageCircle, Plus, Pencil, Trash2, Save, X, RefreshCw } from 'lucide-react';
 import AlbinaStudentMasterData from '@/components/albina/AlbinaStudentMasterData';
 import KantinManager from '@/components/albina/KantinManager';
 import PSBManager from '@/components/albina/PSBManager';
 import AlbinaProgramManager from '@/components/albina/AlbinaProgramManager';
+import AlbinaParentInformation from '@/components/albina/AlbinaParentInformation';
 
 const modules = [
   { value: 'kepesantrenan', label: 'Data Kepesantrenan', icon: Building2 },
@@ -13,6 +14,7 @@ const modules = [
   { value: 'bisnis', label: 'Unit Bisnis', icon: BriefcaseBusiness },
   { value: 'program', label: 'Program', icon: BookOpen },
   { value: 'psb', label: 'Penerimaan Santri Baru', icon: UserPlus },
+  { value: 'informasi-orangtua', label: 'Informasi untuk Orangtua Santri', icon: MessageCircle },
 ];
 const categories = [
   { value: 'Struktur Organisasi', label: 'Struktur Organisasi', icon: Network, description: 'Jabatan, penanggung jawab, dan garis koordinasi.' },
@@ -495,6 +497,7 @@ export default function PesantrenAlbinaGlobal() {
       <TabsContent value="bisnis" className="mt-0"><KantinManager /></TabsContent>
       <TabsContent value="program" className="mt-0"><AlbinaProgramManager /></TabsContent>
       <TabsContent value="psb" className="mt-0"><PSBManager /></TabsContent>
+      <TabsContent value="informasi-orangtua" className="mt-0"><AlbinaParentInformation /></TabsContent>
     </Tabs>
   </div>;
 }
