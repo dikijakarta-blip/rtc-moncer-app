@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import GalleryPhotoDialog from '@/components/gallery/GalleryPhotoDialog';
+import { getCropProps } from '@/lib/imageCrop';
 import { Images, RefreshCw, FolderOpen, Plus, Pencil, Trash2, ImageOff, CalendarDays } from 'lucide-react';
 
 const FOLDER_URL = 'https://drive.google.com/drive/folders/13KhdLd5nkmVvNQOo2UhYeRlndWe8bI6S';
@@ -94,7 +95,7 @@ export default function Gallery() {
             <Card key={photo.id} className="group overflow-hidden">
               <button type="button" onClick={() => setSelected(photo)} className="block w-full text-left">
                 <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
-                  <img src={photo.url} alt={photo.caption || 'Foto kegiatan RTC'} loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: photo.crop_position?.replaceAll('_', ' ') || 'center' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                  <img src={photo.url} alt={photo.caption || 'Foto kegiatan RTC'} loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: getCropProps(photo.crop_position).style.objectPosition }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                 </div>
               </button>
               <CardContent className="space-y-2 p-3">
