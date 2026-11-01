@@ -11,6 +11,8 @@ const SECTIONS = [
   { key: 'Biaya Pendidikan per Program', title: 'Biaya Pendidikan per Program', desc: 'Atur komponen biaya dan masa berlaku untuk setiap program.', icon: Wallet }
 ];
 const PROGRAMS = [{value:'RG',label:'SMP Reguler (RG)'},{value:'FD',label:'SMP Full Day (FD)'},{value:'BD',label:'SMP Boarding (BD)'},{value:'TC',label:'Tahfizh Camp (TC)'},{value:'TI',label:'Tahfizh Intensif (TI)'}];
+const INFO_PROGRAMS = [...PROGRAMS,{value:'ALL',label:'Semua Program (ALL)'}];
+const WAVES = ['Gel 1','Gel 2','Gel 3','Gel 4'];
 const EMPTY = { name:'', academic_year:'', program:'RG', wave:'', start_date:'', end_date:'', registration_fee:'', building_fee:'', activity_fee:'', equipment_fee:'', health_fee:'', next_year_re_registration_fee:'', monthly_fee:'', books_description:'Buku pembelajaran sesuai program', uniform_sets:'', meals_school_day_count:'', meals_boarding_day_count:'', candidate_name:'', gender:'', birth_date:'', previous_school:'', guardian_name:'', guardian_phone:'', selection_status:'Belum Seleksi', re_registration_status:'Belum Daftar Ulang', status:'Aktif', requirements:'', description:'', notes:'' };
 const money = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 const inputClass = 'mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100';
@@ -40,7 +42,7 @@ export default function PSBManager() {
   const visibleRows = useMemo(()=>rows.filter(r=>r.section_type===section && r.status!=='Diarsipkan'),[rows,section]);
   const setField=(key,value)=>setForm(p=>({...p,[key]:value}));
   const beginCreate=(key)=>{setSection(key);setForm({...EMPTY,section_type:key,academic_year:(new Date().getFullYear())+'/'+(new Date().getFullYear()+1)});setEditingId(null);setShowForm(true);setError('');setSuccess('');};
-  const beginEdit=(row)=>{setForm({...EMPTY,...row});setEditingId(row.id);setSection(row.section_type);setShowForm(true);setError('');setSuccess('');};
+  const beginEdit=(row)=>{const legacyWave=String(row.wave||'').match(/Gelombang\s*(\d+)/i);setForm({...EMPTY,...row,wave:legacyWave?`Gel ${legacyWave[1]}`:row.wave||''});setEditingId(row.id);setSection(row.section_type);setShowForm(true);setError('');setSuccess('');};
   const closeForm=()=>{setShowForm(false);setEditingId(null);setForm(EMPTY);setError('');};
   const save=async(e)=>{
     e.preventDefault();setError('');setSuccess('');
@@ -48,6 +50,7 @@ export default function PSBManager() {
     if(isFee && !form.program){setError('Pilih program terlebih dahulu.');return;}
     const recordName = section==='Data Pendaftar'||section==='Seleksi & Daftar Ulang' ? String(form.candidate_name||'').trim() : String(form.name||'').trim();
     if(!isFee && !recordName){setError(section==='Data Pendaftar'||section==='Seleksi & Daftar Ulang'?'Nama calon santri wajib diisi.':'Nama/judul wajib diisi.');return;}
+    if(section==='Informasi & Gelombang'&&(!form.program||!form.wave)){setError('Pilih Program dan Gelombang terlebih dahulu.');return;}
     if(isFee && rows.some(r=>r.section_type===section&&r.program===form.program&&r.academic_year===form.academic_year&&r.id!==editingId&&r.status!=='Diarsipkan')){setError('Konfigurasi biaya untuk program dan tahun ajaran ini sudah ada. Edit data yang sudah tersedia.');return;}
     setSaving(true);
     const payload={...form,section_type:section,name:isFee?(PROGRAMS.find(p=>p.value===form.program)?.label||form.program):recordName,
