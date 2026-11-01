@@ -1,0 +1,169 @@
+{
+  "name": "AlbinaPSBRecord",
+  "type": "object",
+  "title": "Data Penerimaan Santri Baru Albina",
+  "properties": {
+    "section_type": {
+      "type": "string",
+      "enum": [
+        "Informasi & Gelombang",
+        "Data Pendaftar",
+        "Seleksi & Daftar Ulang",
+        "Biaya Pendidikan per Program"
+      ],
+      "title": "Jenis Data PSB"
+    },
+    "name": {
+      "type": "string",
+      "title": "Nama/Judul"
+    },
+    "academic_year": {
+      "type": "string",
+      "title": "Tahun Ajaran"
+    },
+    "program": {
+      "type": "string",
+      "enum": [
+        "RG",
+        "FD",
+        "BD",
+        "TC",
+        "TI"
+      ],
+      "title": "Program"
+    },
+    "wave": {
+      "type": "string",
+      "title": "Gelombang"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Mulai"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Selesai"
+    },
+    "registration_fee": {
+      "type": "number",
+      "minimum": 0,
+      "title": "Uang Pendaftaran"
+    },
+    "building_fee": {
+      "type": "number",
+      "minimum": 0,
+      "title": "Uang Gedung"
+    },
+    "activity_fee": {
+      "type": "number",
+      "minimum": 0,
+      "title": "Uang Kegiatan"
+    },
+    "monthly_fee": {
+      "type": "number",
+      "minimum": 0,
+      "title": "SPP Bulanan"
+    },
+    "candidate_name": {
+      "type": "string",
+      "title": "Nama Calon Santri"
+    },
+    "gender": {
+      "type": "string",
+      "enum": [
+        "Putra",
+        "Putri"
+      ],
+      "title": "Jenis Kelamin"
+    },
+    "birth_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Lahir"
+    },
+    "previous_school": {
+      "type": "string",
+      "title": "Asal Sekolah"
+    },
+    "guardian_name": {
+      "type": "string",
+      "title": "Nama Orang Tua/Wali"
+    },
+    "guardian_phone": {
+      "type": "string",
+      "title": "Nomor HP Wali"
+    },
+    "selection_status": {
+      "type": "string",
+      "enum": [
+        "Belum Seleksi",
+        "Dijadwalkan",
+        "Lulus",
+        "Tidak Lulus",
+        "Cadangan"
+      ],
+      "title": "Status Seleksi"
+    },
+    "re_registration_status": {
+      "type": "string",
+      "enum": [
+        "Belum Daftar Ulang",
+        "Menunggu Pembayaran",
+        "Sudah Daftar Ulang",
+        "Mengundurkan Diri"
+      ],
+      "title": "Status Daftar Ulang"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Aktif",
+        "Draft",
+        "Dibuka",
+        "Ditutup",
+        "Diarsipkan"
+      ],
+      "default": "Aktif",
+      "title": "Status"
+    },
+    "requirements": {
+      "type": "string",
+      "title": "Persyaratan"
+    },
+    "description": {
+      "type": "string",
+      "title": "Keterangan"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "section_type",
+    "name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
