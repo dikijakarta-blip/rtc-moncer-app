@@ -29,7 +29,7 @@ const emptyForm = (type='Finance') => ({
   next_deadline:'', status:'Draft'
 });
 const num = v => Number(v || 0);
-const getPpdCode = r => r?.request_code || `PPD-${String(r?.date || today()).replace(/-/g,'')}-${String(r?.id || 'BARU').slice(-6).toUpperCase()}`;
+const getPpdCode = r => String(r?.request_code || '');
 const Field = ({label,children}) => <div className="space-y-1.5"><Label>{label}</Label>{children}</div>;
 const MoneyInput = ({value,onChange}) => <Input type="number" min="0" value={value ?? 0} onChange={e=>onChange(Number(e.target.value))} />;
 
@@ -51,10 +51,10 @@ export default function FinanceGeneralAffairs() {
   const [ppdEditing,setPpdEditing] = useState(null);
   const [managingPpd,setManagingPpd] = useState(null);
   const [ppdWorkflowSaving,setPpdWorkflowSaving] = useState(false);
-  const [ppdReportForm,setPpdReportForm] = useState({request_id:'',report_date:today(),used_amount:0,usage_details:'',evidence_url:'',report_notes:''});
+  const [ppdReportForm,setPpdReportForm] = useState({request_id:'',request_code:'',report_date:today(),used_amount:0,usage_details:'',evidence_url:'',report_notes:''});
   const [ppdReportSaving,setPpdReportSaving] = useState(false);
   const [ppdWorkflowForm,setPpdWorkflowForm] = useState({status:'Menunggu',finance_note:'',approved_amount:0,rejection_reason:'',realization_date:today(),realization_amount:0,realization_account:'',transfer_reference:'',realization_notes:''});
-  const [ppdForm,setPpdForm] = useState({ date:today(), name:'', requested_by:user?.full_name || user?.name || '', division:'Fundraising', purpose:'', items:[{item:'',quantity:1,price:0,amount:0}], total_amount:0, deadline:today(), disbursement_account:'', notes:'' });
+  const [ppdForm,setPpdForm] = useState({ date:today(), request_code:'', name:'', requested_by:user?.full_name || user?.name || '', division:'Fundraising', purpose:'', items:[{item:'',quantity:1,price:0,amount:0}], total_amount:0, deadline:today(), disbursement_account:'', notes:'' });
   const setPpd = (key,value) => setPpdForm(p=>({...p,[key]:value}));
   const set = (key,value) => setForm(p=>({...p,[key]:value}));
   const load = async () => {
@@ -107,19 +107,15 @@ export default function FinanceGeneralAffairs() {
   });
   const savePpd = async e => {
     e.preventDefault();
-    if(!ppdForm.date || !ppdForm.name.trim() || !ppdForm.requested_by.trim() || !ppdForm.deadline || !ppdForm.disbursement_account.trim() || !ppdForm.items.length || ppdForm.items.some(i=>!i.item.trim() || num(i.quantity)<=0 || num(i.price)<0)) {
-      alert('Lengkapi data ajuan dan rincian item dengan benar.'); return;
+    if(!/^\d{5}$/.test(String(ppdForm.request_code || '')) || ppdRows.some(r=>r.request_code===ppdForm.request_code && r.id!==ppdEditing?.id) || !ppdForm.date || !ppdForm.name.trim() || !ppdForm.requested_by.trim() || !ppdForm.deadline || !ppdForm.disbursement_account.trim() || !ppdForm.items.length || ppdForm.items.some(i=>!i.item.trim() || num(i.quantity)<=0 || num(i.price)<0)) {
+      alert('Masukkan kode PPD tepat 5 angka yang belum digunakan. Lengkapi juga data ajuan dan rincian item.'); return;
     }
     setPpdSaving(true);
     try {
       const payload = {...ppdForm, items:ppdForm.items.map(i=>({...i,amount:num(i.quantity)*num(i.price)})), total_amount:ppdTotal, status:ppdEditing ? (ppdEditing.status || 'Menunggu') : 'Menunggu'};
       if (ppdEditing?.id) await base44.entities.PPDRequest.update(ppdEditing.id, payload);
-      else {
-        const created = await base44.entities.PPDRequest.create(payload);
-        const requestCode = getPpdCode(created);
-        await base44.entities.PPDRequest.update(created.id,{request_code:requestCode});
-      }
-      setPpdForm({date:today(),name:'',requested_by:user?.full_name || user?.name || '',division:'Fundraising',items:[{item:'',quantity:1,price:0,amount:0}],total_amount:0,deadline:today(),disbursement_account:'',notes:''});
+      else await base44.entities.PPDRequest.create(payload);
+      setPpdForm({date:today(),request_code:'',name:'',requested_by:user?.full_name || user?.name || '',division:'Fundraising',items:[{item:'',quantity:1,price:0,amount:0}],total_amount:0,deadline:today(),disbursement_account:'',notes:''});
       setPpdEditing(null); setShowPpdForm(false); await load();
     } catch(err) { console.error(err); alert('Ajuan PPD gagal disimpan. Periksa koneksi atau hak akses, lalu coba lagi.'); }
     finally { setPpdSaving(false); }
@@ -128,7 +124,7 @@ export default function FinanceGeneralAffairs() {
     if (!isAdmin && r.requested_by !== (user?.full_name || user?.name)) return;
     if (!['Menunggu','Perlu Revisi'].includes(r.status || 'Menunggu')) { alert('Ajuan hanya dapat diedit saat berstatus Menunggu atau Perlu Revisi.'); return; }
     setPpdEditing(r);
-    setPpdForm({date:r.date || today(),name:r.name || '',requested_by:r.requested_by || '',division:r.division || 'Fundraising',purpose:r.purpose || '',items:(r.items?.length ? r.items : [{item:'',quantity:1,price:0,amount:0}]).map(i=>({...i})),total_amount:num(r.total_amount),deadline:r.deadline || today(),disbursement_account:r.disbursement_account || '',notes:r.notes || ''});
+    setPpdForm({date:r.date || today(),request_code:r.request_code || '',name:r.name || '',requested_by:r.requested_by || '',division:r.division || 'Fundraising',purpose:r.purpose || '',items:(r.items?.length ? r.items : [{item:'',quantity:1,price:0,amount:0}]).map(i=>({...i})),total_amount:num(r.total_amount),deadline:r.deadline || today(),disbursement_account:r.disbursement_account || '',notes:r.notes || ''});
     setShowPpdForm(true); setManagingPpd(null);
   };
   const deletePpd = async r => {
@@ -298,7 +294,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed} .items th,.i
       <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><FileText className="h-4 w-4"/>Antrian Ajuan</div><p className="text-lg font-bold mt-2">{financeCards.pendingRequests} ajuan</p><p className="text-xs text-slate-400 mt-1">Permintaan persetujuan yang menunggu / revisi</p></CardContent></Card>
     </div>
     <Card>
-      <CardHeader><div className="flex flex-wrap items-center justify-between gap-3"><div><CardTitle className="text-base">Ajuan PPD (Permintaan Pencairan Dana)</CardTitle><p className="text-sm text-slate-500 mt-1">Staf dapat mengajukan pencairan dana beserta rincian kebutuhan dan deadline.</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" disabled={!ppdRows.length} onClick={exportPpdExcel}>Ekspor Excel</Button><Button variant="outline" disabled={!ppdRows.length} onClick={()=>savePDF('Laporan Ajuan PPD',ppdRows.length+' ajuan',ppdColumns,ppdRows)}>Simpan PDF</Button><Button variant="outline" disabled={!ppdRows.length} onClick={()=>printReport('Laporan Ajuan PPD',ppdRows.length+' ajuan',ppdColumns,ppdRows)}>Cetak A4</Button><Button onClick={()=>{if(showPpdForm){setShowPpdForm(false);setPpdEditing(null);}else{setPpdEditing(null);setPpdForm({date:today(),name:'',requested_by:user?.full_name || user?.name || '',division:'Fundraising',items:[{item:'',quantity:1,price:0,amount:0}],total_amount:0,deadline:today(),disbursement_account:'',notes:''});setShowPpdForm(true);}}}><Plus className="h-4 w-4 mr-2"/>{showPpdForm?'Tutup Form':'Buat Ajuan PPD'}</Button></div></div></CardHeader>
+      <CardHeader><div className="flex flex-wrap items-center justify-between gap-3"><div><CardTitle className="text-base">Ajuan PPD (Permintaan Pencairan Dana)</CardTitle><p className="text-sm text-slate-500 mt-1">Staf dapat mengajukan pencairan dana beserta rincian kebutuhan dan deadline.</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" disabled={!ppdRows.length} onClick={exportPpdExcel}>Ekspor Excel</Button><Button variant="outline" disabled={!ppdRows.length} onClick={()=>savePDF('Laporan Ajuan PPD',ppdRows.length+' ajuan',ppdColumns,ppdRows)}>Simpan PDF</Button><Button variant="outline" disabled={!ppdRows.length} onClick={()=>printReport('Laporan Ajuan PPD',ppdRows.length+' ajuan',ppdColumns,ppdRows)}>Cetak A4</Button><Button onClick={()=>{if(showPpdForm){setShowPpdForm(false);setPpdEditing(null);}else{setPpdEditing(null);setPpdForm({date:today(),request_code:'',name:'',requested_by:user?.full_name || user?.name || '',division:'Fundraising',items:[{item:'',quantity:1,price:0,amount:0}],total_amount:0,deadline:today(),disbursement_account:'',notes:''});setShowPpdForm(true);}}}><Plus className="h-4 w-4 mr-2"/>{showPpdForm?'Tutup Form':'Buat Ajuan PPD'}</Button></div></div></CardHeader>
       {showPpdForm && <CardContent><form onSubmit={savePpd} className="space-y-5"><h3 className="font-semibold">{ppdEditing ? 'Edit Ajuan PPD' : 'Form Ajuan PPD'}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <Field label="Tanggal Ajuan *"><Input type="date" value={ppdForm.date} onChange={e=>setPpd('date',e.target.value)} required/></Field>
