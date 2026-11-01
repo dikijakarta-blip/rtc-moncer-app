@@ -28,12 +28,19 @@
         "FD",
         "BD",
         "TC",
-        "TI"
+        "TI",
+        "ALL"
       ],
       "title": "Program"
     },
     "wave": {
       "type": "string",
+      "enum": [
+        "Gel 1",
+        "Gel 2",
+        "Gel 3",
+        "Gel 4"
+      ],
       "title": "Gelombang"
     },
     "start_date": {
