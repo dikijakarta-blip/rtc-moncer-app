@@ -488,8 +488,34 @@ function ModulePlaceholder({ title, description, items }) {
 
 export default function PesantrenAlbinaGlobal() {
   const [activeTab, setActiveTab] = useState('kepesantrenan');
+  const [birthdays, setBirthdays] = useState([]);
+  const currentMonth = new Date().getMonth() + 1;
+  useEffect(() => {
+    let active = true;
+    const loadBirthdays = async () => {
+      try {
+        const res = await base44.entities.AlbinaKepesantrenanData.filter({ category: 'Data Santri' }, { sort: 'name', limit: 2000 });
+        if (!active) return;
+        const current = (res.items || []).filter(student => {
+          const raw = String(student.birth_date || '').trim();
+          if (!raw) return false;
+          const parts = raw.split('-');
+          const month = parts.length >= 3 ? Number(parts[1]) : new Date(raw).getMonth() + 1;
+          return month === currentMonth && (student.student_status || student.status || 'Aktif') === 'Aktif';
+        }).sort((a, b) => Number(String(a.birth_date).split('-')[2]) - Number(String(b.birth_date).split('-')[2]));
+        setBirthdays(current);
+      } catch (error) { console.error('Gagal memuat ulang tahun santri:', error); }
+    };
+    loadBirthdays();
+    return () => { active = false; };
+  }, [currentMonth]);
+  const birthdayItems = birthdays.map(student => {
+    const parts = String(student.birth_date || '').split('-');
+    return `${student.name} (${parts.length >= 3 ? Number(parts[2]) + ' ' + ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][Number(parts[1])] : ''})`;
+  });
   return <div className="space-y-6">
     <header><p className="text-sm font-medium text-emerald-700">RTC MONCER · UNIT PESANTREN</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Pesantren Tahfizh Albina Global</h1><p className="mt-1 text-sm text-slate-500">Pusat pengelolaan data kepesantrenan, keuangan, unit bisnis, program, dan penerimaan santri baru.</p></header>
+    <section className="overflow-hidden rounded-xl border border-emerald-200 bg-emerald-50" aria-label="Ulang tahun santri bulan ini"><div className="flex items-center gap-3 px-4 py-3"><span className="shrink-0 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white">🎂 ULANG TAHUN BULAN INI</span><div className="min-w-0 flex-1 overflow-hidden"><style>{'@keyframes albinaBirthdayTicker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }'}</style>{birthdays.length ? <div className="flex w-max items-center whitespace-nowrap" style={{ animation: 'albinaBirthdayTicker 28s linear infinite' }}><span className="pr-10 text-sm font-medium text-emerald-900">{birthdayItems.join('  •  ')}　　•　　</span><span className="pr-10 text-sm font-medium text-emerald-900" aria-hidden="true">{birthdayItems.join('  •  ')}　　•　　</span></div> : <p className="text-sm text-emerald-800">Tidak ada data ulang tahun santri pada bulan ini.</p>}</div><span className="shrink-0 text-xs font-semibold text-emerald-800">{birthdays.length} santri</span></div></section>
     <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
       <div className="overflow-x-auto pb-1"><TabsList className="inline-flex h-auto min-w-full justify-start gap-1 rounded-xl bg-slate-100 p-1 md:min-w-0">{modules.map(({ value, label, icon: Icon }) => <TabsTrigger key={value} value={value} className="gap-2 whitespace-nowrap px-3 py-2.5"><Icon className="h-4 w-4" />{label}</TabsTrigger>)}</TabsList></div>
       <TabsContent value="kepesantrenan" className="mt-0"><KepesantrenanManager /></TabsContent>
