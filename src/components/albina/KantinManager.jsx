@@ -108,7 +108,7 @@ export default function KantinManager() {
     const p=products.find(x=>x.id===saleForm.product_id),q=Number(saleForm.quantity);
     if(!p||q<=0){setError('Pilih barang dan jumlah penjualan yang valid.');return;}
     if(q>stockOf(p.id)){setError('Stok tidak mencukupi. Stok tersedia: '+qtyFmt(stockOf(p.id)));return;}
-    setSaleItems(v=>[...v,{product_id:p.id,product_name:p.name,quantity:q,sell_price:Number(p.sell_price||0),line_total:q*Number(p.sell_price||0)}]);
+    setSaleItems(v=>{const existing=v.find(x=>x.product_id===p.id);return existing?v.map(x=>x.product_id===p.id?{...x,quantity:x.quantity+q,line_total:(x.quantity+q)*Number(p.sell_price||0)}:x):[...v,{product_id:p.id,product_name:p.name,quantity:q,sell_price:Number(p.sell_price||0),line_total:q*Number(p.sell_price||0)}];});
     setSaleForm(v=>({...v,product_id:'',quantity:'1'}));setError('');
   };
   const saveSale = async e => {
@@ -158,7 +158,7 @@ export default function KantinManager() {
     try {
       for(const item of row.items||[]){
         let delta=Number(item.difference||0);
-        if(delta>0) await base44.entities.KantinInventoryBatch.create({product_id:item.product_id,product_name:item.product_name,purchase_date:row.opname_date,quantity_received:delta,quantity_remaining:delta,unit_cost:0});
+        if(delta>0){const prior=batches.filter(b=>b.product_id===item.product_id).sort((a,b)=>(b.purchase_date||'').localeCompare(a.purchase_date||''));const adjustmentCost=Number(prior[0]?.unit_cost||0);await base44.entities.KantinInventoryBatch.create({product_id:item.product_id,product_name:item.product_name,purchase_date:row.opname_date,quantity_received:delta,quantity_remaining:delta,unit_cost:adjustmentCost});}
         if(delta<0){
           let remove=-delta;
           const fifo=batches.filter(b=>b.product_id===item.product_id&&Number(b.quantity_remaining)>0).sort((a,b)=>(a.purchase_date||'').localeCompare(b.purchase_date||''));
