@@ -10,7 +10,7 @@ const inputClass = 'mt-1 w-full rounded-lg border border-slate-200 bg-white px-3
 const labelClass = 'block text-sm font-medium text-slate-700';
 const SMP_PROGRAMS = ['SMP Reguler', 'SMP Boarding', 'SMP Full Day'];
 const nextSmpClass = value => {
-  const match = String(value || '').match(/^(\\s*(?:kelas\\s*)?)(VIII|VII|IX|8|7|9)(.*)$/i);
+  const match = String(value || '').match(/^(\s*(?:kelas\s*)?)(VIII|VII|IX|8|7|9)(.*)$/i);
   if (!match) return null;
   const next = { VII: 'VIII', VIII: 'IX', IX: 'IX', 7: '8', 8: '9', 9: '9' }[match[2].toUpperCase()];
   return match[1] + next + match[3];
