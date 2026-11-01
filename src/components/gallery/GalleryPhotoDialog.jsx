@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { format } from 'date-fns';
+import { base44 } from '@/api/base44Client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -62,8 +63,8 @@ export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
     setSaving(true);
     try {
       const payload = { caption: caption.trim(), date, file_uri: `gdrive:${fileId}`, crop_position: cropPosition };
-      if (record) await (await import('@/api/base44Client')).base44.entities.GalleryPhoto.update(record.id, payload);
-      else await (await import('@/api/base44Client')).base44.entities.GalleryPhoto.create(payload);
+      if (record) await base44.entities.GalleryPhoto.update(record.id, payload);
+      else await base44.entities.GalleryPhoto.create(payload);
       await onSaved();
       onClose();
     } catch (err) {
