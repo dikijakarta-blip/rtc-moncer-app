@@ -10,8 +10,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Wallet, Building2, FileText, Plus, Pencil, Trash2, RefreshCw } from 'lucide-react';
+import { Wallet, Building2, FileText, Plus, Pencil, Trash2, RefreshCw, MessageCircle } from 'lucide-react';
 import { formatRupiah, formatDate } from '@/lib/format';
+import { openWhatsApp } from '@/lib/whatsapp';
 import { format } from 'date-fns';
 import ReportActions from '@/components/ReportActions';
 import * as XLSX from 'xlsx';
@@ -45,6 +46,7 @@ export default function FinanceGeneralAffairs() {
   const [form,setForm] = useState(emptyForm('Finance'));
   const [showForm,setShowForm] = useState(false);
   const [ppdRows,setPpdRows] = useState([]);
+  const [directorContact,setDirectorContact] = useState(null);
   const [ppdUsageReports,setPpdUsageReports] = useState([]);
   const [showPpdForm,setShowPpdForm] = useState(false);
   const [ppdSaving,setPpdSaving] = useState(false);
@@ -60,16 +62,19 @@ export default function FinanceGeneralAffairs() {
   const load = async () => {
     setLoading(true);
     try {
-      const [reportsRes, transactionsRes, budgetsRes, requestsRes, usageReportsRes] = await Promise.all([
+      const [reportsRes, transactionsRes, budgetsRes, requestsRes, usageReportsRes, staffRes] = await Promise.all([
         base44.entities.FinanceGeneralAffairsReport.filter({}, {sort:'-report_date',limit:300}),
         base44.entities.DailyTransaction.filter({}, {sort:'-date',limit:500}),
         base44.entities.Budget.filter({}, {sort:'-date',limit:500}),
         base44.entities.PPDRequest.filter({}, {sort:'-date',limit:300}),
         base44.entities.PPDUsageReport.filter({}, {sort:'-report_date',limit:500}),
+        base44.entities.Staff.filter({active:true}, {limit:500}),
       ]);
       setRows(reportsRes.items || []);
       setPpdRows(requestsRes.items || []);
       setPpdUsageReports(usageReportsRes.items || []);
+      const director = (staffRes.items || []).find(s => /direktur|direksi/i.test(`${s.position || ''} ${s.team || ''}`) && s.phone);
+      setDirectorContact(director || null);
       setDashboardData({ transactions: transactionsRes.items || [], budgets: budgetsRes.items || [], requests: requestsRes.items || [] });
     } catch(e) { console.error('Gagal memuat laporan Finance & GA',e); }
     finally { setLoading(false); }
