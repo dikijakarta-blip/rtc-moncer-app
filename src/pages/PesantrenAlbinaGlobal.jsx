@@ -5,6 +5,7 @@ import { Building2, Wallet, BriefcaseBusiness, BookOpen, UserPlus, GraduationCap
 import AlbinaStudentMasterData from '@/components/albina/AlbinaStudentMasterData';
 import KantinManager from '@/components/albina/KantinManager';
 import PSBManager from '@/components/albina/PSBManager';
+import AlbinaProgramManager from '@/components/albina/AlbinaProgramManager';
 
 const modules = [
   { value: 'kepesantrenan', label: 'Data Kepesantrenan', icon: Building2 },
@@ -469,7 +470,7 @@ export default function PesantrenAlbinaGlobal() {
       <TabsContent value="kepesantrenan" className="mt-0"><KepesantrenanManager /></TabsContent>
       <TabsContent value="keuangan" className="mt-0"><AlbinaFinanceManager /></TabsContent>
       <TabsContent value="bisnis" className="mt-0"><KantinManager /></TabsContent>
-      <TabsContent value="program" className="mt-0"><ModulePlaceholder title="Program Pesantren" description="Perencanaan, pelaksanaan, dan evaluasi program pendidikan serta kegiatan pesantren." items={[{title:'Daftar Program',description:'Nama program, tujuan, sasaran, jadwal, dan penanggung jawab.',icon:BookOpen},{title:'Pelaksanaan & Capaian',description:'Realisasi kegiatan, indikator capaian, dan dokumentasi.',icon:GraduationCap},{title:'Anggaran Program',description:'Rencana anggaran, realisasi biaya, dan evaluasi penggunaan dana.',icon:Wallet}]} /></TabsContent>
+      <TabsContent value="program" className="mt-0"><AlbinaProgramManager /></TabsContent>
       <TabsContent value="psb" className="mt-0"><PSBManager /></TabsContent>
     </Tabs>
   </div>;
