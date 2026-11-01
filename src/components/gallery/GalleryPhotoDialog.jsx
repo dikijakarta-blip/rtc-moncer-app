@@ -14,9 +14,8 @@ function extractDriveFileId(value) {
   const input = (value || '').trim();
   if (/^[a-zA-Z0-9_-]{10,}$/.test(input)) return input;
   const patterns = [
-    /drive\\.google\\.com\\/file\\/d\\/([a-zA-Z0-9_-]+)/,
-    /drive\\.google\\.com\\/open\\?id=([a-zA-Z0-9_-]+)/,
-    /drive\\.google\\.com\\/uc\\?.*id=([a-zA-Z0-9_-]+)/,
+    /\/file\/d\/([a-zA-Z0-9_-]+)/,
+    /[?&]id=([a-zA-Z0-9_-]+)/,
   ];
   for (const pattern of patterns) {
     const match = input.match(pattern);
@@ -25,7 +24,7 @@ function extractDriveFileId(value) {
   return '';
 }
 
-const previewUrl = (id) => id ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1200` : '';
+const previewUrl = (id) => id ? \`https://drive.google.com/thumbnail?id=\${encodeURIComponent(id)}&sz=w1200\` : '';
 
 export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
   const [caption, setCaption] = useState('');
@@ -62,7 +61,7 @@ export default function GalleryPhotoDialog({ open, onClose, record, onSaved }) {
     if (!date) return setError('Pilih tanggal kegiatan.');
     setSaving(true);
     try {
-      const payload = { caption: caption.trim(), date, file_uri: `gdrive:${fileId}`, crop_position: cropPosition };
+      const payload = { caption: caption.trim(), date, file_uri: \`gdrive:\${fileId}\`, crop_position: cropPosition };
       if (record) await base44.entities.GalleryPhoto.update(record.id, payload);
       else await base44.entities.GalleryPhoto.create(payload);
       await onSaved();
