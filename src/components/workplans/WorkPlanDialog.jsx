@@ -54,7 +54,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
       plan
         ? {
             month: plan.month || defaultMonth || currentPeriod(),
-            team: toDivision(plan.team) || defaultTeam || STAFF_DIVISIONS[0],
+            team: (['Partnership & Corporate','Canvassing & Direct Fundraising','Event & Community Fundraising','Direct Donor','Program dan Penyaluran','Finance & General Affairs','Pesantren Albina'].includes(plan.team) ? plan.team : toDivision(plan.team)) || defaultTeam || STAFF_DIVISIONS[0],
             title: plan.title || '',
             technique: plan.technique || '',
             target: plan.target || '',
@@ -68,7 +68,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
     setTechniqueItems(parseTechniques(plan?.technique || ''));
   }, [open, plan, defaultTeam, defaultMonth]);
 
-  const divisionOptions = ['Fundraising', 'CRM', 'Crowdfunding & Digital Platform', 'Social Media Content', 'Digital Ads Campaign', 'Program', 'Finance & General Affairs', 'Pesantren Albina'];
+  const divisionOptions = ['Fundraising', 'CRM', 'Crowdfunding & Digital Platform', 'Social Media Content', 'Digital Ads Campaign', 'Program', 'Program dan Penyaluran', 'Finance & General Affairs', 'Pesantren Albina', 'Partnership & Corporate', 'Canvassing & Direct Fundraising', 'Event & Community Fundraising', 'Direct Donor'];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
