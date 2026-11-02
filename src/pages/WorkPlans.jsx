@@ -10,6 +10,7 @@ import CRMMonthlyTasks from '@/components/workplans/CRMMonthlyTasks';
 import DigitalPlatformMonthlyTasks from '@/components/workplans/DigitalPlatformMonthlyTasks';
 import SocialMediaMonthlyTasks from '@/components/workplans/SocialMediaMonthlyTasks';
 import DigitalAdsWeeklyTasks from '@/components/workplans/DigitalAdsWeeklyTasks';
+import UnitMonthlyTasks from '@/components/workplans/UnitMonthlyTasks';
 import { currentPeriod, isValidPeriod, periodLabel } from '@/lib/workPlanPeriods';
 
 export default function WorkPlans() {
@@ -178,6 +179,26 @@ export default function WorkPlans() {
       <DigitalPlatformMonthlyTasks month={period} editable />
       <SocialMediaMonthlyTasks month={period} editable />
       <DigitalAdsWeeklyTasks month={period} editable />
+
+      <section className="space-y-4">
+        <div><h2 className="text-lg font-bold text-slate-900">Conventional Fundraising</h2><p className="mt-1 text-sm text-slate-500">Penugasan dan target bulanan per unit kerja.</p></div>
+        <UnitMonthlyTasks month={period} team="Partnership & Corporate" title="Partnership & Corporate" />
+        <UnitMonthlyTasks month={period} team="Canvassing & Direct Fundraising" title="Canvassing & Direct Fundraising" />
+        <UnitMonthlyTasks month={period} team="Event & Community Fundraising" title="Event & Community Fundraising" />
+        <UnitMonthlyTasks month={period} team="Direct Donor" title="Direct Donor" />
+      </section>
+      <section className="space-y-4">
+        <div><h2 className="text-lg font-bold text-slate-900">Program dan Penyaluran</h2><p className="mt-1 text-sm text-slate-500">Penugasan dan target pelaksanaan program serta penyaluran.</p></div>
+        <UnitMonthlyTasks month={period} team="Program" title="Program dan Penyaluran" />
+      </section>
+      <section className="space-y-4">
+        <div><h2 className="text-lg font-bold text-slate-900">Finance & General Affairs</h2><p className="mt-1 text-sm text-slate-500">Penugasan dan target pengelolaan keuangan serta urusan umum.</p></div>
+        <UnitMonthlyTasks month={period} team="Finance & General Affairs" title="Finance & General Affairs" />
+      </section>
+      <section className="space-y-4">
+        <div><h2 className="text-lg font-bold text-slate-900">Pesantren Albina Global</h2><p className="mt-1 text-sm text-slate-500">Penugasan dan target operasional, pendidikan, dan pengembangan pesantren.</p></div>
+        <UnitMonthlyTasks month={period} team="Pesantren Albina" title="Pesantren Albina Global" />
+      </section>
 
       <MonthlyCalendarCard viewDate={new Date(`${period}-01T12:00:00`)} />
 
