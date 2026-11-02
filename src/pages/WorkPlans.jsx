@@ -189,7 +189,7 @@ export default function WorkPlans() {
       </section>
       <section className="space-y-4">
         <div><h2 className="text-lg font-bold text-slate-900">Program dan Penyaluran</h2><p className="mt-1 text-sm text-slate-500">Penugasan dan target pelaksanaan program serta penyaluran.</p></div>
-        <UnitMonthlyTasks month={period} team="Program" title="Program dan Penyaluran" />
+        <UnitMonthlyTasks month={period} team="Program dan Penyaluran" title="Program dan Penyaluran" />
       </section>
       <section className="space-y-4">
         <div><h2 className="text-lg font-bold text-slate-900">Finance & General Affairs</h2><p className="mt-1 text-sm text-slate-500">Penugasan dan target pengelolaan keuangan serta urusan umum.</p></div>
