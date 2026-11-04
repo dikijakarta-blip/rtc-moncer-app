@@ -16,6 +16,7 @@ import { formatDate } from '@/lib/format';
 export default function Staff() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
+  const canManageAssets = isAdmin || user?.email?.toLowerCase() === 'riska.rtc5b@gmail.com';
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dialog, setDialog] = useState({ open: false, staff: null });
@@ -184,7 +185,7 @@ export default function Staff() {
 
       <TilawahCard />
 
-      <AssetInventoryPanel isAdmin={isAdmin} staffRows={rows} />
+      <AssetInventoryPanel isAdmin={isAdmin} canManageAssets={canManageAssets} staffRows={rows} />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {STAFF_DIVISIONS.map((d) => (
