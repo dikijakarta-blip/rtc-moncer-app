@@ -33,6 +33,7 @@ const COLUMNS = [
 export default function Promotions() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
+  const canEdit = Boolean(user);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dialog, setDialog] = useState({ open: false, record: null });
@@ -67,7 +68,7 @@ export default function Promotions() {
           <p className="mt-1 text-xs font-semibold text-teal-800">Penanggung Jawab: Sumila Sari</p>
           <p className="text-slate-600 text-sm mt-1">Pengelolaan content plan bulanan dan data kerja sama KOL, iklan, serta kanal promosi lainnya.</p>
         </div>
-        {isAdmin && (
+        {canEdit && (
           <Button onClick={() => setDialog({ open: true, record: null })}>
             <Plus className="h-4 w-4 mr-1" /> Tambah Promosi
           </Button>
@@ -98,7 +99,7 @@ export default function Promotions() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1050px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                <tr>{['CTA Campaign','Tema Campaign','Jenis','KOL / Mitra / Platform','Link Feed','Tanggal Mulai','Tanggal Selesai','Status','Biaya',...(isAdmin?['Aksi']:[])].map((h)=><th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
+                <tr>{['CTA Campaign','Tema Campaign','Jenis','KOL / Mitra / Platform','Link Feed','Tanggal Mulai','Tanggal Selesai','Status','Biaya',...(canEdit?['Aksi']:[])].map((h)=><th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {rows.map((p) => (
@@ -112,7 +113,7 @@ export default function Promotions() {
                     <td className="whitespace-nowrap px-4 py-3">{formatDate(p.end_date)}</td>
                     <td className="px-4 py-3"><span className={`whitespace-nowrap rounded-full px-2 py-1 text-xs font-medium ${STATUS_STYLE[p.status] || STATUS_STYLE.rencana}`}>{STATUS_LABEL[p.status] || p.status}</span></td>
                     <td className="whitespace-nowrap px-4 py-3">{formatRupiah(p.cost)}</td>
-                    {isAdmin && <td className="whitespace-nowrap px-4 py-3"><Button variant="ghost" size="icon" onClick={() => setDialog({ open: true, record: p })}><Pencil className="h-4 w-4 text-slate-500" /></Button><Button variant="ghost" size="icon" onClick={() => handleDelete(p)}><Trash2 className="h-4 w-4 text-red-500" /></Button></td>}
+                    {canEdit && <td className="whitespace-nowrap px-4 py-3"><Button variant="ghost" size="icon" title="Edit" onClick={() => setDialog({ open: true, record: p })}><Pencil className="h-4 w-4 text-slate-500" /></Button>{isAdmin && <Button variant="ghost" size="icon" title="Hapus" onClick={() => handleDelete(p)}><Trash2 className="h-4 w-4 text-red-500" /></Button>}</td>}
                   </tr>
                 ))}
               </tbody>
