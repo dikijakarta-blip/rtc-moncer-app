@@ -1,0 +1,176 @@
+{
+  "name": "WhatsAppBroadcastCampaign",
+  "type": "object",
+  "title": "Kampanye WhatsApp Broadcast RTC",
+  "properties": {
+    "campaign_name": {
+      "type": "string",
+      "title": "Nama Campaign"
+    },
+    "source_ai_campaign_id": {
+      "type": "string",
+      "title": "ID AI Campaign"
+    },
+    "audience_segment": {
+      "type": "string",
+      "enum": [
+        "Donatur Baru",
+        "Donatur Aktif",
+        "Donatur Rutin",
+        "Donatur Dormant",
+        "Donatur Prioritas",
+        "Calon Donatur",
+        "Segmentasi Khusus"
+      ],
+      "title": "Segmen Audiens"
+    },
+    "innovasia_segment_id": {
+      "type": "string",
+      "title": "ID Segmen Innovasia"
+    },
+    "audience_source": {
+      "type": "string",
+      "default": "Innovasia CRM",
+      "title": "Sumber Audiens"
+    },
+    "template_name": {
+      "type": "string",
+      "title": "Nama Template WhatsApp"
+    },
+    "template_category": {
+      "type": "string",
+      "enum": [
+        "MARKETING",
+        "UTILITY"
+      ],
+      "default": "MARKETING",
+      "title": "Kategori Template Meta"
+    },
+    "language": {
+      "type": "string",
+      "default": "id",
+      "title": "Bahasa Template"
+    },
+    "message_content": {
+      "type": "string",
+      "title": "Isi Pesan"
+    },
+    "donation_link": {
+      "type": "string",
+      "title": "Link Donasi"
+    },
+    "schedule_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Jadwal Pengiriman"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "needs_approval",
+        "approved",
+        "queued",
+        "sending",
+        "sent",
+        "partial",
+        "failed",
+        "cancelled"
+      ],
+      "default": "draft",
+      "title": "Status"
+    },
+    "opt_in_confirmed": {
+      "type": "boolean",
+      "default": false,
+      "title": "Konfirmasi Persetujuan Penerima"
+    },
+    "suppression_checked": {
+      "type": "boolean",
+      "default": false,
+      "title": "Daftar Opt-out Diperiksa"
+    },
+    "estimated_recipients": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "title": "Estimasi Penerima"
+    },
+    "approved_by": {
+      "type": "string",
+      "title": "Disetujui Oleh"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Waktu Persetujuan"
+    },
+    "innovasia_campaign_id": {
+      "type": "string",
+      "title": "ID Campaign Innovasia"
+    },
+    "sent_count": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "title": "Terkirim"
+    },
+    "delivered_count": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "title": "Terkirim ke Perangkat"
+    },
+    "read_count": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "title": "Dibaca"
+    },
+    "failed_count": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "title": "Gagal"
+    },
+    "last_sync_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Sinkronisasi Terakhir"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "campaign_name",
+    "audience_segment",
+    "audience_source",
+    "template_category",
+    "language",
+    "message_content",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

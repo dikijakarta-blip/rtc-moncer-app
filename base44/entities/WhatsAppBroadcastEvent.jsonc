@@ -1,0 +1,71 @@
+{
+  "name": "WhatsAppBroadcastEvent",
+  "type": "object",
+  "title": "Riwayat Status WhatsApp Broadcast",
+  "properties": {
+    "campaign_id": {
+      "type": "string",
+      "title": "ID Campaign RTC"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "created",
+        "submitted_for_approval",
+        "approved",
+        "rejected",
+        "queued",
+        "sending",
+        "sent",
+        "delivered",
+        "read",
+        "failed",
+        "cancelled",
+        "synced"
+      ],
+      "title": "Jenis Peristiwa"
+    },
+    "event_time": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Waktu Peristiwa"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "title": "Jumlah"
+    },
+    "provider_reference": {
+      "type": "string",
+      "title": "Referensi Innovasia"
+    },
+    "error_code": {
+      "type": "string",
+      "title": "Kode Error"
+    },
+    "details": {
+      "type": "string",
+      "title": "Keterangan"
+    }
+  },
+  "required": [
+    "campaign_id",
+    "event_type",
+    "event_time"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
