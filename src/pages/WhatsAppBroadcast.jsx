@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {base44} from '@/api/base44Client';
 import {useAuth} from '@/lib/AuthContext';
-import {MessageCircle,ShieldCheck,AlertTriangle,Save,Send,RefreshCw,Clock3,CheckCircle2,LockKeyhole} from 'lucide-react';
+import {MessageCircle,AlertTriangle,Save,RefreshCw,Clock3,CheckCircle2,LockKeyhole} from 'lucide-react';
 
 const nowLocal=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
 const rupiah=n=>new Intl.NumberFormat('id-ID').format(Number(n||0));
