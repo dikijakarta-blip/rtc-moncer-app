@@ -1,0 +1,83 @@
+{
+  "name": "AICampaignCreative",
+  "type": "object",
+  "title": "Materi Kreatif AI Campaign",
+  "properties": {
+    "campaign_id": {
+      "type": "string",
+      "title": "ID Campaign"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "Meta Ads",
+        "WhatsApp",
+        "Instagram Organik"
+      ],
+      "title": "Kanal"
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "Primary Text",
+        "Headline",
+        "Description",
+        "Caption",
+        "Broadcast Template",
+        "Creative Brief"
+      ],
+      "title": "Format Materi"
+    },
+    "version_name": {
+      "type": "string",
+      "title": "Nama Versi"
+    },
+    "content": {
+      "type": "string",
+      "title": "Isi Materi"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "needs_review",
+        "approved",
+        "rejected"
+      ],
+      "default": "draft",
+      "title": "Status"
+    },
+    "reviewer_note": {
+      "type": "string",
+      "title": "Catatan Reviewer"
+    }
+  },
+  "required": [
+    "campaign_id",
+    "channel",
+    "format",
+    "content",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

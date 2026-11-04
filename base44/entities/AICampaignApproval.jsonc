@@ -1,0 +1,75 @@
+{
+  "name": "AICampaignApproval",
+  "type": "object",
+  "title": "Persetujuan Publikasi Campaign",
+  "properties": {
+    "campaign_id": {
+      "type": "string",
+      "title": "ID Campaign"
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "Meta Ads",
+        "WhatsApp"
+      ],
+      "title": "Kanal Publikasi"
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "publish",
+        "send_broadcast"
+      ],
+      "title": "Tindakan"
+    },
+    "approved_by": {
+      "type": "string",
+      "title": "Disetujui Oleh"
+    },
+    "approval_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected",
+        "executed"
+      ],
+      "default": "pending",
+      "title": "Status Persetujuan"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Waktu Persetujuan"
+    },
+    "execution_reference": {
+      "type": "string",
+      "title": "ID Referensi Eksekusi"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    }
+  },
+  "required": [
+    "campaign_id",
+    "channel",
+    "action",
+    "approval_status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

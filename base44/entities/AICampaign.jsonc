@@ -1,0 +1,112 @@
+{
+  "name": "AICampaign",
+  "type": "object",
+  "title": "AI Fundraising Campaign",
+  "properties": {
+    "campaign_name": {
+      "type": "string",
+      "title": "Nama Campaign"
+    },
+    "program_name": {
+      "type": "string",
+      "title": "Program Donasi"
+    },
+    "objective": {
+      "type": "string",
+      "enum": [
+        "donasi",
+        "awareness",
+        "traffic",
+        "leads"
+      ],
+      "default": "donasi",
+      "title": "Tujuan"
+    },
+    "fundraising_target": {
+      "type": "number",
+      "minimum": 0,
+      "title": "Target Penghimpunan (Rp)"
+    },
+    "ad_budget": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0,
+      "title": "Anggaran Iklan (Rp)"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Mulai"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Selesai"
+    },
+    "audience": {
+      "type": "string",
+      "title": "Target Audiens"
+    },
+    "campaign_brief": {
+      "type": "string",
+      "title": "Brief / Informasi Program"
+    },
+    "main_message": {
+      "type": "string",
+      "title": "Pesan Utama"
+    },
+    "landing_page_url": {
+      "type": "string",
+      "title": "Link Donasi"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "needs_review",
+        "approved",
+        "scheduled",
+        "active",
+        "paused",
+        "completed"
+      ],
+      "default": "draft",
+      "title": "Status"
+    },
+    "approval_notes": {
+      "type": "string",
+      "title": "Catatan Persetujuan"
+    }
+  },
+  "required": [
+    "campaign_name",
+    "program_name",
+    "objective",
+    "fundraising_target",
+    "start_date",
+    "end_date",
+    "campaign_brief",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
