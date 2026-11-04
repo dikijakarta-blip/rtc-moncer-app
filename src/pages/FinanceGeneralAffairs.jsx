@@ -91,7 +91,10 @@ export default function FinanceGeneralAffairs() {
     const previousMonthStart = format(new Date(now.getFullYear(), now.getMonth() - 1, 1), 'yyyy-MM-dd');
     const transactions = dashboardData.transactions.filter(t => t.date && t.date >= monthStart && t.date <= todayDate && t.account !== 'Total Semua Rekening');
     const monthlyReceipts = transactions.reduce((sum, t) => sum + num(t.collection_amount), 0);
-    const monthlyExpenses = dashboardData.budgets.filter(b => b.date && b.date >= monthStart && b.date <= todayDate).reduce((sum, b) => sum + num(b.actual_amount), 0);
+    const budgetExpenses = dashboardData.budgets.filter(b => b.date && b.date >= monthStart && b.date <= todayDate).reduce((sum, b) => sum + num(b.actual_amount), 0);
+    const ppdDisbursements = dashboardData.requests.filter(r => r.status === 'Dicairkan' && r.realization_date && r.realization_date >= monthStart && r.realization_date <= todayDate);
+    const ppdDisbursed = ppdDisbursements.reduce((sum, r) => sum + num(r.realization_amount || r.approved_amount || r.total_amount), 0);
+    const monthlyExpenses = budgetExpenses + ppdDisbursed;
     const financeReports = rows.filter(r => r.report_type === 'Finance' && r.report_date).sort((a,b) => String(b.report_date).localeCompare(String(a.report_date)));
     const previousMonthReport = financeReports.find(r => r.report_date >= previousMonthStart && r.report_date < monthStart);
     const latestReport = financeReports.find(r => r.report_date <= todayDate);
@@ -100,6 +103,9 @@ export default function FinanceGeneralAffairs() {
       previousBalance: previousMonthReport ? num(previousMonthReport.closing_balance) : 0,
       monthlyReceipts,
       monthlyExpenses,
+      budgetExpenses,
+      ppdDisbursed,
+      ppdDisbursementCount: ppdDisbursements.length,
       todayBalance: latestReport ? num(latestReport.closing_balance) : 0,
       pendingRequests,
       hasPreviousBalance: Boolean(previousMonthReport),
@@ -321,7 +327,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed} .items th,.i
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
       <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><Wallet className="h-4 w-4"/>Saldo Bulan Sebelumnya</div><p className="text-lg font-bold mt-2">{financeCards.hasPreviousBalance ? formatRupiah(financeCards.previousBalance) : 'Belum tersedia'}</p><p className="text-xs text-slate-400 mt-1">Saldo akhir laporan Finance bulan lalu</p></CardContent></Card>
       <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><Wallet className="h-4 w-4"/>Penghimpunan Bulanan s.d. Hari Ini</div><p className="text-lg font-bold mt-2">{formatRupiah(financeCards.monthlyReceipts)}</p><p className="text-xs text-slate-400 mt-1">Berdasarkan transaksi rekening bulan berjalan</p></CardContent></Card>
-      <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><Wallet className="h-4 w-4"/>Pengeluaran Bulan Ini s.d. Hari Ini</div><p className="text-lg font-bold mt-2">{formatRupiah(financeCards.monthlyExpenses)}</p><p className="text-xs text-slate-400 mt-1">Realisasi pada data anggaran bulan berjalan</p></CardContent></Card>
+      <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><Wallet className="h-4 w-4"/>Total Pengeluaran Bulan Ini s.d. Hari Ini</div><p className="text-lg font-bold mt-2">{formatRupiah(financeCards.monthlyExpenses)}</p><p className="text-xs text-slate-500 mt-1">Anggaran terealisasi: {formatRupiah(financeCards.budgetExpenses)}</p><p className="text-xs text-slate-500">PPD dicairkan: {formatRupiah(financeCards.ppdDisbursed)} ({financeCards.ppdDisbursementCount} ajuan)</p></CardContent></Card>
       <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><Wallet className="h-4 w-4"/>Saldo Hari Ini</div><p className="text-lg font-bold mt-2">{financeCards.hasTodayBalance ? formatRupiah(financeCards.todayBalance) : 'Belum tersedia'}</p><p className="text-xs text-slate-400 mt-1">Saldo akhir dari laporan Finance terbaru</p></CardContent></Card>
       <Card><CardContent className="p-4"><div className="flex items-center gap-2 text-sm text-slate-500"><FileText className="h-4 w-4"/>Antrian Ajuan</div><p className="text-lg font-bold mt-2">{financeCards.pendingRequests} ajuan</p><p className="text-xs text-slate-400 mt-1">Permintaan persetujuan yang menunggu / revisi</p></CardContent></Card>
     </div>
