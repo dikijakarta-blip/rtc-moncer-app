@@ -85,7 +85,7 @@ export default function Promotions() {
         />
       </div>
 
-      <MonthlyContentPlanPanel isAdmin={isAdmin} />
+      <MonthlyContentPlanPanel isAdmin={isAdmin} canEdit={canEdit} />
 
       <div className="border-t border-teal-200 pt-6">
         <h2 className="mb-4 text-lg font-semibold text-slate-900">Data Promosi dan Kerja Sama KOL</h2>
