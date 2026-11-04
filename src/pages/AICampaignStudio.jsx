@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Bot, Sparkles, Save, ShieldCheck, Loader2, MessageCircle, Megaphone } from 'lucide-react';
+import { Bot, Sparkles, Save, ShieldCheck, Loader2, MessageCircle } from 'lucide-react';
 
 const today = () => new Date().toLocaleDateString('en-CA');
 const later = () => { const d = new Date(); d.setDate(d.getDate()+30); return d.toLocaleDateString('en-CA'); };
