@@ -2,25 +2,119 @@
   "name": "DigitalAdsReport",
   "type": "object",
   "properties": {
-    "campaign_name": { "type": "string", "title": "Nama Campaign" },
-    "platform": { "type": "string", "title": "Platform Iklan", "enum": ["meta_ads", "google_ads", "tiktok_ads", "lainnya"], "default": "meta_ads" },
-    "platform_other": { "type": "string", "title": "Nama Platform Lainnya" },
-    "ads_theme": { "type": "string", "title": "Tema Ads" },
-    "objective": { "type": "string", "title": "Tujuan Iklan", "enum": ["awareness", "traffic", "leads", "donasi"] },
-    "target_audience": { "type": "string", "title": "Target Audience" },
-    "region": { "type": "string", "title": "Wilayah" },
-    "start_date": { "type": "string", "format": "date", "title": "Tanggal Mulai" },
-    "end_date": { "type": "string", "format": "date", "title": "Tanggal Berakhir" },
-    "cost": { "type": "number", "title": "Biaya", "default": 0 },
-    "impressions": { "type": "number", "title": "Impressions", "default": 0 },
-    "reach": { "type": "number", "title": "Reach", "default": 0 },
-    "link_clicks": { "type": "number", "title": "Jumlah Klik Tautan", "default": 0 },
-    "click_through_rate": { "type": "number", "title": "Click-Through Rate (%)", "default": 0 },
-    "cost_per_click": { "type": "number", "title": "Cost Per Click", "default": 0 },
-    "leads": { "type": "number", "title": "Jumlah Leads Masuk", "default": 0 },
-    "new_donors": { "type": "number", "title": "Jumlah Donatur Baru", "default": 0 },
-    "verified_donations": { "type": "number", "title": "Nominal Donasi Terverifikasi", "default": 0 }
+    "campaign_name": {
+      "type": "string",
+      "title": "Nama Campaign"
+    },
+    "platform": {
+      "type": "string",
+      "title": "Platform Iklan",
+      "enum": [
+        "meta_ads",
+        "google_ads",
+        "tiktok_ads",
+        "lainnya"
+      ],
+      "default": "meta_ads"
+    },
+    "platform_other": {
+      "type": "string",
+      "title": "Nama Platform Lainnya"
+    },
+    "ads_theme": {
+      "type": "string",
+      "title": "Tema Ads"
+    },
+    "objective": {
+      "type": "string",
+      "title": "Tujuan Iklan",
+      "enum": [
+        "awareness",
+        "traffic",
+        "leads",
+        "donasi"
+      ]
+    },
+    "target_audience": {
+      "type": "string",
+      "title": "Target Audience"
+    },
+    "region": {
+      "type": "string",
+      "title": "Wilayah"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Mulai"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Berakhir"
+    },
+    "cost": {
+      "type": "number",
+      "title": "Biaya",
+      "default": 0
+    },
+    "impressions": {
+      "type": "number",
+      "title": "Impressions",
+      "default": 0
+    },
+    "reach": {
+      "type": "number",
+      "title": "Reach",
+      "default": 0
+    },
+    "link_clicks": {
+      "type": "number",
+      "title": "Jumlah Klik Tautan",
+      "default": 0
+    },
+    "click_through_rate": {
+      "type": "number",
+      "title": "Click-Through Rate (%)",
+      "default": 0
+    },
+    "cost_per_click": {
+      "type": "number",
+      "title": "Cost Per Click",
+      "default": 0
+    },
+    "leads": {
+      "type": "number",
+      "title": "Jumlah Leads Masuk",
+      "default": 0
+    },
+    "new_donors": {
+      "type": "number",
+      "title": "Jumlah Donatur Baru",
+      "default": 0
+    },
+    "verified_donations": {
+      "type": "number",
+      "title": "Nominal Donasi Terverifikasi",
+      "default": 0
+    }
   },
-  "required": ["campaign_name", "platform", "ads_theme", "objective", "start_date", "end_date"],
-  "rls": { "read": {}, "create": {}, "update": {}, "delete": { "user_condition": { "role": "admin" } } }
+  "required": [
+    "campaign_name",
+    "platform",
+    "ads_theme",
+    "objective",
+    "start_date",
+    "end_date"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
 }
