@@ -45,6 +45,7 @@ import AICampaignStudio from '@/pages/AICampaignStudio';
 import WhatsAppBroadcast from '@/pages/WhatsAppBroadcast';
 import RumahTahfizhPortal from '@/pages/RumahTahfizhPortal';
 import RumahTahfizhAccounts from '@/pages/RumahTahfizhAccounts';
+import RumahTahfizhRegistrationPage from '@/pages/RumahTahfizhRegistrationPage';
 
 const AuthenticatedApp = () => {
   const { user, isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -77,6 +78,7 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <Routes>
+      <Route path="/daftar-rumah-tahfizh" element={<RumahTahfizhRegistrationPage />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
