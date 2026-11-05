@@ -1,5 +1,6 @@
 {
   "type": "object",
+  "name": "SantriMonthlyReport",
   "title": "Laporan Bulanan Hafalan Santri",
   "properties": {
     "rumah_tahfizh_id": {
@@ -44,6 +45,37 @@
     "notes": {
       "type": "string",
       "title": "Catatan"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status Laporan",
+      "enum": [
+        "draft",
+        "submitted",
+        "verified",
+        "revision"
+      ],
+      "default": "draft"
+    },
+    "submitted_at": {
+      "type": "string",
+      "title": "Waktu Pengajuan"
+    },
+    "submitted_by": {
+      "type": "string",
+      "title": "Email Penginput"
+    },
+    "verified_at": {
+      "type": "string",
+      "title": "Waktu Verifikasi"
+    },
+    "verified_by": {
+      "type": "string",
+      "title": "Email Pemeriksa"
+    },
+    "revision_notes": {
+      "type": "string",
+      "title": "Catatan Revisi"
     }
   },
   "required": [
@@ -54,18 +86,46 @@
     "month"
   ],
   "rls": {
-    "read": {},
-    "create": {},
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.rumah_tahfizh_id": "{{user.data.rumah_tahfizh_id}}"
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.rumah_tahfizh_id": "{{user.data.rumah_tahfizh_id}}"
+        }
+      ]
+    },
     "update": {
-      "user_condition": {
-        "role": "admin"
-      }
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.rumah_tahfizh_id": "{{user.data.rumah_tahfizh_id}}"
+        }
+      ]
     },
     "delete": {
       "user_condition": {
         "role": "admin"
       }
     }
-  },
-  "name": "SantriMonthlyReport"
+  }
 }
