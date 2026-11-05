@@ -82,6 +82,11 @@
           }
         },
         {
+          "user_condition": {
+            "account_type": "rtc"
+          }
+        },
+        {
           "id": "{{user.data.rumah_tahfizh_id}}"
         }
       ]
