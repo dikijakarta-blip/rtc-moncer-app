@@ -43,9 +43,10 @@ import Notifications from '@/pages/Notifications';
 import InstallApp from '@/pages/InstallApp';
 import AICampaignStudio from '@/pages/AICampaignStudio';
 import WhatsAppBroadcast from '@/pages/WhatsAppBroadcast';
+import RumahTahfizhPortal from '@/pages/RumahTahfizhPortal';
 
 const AuthenticatedApp = () => {
-  const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
+  const { user, isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
 
   // Show loading spinner while checking app public settings or auth
   if (isLoadingPublicSettings || isLoadingAuth) {
@@ -65,6 +66,11 @@ const AuthenticatedApp = () => {
       navigateToLogin();
       return null;
     }
+  }
+
+  // Dedicated, isolated portal for Rumah Tahfizh accounts.
+  if (user?.account_type === 'rumah_tahfizh') {
+    return <Routes><Route path="*" element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />}><RumahTahfizhPortal /></ProtectedRoute>} /></Routes>;
   }
 
   // Render the main app
