@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Wallet, ClipboardList, LogOut, X, Smartphone, PiggyBank, Users, Activity, CalendarPlus, School, Gauge, ChevronDown, BookOpen, Building2, FileText, Images, Handshake, Bot, MessageCircle } from 'lucide-react';
+import { LayoutDashboard, Wallet, ClipboardList, LogOut, X, Smartphone, PiggyBank, Users, Activity, CalendarPlus, School, Gauge, ChevronDown, BookOpen, Building2, FileText, Images, Handshake, Bot, MessageCircle, KeyRound } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/AuthContext';
@@ -32,6 +32,7 @@ const NAV = [
   { to: '/budget', label: 'RKA dan Ajuan Anggaran', icon: FileText, direct: true },
   { to: '/albina-global', label: 'Pesantren Albina Global', icon: School, direct: true },
   { to: '/install', label: 'Instalasi Aplikasi', icon: Smartphone, direct: true },
+  { to: '/rumah-tahfizh-accounts', label: 'Manajemen Akun Rumah Tahfizh', icon: KeyRound, direct: true, adminOnly: true },
 ];
 
 export default function Sidebar({ open, onClose }) {
@@ -54,7 +55,7 @@ export default function Sidebar({ open, onClose }) {
           </Button>
         </div>
         <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-1" style={{ WebkitOverflowScrolling: "touch" }}>
-          {NAV.map((item) => {
+          {NAV.filter(item => !item.adminOnly || user?.role === 'admin').map((item) => {
             const Icon = item.icon;
             if (item.children) {
               const isOpen = !!expanded[item.label];
