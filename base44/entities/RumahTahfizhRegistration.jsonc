@@ -1,0 +1,90 @@
+{
+  "name": "RumahTahfizhRegistration",
+  "type": "object",
+  "title": "Pendaftaran Rumah Tahfizh",
+  "properties": {
+    "rumah_tahfizh_name": {
+      "type": "string",
+      "title": "Nama Rumah Tahfizh"
+    },
+    "province": {
+      "type": "string",
+      "title": "Provinsi"
+    },
+    "city": {
+      "type": "string",
+      "title": "Kabupaten/Kota"
+    },
+    "address": {
+      "type": "string",
+      "title": "Alamat"
+    },
+    "leader_name": {
+      "type": "string",
+      "title": "Nama Penanggung Jawab"
+    },
+    "whatsapp_number": {
+      "type": "string",
+      "title": "Nomor WhatsApp Aktif"
+    },
+    "alternate_contact": {
+      "type": "string",
+      "title": "Kontak Alternatif"
+    },
+    "santri_count": {
+      "type": "integer",
+      "title": "Jumlah Santri"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "verified",
+        "rejected",
+        "account_created"
+      ],
+      "default": "pending",
+      "title": "Status Pendaftaran"
+    },
+    "admin_notes": {
+      "type": "string",
+      "title": "Catatan Admin"
+    },
+    "reviewed_by": {
+      "type": "string",
+      "title": "Diverifikasi Oleh"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "title": "Waktu Verifikasi"
+    }
+  },
+  "required": [
+    "rumah_tahfizh_name",
+    "leader_name",
+    "whatsapp_number",
+    "city"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
