@@ -12,13 +12,13 @@ const monthNow = () => { const d = new Date(); return `${d.getFullYear()}-${Stri
 const parseJuz = (value, min, max) => [...new Set(String(value || '').split(/[,.;\s]+/).map(v => Number(v.replace(/^J/i,''))).filter(n => Number.isInteger(n) && n >= min && n <= max))].sort((a,b)=>a-b);
 const fmtJuz = (arr) => (arr || []).length ? arr.map(n => `J${n}`).join(', ') : '-';
 
-export default function SantriMonthlyReports({ houses, santri }) {
+export default function SantriMonthlyReports({ houses, santri, lockedHouseId = '' }) {
   const [open, setOpen] = useState(false);
-  const [houseId, setHouseId] = useState('');
+  const [houseId, setHouseId] = useState(lockedHouseId || '');
   const [month, setMonth] = useState(monthNow());
   const [reports, setReports] = useState([]);
   const [drafts, setDrafts] = useState({});
-  const [historyHouse, setHistoryHouse] = useState('');
+  const [historyHouse, setHistoryHouse] = useState(lockedHouseId || '');
   const [fromMonth, setFromMonth] = useState(monthNow());
   const [toMonth, setToMonth] = useState(monthNow());
   const [history, setHistory] = useState([]);
@@ -43,6 +43,7 @@ export default function SantriMonthlyReports({ houses, santri }) {
     } catch (e) { setMessage(e?.message || 'Gagal memuat laporan bulanan.'); }
     finally { setLoading(false); }
   };
+  useEffect(() => { if (lockedHouseId) { setHouseId(lockedHouseId); setHistoryHouse(lockedHouseId); } }, [lockedHouseId]);
   useEffect(() => { if (open && houseId) loadReports(); }, [open, houseId, month, santri.length]);
 
   const save = async () => {
@@ -57,7 +58,7 @@ export default function SantriMonthlyReports({ houses, santri }) {
           rumah_tahfizh_id: house.id, rumah_tahfizh_name: house.name,
           santri_id: s.id, santri_name: s.full_name, month,
           ziyadah_juz: parseJuz(d.ziyadah, 0, 30), mutqin_juz: parseJuz(d.mutqin, 1, 30),
-          notes: d.notes || ''
+          notes: d.notes || '', status: 'submitted', submitted_at: new Date().toISOString(), submitted_by: ''
         };
         const old = existing.get(s.id);
         if (old) await base44.entities.SantriMonthlyReport.update(old.id, payload);
@@ -93,14 +94,14 @@ export default function SantriMonthlyReports({ houses, santri }) {
     <div className="flex flex-wrap gap-2"><Button onClick={() => { setOpen(true); setMessage(''); }}><ClipboardList className="h-4 w-4 mr-2" /> Input Laporan Bulanan Santri</Button></div>
     <Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Input Laporan Bulanan Hafalan Santri</DialogTitle></DialogHeader>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div><Label>Rumah Tahfizh</Label><Select value={houseId} onValueChange={setHouseId}><SelectTrigger><SelectValue placeholder="Pilih Rumah Tahfizh" /></SelectTrigger><SelectContent className="max-h-72">{houses.map(h=><SelectItem key={h.id} value={h.id}>{h.name}</SelectItem>)}</SelectContent></Select></div>
+        {!lockedHouseId && <div><Label>Rumah Tahfizh</Label><Select value={houseId} onValueChange={setHouseId}><SelectTrigger><SelectValue placeholder="Pilih Rumah Tahfizh" /></SelectTrigger><SelectContent className="max-h-72">{houses.map(h=><SelectItem key={h.id} value={h.id}>{h.name}</SelectItem>)}</SelectContent></Select></div>}
         <div><Label>Periode Laporan</Label><Input type="month" value={month} onChange={e=>setMonth(e.target.value)} /></div>
       </div>
       {houseId && <div className="overflow-auto border rounded-lg mt-4"><Table><TableHeader><TableRow><TableHead>Nama Santri</TableHead><TableHead>Progress Ziyadah (contoh: 1, 2, 3)</TableHead><TableHead>Progress Mutqin (contoh: 1, 2, 3)</TableHead><TableHead>Catatan</TableHead></TableRow></TableHeader><TableBody>{students.map(s=>{const d=drafts[s.id] || {};return <TableRow key={s.id}><TableCell className="font-medium min-w-40">{s.full_name}</TableCell><TableCell className="min-w-48"><Input value={d.ziyadah || ''} placeholder="Juz, pisahkan koma" onChange={e=>setDrafts(p=>({...p,[s.id]:{...p[s.id],ziyadah:e.target.value,_period:month}}))}/></TableCell><TableCell className="min-w-48"><Input value={d.mutqin || ''} placeholder="Juz, pisahkan koma" onChange={e=>setDrafts(p=>({...p,[s.id]:{...p[s.id],mutqin:e.target.value,_period:month}}))}/></TableCell><TableCell className="min-w-48"><Input value={d.notes || ''} placeholder="Catatan (opsional)" onChange={e=>setDrafts(p=>({...p,[s.id]:{...p[s.id],notes:e.target.value,_period:month}}))}/></TableCell></TableRow>})}{students.length===0&&<TableRow><TableCell colSpan={4} className="text-center py-6 text-slate-500">Belum ada data santri untuk Rumah Tahfizh ini.</TableCell></TableRow>}</TableBody></Table></div>}
       {message && <p className="text-sm text-emerald-700">{message}</p>}
       <div className="flex justify-end"><Button onClick={save} disabled={!houseId || students.length===0 || saving || loading}><Save className="h-4 w-4 mr-2"/>{saving?'Menyimpan...':'Simpan Laporan Bulanan'}</Button></div>
     </DialogContent></Dialog>
-    <div className="rounded-xl border bg-white p-4 space-y-3"><h3 className="font-semibold">Riwayat & Cetak Laporan Bulanan Hafalan</h3><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"><div><Label>Rumah Tahfizh</Label><Select value={historyHouse} onValueChange={setHistoryHouse}><SelectTrigger><SelectValue placeholder="Pilih Rumah Tahfizh" /></SelectTrigger><SelectContent className="max-h-72">{houses.map(h=><SelectItem key={h.id} value={h.id}>{h.name}</SelectItem>)}</SelectContent></Select></div><div><Label>Dari Bulan</Label><Input type="month" value={fromMonth} onChange={e=>setFromMonth(e.target.value)} /></div><div><Label>Sampai Bulan</Label><Input type="month" value={toMonth} onChange={e=>setToMonth(e.target.value)} /></div><div className="flex items-end"><Button variant="outline" onClick={printHistory} disabled={!historyHouse || !history.length}><Printer className="h-4 w-4 mr-2"/>Cetak / Simpan PDF</Button></div></div>
+    <div className="rounded-xl border bg-white p-4 space-y-3"><h3 className="font-semibold">Riwayat & Cetak Laporan Bulanan Hafalan</h3><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">{!lockedHouseId && <div><Label>Rumah Tahfizh</Label><Select value={historyHouse} onValueChange={setHistoryHouse}><SelectTrigger><SelectValue placeholder="Pilih Rumah Tahfizh" /></SelectTrigger><SelectContent className="max-h-72">{houses.map(h=><SelectItem key={h.id} value={h.id}>{h.name}</SelectItem>)}</SelectContent></Select></div>}<div><Label>Dari Bulan</Label><Input type="month" value={fromMonth} onChange={e=>setFromMonth(e.target.value)} /></div><div><Label>Sampai Bulan</Label><Input type="month" value={toMonth} onChange={e=>setToMonth(e.target.value)} /></div><div className="flex items-end"><Button variant="outline" onClick={printHistory} disabled={!historyHouse || !history.length}><Printer className="h-4 w-4 mr-2"/>Cetak / Simpan PDF</Button></div></div>
       <div className="overflow-auto border rounded-lg"><Table><TableHeader><TableRow><TableHead>Bulan</TableHead><TableHead>Nama Santri</TableHead><TableHead>Progress Ziyadah</TableHead><TableHead>Progress Mutqin</TableHead><TableHead>Catatan</TableHead></TableRow></TableHeader><TableBody>{history.map(r=><TableRow key={r.id}><TableCell>{r.month}</TableCell><TableCell>{r.santri_name}</TableCell><TableCell>{fmtJuz(r.ziyadah_juz)}</TableCell><TableCell>{fmtJuz(r.mutqin_juz)}</TableCell><TableCell>{r.notes || '-'}</TableCell></TableRow>)}{history.length===0&&<TableRow><TableCell colSpan={5} className="text-center py-6 text-slate-500">Pilih Rumah Tahfizh untuk melihat laporan tersimpan.</TableCell></TableRow>}</TableBody></Table></div></div>
   </div>;
 }
