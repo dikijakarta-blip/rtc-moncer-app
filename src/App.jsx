@@ -70,7 +70,7 @@ const AuthenticatedApp = () => {
 
   // Dedicated, isolated portal for Rumah Tahfizh accounts.
   if (user?.account_type === 'rumah_tahfizh') {
-    return <Routes><Route path="*" element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />}><RumahTahfizhPortal /></ProtectedRoute>} /></Routes>;
+    return <Routes><Route path="*" element={<RumahTahfizhPortal />} /></Routes>;
   }
 
   // Render the main app
