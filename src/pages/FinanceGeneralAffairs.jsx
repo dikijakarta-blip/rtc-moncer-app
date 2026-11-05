@@ -134,7 +134,7 @@ export default function FinanceGeneralAffairs() {
   };
   const editPpd = r => {
     if (!canManagePpd && r.requested_by !== (user?.full_name || user?.name)) return;
-    if (!['Menunggu','Perlu Revisi'].includes(r.status || 'Menunggu')) { alert('Ajuan hanya dapat diedit saat berstatus Menunggu atau Perlu Revisi.'); return; }
+    if (!canManagePpd && !['Menunggu','Perlu Revisi'].includes(r.status || 'Menunggu')) { alert('Ajuan hanya dapat diedit saat berstatus Menunggu atau Perlu Revisi.'); return; }
     setPpdEditing(r);
     setPpdForm({date:r.date || today(),request_code:r.request_code || '',name:r.name || '',requested_by:r.requested_by || '',division:r.division || 'Fundraising',purpose:r.purpose || '',items:(r.items?.length ? r.items : [{item:'',quantity:1,price:0,amount:0}]).map(i=>({...i})),total_amount:num(r.total_amount),deadline:r.deadline || today(),disbursement_account:r.disbursement_account || '',notes:r.notes || ''});
     setShowPpdForm(true); setManagingPpd(null);
