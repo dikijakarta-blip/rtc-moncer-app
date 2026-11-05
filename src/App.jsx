@@ -44,6 +44,7 @@ import InstallApp from '@/pages/InstallApp';
 import AICampaignStudio from '@/pages/AICampaignStudio';
 import WhatsAppBroadcast from '@/pages/WhatsAppBroadcast';
 import RumahTahfizhPortal from '@/pages/RumahTahfizhPortal';
+import RumahTahfizhAccounts from '@/pages/RumahTahfizhAccounts';
 
 const AuthenticatedApp = () => {
   const { user, isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -112,6 +113,7 @@ const AuthenticatedApp = () => {
           <Route path="/promotions" element={<Navigate to="/fundraising-activity" replace />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/install" element={<InstallApp />} />
+          <Route path="/rumah-tahfizh-accounts" element={user?.role === 'admin' ? <RumahTahfizhAccounts /> : <Navigate to="/" replace />} />
         </Route>
       </Route>
       <Route path="*" element={<PageNotFound />} />
