@@ -1,5 +1,6 @@
 {
   "type": "object",
+  "name": "RumahTahfizh",
   "properties": {
     "name": {
       "type": "string",
@@ -73,14 +74,32 @@
     "province"
   ],
   "rls": {
-    "read": {},
-    "create": {},
-    "update": {},
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "id": "{{user.data.rumah_tahfizh_id}}"
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
     "delete": {
       "user_condition": {
         "role": "admin"
       }
     }
-  },
-  "name": "RumahTahfizh"
+  }
 }
