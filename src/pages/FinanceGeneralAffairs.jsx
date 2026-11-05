@@ -74,7 +74,8 @@ export default function FinanceGeneralAffairs() {
       setRows(reportsRes.items || []);
       setPpdRows(requestsRes.items || []);
       setPpdUsageReports(usageReportsRes.items || []);
-      const director = (staffRes.items || []).find(s => /direktur|direksi/i.test(`${s.position || ''} ${s.team || ''}`) && s.phone);
+      const staffList = Array.isArray(staffRes) ? staffRes : (staffRes.items || staffRes.entities || staffRes.data || []);
+      const director = staffList.find(s => s.active !== false && /direktur|direksi/i.test(`${s.position || ''} ${s.team || ''} ${s.ad_interim || ''}`) && String(s.phone || '').replace(/\\D/g, '').length >= 9);
       setDirectorContact(director || null);
       setDashboardData({ transactions: transactionsRes.items || [], budgets: budgetsRes.items || [], requests: requestsRes.items || [] });
     } catch(e) { console.error('Gagal memuat laporan Finance & GA',e); }
