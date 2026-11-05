@@ -105,6 +105,11 @@
         },
         {
           "data.rumah_tahfizh_id": "{{user.data.rumah_tahfizh_id}}"
+        },
+        {
+          "user_condition": {
+            "account_type": "rtc"
+          }
         }
       ]
     },
@@ -117,6 +122,11 @@
         },
         {
           "data.rumah_tahfizh_id": "{{user.data.rumah_tahfizh_id}}"
+        },
+        {
+          "user_condition": {
+            "account_type": "rtc"
+          }
         }
       ]
     },
@@ -129,6 +139,11 @@
         },
         {
           "data.rumah_tahfizh_id": "{{user.data.rumah_tahfizh_id}}"
+        },
+        {
+          "user_condition": {
+            "account_type": "rtc"
+          }
         }
       ]
     },
