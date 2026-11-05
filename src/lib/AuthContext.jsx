@@ -82,7 +82,15 @@ export const AuthProvider = ({ children }) => {
       // Now check if the user is authenticated
       setIsLoadingAuth(true);
       const currentUser = await base44.auth.me();
-      setUser(currentUser);
+      let resolvedUser = currentUser;
+      if (currentUser?.role !== 'admin' && currentUser?.email) {
+        try {
+          const assignments = await base44.entities.RumahTahfizhAccount.filter({ user_email: currentUser.email, active: true }, { limit: 2 });
+          const assignment = (assignments.items || [])[0];
+          if (assignment) resolvedUser = { ...currentUser, account_type: 'rumah_tahfizh', rumah_tahfizh_id: assignment.rumah_tahfizh_id, rumah_tahfizh_name: assignment.rumah_tahfizh_name };
+        } catch (assignmentError) { console.warn('Rumah Tahfizh assignment lookup failed', assignmentError); }
+      }
+      setUser(resolvedUser);
       setIsAuthenticated(true);
       setIsLoadingAuth(false);
       setAuthChecked(true);
