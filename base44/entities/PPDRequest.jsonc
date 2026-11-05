@@ -183,6 +183,11 @@
           "user_condition": {
             "account_type": "rtc"
           }
+        },
+        {
+          "user_condition": {
+            "email": "riska.rtc5b@gmail.com"
+          }
         }
       ]
     },
@@ -197,64 +202,87 @@
           "user_condition": {
             "account_type": "rtc"
           }
+        },
+        {
+          "user_condition": {
+            "email": "riska.rtc5b@gmail.com"
+          }
         }
       ]
     },
     "update": {
-      "$and": [
+      "$or": [
         {
-          "$or": [
+          "$and": [
             {
-              "created_by_id": "{{user.id}}"
+              "$or": [
+                {
+                  "created_by_id": "{{user.id}}"
+                },
+                {
+                  "user_condition": {
+                    "role": "admin"
+                  }
+                },
+                {
+                  "user_condition": {
+                    "email": "riska.rtc5b@gmail.com"
+                  }
+                }
+              ]
             },
             {
-              "user_condition": {
-                "role": "admin"
-              }
-            },
-            {
-              "user_condition": {
-                "email": "riska.rtc5b@gmail.com"
-              }
+              "$or": [
+                {
+                  "user_condition": {
+                    "role": "admin"
+                  }
+                },
+                {
+                  "user_condition": {
+                    "account_type": "rtc"
+                  }
+                }
+              ]
             }
           ]
         },
         {
-          "$or": [
-            {
-              "user_condition": {
-                "role": "admin"
-              }
-            },
-            {
-              "user_condition": {
-                "account_type": "rtc"
-              }
-            }
-          ]
+          "user_condition": {
+            "email": "riska.rtc5b@gmail.com"
+          }
         }
       ]
     },
     "delete": {
-      "$and": [
+      "$or": [
         {
-          "user_condition": {
-            "role": "admin"
-          }
-        },
-        {
-          "$or": [
+          "$and": [
             {
               "user_condition": {
                 "role": "admin"
               }
             },
             {
-              "user_condition": {
-                "account_type": "rtc"
-              }
+              "$or": [
+                {
+                  "user_condition": {
+                    "role": "admin"
+                  }
+                },
+                {
+                  "user_condition": {
+                    "account_type": "rtc"
+                  }
+                }
+              ]
             }
           ]
+        },
+        {
+          "user_condition": {
+            "email": "riska.rtc5b@gmail.com"
+          }
         }
       ]
     }
