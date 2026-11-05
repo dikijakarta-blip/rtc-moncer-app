@@ -1,4 +1,6 @@
 {
+  "type": "object",
+  "name": "User",
   "properties": {
     "role": {
       "type": "string",
@@ -7,11 +9,23 @@
         "admin",
         "user"
       ]
+    },
+    "account_type": {
+      "type": "string",
+      "title": "Jenis Akun",
+      "enum": [
+        "rtc",
+        "rumah_tahfizh"
+      ],
+      "default": "rtc"
+    },
+    "rumah_tahfizh_id": {
+      "type": "string",
+      "title": "ID Rumah Tahfizh",
+      "description": "Diisi oleh admin untuk akun Rumah Tahfizh; satu akun hanya terikat ke satu Rumah Tahfizh."
     }
   },
   "required": [
     "role"
-  ],
-  "name": "User",
-  "type": "object"
+  ]
 }
