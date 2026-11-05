@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useAuth } from '@/lib/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,6 +14,7 @@ const parseJuz = (value, min, max) => [...new Set(String(value || '').split(/[,.
 const fmtJuz = (arr) => (arr || []).length ? arr.map(n => `J${n}`).join(', ') : '-';
 
 export default function SantriMonthlyReports({ houses, santri, lockedHouseId = '' }) {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [houseId, setHouseId] = useState(lockedHouseId || '');
   const [month, setMonth] = useState(monthNow());
@@ -58,7 +60,7 @@ export default function SantriMonthlyReports({ houses, santri, lockedHouseId = '
           rumah_tahfizh_id: house.id, rumah_tahfizh_name: house.name,
           santri_id: s.id, santri_name: s.full_name, month,
           ziyadah_juz: parseJuz(d.ziyadah, 0, 30), mutqin_juz: parseJuz(d.mutqin, 1, 30),
-          notes: d.notes || '', status: 'submitted', submitted_at: new Date().toISOString(), submitted_by: ''
+          notes: d.notes || '', status: 'submitted', submitted_at: new Date().toISOString(), submitted_by: user?.email || ''
         };
         const old = existing.get(s.id);
         if (old) await base44.entities.SantriMonthlyReport.update(old.id, payload);
