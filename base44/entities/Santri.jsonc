@@ -1,5 +1,6 @@
 {
   "type": "object",
+  "name": "Santri",
   "properties": {
     "rumah_tahfizh_id": {
       "type": "string",
@@ -95,14 +96,46 @@
     "residence_status"
   ],
   "rls": {
-    "read": {},
-    "create": {},
-    "update": {},
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.rumah_tahfizh_id": "{{user.data.rumah_tahfizh_id}}"
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.rumah_tahfizh_id": "{{user.data.rumah_tahfizh_id}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.rumah_tahfizh_id": "{{user.data.rumah_tahfizh_id}}"
+        }
+      ]
+    },
     "delete": {
       "user_condition": {
         "role": "admin"
       }
     }
-  },
-  "name": "Santri"
+  }
 }
