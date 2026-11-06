@@ -48,7 +48,7 @@ export default function FinanceGeneralAffairs() {
   const [ppdRows,setPpdRows] = useState([]);
   const [directorContact,setDirectorContact] = useState(null);
   const canManagePpd = isAdmin || user?.email?.toLowerCase() === 'riska.rtc5b@gmail.com';
-  const canEditAnyPpd = canManagePpd || user?.email?.toLowerCase() === 'tia@rumahtahfizhcenter.com';
+  const canEditAnyPpd = isAdmin || user?.account_type === 'rtc';
   const [ppdUsageReports,setPpdUsageReports] = useState([]);
   const [showPpdForm,setShowPpdForm] = useState(false);
   const [ppdSaving,setPpdSaving] = useState(false);
