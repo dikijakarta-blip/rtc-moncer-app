@@ -183,16 +183,6 @@
           "user_condition": {
             "account_type": "rtc"
           }
-        },
-        {
-          "user_condition": {
-            "email": "riska.rtc5b@gmail.com"
-          }
-        },
-        {
-          "user_condition": {
-            "email": "tia@rumahtahfizhcenter.com"
-          }
         }
       ]
     },
@@ -207,69 +197,19 @@
           "user_condition": {
             "account_type": "rtc"
           }
-        },
-        {
-          "user_condition": {
-            "email": "riska.rtc5b@gmail.com"
-          }
-        },
-        {
-          "user_condition": {
-            "email": "tia@rumahtahfizhcenter.com"
-          }
         }
       ]
     },
     "update": {
       "$or": [
         {
-          "$and": [
-            {
-              "$or": [
-                {
-                  "created_by_id": "{{user.id}}"
-                },
-                {
-                  "user_condition": {
-                    "role": "admin"
-                  }
-                },
-                {
-                  "user_condition": {
-                    "email": "riska.rtc5b@gmail.com"
-                  }
-                },
-                {
-                  "user_condition": {
-                    "email": "tia@rumahtahfizhcenter.com"
-                  }
-                }
-              ]
-            },
-            {
-              "$or": [
-                {
-                  "user_condition": {
-                    "role": "admin"
-                  }
-                },
-                {
-                  "user_condition": {
-                    "account_type": "rtc"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
           "user_condition": {
-            "email": "riska.rtc5b@gmail.com"
+            "role": "admin"
           }
         },
         {
           "user_condition": {
-            "email": "tia@rumahtahfizhcenter.com"
+            "account_type": "rtc"
           }
         }
       ]
@@ -277,36 +217,13 @@
     "delete": {
       "$or": [
         {
-          "$and": [
-            {
-              "user_condition": {
-                "role": "admin"
-              }
-            },
-            {
-              "$or": [
-                {
-                  "user_condition": {
-                    "role": "admin"
-                  }
-                },
-                {
-                  "user_condition": {
-                    "account_type": "rtc"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
           "user_condition": {
-            "email": "riska.rtc5b@gmail.com"
+            "role": "admin"
           }
         },
         {
           "user_condition": {
-            "email": "tia@rumahtahfizhcenter.com"
+            "account_type": "rtc"
           }
         }
       ]
