@@ -44,6 +44,9 @@ export default function TransactionDialog({ open, onClose, accounts, transaction
         collection_amount: Number(form.collection_amount),
         transaction_count: Number(form.transaction_count),
         notes: form.notes,
+        program: selectedAccount.assigned_program || '',
+        work_unit: selectedAccount.assigned_unit || '',
+        responsible_person: selectedAccount.responsible_person || '',
       };
       if (transaction) await base44.entities.DailyTransaction.update(transaction.id, payload);
       else await base44.entities.DailyTransaction.create(payload);
@@ -69,6 +72,7 @@ export default function TransactionDialog({ open, onClose, accounts, transaction
               </SelectContent>
             </Select>
           </div>
+          <div className="rounded-lg border bg-slate-50 p-3 text-sm"><p><strong>Program:</strong> {selectedAccount?.assigned_program || 'Belum dipetakan'}</p><p><strong>Unit kerja:</strong> {selectedAccount?.assigned_unit || 'Belum dipetakan'}</p><p><strong>PIC:</strong> {selectedAccount?.responsible_person || 'Belum ditentukan'}</p></div>
           <div className="space-y-1.5">
             <Label>Tanggal</Label>
             <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
