@@ -87,6 +87,26 @@
           "user_condition": {
             "account_type": "rtc"
           }
+        },
+        {
+          "user_condition": {
+            "email": "linda@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "isra@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "sumila@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "riska.rtc5b@gmail.com"
+          }
         }
       ]
     },
@@ -101,6 +121,26 @@
           "user_condition": {
             "account_type": "rtc"
           }
+        },
+        {
+          "user_condition": {
+            "email": "linda@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "isra@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "sumila@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "riska.rtc5b@gmail.com"
+          }
         }
       ]
     },
@@ -113,12 +153,27 @@
         },
         {
           "user_condition": {
+            "account_type": "rtc"
+          }
+        },
+        {
+          "user_condition": {
             "email": "linda@rumahtahfizhcenter.com"
           }
         },
         {
           "user_condition": {
             "email": "isra@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "sumila@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "riska.rtc5b@gmail.com"
           }
         }
       ]
