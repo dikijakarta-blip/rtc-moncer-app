@@ -16,6 +16,8 @@ import { formatRupiah, formatDate } from '@/lib/format';
 
 const TXN_COLUMNS = [
   { label: 'Rekening', key: 'account' },
+  { label: 'Program', key: 'program' },
+  { label: 'Unit Kerja', key: 'work_unit' },
   { label: 'Tanggal', value: (t) => formatDate(t.date) },
   { label: 'Penghimpunan', value: (t) => formatRupiah(t.collection_amount) },
   { label: 'Jumlah Trx', value: (t) => t.transaction_count || 0 },
@@ -76,6 +78,13 @@ export default function Accounts() {
     { key: 'marketplace', label: 'Marketplace', icon: Store, hint: 'Shopee, Tokopedia, dan marketplace lain' },
   ];
   const digitalTotal = (channel) => digitalRows.filter((row) => channel === 'bank_mbanking' ? ['byond', 'bank_mbanking'].includes(row.channel) : row.channel === channel).reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
+  const distributionMonth = digitalMonth;
+  const accountById = Object.fromEntries(accounts.map((a) => [a.id, a]));
+  const distributionRows = transactions.filter((t) => t.date?.startsWith(distributionMonth) && t.account !== 'Total Semua Rekening').map((t) => { const a = accountById[t.account_id] || accounts.find((x) => x.name === t.account); return { ...t, program: t.program || a?.assigned_program || 'Belum Dipetakan', work_unit: t.work_unit || a?.assigned_unit || 'Belum Dipetakan' }; });
+  const groupDistribution = (key) => Object.values(distributionRows.reduce((acc, t) => { const name = t[key] || 'Belum Dipetakan'; if (!acc[name]) acc[name] = { name, amount: 0, count: 0, transactions: 0 }; acc[name].amount += Number(t.collection_amount) || 0; acc[name].count += Number(t.transaction_count) || 0; acc[name].transactions += 1; return acc; }, {})).sort((a,b) => b.amount-a.amount);
+  const byProgram = groupDistribution('program');
+  const byUnit = groupDistribution('work_unit');
+  const mappedAccounts = accounts.filter((a) => a.assigned_program || a.assigned_unit).length;
   const digitalChannelName = (row) => {
     if (['byond', 'bank_mbanking'].includes(row.channel)) return 'Mobile Banking (termasuk BYOND BSI)';
     if (row.channel === 'marketplace') return `Marketplace${row.channel_name ? ` / ${row.channel_name}` : ''}`;
@@ -194,6 +203,7 @@ export default function Accounts() {
           <TabsTrigger value="accounts">Rekening</TabsTrigger>
           <TabsTrigger value="transactions">Transaksi Harian</TabsTrigger>
           <TabsTrigger value="target">Target Bulanan</TabsTrigger>
+          <TabsTrigger value="distribution">Distribusi Program & Unit</TabsTrigger>
         </TabsList>
 
         <TabsContent value="accounts" className="space-y-4">
@@ -210,6 +220,7 @@ export default function Accounts() {
                     <div>
                       <p className="font-semibold text-slate-900">{a.name}</p>
                       <p className="text-xs text-slate-400 mt-0.5">{TYPE_LABELS[a.type] || a.type} {a.account_number ? `· ${a.account_number}` : ''}</p>
+                  <p className="text-xs text-teal-700 mt-2">{a.usage_type || 'Fungsi belum diatur'}</p><p className="text-xs text-slate-500">Program: {a.assigned_program || 'Belum dipetakan'}</p><p className="text-xs text-slate-500">Unit: {a.assigned_unit || 'Belum dipetakan'} · PIC: {a.responsible_person || '-'}</p><p className="text-xs text-slate-500">Target/bulan: {formatRupiah(a.monthly_target || 0)}</p>
                     </div>
                     {isAdmin && (
                       <div className="flex gap-1">
@@ -281,6 +292,11 @@ export default function Accounts() {
 
         <TabsContent value="target" className="mt-4">
           <MonthlyTargetPanel />
+        </TabsContent>
+        <TabsContent value="distribution" className="space-y-4 mt-4">
+          <Card><CardContent className="p-4 space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-semibold">Monitoring Distribusi Penghimpunan</h3><p className="text-sm text-slate-500">Rekap otomatis berdasarkan pemetaan rekening untuk periode yang dipilih.</p></div><input type="month" value={distributionMonth} onChange={(e) => setDigitalMonth(e.target.value)} className="h-9 rounded-md border px-3" /></div><div className="grid grid-cols-1 sm:grid-cols-3 gap-3"><div className="rounded-lg border p-3"><p className="text-xs text-slate-500">Total Penghimpunan</p><p className="text-lg font-bold">{formatRupiah(distributionRows.reduce((s,t)=>s+(Number(t.collection_amount)||0),0))}</p></div><div className="rounded-lg border p-3"><p className="text-xs text-slate-500">Rekening Terpetakan</p><p className="text-lg font-bold">{mappedAccounts} / {accounts.length}</p></div><div className="rounded-lg border p-3"><p className="text-xs text-slate-500">Transaksi Belum Dipetakan</p><p className="text-lg font-bold">{distributionRows.filter(t=>t.program==='Belum Dipetakan'||t.work_unit==='Belum Dipetakan').length}</p></div></div></CardContent></Card>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">{[{title:'Rekap per Program',rows:byProgram},{title:'Rekap per Unit Kerja',rows:byUnit}].map(section=><Card key={section.title}><CardHeader><CardTitle className="text-base">{section.title}</CardTitle></CardHeader><CardContent><div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Program / Unit</TableHead><TableHead className="text-right">Nominal</TableHead><TableHead className="text-right">Transaksi</TableHead></TableRow></TableHeader><TableBody>{section.rows.length?section.rows.map(row=><TableRow key={row.name}><TableCell className="font-medium">{row.name}</TableCell><TableCell className="text-right whitespace-nowrap">{formatRupiah(row.amount)}</TableCell><TableCell className="text-right">{row.count.toLocaleString('id-ID')}</TableCell></TableRow>):<TableRow><TableCell colSpan={3} className="text-center text-slate-400 py-6">Belum ada data periode ini.</TableCell></TableRow>}</TableBody></Table></div></CardContent></Card>)}</div>
+          <Card><CardHeader><CardTitle className="text-base">Rekening yang Belum Dipetakan</CardTitle></CardHeader><CardContent><div className="space-y-2">{accounts.filter(a=>!a.assigned_program||!a.assigned_unit).map(a=><div key={a.id} className="flex flex-wrap items-center justify-between gap-2 border-b pb-2"><div><p className="font-medium">{a.name}</p><p className="text-xs text-slate-500">Program: {a.assigned_program||'Belum diisi'} · Unit: {a.assigned_unit||'Belum diisi'}</p></div>{isAdmin&&<Button size="sm" variant="outline" onClick={()=>setAccountDialog({open:true,account:a})}><Pencil className="h-3 w-3 mr-1"/>Petakan</Button>}</div>)}{accounts.every(a=>a.assigned_program&&a.assigned_unit)&&<p className="text-sm text-emerald-700">Semua rekening sudah memiliki pemetaan program dan unit.</p>}</div></CardContent></Card>
         </TabsContent>
       </Tabs>
 
