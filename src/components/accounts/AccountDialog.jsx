@@ -15,14 +15,14 @@ const TYPES = [
 ];
 
 export default function AccountDialog({ open, onClose, account, onSaved }) {
-  const [form, setForm] = useState({ name: '', account_number: '', type: 'tabungan', active: true });
+  const [form, setForm] = useState({ name: '', account_number: '', type: 'tabungan', active: true, usage_type: 'Penghimpunan Program', assigned_program: '', assigned_unit: '', responsible_person: '', monthly_target: 0, notes: '' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (open) {
-      if (account) setForm({ name: account.name || '', account_number: account.account_number || '', type: account.type || 'tabungan', active: account.active !== false });
-      else setForm({ name: '', account_number: '', type: 'tabungan', active: true });
+      if (account) setForm({ name: account.name || '', account_number: account.account_number || '', type: account.type || 'tabungan', active: account.active !== false, usage_type: account.usage_type || 'Penghimpunan Program', assigned_program: account.assigned_program || '', assigned_unit: account.assigned_unit || '', responsible_person: account.responsible_person || '', monthly_target: account.monthly_target || 0, notes: account.notes || '' });
+      else setForm({ name: '', account_number: '', type: 'tabungan', active: true, usage_type: 'Penghimpunan Program', assigned_program: '', assigned_unit: '', responsible_person: '', monthly_target: 0, notes: '' });
       setError('');
     }
   }, [open, account]);
@@ -62,6 +62,12 @@ export default function AccountDialog({ open, onClose, account, onSaved }) {
               <SelectContent>{TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent>
             </Select>
           </div>
+          <div className="space-y-1.5"><Label>Fungsi Rekening</Label><Select value={form.usage_type} onValueChange={(v) => setForm({ ...form, usage_type: v })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['Penghimpunan Program','Operasional Unit','Penerimaan Pendidikan','Dana Terikat/Donasi Khusus','Penampungan Sementara','Cadangan'].map((v) => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1.5"><Label>Program Utama</Label><Input value={form.assigned_program} onChange={(e) => setForm({ ...form, assigned_program: e.target.value })} placeholder="Contoh: Sedekah Beras Santri / Albina Global" /></div>
+          <div className="space-y-1.5"><Label>Unit Kerja Penanggung Jawab</Label><Input value={form.assigned_unit} onChange={(e) => setForm({ ...form, assigned_unit: e.target.value })} placeholder="Contoh: Digital Fundraising / Finance & GA" /></div>
+          <div className="space-y-1.5"><Label>PIC Rekening</Label><Input value={form.responsible_person} onChange={(e) => setForm({ ...form, responsible_person: e.target.value })} placeholder="Nama penanggung jawab" /></div>
+          <div className="space-y-1.5"><Label>Target Penghimpunan Bulanan (Rp)</Label><Input type="number" min="0" value={form.monthly_target} onChange={(e) => setForm({ ...form, monthly_target: Number(e.target.value) })} /></div>
+          <div className="space-y-1.5"><Label>Catatan Peruntukan</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Batasan penggunaan / catatan" /></div>
           <div className="flex items-center gap-2">
             <Switch checked={form.active} onCheckedChange={(v) => setForm({ ...form, active: v })} />
             <Label>Aktif</Label>
