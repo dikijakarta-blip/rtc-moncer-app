@@ -29,6 +29,7 @@ const TYPE_LABELS = { tabungan: 'Tabungan', giro: 'Giro', deposito: 'Deposito', 
 export default function Accounts() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
+  const canManageDigitalCollections = isAdmin || ['linda@rumahtahfizhcenter.com', 'isra@rumahtahfizhcenter.com'].includes(String(user?.email || '').toLowerCase());
   const [accounts, setAccounts] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -183,7 +184,7 @@ export default function Accounts() {
                           <Button variant="ghost" size="icon" title="Edit data" onClick={() => setDigitalDialog({ open: true, channel: row.channel, record: row })}>
                             <Pencil className="h-4 w-4 text-slate-500" />
                           </Button>
-                          {isAdmin && <Button variant="ghost" size="icon" title="Hapus data" onClick={() => handleDeleteDigital(row)}>
+                          {canManageDigitalCollections && <Button variant="ghost" size="icon" title="Hapus data" onClick={() => handleDeleteDigital(row)}>
                             <Trash2 className="h-4 w-4 text-red-500" />
                           </Button>}
                         </div>
