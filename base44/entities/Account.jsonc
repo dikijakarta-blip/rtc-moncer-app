@@ -1,11 +1,10 @@
 {
-  "name": "Account",
   "type": "object",
+  "name": "Account",
   "properties": {
     "name": {
       "type": "string",
-      "title": "Nama Rekening",
-      "description": "Nama produk/rekening, mis. Tabungan SimPel, Giro Bisnis, Deposito Berjangka"
+      "title": "Nama Rekening"
     },
     "account_number": {
       "type": "string",
@@ -26,6 +25,41 @@
       "type": "boolean",
       "title": "Aktif",
       "default": true
+    },
+    "usage_type": {
+      "type": "string",
+      "title": "Fungsi Rekening",
+      "enum": [
+        "Penghimpunan Program",
+        "Operasional Unit",
+        "Penerimaan Pendidikan",
+        "Dana Terikat/Donasi Khusus",
+        "Penampungan Sementara",
+        "Cadangan"
+      ],
+      "default": "Penghimpunan Program"
+    },
+    "assigned_program": {
+      "type": "string",
+      "title": "Program Utama"
+    },
+    "assigned_unit": {
+      "type": "string",
+      "title": "Unit Kerja Penanggung Jawab"
+    },
+    "responsible_person": {
+      "type": "string",
+      "title": "PIC Rekening"
+    },
+    "monthly_target": {
+      "type": "number",
+      "title": "Target Bulanan (Rp)",
+      "minimum": 0,
+      "default": 0
+    },
+    "notes": {
+      "type": "string",
+      "title": "Catatan Peruntukan"
     }
   },
   "required": [
