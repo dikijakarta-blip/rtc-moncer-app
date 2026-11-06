@@ -50,7 +50,7 @@ export default function BatchTransactionDialog({ open, onClose, accounts, transa
     try {
       for (const a of filledRows) {
         const row = rows[a.id];
-        const payload = { account: a.name, account_id: a.id, date, collection_amount: Number(row.amount), transaction_count: Number(row.count), notes: row.notes.trim() };
+        const payload = { account: a.name, account_id: a.id, date, collection_amount: Number(row.amount), transaction_count: Number(row.count), notes: row.notes.trim(), program: a.assigned_program || '', work_unit: a.assigned_unit || '', responsible_person: a.responsible_person || '' };
         if (row.existingId) await base44.entities.DailyTransaction.update(row.existingId, payload);
         else await base44.entities.DailyTransaction.create(payload);
       }
@@ -72,7 +72,7 @@ export default function BatchTransactionDialog({ open, onClose, accounts, transa
         </div>
         <div className="space-y-3">
           {accounts.filter((a) => a.active !== false).map((a) => <div key={a.id} className="rounded-lg border p-3 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-semibold">{a.name}</p>{rows[a.id]?.existingId && <span className="text-xs text-emerald-700">Data tanggal ini sudah ada · akan diperbarui</span>}</div>
+            <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-semibold">{a.name}</p><p className="text-xs text-slate-500">{a.assigned_program || 'Program belum dipetakan'} · {a.assigned_unit || 'Unit belum dipetakan'}</p></div>{rows[a.id]?.existingId && <span className="text-xs text-emerald-700">Data tanggal ini sudah ada · akan diperbarui</span>}</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1"><Label>Penghimpunan (Rp)</Label><Input type="number" min="0" inputMode="numeric" placeholder="Kosongkan jika tidak ada penghimpunan" value={rows[a.id]?.amount ?? ''} onChange={(e) => updateRow(a.id, 'amount', e.target.value)} disabled={saving} /></div>
               <div className="space-y-1"><Label>Jumlah Transaksi</Label><Input type="number" min="0" step="1" inputMode="numeric" placeholder="0" value={rows[a.id]?.count ?? ''} onChange={(e) => updateRow(a.id, 'count', e.target.value)} disabled={saving} /></div>
