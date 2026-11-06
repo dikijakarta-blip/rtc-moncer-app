@@ -84,7 +84,7 @@ export default function Accounts() {
   const groupDistribution = (key) => Object.values(distributionRows.reduce((acc, t) => { const name = t[key] || 'Belum Dipetakan'; if (!acc[name]) acc[name] = { name, amount: 0, count: 0, transactions: 0 }; acc[name].amount += Number(t.collection_amount) || 0; acc[name].count += Number(t.transaction_count) || 0; acc[name].transactions += 1; return acc; }, {})).sort((a,b) => b.amount-a.amount);
   const byProgram = groupDistribution('program');
   const byUnit = groupDistribution('work_unit');
-  const mappedAccounts = accounts.filter((a) => a.assigned_program || a.assigned_unit).length;
+  const mappedAccounts = accounts.filter((a) => a.assigned_program && a.assigned_unit).length;
   const digitalChannelName = (row) => {
     if (['byond', 'bank_mbanking'].includes(row.channel)) return 'Mobile Banking (termasuk BYOND BSI)';
     if (row.channel === 'marketplace') return `Marketplace${row.channel_name ? ` / ${row.channel_name}` : ''}`;
@@ -254,6 +254,8 @@ export default function Accounts() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Rekening</TableHead>
+                      <TableHead>Program</TableHead>
+                      <TableHead>Unit Kerja</TableHead>
                       <TableHead>Tanggal</TableHead>
                       <TableHead className="text-right">Penghimpunan</TableHead>
                       <TableHead className="text-right">Jumlah Trx</TableHead>
@@ -265,6 +267,8 @@ export default function Accounts() {
                     {transactions.map((t) => (
                       <TableRow key={t.id}>
                         <TableCell className="font-medium text-slate-900">{t.account}</TableCell>
+                        <TableCell>{t.program || accountById[t.account_id]?.assigned_program || '-'}</TableCell>
+                        <TableCell>{t.work_unit || accountById[t.account_id]?.assigned_unit || '-'}</TableCell>
                         <TableCell className="text-slate-600">{formatDate(t.date)}</TableCell>
                         <TableCell className="text-right font-medium text-slate-900">{formatRupiah(t.collection_amount)}</TableCell>
                         <TableCell className="text-right text-slate-600">{t.transaction_count || 0}</TableCell>
