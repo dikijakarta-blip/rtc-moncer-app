@@ -1,11 +1,10 @@
 {
-  "name": "DailyTransaction",
   "type": "object",
+  "name": "DailyTransaction",
   "properties": {
     "account": {
       "type": "string",
-      "title": "Rekening",
-      "description": "Nama rekening terkait"
+      "title": "Rekening"
     },
     "account_id": {
       "type": "string",
@@ -29,6 +28,18 @@
     "notes": {
       "type": "string",
       "title": "Catatan"
+    },
+    "program": {
+      "type": "string",
+      "title": "Program"
+    },
+    "work_unit": {
+      "type": "string",
+      "title": "Unit Kerja"
+    },
+    "responsible_person": {
+      "type": "string",
+      "title": "PIC"
     }
   },
   "required": [
