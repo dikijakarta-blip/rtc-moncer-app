@@ -32,7 +32,7 @@ export default function Home() {
       const start = period + '-01';
       const end = format(endOfMonth(new Date(parts[0], parts[1] - 1, 1)), 'yyyy-MM-dd');
       const today = format(new Date(), 'yyyy-MM-dd');
-      const results = await Promise.all([
+      const settled = await Promise.allSettled([
         base44.entities.MonthlyTarget.filter({ month: period }, { limit: 1 }),
         base44.entities.MonthlyTarget.filter({ month: { $gte: '2026-01', $lte: '2026-12' } }, { sort: 'month', limit: 20 }),
         base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: '2026-01-01', $lte: today }, account: { $ne: 'Total Semua Rekening' } }, dateBucket: { field: 'date', unit: 'month' }, sum: ['collection_amount'] }),
@@ -45,6 +45,12 @@ export default function Home() {
         base44.entities.ActivityReport.filter({ date: { $gte: start, $lte: end } }, { limit: 200 }),
         base44.entities.MonthlyTheme.filter({ month: period }, { limit: 1 })
       ]);
+      const failedSources = settled.map((r,i) => r.status === 'rejected' ? i : -1).filter(i => i >= 0);
+      if (failedSources.length) {
+        console.error('Dashboard: sumber data gagal dimuat', failedSources.map(i => ({ index: i, error: settled[i].reason })));
+        setError('Sebagian data dashboard gagal dimuat. Sumber bermasalah: ' + failedSources.join(', ') + '.');
+      }
+      const results = settled.map(r => r.status === 'fulfilled' ? r.value : { items: [], rows: [] });
       const target = Number(results[0].items?.[0]?.amount || 0);
       const monthlyAnnualTarget = (results[1].items || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
       const annualTarget = Number((results[4].items || [])[0]?.amount) || monthlyAnnualTarget;
