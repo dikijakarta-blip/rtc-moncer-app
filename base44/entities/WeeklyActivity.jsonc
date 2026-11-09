@@ -112,32 +112,16 @@
       ]
     },
     "update": {
-      "$and": [
+      "$or": [
         {
-          "$or": [
-            {
-              "created_by_id": "{{user.id}}"
-            },
-            {
-              "user_condition": {
-                "role": "admin"
-              }
-            }
-          ]
+          "user_condition": {
+            "role": "admin"
+          }
         },
         {
-          "$or": [
-            {
-              "user_condition": {
-                "role": "admin"
-              }
-            },
-            {
-              "user_condition": {
-                "account_type": "rtc"
-              }
-            }
-          ]
+          "user_condition": {
+            "account_type": "rtc"
+          }
         }
       ]
     },
