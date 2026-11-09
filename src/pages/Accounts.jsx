@@ -43,7 +43,9 @@ export default function Accounts() {
   const load = async () => {
     setLoading(true);
     try {
-      const accRes = await base44.entities.Account.filter({}, { sort: 'name', limit: 100 });
+      const accRes = await base44.entities.Account.filter({ active: true }, { sort: 'name', limit: 500 });
+      // Keep the account list available even if the transaction query fails for a staff session.
+      setAccounts(accRes.items || []);
 
       const allTransactions = [];
       let cursor;
@@ -53,9 +55,15 @@ export default function Accounts() {
         cursor = page.has_more ? page.next_cursor : null;
       } while (cursor);
 
-      setAccounts(accRes.items || []);
       setTransactions(allTransactions);
-    } catch (err) { console.error(err); }
+    } catch (err) {
+      console.error('Gagal memuat rekening/transaksi:', err);
+      // Retry the account list independently so the multi-account input is not left empty.
+      try {
+        const accRes = await base44.entities.Account.filter({ active: true }, { sort: 'name', limit: 500 });
+        setAccounts(accRes.items || []);
+      } catch (accountError) { console.error('Gagal memuat daftar rekening:', accountError); }
+    }
     setLoading(false);
   };
 
