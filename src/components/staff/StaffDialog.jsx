@@ -13,6 +13,7 @@ import StaffPhotoField from '@/components/staff/StaffPhotoField';
 const emptyForm = {
   employee_number: '',
   name: '',
+  email: '',
   phone: '',
   position: STAFF_POSITIONS[3],
   team: STAFF_DIVISIONS[0],
@@ -36,7 +37,8 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
         ? {
           employee_number: staff.employee_number || '',
           name: staff.name || '',
-          phone: staff.phone || '',
+          email: staff.email || '',
+          phone: staff.phone || '' ,
           position: staff.position || STAFF_POSITIONS[3],
           team: toDivision(staff.team) || STAFF_DIVISIONS[0],
           work_area: Array.isArray(staff.work_area)
@@ -101,6 +103,11 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
           <div className="space-y-1.5">
             <Label>Nama Staf</Label>
             <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Email Akun Login</Label>
+            <Input type="email" value={form.email || ''} onChange={(e) => setForm({ ...form, email: e.target.value.trim().toLowerCase() })} placeholder="nama@rumahtahfizhcenter.com" />
+            <p className="text-xs text-slate-400">Harus sama persis dengan email yang digunakan staf untuk login RTC MONCER agar absensi dan penugasan terhubung.</p>
           </div>
           <div className="space-y-1.5">
             <Label>Nomor WhatsApp</Label>
