@@ -14,6 +14,19 @@ export default function BatchTransactionDialog({ open, onClose, accounts, transa
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [fallbackAccounts, setFallbackAccounts] = useState([]);
+  const [accountLoadError, setAccountLoadError] = useState('');
+  const visibleAccounts = accounts.length ? accounts : fallbackAccounts;
+
+  useEffect(() => {
+    if (!open || accounts.length) return;
+    let cancelled = false;
+    setAccountLoadError('');
+    base44.entities.Account.filter({ active: true }, { sort: 'name', limit: 500 })
+      .then(result => { if (!cancelled) { setFallbackAccounts(result.items || []); if (!(result.items || []).length) setAccountLoadError('Tidak ada rekening aktif yang dapat diakses. Hubungi administrator.'); } })
+      .catch(err => { if (!cancelled) setAccountLoadError('Gagal memuat rekening: ' + (err?.message || 'Akses rekening ditolak.')); });
+    return () => { cancelled = true; };
+  }, [open, accounts.length]);
 
   const datedTransactions = useMemo(() => transactions.filter((t) => t.date === date && t.account !== 'Total Semua Rekening'), [transactions, date]);
 
@@ -21,21 +34,21 @@ export default function BatchTransactionDialog({ open, onClose, accounts, transa
     if (!open) return;
     const existingByAccount = new Map();
     datedTransactions.forEach((t) => {
-      const key = t.account_id || accounts.find((a) => a.name === t.account)?.id;
+      const key = t.account_id || visibleAccounts.find((a) => a.name === t.account)?.id;
       if (key) existingByAccount.set(key, t);
     });
     const next = {};
-    accounts.filter((a) => a.active !== false).forEach((a) => {
+    visibleAccounts.filter((a) => a.active !== false).forEach((a) => {
       const t = existingByAccount.get(a.id);
       next[a.id] = { amount: t ? String(Number(t.collection_amount) || 0) : '', count: t ? String(Number(t.transaction_count) || 0) : '', notes: t?.notes || '', existingId: t?.id || null };
     });
     setRows(next);
     setError('');
     setMessage('');
-  }, [open, date, accounts, transactions]);
+  }, [open, date, visibleAccounts, transactions]);
 
   const updateRow = (id, field, value) => setRows((prev) => ({ ...prev, [id]: { ...prev[id], [field]: value } }));
-  const filledRows = accounts.filter((a) => rows[a.id] && (rows[a.id].amount !== '' || rows[a.id].count !== '' || rows[a.id].notes.trim()));
+  const filledRows = visibleAccounts.filter((a) => rows[a.id] && (rows[a.id].amount !== '' || rows[a.id].count !== '' || rows[a.id].notes.trim()));
   const total = filledRows.reduce((sum, a) => sum + (Number(rows[a.id]?.amount) || 0), 0);
   const totalCount = filledRows.reduce((sum, a) => sum + (Number(rows[a.id]?.count) || 0), 0);
 
@@ -71,7 +84,7 @@ export default function BatchTransactionDialog({ open, onClose, accounts, transa
           <div className="rounded-lg border p-3"><p className="text-xs text-slate-500">Total Jumlah Transaksi</p><p className="font-bold">{totalCount.toLocaleString('id-ID')}</p></div>
         </div>
         <div className="space-y-3">
-          {accounts.filter((a) => a.active !== false).map((a) => <div key={a.id} className="rounded-lg border p-3 space-y-2">
+          {visibleAccounts.filter((a) => a.active !== false).map((a) => <div key={a.id} className="rounded-lg border p-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-semibold">{a.name}</p><p className="text-xs text-slate-500">{a.assigned_program || 'Program belum dipetakan'} · {a.assigned_unit || 'Unit belum dipetakan'}</p></div>{rows[a.id]?.existingId && <span className="text-xs text-emerald-700">Data tanggal ini sudah ada · akan diperbarui</span>}</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1"><Label>Penghimpunan (Rp)</Label><Input type="number" min="0" inputMode="numeric" placeholder="Kosongkan jika tidak ada penghimpunan" value={rows[a.id]?.amount ?? ''} onChange={(e) => updateRow(a.id, 'amount', e.target.value)} disabled={saving} /></div>
@@ -80,6 +93,7 @@ export default function BatchTransactionDialog({ open, onClose, accounts, transa
             <div className="space-y-1"><Label>Catatan (opsional)</Label><Textarea rows={1} placeholder="Catatan" value={rows[a.id]?.notes ?? ''} onChange={(e) => updateRow(a.id, 'notes', e.target.value)} disabled={saving} /></div>
           </div>)}
         </div>
+        {accountLoadError && <p className="text-sm text-red-600">{accountLoadError}</p>}
         {error && <p className="text-sm text-red-600">{error}</p>}
         {message && <p className="text-sm text-emerald-700">{message}</p>}
       </div>
