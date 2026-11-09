@@ -102,10 +102,14 @@ export const AuthProvider = ({ children }) => {
       
       // If user auth fails, it might be an expired token
       if (error.status === 401 || error.status === 403) {
-        setAuthError({
-          type: 'auth_required',
-          message: 'Authentication required'
-        });
+        // An expired/invalid browser token must not be reused on the next login.
+        try {
+          window.localStorage.removeItem('base44_access_token');
+          window.localStorage.removeItem('token');
+        } catch (storageError) {
+          console.warn('Could not clear expired auth token', storageError);
+        }
+        window.location.replace('/login?clear_access_token=true');
       }
     }
   };
