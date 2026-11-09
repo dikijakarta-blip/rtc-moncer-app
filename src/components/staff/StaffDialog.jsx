@@ -38,7 +38,7 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
           employee_number: staff.employee_number || '',
           name: staff.name || '',
           email: staff.email || '',
-          phone: staff.phone || '' ,
+          phone: staff.phone || '',
           position: staff.position || STAFF_POSITIONS[3],
           team: toDivision(staff.team) || STAFF_DIVISIONS[0],
           work_area: Array.isArray(staff.work_area)
