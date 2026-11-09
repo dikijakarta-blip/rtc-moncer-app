@@ -341,7 +341,7 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed} .items th,.i
           <Field label="Tanggal Ajuan *"><Input type="date" value={ppdForm.date} onChange={e=>setPpd('date',e.target.value)} required/></Field>
           <Field label="Nama Ajuan *"><Input value={ppdForm.name} onChange={e=>setPpd('name',e.target.value)} placeholder="Contoh: Pencairan dana kegiatan" required/></Field>
           <Field label="Yang Mengajukan *"><Input value={ppdForm.requested_by} onChange={e=>setPpd('requested_by',e.target.value)} placeholder="Nama pengaju" required/></Field>
-          <Field label="Divisi *"><Select value={ppdForm.division} onValueChange={v=>setPpd('division',v)}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{['Fundraising','Program','Operasional','Pesantren Albina'].map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></Field>
+          <Field label="Divisi *"><Select value={ppdForm.division} onValueChange={v=>setPpd('division',v)}><SelectTrigger><SelectValue/></SelectTrigger><SelectContent>{['Fundraising','Program','Operasional'].map(x=><SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></Field>
           <Field label="Deadline Pencairan *"><Input type="date" value={ppdForm.deadline} onChange={e=>setPpd('deadline',e.target.value)} required/></Field>
           <Field label="Tujuan Penggunaan Dana"><Input value={ppdForm.purpose || ''} onChange={e=>setPpd('purpose',e.target.value)} placeholder="Tujuan penggunaan dana" /></Field>
           <Field label="Rekening Pencairan *"><Input value={ppdForm.disbursement_account} onChange={e=>setPpd('disbursement_account',e.target.value)} placeholder="Nama bank / rekening tujuan" required/></Field>
