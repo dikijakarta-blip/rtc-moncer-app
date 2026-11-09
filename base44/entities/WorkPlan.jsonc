@@ -146,25 +146,16 @@
       ]
     },
     "create": {
-      "$and": [
+      "$or": [
         {
           "user_condition": {
             "role": "admin"
           }
         },
         {
-          "$or": [
-            {
-              "user_condition": {
-                "role": "admin"
-              }
-            },
-            {
-              "user_condition": {
-                "account_type": "rtc"
-              }
-            }
-          ]
+          "user_condition": {
+            "account_type": "rtc"
+          }
         }
       ]
     },
