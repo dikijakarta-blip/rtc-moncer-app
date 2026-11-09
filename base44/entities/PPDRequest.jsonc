@@ -185,7 +185,32 @@
         },
         {
           "user_condition": {
-            "role": "user"
+            "email": "diki.jakarta@gmail.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "sumila@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "linda@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "tia@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "riska.rtc5b@gmail.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "isra@rumahtahfizhcenter.com"
           }
         }
       ]
@@ -199,7 +224,32 @@
         },
         {
           "user_condition": {
-            "role": "user"
+            "email": "diki.jakarta@gmail.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "sumila@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "linda@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "tia@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "riska.rtc5b@gmail.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "isra@rumahtahfizhcenter.com"
           }
         }
       ]
@@ -213,24 +263,40 @@
         },
         {
           "user_condition": {
-            "role": "user"
+            "email": "diki.jakarta@gmail.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "sumila@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "linda@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "tia@rumahtahfizhcenter.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "riska.rtc5b@gmail.com"
+          }
+        },
+        {
+          "user_condition": {
+            "email": "isra@rumahtahfizhcenter.com"
           }
         }
       ]
     },
     "delete": {
-      "$or": [
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        },
-        {
-          "user_condition": {
-            "role": "user"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     }
   },
   "name": "PPDRequest"
