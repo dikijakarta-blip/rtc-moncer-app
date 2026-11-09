@@ -83,7 +83,8 @@
         },
         {
           "user_condition": {
-            "account_type": "rtc"
+            "role": "account_type",
+            "value": "rtc"
           }
         },
         {
@@ -99,9 +100,18 @@
           }
         },
         {
-          "user_condition": {
-            "account_type": "rtc"
-          }
+          "$and": [
+            {
+              "user_condition": {
+                "role": "user"
+              }
+            },
+            {
+              "user_condition": {
+                "account_type": "rtc"
+              }
+            }
+          ]
         }
       ]
     },
@@ -113,9 +123,18 @@
           }
         },
         {
-          "user_condition": {
-            "account_type": "rtc"
-          }
+          "$and": [
+            {
+              "user_condition": {
+                "role": "user"
+              }
+            },
+            {
+              "user_condition": {
+                "account_type": "rtc"
+              }
+            }
+          ]
         }
       ]
     },
