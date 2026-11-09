@@ -12,10 +12,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Pencil, Trash2, CalendarClock, UserRound, ClipboardList, RefreshCw } from 'lucide-react';
 
-const CATEGORIES = ['Penghimpunan', 'Program dan Penyaluran', 'Keuangan', 'SDM dan Organisasi', 'Operasional', 'Pesantren Albina Global', 'Teknologi dan Digitalisasi', 'Tata Kelola dan Kepatuhan', 'Lainnya'];
+const CATEGORIES = ['Penghimpunan', 'Program dan Penyaluran', 'Keuangan', 'SDM dan Organisasi', 'Operasional', 'Teknologi dan Digitalisasi', 'Tata Kelola dan Kepatuhan', 'Lainnya'];
 const PRIORITIES = ['Tinggi', 'Sedang', 'Rendah'];
 const STATUSES = ['Belum Ditindaklanjuti', 'Dalam Proses', 'Menunggu Keputusan', 'Selesai', 'Ditunda'];
-const SOURCES = ['Manual/Direktur', 'Dashboard Penghimpunan', 'Rencana Kerja Divisi', 'Kalender Kegiatan', 'Laporan Keuangan', 'Data Pesantren Albina Global', 'Lainnya'];
+const SOURCES = ['Manual/Direktur', 'Dashboard Penghimpunan', 'Rencana Kerja Divisi', 'Kalender Kegiatan', 'Laporan Keuangan', 'Lainnya'];
 const EMPTY_FORM = () => ({
   title: '', description: '', category: 'Penghimpunan', priority: 'Sedang',
   status: 'Belum Ditindaklanjuti', source_module: 'Manual/Direktur',
