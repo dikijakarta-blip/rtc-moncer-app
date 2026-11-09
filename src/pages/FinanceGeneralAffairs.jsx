@@ -131,7 +131,7 @@ export default function FinanceGeneralAffairs() {
       else await base44.entities.PPDRequest.create(payload);
       setPpdForm({date:today(),request_code:'',name:'',requested_by:user?.full_name || user?.name || '',division:'Fundraising',items:[{item:'',quantity:1,price:0,amount:0}],total_amount:0,deadline:today(),disbursement_account:'',notes:''});
       setPpdEditing(null); setShowPpdForm(false); await load();
-    } catch(err) { console.error(err); alert('Ajuan PPD gagal disimpan. Periksa koneksi atau hak akses, lalu coba lagi.'); }
+    } catch(err) { console.error('Gagal menyimpan ajuan PPD:', err); alert('Ajuan PPD gagal disimpan: ' + (err?.message || 'Periksa koneksi dan hak akses, lalu coba lagi.')); }
     finally { setPpdSaving(false); }
   };
   const editPpd = r => {
