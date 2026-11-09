@@ -71,12 +71,7 @@
         },
         {
           "user_condition": {
-            "account_type": "rtc"
-          }
-        },
-        {
-          "user_condition": {
-            "email": "riska.rtc5b@gmail.com"
+            "role": "user"
           }
         }
       ]
@@ -90,12 +85,7 @@
         },
         {
           "user_condition": {
-            "account_type": "rtc"
-          }
-        },
-        {
-          "user_condition": {
-            "email": "riska.rtc5b@gmail.com"
+            "role": "user"
           }
         }
       ]
@@ -109,47 +99,15 @@
         },
         {
           "user_condition": {
-            "account_type": "rtc"
-          }
-        },
-        {
-          "user_condition": {
-            "email": "riska.rtc5b@gmail.com"
+            "role": "user"
           }
         }
       ]
     },
     "delete": {
-      "$or": [
-        {
-          "$and": [
-            {
-              "user_condition": {
-                "role": "admin"
-              }
-            },
-            {
-              "$or": [
-                {
-                  "user_condition": {
-                    "role": "admin"
-                  }
-                },
-                {
-                  "user_condition": {
-                    "account_type": "rtc"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "user_condition": {
-            "email": "riska.rtc5b@gmail.com"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     }
   },
   "name": "PPDUsageReport"
