@@ -195,10 +195,6 @@ export default function WorkPlans() {
         <div><h2 className="text-lg font-bold text-slate-900">Finance & General Affairs</h2><p className="mt-1 text-sm text-slate-500">Penugasan dan target pengelolaan keuangan serta urusan umum.</p></div>
         <UnitMonthlyTasks month={period} team="Finance & General Affairs" title="Finance & General Affairs" />
       </section>
-      <section className="space-y-4">
-        <div><h2 className="text-lg font-bold text-slate-900">Pesantren Albina Global</h2><p className="mt-1 text-sm text-slate-500">Penugasan dan target operasional, pendidikan, dan pengembangan pesantren.</p></div>
-        <UnitMonthlyTasks month={period} team="Pesantren Albina" title="Pesantren Albina Global" />
-      </section>
 
       <MonthlyCalendarCard viewDate={new Date(`${period}-01T12:00:00`)} />
 
