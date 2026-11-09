@@ -26,7 +26,16 @@ export default function Login() {
       await base44.auth.loginViaEmailPassword(email, password);
       window.location.href = returnTo;
     } catch (err) {
-      setError(err.message || "Invalid email or password");
+      const message = err?.message || "Invalid email or password";
+      if (/session expired|expired session|token expired/i.test(message)) {
+        // Discard stale browser credentials, then reload the login screen
+        // without the expired token before the user retries authentication.
+        window.localStorage.removeItem("base44_access_token");
+        window.localStorage.removeItem("token");
+        window.location.replace("/login?clear_access_token=true");
+        return;
+      }
+      setError(message);
     } finally {
       setLoading(false);
     }
