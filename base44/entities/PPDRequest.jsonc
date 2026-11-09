@@ -159,6 +159,10 @@
           "at"
         ]
       }
+    },
+    "purpose": {
+      "type": "string",
+      "title": "Tujuan Penggunaan Dana"
     }
   },
   "required": [
@@ -181,7 +185,7 @@
         },
         {
           "user_condition": {
-            "account_type": "rtc"
+            "role": "user"
           }
         }
       ]
@@ -195,7 +199,7 @@
         },
         {
           "user_condition": {
-            "account_type": "rtc"
+            "role": "user"
           }
         }
       ]
@@ -209,7 +213,7 @@
         },
         {
           "user_condition": {
-            "account_type": "rtc"
+            "role": "user"
           }
         }
       ]
@@ -223,7 +227,7 @@
         },
         {
           "user_condition": {
-            "account_type": "rtc"
+            "role": "user"
           }
         }
       ]
