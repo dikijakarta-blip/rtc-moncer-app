@@ -63,66 +63,30 @@
       ]
     },
     "create": {
-      "$and": [
+      "$or": [
         {
-          "$or": [
-            {
-              "user_condition": {
-                "role": "admin"
-              }
-            },
-            {
-              "user_condition": {
-                "email": "riska.rtc5b@gmail.com"
-              }
-            }
-          ]
+          "user_condition": {
+            "role": "admin"
+          }
         },
         {
-          "$or": [
-            {
-              "user_condition": {
-                "role": "admin"
-              }
-            },
-            {
-              "user_condition": {
-                "account_type": "rtc"
-              }
-            }
-          ]
+          "user_condition": {
+            "account_type": "rtc"
+          }
         }
       ]
     },
     "update": {
-      "$and": [
+      "$or": [
         {
-          "$or": [
-            {
-              "user_condition": {
-                "role": "admin"
-              }
-            },
-            {
-              "user_condition": {
-                "email": "riska.rtc5b@gmail.com"
-              }
-            }
-          ]
+          "user_condition": {
+            "role": "admin"
+          }
         },
         {
-          "$or": [
-            {
-              "user_condition": {
-                "role": "admin"
-              }
-            },
-            {
-              "user_condition": {
-                "account_type": "rtc"
-              }
-            }
-          ]
+          "user_condition": {
+            "account_type": "rtc"
+          }
         }
       ]
     },
