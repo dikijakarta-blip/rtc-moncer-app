@@ -192,6 +192,10 @@ export default function WorkPlans() {
         <UnitMonthlyTasks month={period} team="Program dan Penyaluran" title="Program dan Penyaluran" />
       </section>
       <section className="space-y-4">
+        <div><h2 className="text-lg font-bold text-slate-900">Pesantren Albina</h2><p className="mt-1 text-sm text-slate-500">Target pemantauan strategis Pesantren Albina Global. Data operasional tetap dikelola pada aplikasi Albina.</p></div>
+        <UnitMonthlyTasks month={period} team="Pesantren Albina" title="Pesantren Albina" />
+      </section>
+      <section className="space-y-4">
         <div><h2 className="text-lg font-bold text-slate-900">Finance & General Affairs</h2><p className="mt-1 text-sm text-slate-500">Penugasan dan target pengelolaan keuangan serta urusan umum.</p></div>
         <UnitMonthlyTasks month={period} team="Finance & General Affairs" title="Finance & General Affairs" />
       </section>
