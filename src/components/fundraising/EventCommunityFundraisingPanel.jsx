@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
+import UnitMonthlyTasks from '@/components/workplans/UnitMonthlyTasks';
+import { currentPeriod } from '@/lib/workPlanPeriods';
 import { Button } from '@/components/ui/button';
 import { Save, Plus, Trash2, RefreshCw, Copy, CalendarDays, Users, HandCoins, Wallet } from 'lucide-react';
 
@@ -89,6 +91,7 @@ export default function EventCommunityFundraisingPanel() {
   };
   const pct = (actual,target) => Number(target)>0 ? Math.round(Number(actual||0)/Number(target)*100)+'%' : '—';
   return <div className="space-y-6">
+    <UnitMonthlyTasks month={currentPeriod()} team="Event & Community Fundraising" title="Event & Community Fundraising" />
     <section className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h3 className="text-lg font-bold text-slate-900">Ringkasan Capaian Pekanan</h3><p className="text-sm text-slate-500">KPI dihitung dari data laporan dan event yang tersimpan, bukan angka realisasi contoh.</p></div><Field title="Pekan laporan"><input type="date" className={input} value={week} onChange={e=>{setWeek(e.target.value);setReport(r=>({...r,week_period:e.target.value}));}} /></Field></div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">{kpis.map(k=>{const Icon=k.icon;return <div key={k.title} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><div className="flex items-center justify-between"><span className="text-sm font-medium text-slate-600">{k.title}</span><span className={'rounded-lg p-2 '+k.color}><Icon className="h-5 w-5"/></span></div><p className="mt-3 text-xl font-bold text-slate-900">{k.value}</p><p className="mt-1 text-xs text-slate-500">{k.target}</p></div>})}</div>
