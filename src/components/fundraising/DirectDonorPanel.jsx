@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
+import UnitMonthlyTasks from '@/components/workplans/UnitMonthlyTasks';
+import { currentPeriod } from '@/lib/workPlanPeriods';
 import { Button } from '@/components/ui/button';
 import { Save, Copy, Plus, RefreshCw, Trash2, Users, CalendarCheck, HandCoins, Wallet } from 'lucide-react';
 
@@ -39,6 +41,7 @@ export default function DirectDonorPanel(){
  const select=(value,onChange,options)=><select className={input} value={value} onChange={e=>onChange(e.target.value)}>{options.map(x=><option key={x}>{x}</option>)}</select>;
  const pct=(a,b)=>Number(b)>0?Math.round(Number(a||0)/Number(b)*100)+'%':'—';
  return <div className="space-y-6">
+   <UnitMonthlyTasks month={currentPeriod()} team="Direct Donor" title="Direct Donor" />
  <section className="space-y-4"><div><h3 className="text-lg font-bold text-slate-900">Dashboard Ringkasan KPI Direct Donor</h3><p className="text-sm text-slate-500">Ringkasan otomatis dari log aktivitas pekan berjalan ({weekStart} s.d. {weekEnd}). Angka nol adalah kondisi awal, bukan klaim realisasi.</p></div><div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">{cards.map(c=>{const Icon=c.Icon;return <div key={c.title} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><div className="flex items-center justify-between"><span className="text-sm font-medium text-slate-600">{c.title}</span><span className={'rounded-lg p-2 '+c.style}><Icon className="h-5 w-5"/></span></div><p className="mt-3 text-xl font-bold text-slate-900">{c.value}</p><p className="mt-1 text-xs text-slate-500">{c.sub}</p></div>})}</div></section>
  <section className="space-y-4 rounded-xl border border-amber-200 bg-amber-50 p-4 md:p-5"><div><h3 className="text-lg font-bold text-slate-900">Input Laporan Direct Donor</h3><p className="text-sm text-slate-600">Bisa dilaporkan harian, pekanan, atau bulanan. Data disimpan ke database RTC MONCER.</p></div>
  <form onSubmit={saveReport} className="space-y-4 rounded-lg border border-amber-100 bg-white p-4"><div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
