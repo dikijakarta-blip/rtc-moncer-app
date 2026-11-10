@@ -4,7 +4,6 @@ import PartnershipCorporatePanel from '@/components/fundraising/PartnershipCorpo
 import EventCommunityFundraisingPanel from '@/components/fundraising/EventCommunityFundraisingPanel';
 import CanvassingDirectFundraisingPanel from '@/components/fundraising/CanvassingDirectFundraisingPanel';
 import DirectDonorPanel from '@/components/fundraising/DirectDonorPanel';
-import DivisionWorkProgress from '@/components/workplans/DivisionWorkProgress';
 
 const tabs = [
   { value: 'partnership', label: 'Partnership & Corporate', icon: Building2, color: 'border-emerald-300 bg-emerald-50 text-emerald-800 data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:border-emerald-600' },
@@ -21,7 +20,6 @@ export default function ConventionalFundraising() {
         <h1 className="mt-1 text-2xl font-bold text-slate-900">Conventional Fundraising</h1>
         <p className="mt-1 text-sm text-slate-500">Pilih tab unit kerja untuk melihat dan mengisi laporan aktivitas serta capaian penghimpunan.</p>
       </header>
-      <DivisionWorkProgress title="Conventional Fundraising" teams={['Partnership & Corporate','Event & Community Fundraising','Direct Donor','Canvassing & Direct Fundraising']} />
       <Tabs defaultValue="partnership" className="w-full">
         <TabsList className="grid h-auto w-full grid-cols-4 gap-2 rounded-xl border border-slate-200 bg-white p-2">
           {tabs.map(({ value, label, icon: Icon, color }) => (
