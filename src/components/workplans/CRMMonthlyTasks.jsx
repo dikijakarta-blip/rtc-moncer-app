@@ -54,7 +54,7 @@ export default function CRMMonthlyTasks({ month, editable = false }) {
       </div>
       <CardContent className="p-4 md:p-5">
         {loading ? <p className="py-5 text-center text-sm text-slate-500">Memuat tugas CRM...</p> : items.length === 0 ? <p className="py-5 text-center text-sm text-slate-500">Belum ada tugas dan target CRM untuk periode ini. {editable && isAdmin ? 'Tambahkan melalui tombol di atas.' : 'Menunggu penetapan Superadmin di RTC Monthly Strategy.'}</p> : (
-          <WorkPlanKanban items={items} editable={editable} isAdmin={isAdmin} onEdit={openEdit} onRemove={remove}  onProgress={openProgress} />
+          <WorkPlanKanban items={items} editable={editable} isAdmin={isAdmin} onEdit={openEdit} onRemove={remove} onProgress={openProgress} progressButtonLabel="Update Tugas" />
         )}
       </CardContent>
       <WorkPlanProgressDialog open={progressOpen} onClose={() => setProgressOpen(false)} plan={progressPlan} onSaved={load} />
