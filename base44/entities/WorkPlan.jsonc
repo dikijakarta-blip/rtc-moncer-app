@@ -116,32 +116,7 @@
         },
         {
           "user_condition": {
-            "email": "linda@rumahtahfizhcenter.com"
-          }
-        },
-        {
-          "user_condition": {
-            "email": "isra@rumahtahfizhcenter.com"
-          }
-        },
-        {
-          "user_condition": {
-            "email": "tia@rumahtahfizhcenter.com"
-          }
-        },
-        {
-          "user_condition": {
-            "email": "riska.rtc5b@gmail.com"
-          }
-        },
-        {
-          "user_condition": {
-            "email": "sumila@rumahtahfizhcenter.com"
-          }
-        },
-        {
-          "user_condition": {
-            "email": "diki.jakarta@gmail.com"
+            "account_type": "rtc"
           }
         }
       ]
