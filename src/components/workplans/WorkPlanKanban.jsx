@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { Pencil, Trash2, Target, CalendarDays } from 'lucide-react';
+import { Pencil, Trash2, Target, CalendarDays, ClipboardCheck } from 'lucide-react';
 
 const COLUMNS = [
   { key: 'belum', label: 'Belum', tone: 'border-slate-300 bg-slate-50', badge: 'bg-slate-200 text-slate-700' },
@@ -9,7 +9,7 @@ const COLUMNS = [
 
 const parseTasks = (value) => String(value || '').split(/\r?\n/).map((line) => line.replace(/^\s*\d+[.)]\s*/, '').trim()).filter(Boolean);
 
-export default function WorkPlanKanban({ items = [], editable = false, isAdmin = false, onEdit, onRemove }) {
+export default function WorkPlanKanban({ items = [], editable = false, isAdmin = false, onEdit, onRemove, onProgress }) {
   const grouped = COLUMNS.reduce((acc, column) => ({ ...acc, [column.key]: [] }), {});
   items.forEach((item) => {
     const key = COLUMNS.some((column) => column.key === item.status) ? item.status : 'belum';
@@ -33,6 +33,7 @@ export default function WorkPlanKanban({ items = [], editable = false, isAdmin =
                 <div key={item.id} className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="min-w-0 flex-1 text-sm font-semibold leading-snug text-slate-900">{item.title || 'Tugas'}</h3>
+                    {editable && <Button size="sm" variant="outline" className="h-7 shrink-0 px-2 text-xs" onClick={() => onProgress(item)}><ClipboardCheck className="mr-1 h-3.5 w-3.5"/>Update Progres</Button>}
                     {editable && isAdmin && (
                       <div className="flex shrink-0 gap-0.5">
                         <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => onEdit(item)} aria-label="Edit tugas"><Pencil className="h-3.5 w-3.5" /></Button>
@@ -48,6 +49,7 @@ export default function WorkPlanKanban({ items = [], editable = false, isAdmin =
                     </ul>
                   )}
                   {tasks.length > 4 && <p className="mt-1 text-xs text-slate-400">+{tasks.length - 4} aktivitas lain</p>}
+                  {item.progress_notes && <p className="mt-2 rounded-md border border-blue-100 bg-blue-50 p-2 text-xs text-slate-700"><strong>Progres:</strong> {item.progress_notes}</p>}
                   {item.target && (
                     <p className="mt-2 flex items-start gap-1 rounded-md bg-amber-50 p-2 text-xs text-slate-700">
                       <Target className="mt-0.5 h-3 w-3 shrink-0 text-amber-700" />
