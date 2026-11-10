@@ -15,7 +15,6 @@ export default function UnitMonthlyTasks({ month, team, title, description }) {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selected, setSelected] = useState(null);
-  const [progressItem, setProgressItem] = useState(null);
   const [progressOpen, setProgressOpen] = useState(false);
   const [progressPlan, setProgressPlan] = useState(null);
   const load = useCallback(async () => {
@@ -36,12 +35,6 @@ export default function UnitMonthlyTasks({ month, team, title, description }) {
   };
   const openAdd = () => { setSelected(null); setDialogOpen(true); };
   const openEdit = item => { setSelected(item); setDialogOpen(true); };
-  const openProgress = item => setProgressItem(item);
-  const saveProgress = async ({ status, progress_notes }) => {
-    await base44.entities.WorkPlan.update(progressItem.id, { status, progress_notes });
-    setProgressItem(null);
-    await load();
-  };
   const openProgress = item => { setProgressPlan(item); setProgressOpen(true); };
   return <Card className="overflow-hidden border-slate-200 bg-white shadow-sm">
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4 md:p-5">
@@ -53,6 +46,5 @@ export default function UnitMonthlyTasks({ month, team, title, description }) {
     </CardContent>
     <WorkPlanProgressDialog open={progressOpen} onClose={()=>setProgressOpen(false)} plan={progressPlan} onSaved={load}/>
     {isAdmin && <WorkPlanDialog open={dialogOpen} onClose={()=>setDialogOpen(false)} plan={selected} onSaved={load} defaultTeam={team} defaultMonth={month}/>}
-    <WorkPlanProgressDialog item={progressItem} onClose={() => setProgressItem(null)} onSave={saveProgress} />
   </Card>;
 }
