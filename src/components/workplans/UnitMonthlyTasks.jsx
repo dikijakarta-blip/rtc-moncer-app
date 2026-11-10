@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ClipboardList, Plus } from 'lucide-react';
 import WorkPlanDialog from '@/components/workplans/WorkPlanDialog';
-import WorkPlanKanban from '@/components/workplans/WorkPlanKanban';
-import WorkPlanProgressDialog from '@/components/workplans/WorkPlanProgressDialog';
+import CRMTargetProgressBoard from '@/components/workplans/CRMTargetProgressBoard';
+
 
 export default function UnitMonthlyTasks({ month, team, title, description }) {
   const { user } = useAuth();
@@ -42,9 +42,9 @@ export default function UnitMonthlyTasks({ month, team, title, description }) {
       {isAdmin && <Button size="sm" onClick={openAdd}><Plus className="mr-1 h-4 w-4"/>Tambah Tugas</Button>}
     </div>
     <CardContent className="p-4 md:p-5">
-      {loading ? <p className="py-5 text-center text-sm text-slate-500">Memuat tugas...</p> : items.length === 0 ? <p className="py-5 text-center text-sm text-slate-500">Belum ada tugas dan target kerja untuk unit ini pada periode {month}.</p> : <WorkPlanKanban items={items} editable isAdmin={isAdmin} onEdit={openEdit} onRemove={remove} onProgress={openProgress}/>}
+      {loading ? <p className="py-5 text-center text-sm text-slate-500">Memuat tugas...</p> : <CRMTargetProgressBoard month={month} plans={items} />}
     </CardContent>
-    <WorkPlanProgressDialog open={progressOpen} onClose={()=>setProgressOpen(false)} plan={progressPlan} onSaved={load}/>
+
     {isAdmin && <WorkPlanDialog open={dialogOpen} onClose={()=>setDialogOpen(false)} plan={selected} onSaved={load} defaultTeam={team} defaultMonth={month}/>}
   </Card>;
 }
