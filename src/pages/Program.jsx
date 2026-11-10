@@ -8,6 +8,7 @@ import SantriAchievementCards from '@/components/program/SantriAchievementCards'
 import PendampinganChecklistCard from '@/components/program/PendampinganChecklistCard';
 import BirthdayThisMonthCard from '@/components/program/BirthdayThisMonthCard';
 import UstadzRumahTahfizhCard from '@/components/program/UstadzRumahTahfizhCard';
+import DivisionWorkProgress from '@/components/workplans/DivisionWorkProgress';
 import SantriJuzDistributionChart from '@/components/program/SantriJuzDistributionChart';
 
 export default function Program() {
@@ -56,6 +57,7 @@ export default function Program() {
         </p>
       </div>
 
+      <DivisionWorkProgress title="Program & Penyaluran" teams={['Program dan Penyaluran']} />
       <ProgramSummaryCard />
 
       <BirthdayThisMonthCard />
