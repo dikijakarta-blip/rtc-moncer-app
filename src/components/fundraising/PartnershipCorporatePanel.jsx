@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
+import UnitMonthlyTasks from '@/components/workplans/UnitMonthlyTasks';
+import { currentPeriod } from '@/lib/workPlanPeriods';
 import { Button } from '@/components/ui/button';
 import { Plus, Save, X, Pencil, Trash2, Handshake, RefreshCw } from 'lucide-react';
 
@@ -116,6 +118,7 @@ export default function PartnershipCorporatePanel() {
   };
 
   return <div className="space-y-6">
+    <UnitMonthlyTasks month={currentPeriod()} team="Partnership & Corporate" title="Partnership & Corporate" />
     <section className="space-y-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 md:p-5">
       <div className="flex items-start gap-3 border-b border-emerald-100 pb-3"><div className="rounded-xl bg-emerald-100 p-3 text-emerald-800"><Handshake className="h-5 w-5" /></div><div><h3 className="text-lg font-bold text-slate-900">Laporan Aktivitas Partnership & Corporate</h3><p className="mt-1 text-sm text-slate-600">Nomor laporan dibuat otomatis untuk aktivitas pada bulan yang dipilih.</p></div></div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><Field label="Periode Bulan"><input type="month" className={INPUT} value={month} onChange={e => { setMonth(e.target.value); setMetrics(m => ({ ...m, month: e.target.value })); }} /></Field></div>
