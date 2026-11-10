@@ -9,7 +9,7 @@ const COLUMNS = [
 
 const parseTasks = (value) => String(value || '').split(/\r?\n/).map((line) => line.replace(/^\s*\d+[.)]\s*/, '').trim()).filter(Boolean);
 
-export default function WorkPlanKanban({ items = [], editable = false, isAdmin = false, onEdit, onRemove, onProgress }) {
+export default function WorkPlanKanban({ items = [], editable = false, isAdmin = false, onEdit, onRemove, onProgress, progressButtonLabel = 'Update Progres' }) {
   const grouped = COLUMNS.reduce((acc, column) => ({ ...acc, [column.key]: [] }), {});
   items.forEach((item) => {
     const key = COLUMNS.some((column) => column.key === item.status) ? item.status : 'belum';
@@ -33,7 +33,7 @@ export default function WorkPlanKanban({ items = [], editable = false, isAdmin =
                 <div key={item.id} className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="min-w-0 flex-1 text-sm font-semibold leading-snug text-slate-900">{item.title || 'Tugas'}</h3>
-                    {editable && <Button size="sm" variant="outline" className="h-7 shrink-0 px-2 text-xs" onClick={() => onProgress(item)}><ClipboardCheck className="mr-1 h-3.5 w-3.5"/>Update Progres</Button>}
+                    {editable && <Button size="sm" variant="outline" className="h-7 shrink-0 px-2 text-xs" onClick={() => onProgress(item)}><ClipboardCheck className="mr-1 h-3.5 w-3.5"/>{progressButtonLabel}</Button>}
                     {editable && isAdmin && (
                       <div className="flex shrink-0 gap-0.5">
                         <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => onEdit(item)} aria-label="Edit tugas"><Pencil className="h-3.5 w-3.5" /></Button>
