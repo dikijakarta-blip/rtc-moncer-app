@@ -1,0 +1,90 @@
+{
+  "name": "CRMTaskProgress",
+  "type": "object",
+  "properties": {
+    "work_plan_id": {
+      "type": "string",
+      "title": "ID Target Kerja"
+    },
+    "month": {
+      "type": "string",
+      "title": "Periode"
+    },
+    "task_name": {
+      "type": "string",
+      "title": "Nama Tugas"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "sedang_dikerjakan",
+        "selesai"
+      ],
+      "default": "sedang_dikerjakan"
+    },
+    "progress_detail": {
+      "type": "string",
+      "title": "Uraian Progres"
+    },
+    "completed_by": {
+      "type": "string",
+      "title": "Dilaporkan Oleh"
+    }
+  },
+  "required": [
+    "work_plan_id",
+    "month",
+    "task_name",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "account_type": "rtc"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "account_type": "rtc"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "account_type": "rtc"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
