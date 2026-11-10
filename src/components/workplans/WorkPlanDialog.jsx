@@ -120,7 +120,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
               <Label>Status</Label>
               <Select value={form.status || 'belum'} onValueChange={(v) => setForm({ ...form, status: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent><SelectItem value="belum">Belum</SelectItem><SelectItem value="sedang_dijadwalkan">Sedang Dijadwalkan</SelectItem><SelectItem value="selesai">Selesai</SelectItem></SelectContent>
+                <SelectContent><SelectItem value="belum">Belum</SelectItem><SelectItem value="sedang_dijadwalkan">Sedang Dikerjakan</SelectItem><SelectItem value="selesai">Selesai</SelectItem></SelectContent>
               </Select>
             </div>
           </div>
