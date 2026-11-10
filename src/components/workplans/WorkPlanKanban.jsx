@@ -3,7 +3,7 @@ import { Pencil, Trash2, Target, CalendarDays } from 'lucide-react';
 
 const COLUMNS = [
   { key: 'belum', label: 'Belum', tone: 'border-slate-300 bg-slate-50', badge: 'bg-slate-200 text-slate-700' },
-  { key: 'sedang_dijadwalkan', label: 'Sedang Dijadwalkan', tone: 'border-amber-300 bg-amber-50', badge: 'bg-amber-200 text-amber-900' },
+  { key: 'sedang_dijadwalkan', label: 'Sedang Dikerjakan', tone: 'border-amber-300 bg-amber-50', badge: 'bg-amber-200 text-amber-900' },
   { key: 'selesai', label: 'Selesai', tone: 'border-emerald-300 bg-emerald-50', badge: 'bg-emerald-200 text-emerald-900' },
 ];
 
