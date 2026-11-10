@@ -68,7 +68,7 @@ export default function WorkPlanDialog({ open, onClose, plan, onSaved, defaultTe
     setTechniqueItems(parseTechniques(plan?.technique || ''));
   }, [open, plan, defaultTeam, defaultMonth]);
 
-  const divisionOptions = ['Fundraising', 'CRM', 'Crowdfunding & Digital Platform', 'Social Media Content', 'Digital Ads Campaign', 'Program', 'Program dan Penyaluran', 'Finance & General Affairs', 'Partnership & Corporate', 'Canvassing & Direct Fundraising', 'Event & Community Fundraising', 'Direct Donor'];
+  const divisionOptions = ['Fundraising', 'CRM', 'Crowdfunding & Digital Platform', 'Social Media Content', 'Digital Ads Campaign', 'Program', 'Program dan Penyaluran', 'Finance & General Affairs', 'Partnership & Corporate', 'Canvassing & Direct Fundraising', 'Event & Community Fundraising', 'Direct Donor', 'Pesantren Albina'];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
