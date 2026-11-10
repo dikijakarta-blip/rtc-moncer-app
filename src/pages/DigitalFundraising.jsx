@@ -4,6 +4,7 @@ import CRMReport from '@/pages/CRMReport';
 import CrowdfundingDigitalPlatform from '@/pages/CrowdfundingDigitalPlatform';
 import SocialMediaContent from '@/pages/SocialMediaContent';
 import DigitalAdsCampaign from '@/pages/DigitalAdsCampaign';
+import DivisionWorkProgress from '@/components/workplans/DivisionWorkProgress';
 
 const tabs = [
   { value: 'crm', label: 'CRM', icon: Users, color: 'border-pink-300 bg-pink-50 text-pink-800 data-[state=active]:bg-pink-600 data-[state=active]:text-white data-[state=active]:border-pink-600' },
@@ -20,6 +21,7 @@ export default function DigitalFundraising() {
         <h1 className="mt-1 text-2xl font-bold text-slate-900">Digital Fundraising</h1>
         <p className="mt-1 text-sm text-slate-500">Pilih tab unit kerja untuk melihat laporan, aktivitas, dan capaian masing-masing unit.</p>
       </header>
+      <DivisionWorkProgress title="Digital Fundraising" teams={['CRM','Crowdfunding & Digital Platform','Social Media Content','Digital Ads Campaign']} />
       <Tabs defaultValue="crm" className="w-full">
         <TabsList className="grid h-auto w-full grid-cols-4 gap-2 rounded-xl border border-slate-200 bg-white p-2">
           {tabs.map(({ value, label, icon: Icon, color }) => (
