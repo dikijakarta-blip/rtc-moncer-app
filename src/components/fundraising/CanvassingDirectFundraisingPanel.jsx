@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
+import UnitMonthlyTasks from '@/components/workplans/UnitMonthlyTasks';
+import { currentPeriod } from '@/lib/workPlanPeriods';
 import { Button } from '@/components/ui/button';
 import { Save, Plus, Trash2, RefreshCw, Copy, MapPin, Users, HandCoins, Wallet } from 'lucide-react';
 
@@ -42,6 +44,7 @@ export default function CanvassingDirectFundraisingPanel(){
  const copyReport=async()=>{const text=['LAPORAN PEKANAN CANVASSING & DIRECT FUNDRAISING RTC','Periode pekan: '+week,'Tanggal laporan: '+report.report_date,'Nama staf: '+report.staff_name,'Wilayah/area kerja: '+report.work_area,'Jenis aktivitas utama: '+report.activity_type,'Aktivitas dan hasil pekanan: '+report.activity_results,'Kunjungan: '+report.visits,'Calon donatur ditemui: '+report.prospects_met,'Follow-up donatur: '+report.followups,'Donatur baru: '+report.new_donors,'Donatur rutin baru: '+report.new_routine_donors,'Transaksi: '+report.transactions,'Komitmen donasi: '+money(report.commitment_amount),'Dana diterima: '+money(report.funds_received),'Donatur lama aktif kembali: '+report.reactivated_donors,'Detail hasil aktivitas: '+report.field_details,'Kendala lapangan: '+report.obstacles,'Rencana pekan berikutnya: '+report.next_week_plan].join('\n');try{await navigator.clipboard.writeText(text);setNotice('Teks laporan berhasil disalin.')}catch{setError('Salin otomatis tidak tersedia. Silakan salin isi form secara manual.')}};
  const pct=(a,t)=>Number(t)>0?Math.round(Number(a||0)/Number(t)*100)+'%':'—';
  return <div className="space-y-6">
+   <UnitMonthlyTasks month={currentPeriod()} team="Canvassing & Direct Fundraising" title="Canvassing & Direct Fundraising" />
  <section className="space-y-4"><div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h3 className="text-lg font-bold text-slate-900">Ringkasan Capaian Pekanan</h3><p className="text-sm text-slate-500">Angka dihitung dari laporan yang tersimpan. Dana masuk diambil dari laporan pekanan.</p></div><Field title="Pekan laporan"><input type="date" className={input} value={week} onChange={e=>{setWeek(e.target.value);setReport(r=>({...r,week_period:e.target.value}))}}/></Field></div>
  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">{kpis.map(k=>{const Icon=k.icon;return <div key={k.title} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><div className="flex items-center justify-between"><span className="text-sm font-medium text-slate-600">{k.title}</span><span className={'rounded-lg p-2 '+k.style}><Icon className="h-5 w-5"/></span></div><p className="mt-3 text-xl font-bold text-slate-900">{k.value}</p><p className="mt-1 text-xs text-slate-500">{k.target}</p></div>})}</div></section>
  <section className="space-y-4 rounded-xl border border-sky-200 bg-sky-50 p-4 md:p-5"><div><h3 className="text-lg font-bold text-slate-900">Input Laporan Pekanan</h3><p className="text-sm text-slate-600">Simpan laporan ke database atau salin menjadi teks.</p></div>
