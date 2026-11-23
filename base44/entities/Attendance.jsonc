@@ -115,7 +115,7 @@
         },
         {
           "user_condition": {
-            "account_type": "rtc"
+            "role": "user"
           }
         }
       ]
@@ -129,7 +129,7 @@
         },
         {
           "user_condition": {
-            "account_type": "rtc"
+            "role": "user"
           }
         }
       ]
@@ -143,33 +143,15 @@
         },
         {
           "user_condition": {
-            "account_type": "rtc"
+            "role": "user"
           }
         }
       ]
     },
     "delete": {
-      "$and": [
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        },
-        {
-          "$or": [
-            {
-              "user_condition": {
-                "role": "admin"
-              }
-            },
-            {
-              "user_condition": {
-                "account_type": "rtc"
-              }
-            }
-          ]
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     }
   }
 }
