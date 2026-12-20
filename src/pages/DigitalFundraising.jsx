@@ -4,6 +4,7 @@ import CRMReport from '@/pages/CRMReport';
 import CrowdfundingDigitalPlatform from '@/pages/CrowdfundingDigitalPlatform';
 import SocialMediaContent from '@/pages/SocialMediaContent';
 import DigitalAdsCampaign from '@/pages/DigitalAdsCampaign';
+import DivisionPerformanceReportForm from '@/components/DivisionPerformanceReportForm';
 
 const tabs = [
   { value: 'crm', label: 'CRM', icon: Users, color: 'border-pink-300 bg-pink-50 text-pink-800 data-[state=active]:bg-pink-600 data-[state=active]:text-white data-[state=active]:border-pink-600' },
@@ -34,6 +35,7 @@ export default function DigitalFundraising() {
         <TabsContent value="social-media" className="mt-5"><SocialMediaContent /></TabsContent>
         <TabsContent value="digital-ads" className="mt-5"><DigitalAdsCampaign /></TabsContent>
       </Tabs>
+      <DivisionPerformanceReportForm division="Divisi Digital Fundraising" />
     </div>
   );
 }
