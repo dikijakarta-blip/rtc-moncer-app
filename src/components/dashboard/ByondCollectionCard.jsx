@@ -22,7 +22,8 @@ export default function ByondCollectionCard({ period }) {
     setLoading(true);
     setLoadError(false);
     base44.entities.DigitalCollection.aggregate({
-      query: { channel: 'byond', date: { $gte: start, $lte: end }, category: { $in: ['zakat', 'infak', 'sedekah'] } },
+      // BYOND dicatat pada kanal Mobile Banking; data lama dengan label 'byond' tetap ikut terbaca.
+      query: { channel: { $in: ['byond', 'bank_mbanking'] }, date: { $gte: start, $lte: end }, category: { $in: ['zakat', 'infak', 'sedekah'] } },
       groupBy: 'category',
       sum: ['amount', 'transaction_count']
     }).then(result => {
