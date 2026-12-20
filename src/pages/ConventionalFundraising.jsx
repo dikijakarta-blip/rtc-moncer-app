@@ -4,6 +4,7 @@ import PartnershipCorporatePanel from '@/components/fundraising/PartnershipCorpo
 import EventCommunityFundraisingPanel from '@/components/fundraising/EventCommunityFundraisingPanel';
 import CanvassingDirectFundraisingPanel from '@/components/fundraising/CanvassingDirectFundraisingPanel';
 import DirectDonorPanel from '@/components/fundraising/DirectDonorPanel';
+import DivisionPerformanceReportForm from '@/components/DivisionPerformanceReportForm';
 
 const tabs = [
   { value: 'partnership', label: 'Partnership & Corporate', icon: Building2, color: 'border-emerald-300 bg-emerald-50 text-emerald-800 data-[state=active]:bg-emerald-600 data-[state=active]:text-white data-[state=active]:border-emerald-600' },
@@ -34,6 +35,7 @@ export default function ConventionalFundraising() {
         <TabsContent value="direct-donor" className="mt-5"><DirectDonorPanel /></TabsContent>
         <TabsContent value="canvassing" className="mt-5"><CanvassingDirectFundraisingPanel /></TabsContent>
       </Tabs>
+      <DivisionPerformanceReportForm division="Divisi Conventional Fundraising" />
     </div>
   );
 }
