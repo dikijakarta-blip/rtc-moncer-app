@@ -72,7 +72,7 @@ export default function DirectorDivisionScorecard({ period }) {
 
   return (
     <section className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div data-ppt-section="division-summary-header" className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[.16em] text-emerald-800">Akuntabilitas Lima Divisi</p>
           <h2 className="mt-1 text-xl font-bold text-slate-950">Scorecard Kinerja Divisi</h2>
@@ -81,7 +81,7 @@ export default function DirectorDivisionScorecard({ period }) {
         <Button variant="outline" size="sm" onClick={load} disabled={loading}><RefreshCw className="mr-2 h-4 w-4" />Muat ulang</Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div data-ppt-section="division-summary-metrics" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card className="border-slate-200"><CardContent className="p-4"><div className="flex items-center gap-2 text-xs text-slate-500"><ClipboardList className="h-4 w-4" />Laporan masuk</div><p className="mt-2 text-2xl font-bold text-slate-900">{loading ? '—' : submitted}</p><p className="text-xs text-slate-500">Pada periode terpilih</p></CardContent></Card>
         <Card className="border-slate-200"><CardContent className="p-4"><div className="flex items-center gap-2 text-xs text-slate-500"><Target className="h-4 w-4" />Rata-rata progres</div><p className="mt-2 text-2xl font-bold text-slate-900">{loading ? '—' : avgProgress + '%'}</p><p className="text-xs text-slate-500">Rata-rata laporan individu</p></CardContent></Card>
         <Card className="border-slate-200"><CardContent className="p-4"><div className="flex items-center gap-2 text-xs text-slate-500"><Users className="h-4 w-4" />Divisi melapor</div><p className="mt-2 text-2xl font-bold text-slate-900">{loading ? '—' : divisionCovered + '/5'}</p><p className="text-xs text-slate-500">Cakupan divisi</p></CardContent></Card>
@@ -90,7 +90,7 @@ export default function DirectorDivisionScorecard({ period }) {
 
       {error && <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{error}</div>}
       {loading ? <div className="rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">Memuat scorecard lima divisi...</div> : (
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div data-ppt-section="division-detail-cards" className="grid gap-4 xl:grid-cols-2">
           {groups.map(group => (
             <Card key={group.division} className="border-slate-200 shadow-sm">
               <CardHeader className="pb-3">
