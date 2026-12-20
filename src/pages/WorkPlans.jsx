@@ -126,7 +126,8 @@ export default function WorkPlans() {
 
   const formatRupiah = (value) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(value) || 0);
   return (
-    <div className="space-y-6">\n      <DivisionPerformanceReportForm division="Divisi Pengembangan Bisnis" />
+    <div className="space-y-6">
+      <DivisionPerformanceReportForm division="Divisi Pengembangan Bisnis" />
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Strategi Utama Bulan {periodLabel(period)}</h1>
