@@ -1,0 +1,18 @@
+{
+  "name": "PublicDirectorDashboardShare",
+  "type": "object",
+  "title": "Tautan Publik Dashboard Direktur",
+  "properties": {
+    "token": { "type": "string", "title": "Token Akses" },
+    "active": { "type": "boolean", "title": "Aktif", "default": true },
+    "created_by": { "type": "string", "title": "Dibuat Oleh" },
+    "created_at_label": { "type": "string", "title": "Tanggal Dibuat" }
+  },
+  "required": ["token", "active"],
+  "rls": {
+    "read": { "user_condition": { "role": "admin" } },
+    "create": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}
