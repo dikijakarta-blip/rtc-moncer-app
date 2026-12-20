@@ -11,6 +11,7 @@ const NAV = [
   { to: '/', label: 'Dashboard Direktur', icon: Gauge, direct: true },
   { to: '/operational-dashboard', label: 'RTC Command Center', icon: LayoutDashboard, direct: true },
   { to: '/work-plans', label: 'RTC Monthly Strategy', icon: ClipboardList, direct: true },
+  { to: '/daily-staff-activity', label: 'Daily Activity Staf', icon: Activity, direct: true },
   { to: '/gallery', label: 'Galeri Foto Kegiatan', icon: Images, direct: true },
   { label: 'Divisi Fundraising', icon: Wallet, children: [
     { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
