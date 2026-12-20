@@ -103,22 +103,9 @@ export default function Home() {
   const printDashboard = () => window.print();
   const exportDashboardPpt = async () => {
     if (loading) { window.alert('Tunggu sampai data dashboard selesai dimuat.'); return; }
-    const root = document.getElementById('director-dashboard');
-    if (!root) { window.alert('Area dashboard tidak ditemukan.'); return; }
     setPptLoading(true);
+    let stage;
     try {
-      const canvas = await html2canvas(root, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: '#f8fafc',
-        logging: false,
-        windowWidth: Math.max(root.scrollWidth, 1280),
-        onclone: clonedDoc => {
-          clonedDoc.querySelectorAll('.no-print').forEach(el => { el.style.display = 'none'; });
-          const clonedRoot = clonedDoc.getElementById('director-dashboard');
-          if (clonedRoot) { clonedRoot.style.width = '1280px'; clonedRoot.style.maxWidth = '1280px'; clonedRoot.style.padding = '24px'; }
-        }
-      });
       const pptx = new pptxgen();
       pptx.layout = 'LAYOUT_WIDE';
       pptx.author = 'Rumah Tahfizh Center';
@@ -126,52 +113,84 @@ export default function Home() {
       pptx.title = 'Dashboard Direktur RTC - ' + monthLabel(new Date(Number(period.slice(0,4)), Number(period.slice(5,7))-1, 1));
       pptx.company = 'Rumah Tahfizh Center';
       pptx.lang = 'id-ID';
-      pptx.theme = {
-        headFontFace: 'Aptos Display',
-        bodyFontFace: 'Aptos',
-        lang: 'id-ID'
-      };
-      const W = 13.333, H = 7.5;
-      const emerald = '064E3B', green = '047857', gold = 'D6B56D', cream = 'F8FAFC';
+      pptx.theme = { headFontFace: 'Aptos Display', bodyFontFace: 'Aptos', lang: 'id-ID' };
+      const W = 13.333, H = 7.5, emerald = '064E3B', green = '047857', gold = 'D6B56D', cream = 'F8FAFC';
       const periodText = monthLabel(new Date(Number(period.slice(0,4)), Number(period.slice(5,7))-1, 1));
-      const cover = pptx.addSlide();
-      cover.background = { color: emerald };
-      cover.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: W, h: 0.16, line: { color: gold, transparency: 100 }, fill: { color: gold } });
-      cover.addShape(pptx.ShapeType.rect, { x: 0.72, y: 1.05, w: 0.12, h: 4.9, line: { color: gold, transparency: 100 }, fill: { color: gold } });
-      cover.addText('RUMAH TAHFIZH CENTER', { x: 1.12, y: 1.18, w: 10.8, h: 0.35, fontFace: 'Aptos', fontSize: 14, bold: true, charSpacing: 2.2, color: 'CDEFE2', margin: 0 });
-      cover.addText('DASHBOARD DIREKTUR', { x: 1.08, y: 2.0, w: 11.3, h: 0.9, fontFace: 'Aptos Display', fontSize: 34, bold: true, color: 'FFFFFF', margin: 0 });
-      cover.addText('MONCER • Monitor Center', { x: 1.12, y: 3.0, w: 10.5, h: 0.4, fontSize: 18, color: 'D1FAE5', margin: 0 });
-      cover.addShape(pptx.ShapeType.line, { x: 1.12, y: 3.72, w: 3.0, h: 0, line: { color: gold, width: 2 } });
-      cover.addText('Periode Laporan', { x: 1.12, y: 4.12, w: 3.2, h: 0.3, fontSize: 12, bold: true, color: 'CDEFE2', margin: 0 });
-      cover.addText(periodText, { x: 1.12, y: 4.48, w: 6.8, h: 0.65, fontSize: 25, bold: true, color: 'FFFFFF', margin: 0 });
-      cover.addText('Bahan Handout Rapat', { x: 1.12, y: 6.65, w: 5.5, h: 0.28, fontSize: 11, color: 'D1FAE5', margin: 0 });
-      cover.addText('RUMAHNYA PARA PENGHAFAL QUR’AN', { x: 7.0, y: 6.65, w: 5.55, h: 0.28, fontSize: 9, bold: true, color: 'E8D5A5', align: 'right', margin: 0 });
+      const addFooter = (slide, page, total) => {
+        slide.addShape(pptx.ShapeType.rect, { x:0, y:0, w:W, h:0.07, line:{color:gold,transparency:100}, fill:{color:gold} });
+        slide.addText('RTC MONCER  •  DASHBOARD DIREKTUR', {x:0.35,y:7.22,w:8.8,h:0.14,fontSize:6.5,bold:true,color:green,margin:0});
+        slide.addText(page + ' / ' + total, {x:11.9,y:7.22,w:1,h:0.14,fontSize:6.5,color:'64748B',align:'right',margin:0});
+      };
+      const title = pptx.addSlide(); title.background = {color:emerald};
+      title.addShape(pptx.ShapeType.rect,{x:0,y:0,w:W,h:0.18,line:{color:gold,transparency:100},fill:{color:gold}});
+      title.addText('RUMAH TAHFIZH CENTER',{x:1.15,y:1.55,w:10.8,h:0.4,fontSize:15,bold:true,charSpacing:2.5,color:'CDEFE2',margin:0});
+      title.addText('DASHBOARD DIREKTUR',{x:1.1,y:2.45,w:11.2,h:0.9,fontSize:36,bold:true,color:'FFFFFF',margin:0});
+      title.addShape(pptx.ShapeType.line,{x:1.15,y:3.65,w:2.8,h:0,line:{color:gold,width:2.2}});
+      title.addText('MONCER  •  Monitor Center',{x:1.15,y:4,w:10.5,h:0.42,fontSize:19,color:'D1FAE5',margin:0});
+      title.addText('Periode ' + periodText,{x:1.15,y:4.72,w:8.5,h:0.5,fontSize:23,bold:true,color:'FFFFFF',margin:0});
+      title.addText('BAHAN HANDOUT RAPAT',{x:1.15,y:6.55,w:5.5,h:0.3,fontSize:11,bold:true,charSpacing:1.5,color:'E8D5A5',margin:0});
 
-      const sliceHeight = Math.floor(canvas.width * H / W);
-      const totalPages = Math.ceil(canvas.height / sliceHeight);
-      for (let page = 0; page < totalPages; page++) {
-        const sourceY = page * sliceHeight;
-        const currentHeight = Math.min(sliceHeight, canvas.height - sourceY);
-        const pageCanvas = document.createElement('canvas');
-        pageCanvas.width = canvas.width;
-        pageCanvas.height = sliceHeight;
-        const ctx = pageCanvas.getContext('2d');
-        ctx.fillStyle = '#F8FAFC';
-        ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
-        ctx.drawImage(canvas, 0, sourceY, canvas.width, currentHeight, 0, 0, canvas.width, currentHeight);
-        const slide = pptx.addSlide();
-        slide.background = { color: cream };
-        slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: W, h: 0.07, line: { color: gold, transparency: 100 }, fill: { color: gold } });
-        slide.addImage({ data: pageCanvas.toDataURL('image/png'), x: 0.16, y: 0.14, w: W - 0.32, h: H - 0.34 });
-        slide.addText('RTC MONCER  •  DASHBOARD DIREKTUR', { x: 0.28, y: 7.22, w: 8.8, h: 0.14, fontSize: 6.5, bold: true, color: green, margin: 0 });
-        slide.addText((page + 1) + ' / ' + totalPages, { x: 11.9, y: 7.22, w: 1.0, h: 0.14, fontSize: 6.5, color: '64748B', align: 'right', margin: 0 });
+      stage = document.createElement('div');
+      stage.style.cssText = 'position:fixed;left:-20000px;top:0;width:1280px;background:#F8FAFC;padding:28px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px;';
+      document.body.appendChild(stage);
+      const capture = async nodes => {
+        stage.innerHTML = '';
+        for (const node of nodes.filter(Boolean)) {
+          const clone = node.cloneNode(true);
+          clone.querySelectorAll('.no-print,button,[data-ppt-remove]').forEach(el => el.remove());
+          stage.appendChild(clone);
+        }
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return html2canvas(stage,{scale:2,useCORS:true,backgroundColor:'#F8FAFC',logging:false,width:stage.scrollWidth,height:stage.scrollHeight,windowWidth:1400});
+      };
+      const addCanvas = (canvas, heading, split = false) => {
+        const maxW = W - 0.7, maxH = H - 0.9;
+        const sliceH = Math.floor(canvas.width * maxH / maxW);
+        const count = split ? Math.ceil(canvas.height / sliceH) : 1;
+        for (let i=0;i<count;i++) {
+          const y = split ? i*sliceH : 0, h = split ? Math.min(sliceH,canvas.height-y) : canvas.height;
+          const pc = document.createElement('canvas'); pc.width=canvas.width; pc.height=split?sliceH:canvas.height;
+          const ctx=pc.getContext('2d'); ctx.fillStyle='#F8FAFC'; ctx.fillRect(0,0,pc.width,pc.height);
+          ctx.drawImage(canvas,0,y,canvas.width,h,0,0,canvas.width,h);
+          const slide=pptx.addSlide(); slide.background={color:cream};
+          slide.addText(heading+(count>1?' • Lanjutan '+(i+1):''),{x:0.38,y:0.17,w:11.8,h:0.3,fontSize:13,bold:true,color:emerald,margin:0});
+          const ratio=pc.width/pc.height; let w=maxW,hh=w/ratio; if(hh>maxH){hh=maxH;w=hh*ratio;}
+          slide.addImage({data:pc.toDataURL('image/png'),x:(W-w)/2,y:0.56+(maxH-hh)/2,w,h:hh});
+        }
+      };
+      const section = name => document.querySelector('[data-ppt-section="'+name+'"]');
+      addCanvas(await capture([section('monthly-achievement'),section('annual-achievement')]),'CAPAIAN PENGHIMPUNAN BULANAN & TAHUNAN');
+      addCanvas(await capture([section('monthly-collection'),section('byond-collection')]),'PENGHIMPUNAN BULANAN & REKAP BYOND');
+      const summary = section('division-summary')?.cloneNode(true);
+      if(summary){summary.querySelector('[data-ppt-section="division-detail-cards"]')?.remove();summary.querySelectorAll('button').forEach(el=>el.remove());addCanvas(await capture([summary]),'RINGKASAN SCORECARD KINERJA DIVISI');}
+      const weekly = section('weekly-management');
+      const weeklyFirst = weekly?.cloneNode(true);
+      if(weeklyFirst){
+        const grid=weeklyFirst.querySelector('[data-ppt-section="weekly-division-scorecards"] .grid');
+        if(grid) Array.from(grid.children).slice(2).forEach(el=>el.remove());
+        addCanvas(await capture([weeklyFirst]),'KINERJA PEKANAN MANAJEMEN & SCORECARD DIVISI');
       }
-      const safePeriod = period.replace('-', '');
-      await pptx.writeFile({ fileName: 'Handout_Dashboard_Direktur_RTC_' + safePeriod + '.pptx' });
-    } catch (e) {
-      console.error('Ekspor PPT gagal:', e);
+      const weeklyNext = weekly?.cloneNode(true);
+      if(weeklyNext){
+        weeklyNext.querySelector('[data-ppt-section="weekly-metrics"]')?.remove();
+        const grid=weeklyNext.querySelector('[data-ppt-section="weekly-division-scorecards"] .grid');
+        if(grid) Array.from(grid.children).slice(0,2).forEach(el=>el.remove());
+        const heading=weeklyNext.querySelector('[data-ppt-section="weekly-division-scorecards"] h3');
+        if(heading) heading.textContent='Scorecard Kinerja per Divisi • Lanjutan';
+        addCanvas(await capture([weeklyNext]),'LANJUTAN SCORECARD KINERJA DIVISI');
+      }
+      addCanvas(await capture([section('seven-day-trend')]),'TREN PENGHIMPUNAN 7 HARI TERAKHIR');
+      if(section('management-directives')) addCanvas(await capture([section('management-directives')]),'ARAHAN DAN TINDAK LANJUT',true);
+      const policy=section('policy-requests');
+      if(policy?.querySelectorAll('article').length) addCanvas(await capture([policy]),'USULAN KEBIJAKAN',true);
+      const total=pptx._slides.length;
+      pptx._slides.forEach((slide,index)=>addFooter(slide,index+1,total));
+      await pptx.writeFile({fileName:'Handout_Dashboard_Direktur_RTC_'+period.replace('-','')+'.pptx'});
+    } catch(e) {
+      console.error('Ekspor PPT gagal:',e);
       window.alert('Ekspor PowerPoint belum berhasil. Silakan muat ulang halaman dan coba kembali.');
     } finally {
+      stage?.remove();
       setPptLoading(false);
     }
   };
