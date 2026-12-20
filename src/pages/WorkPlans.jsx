@@ -11,6 +11,7 @@ import DigitalPlatformMonthlyTasks from '@/components/workplans/DigitalPlatformM
 import SocialMediaMonthlyTasks from '@/components/workplans/SocialMediaMonthlyTasks';
 import DigitalAdsWeeklyTasks from '@/components/workplans/DigitalAdsWeeklyTasks';
 import UnitMonthlyTasks from '@/components/workplans/UnitMonthlyTasks';
+import DivisionPerformanceReportForm from '@/components/DivisionPerformanceReportForm';
 import { currentPeriod, isValidPeriod, periodLabel } from '@/lib/workPlanPeriods';
 
 export default function WorkPlans() {
@@ -200,6 +201,7 @@ export default function WorkPlans() {
         <UnitMonthlyTasks month={period} team="Finance & General Affairs" title="Finance & General Affairs" />
       </section>
 
+      <DivisionPerformanceReportForm division="Divisi Pengembangan Bisnis" />
       <MonthlyCalendarCard viewDate={new Date(`${period}-01T12:00:00`)} />
 
     </div>
