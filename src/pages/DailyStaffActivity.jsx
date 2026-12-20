@@ -70,7 +70,7 @@ function StaffActivityTable({ person, entries, savedEntries, onCreate, onUpdate,
                   <label className="block text-xs font-semibold">Hasil dan Keterangan<textarea value={draft.result} onChange={e => setDraft(v => ({ ...v, result: e.target.value }))} rows={2} className="mt-1 w-full rounded-md border border-slate-300 p-2 text-sm font-normal" /></label>
                   <div className="flex gap-2"><Button size="sm" disabled={saving} onClick={() => save(entry)}><Save className="mr-1 h-3.5 w-3.5" />Simpan</Button><Button size="sm" variant="outline" onClick={cancel}><X className="mr-1 h-3.5 w-3.5" />Batal</Button></div>
                 </div> : <>
-                  <p className="mb-1 text-[11px] font-semibold text-emerald-700">Kegiatan {i + 1}</p>
+                  <p className="mb-1 text-sm font-bold text-emerald-700">{i + 1}.</p>
                   <p className="whitespace-pre-wrap">{item.activity}</p>
                   <div className="mt-2 flex flex-wrap gap-1"><Button size="sm" variant="ghost" className="h-7 px-2 text-xs text-blue-700" onClick={() => startEdit(entry, item.record || { activity: item.activity, result: item.result }, item.isBase)}><Pencil className="mr-1 h-3 w-3" />Edit</Button><Button size="sm" variant="ghost" className="h-7 px-2 text-xs text-red-700" disabled={saving} onClick={() => remove(entry, item.record, item.isBase)}><Trash2 className="mr-1 h-3 w-3" />Hapus</Button></div>
                 </>}
@@ -79,7 +79,7 @@ function StaffActivityTable({ person, entries, savedEntries, onCreate, onUpdate,
               <Button size="sm" variant="ghost" className="mt-1 h-8 px-2 text-xs text-emerald-700" onClick={() => { setEditing({ date: entry.date, record: null, isBase: false }); setDraft({ activity: '', result: '' }); setError(''); }}><Plus className="mr-1 h-3.5 w-3.5" />Tambah Kegiatan</Button>
               {error && editing?.date === entry.date && <p className="mt-1 text-xs text-red-600">{error}</p>}
             </td>
-            <td className="px-3 py-3 leading-relaxed text-slate-600">{items.some(x => x.result?.trim()) ? items.map((x, i) => <div key={x.record?.id || i} className="mb-2"><p className="text-[11px] font-semibold text-emerald-700">Kegiatan {i + 1}</p><p className="whitespace-pre-wrap">{x.result?.trim() || 'Belum diisi'}</p></div>) : <span className="italic text-slate-400">Belum diisi</span>}</td>
+            <td className="px-3 py-3 leading-relaxed text-slate-600">{items.some(x => x.result?.trim()) ? items.map((x, i) => <div key={x.record?.id || i} className="mb-2"><p className="text-xs font-bold text-emerald-700">{i + 1}.</p><p className="whitespace-pre-wrap">{x.result?.trim() || 'Belum diisi'}</p></div>) : <span className="italic text-slate-400">Belum diisi</span>}</td>
           </tr>;
         })}</tbody>
       </table>
