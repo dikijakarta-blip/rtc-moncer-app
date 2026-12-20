@@ -15,6 +15,7 @@ import ForgotPassword from '@/pages/ForgotPassword';
 import ResetPassword from '@/pages/ResetPassword';
 import Layout from '@/components/Layout';
 import Home from '@/pages/Home';
+import DailyStaffActivity from '@/pages/DailyStaffActivity';
 import OperationalDashboard from '@/pages/OperationalDashboard';
 import Accounts from '@/pages/Accounts';
 import CollectionInput from '@/pages/CollectionInput';
@@ -85,6 +86,7 @@ const AuthenticatedApp = () => {
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
+          <Route path="/daily-staff-activity" element={<DailyStaffActivity />} />
           <Route path="/operational-dashboard" element={<OperationalDashboard />} />
           <Route path="/accounts" element={<Accounts />} />
           <Route path="/collection-input" element={<CollectionInput />} />
