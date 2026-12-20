@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
@@ -15,6 +15,7 @@ import ForgotPassword from '@/pages/ForgotPassword';
 import ResetPassword from '@/pages/ResetPassword';
 import Layout from '@/components/Layout';
 import Home from '@/pages/Home';
+import PublicDirectorDashboard from '@/pages/PublicDirectorDashboard';
 import DailyStaffActivity from '@/pages/DailyStaffActivity';
 import OperationalDashboard from '@/pages/OperationalDashboard';
 import Accounts from '@/pages/Accounts';
@@ -48,7 +49,13 @@ import RumahTahfizhAccounts from '@/pages/RumahTahfizhAccounts';
 import RumahTahfizhRegistrationPage from '@/pages/RumahTahfizhRegistrationPage';
 
 const AuthenticatedApp = () => {
+  const location = useLocation();
   const { user, isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
+
+  // Tautan dashboard direktur publik berdiri sendiri dan tidak melewati login/layout internal.
+  if (location.pathname.startsWith('/share-director/')) {
+    return <Routes><Route path="/share-director/:token" element={<PublicDirectorDashboard />} /><Route path="*" element={<PageNotFound />} /></Routes>;
+  }
 
   // Show loading spinner while checking app public settings or auth
   if (isLoadingPublicSettings || isLoadingAuth) {
