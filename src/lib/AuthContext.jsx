@@ -26,8 +26,14 @@ export const AuthProvider = ({ children }) => {
         const publicSettings = await base44.app.getPublicSettings();
         setAppPublicSettings(publicSettings);
         
-        // If we got the app public settings successfully, check if user is authenticated
-        if (appParams.token) {
+        // Shared director dashboard is a token-protected public read-only page.
+        // Do not trigger the normal login redirect for this route.
+        const isPublicDirectorShare = window.location.pathname.startsWith('/share-director/');
+        if (isPublicDirectorShare) {
+          setIsLoadingAuth(false);
+          setIsAuthenticated(false);
+          setAuthChecked(true);
+        } else if (appParams.token) {
           await checkUserAuth();
         } else {
           setIsLoadingAuth(false);
