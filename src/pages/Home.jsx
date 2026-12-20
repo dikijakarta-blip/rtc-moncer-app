@@ -10,7 +10,6 @@ import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveCo
 import DirectiveCard from '@/components/dashboard/DirectiveCard';
 import PolicyRequestCard from '@/components/dashboard/PolicyRequestCard';
 import PrayerMarquee from '@/components/prayer/PrayerMarquee';
-import DirectorTilawahCard from '@/components/tilawah/DirectorTilawahCard';
 import DirectorImprovementFocus from '@/components/dashboard/DirectorImprovementFocus';
 import ByondCollectionCard from '@/components/dashboard/ByondCollectionCard';
 import DirectorDivisionScorecard from '@/components/dashboard/DirectorDivisionScorecard';
@@ -112,6 +111,5 @@ export default function Home() {
     <DirectiveCard />
     <PolicyRequestCard />
     <p className="text-xs text-slate-400">Ringkasan dihitung dari data yang telah diinput ke RTC MONCER. Validasi kelengkapan data sebelum digunakan sebagai laporan resmi yayasan.</p>
-    <DirectorTilawahCard />
   </div>;
 }
