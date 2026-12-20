@@ -90,45 +90,46 @@ export default function WeeklyManagementOverview({ period }) {
     Promise.allSettled(requests.map(([,fn])=>fn())).then(results=>{
       if(!active)return;
       const rows={},failed=[];
-      results.forEach((result,index)=>{const key=requests[index][0];if(result.status==='fulfilled')rows[key]=result.value?.items||result.value?.entities||[];else{rows[key]=[];failed.push(key);}});
-      const plans=rows['rencana kerja'], planById=Object.fromEntries(plans.map(p=>[p.id,p]));
+      results.forEach((result,index)=>{const key=requests[index][0];if(result.status==='fulfilled')rows[key]=result.value;else{rows[key]=null;failed.push(key);}});
+      const list=key=>rows[key]?.items||rows[key]?.entities||[];
+      const plans=list('rencana kerja'), planById=Object.fromEntries(plans.map(p=>[p.id,p]));
       const grouped={};
       divisions.forEach(d=>{
         const divisionPlans=plans.filter(p=>normalizeDivision(p.team)===d.name);
-        const priorities=rows['prioritas pekanan'].filter(p=>normalizeDivision(p.division)===d.name);
-        const kpis=rows.KPI.filter(k=>normalizeDivision(k.team)===d.name&&Number(k.target||0)>0&&(!k.deadline||inPeriod(k.deadline,monthStart,monthEnd)));
-        const activities=rows.aktivitas.filter(a=>{const linked=a.source_plan_id?planById[a.source_plan_id]:null;return normalizeDivision(a.team)===d.name||(linked&&normalizeDivision(linked.team)===d.name);});
-        const staff=rows.staf.filter(s=>normalizeDivision(s.team)===d.name);
+        const priorities=list('prioritas pekanan').filter(p=>normalizeDivision(p.division)===d.name);
+        const kpis=list('KPI').filter(k=>normalizeDivision(k.team)===d.name&&Number(k.target||0)>0&&(!k.deadline||inPeriod(k.deadline,monthStart,monthEnd)));
+        const activities=list('aktivitas').filter(a=>{const linked=a.source_plan_id?planById[a.source_plan_id]:null;return normalizeDivision(a.team)===d.name||(linked&&normalizeDivision(linked.team)===d.name);});
+        const staff=list('staf').filter(s=>normalizeDivision(s.team)===d.name);
         let operational=[], operationalMetrics=[];
         if(d.name==='Divisi Digital Fundraising'){
-          const crm=rows.CRM,ads=rows['iklan digital'],content=rows.konten,crowd=rows.crowdfunding;
+          const crm=list('CRM'),ads=list('iklan digital'),content=list('konten'),crowd=list('crowdfunding');
           operational=[...crm,...ads,...content,...crowd];
           if(crm.length){operationalMetrics.push({label:'CRM: kontak / respons / konversi',value:fmtNum(sum(crm,'contact_count'))+' / '+fmtNum(sum(crm,'response_count'))+' / '+fmtNum(sum(crm,'conversion_count'))});operationalMetrics.push({label:'Nominal donasi pada laporan CRM',value:formatRupiah(sum(crm,'donation_amount'))});}
           if(ads.length){operationalMetrics.push({label:'Iklan digital: leads / donatur baru',value:fmtNum(sum(ads,'leads'))+' / '+fmtNum(sum(ads,'new_donors'))});operationalMetrics.push({label:'Donasi terverifikasi pada laporan iklan',value:formatRupiah(sum(ads,'verified_donations'))});}
           if(content.length)operationalMetrics.push({label:'Konten terbit / total rencana',value:fmtNum(content.filter(x=>x.status==='Terbit').length)+' / '+fmtNum(content.length)});
           if(crowd.length)operationalMetrics.push({label:'Crowdfunding: realisasi / target laporan unit',value:formatRupiah(sum(crowd,'funds_received'))+' / '+formatRupiah(sum(crowd,'weekly_target'))});
         }else if(d.name==='Divisi Conventional Fundraising'){
-          const canvass=rows.canvassing,donor=rows['direct donor'],events=rows.event,partnership=rows.partnership;
+          const canvass=list('canvassing'),donor=list('direct donor'),events=list('event'),partnership=list('partnership');
           operational=[...canvass,...donor,...events,...partnership];
           if(canvass.length){operationalMetrics.push({label:'Canvassing: kunjungan / prospek / donatur baru',value:fmtNum(sum(canvass,'visits'))+' / '+fmtNum(sum(canvass,'prospects_met'))+' / '+fmtNum(sum(canvass,'new_donors'))});operationalMetrics.push({label:'Dana pada laporan canvassing',value:formatRupiah(sum(canvass,'funds_received'))});}
           if(donor.length){operationalMetrics.push({label:'Direct donor: kontak / donatur baru / donatur rutin baru',value:fmtNum(sum(donor,'contacted_donors'))+' / '+fmtNum(sum(donor,'new_donors'))+' / '+fmtNum(sum(donor,'new_routine_donors'))});operationalMetrics.push({label:'Dana pada laporan direct donor',value:formatRupiah(sum(donor,'funds_received'))});}
           if(events.length){operationalMetrics.push({label:'Event: peserta / leads',value:fmtNum(sum(events,'participants'))+' / '+fmtNum(sum(events,'leads'))});operationalMetrics.push({label:'Dana pada laporan event',value:formatRupiah(sum(events,'funds_received'))});}
           if(partnership.length){operationalMetrics.push({label:'Partnership: proposal / perusahaan dihubungi',value:fmtNum(sum(partnership,'proposals_sent'))+' / '+fmtNum(sum(partnership,'companies_contacted'))});operationalMetrics.push({label:'Dana terealisasi pada laporan partnership',value:formatRupiah(sum(partnership,'funds_realized'))});}
         }else if(d.name==='Divisi Program dan Penyaluran'){
-          const program=rows.program;operational=program;
+          const program=list('program');operational=program;
           if(program.length){operationalMetrics.push({label:'Laporan program/rumah tahfizh masuk',value:fmtNum(program.length)});operationalMetrics.push({label:'Santri/jangkauan tercatat',value:fmtNum(sum(program,'students_reported'))});operationalMetrics.push({label:'Rumah Tahfizh terlapor',value:fmtNum(unique(program.map(x=>x.rumah_tahfizh_id||x.rumah_tahfizh_name)).length)});operationalMetrics.push({label:'Laporan berstatus selesai',value:fmtNum(program.filter(x=>clean(x.status)==='selesai').length)+' / '+fmtNum(program.length)});}
         }else if(d.name==='Divisi Finance & General Affairs'){
-          const finance=rows.keuangan,legacy=rows['keuangan legacy'];operational=[...finance,...legacy];
+          const finance=list('keuangan'),legacy=list('keuangan legacy');operational=[...finance,...legacy];
           if(finance.length){operationalMetrics.push({label:'Penerimaan / pengeluaran laporan finance',value:formatRupiah(sum(finance,'receipts'))+' / '+formatRupiah(sum(finance,'expenses'))});operationalMetrics.push({label:'Anggaran disetujui / realisasi',value:formatRupiah(sum(finance,'budget_approved'))+' / '+formatRupiah(sum(finance,'budget_actual'))});operationalMetrics.push({label:'Laporan dengan rekonsiliasi belum lengkap',value:fmtNum(finance.filter(x=>Number(x.receipts_incomplete||0)>0||clean(x.reconciliation_status).includes('belum')).length)});}
           if(legacy.length)operationalMetrics.push({label:'Transaksi tercatat pada laporan Finance & GA',value:formatRupiah(sum(legacy,'amount'))});
         }else if(d.name==='Divisi Pengembangan Bisnis'){
-          const development=rows['pengembangan program'],strategic=rows['program strategis'];operational=[...development,...strategic];
+          const development=list('pengembangan program'),strategic=list('program strategis');operational=[...development,...strategic];
           if(development.length){operationalMetrics.push({label:'Program pengembangan dilaporkan',value:fmtNum(development.length)});operationalMetrics.push({label:'Rata-rata progres pengembangan',value:Math.round(development.reduce((s,x)=>s+Number(x.progress_percent||0),0)/development.length)+'%'});operationalMetrics.push({label:'Potensi donasi/pendapatan',value:formatRupiah(sum(development,'potential_amount'))});}
           if(strategic.length)operationalMetrics.push({label:'Program strategis aktif / selesai',value:fmtNum(strategic.filter(x=>clean(x.status)!=='selesai').length)+' / '+fmtNum(strategic.filter(x=>clean(x.status)==='selesai').length)});
         }
         grouped[d.name]={plans:divisionPlans,priorities,kpis,activities,staff,operational,operationalMetrics};
       });
-      setData({current:Number(rows['penghimpunan pekan ini']?.rows?.[0]?.sum_collection_amount||0),previous:Number(rows['penghimpunan pekan sebelumnya']?.rows?.[0]?.sum_collection_amount||0),transactions:Number(rows['penghimpunan pekan ini']?.rows?.[0]?.sum_transaction_count||0),reports:rows.aktivitas,divisions:grouped,failed});
+      setData({current:Number(rows['penghimpunan pekan ini']?.rows?.[0]?.sum_collection_amount||0),previous:Number(rows['penghimpunan pekan sebelumnya']?.rows?.[0]?.sum_collection_amount||0),transactions:Number(rows['penghimpunan pekan ini']?.rows?.[0]?.sum_transaction_count||0),reports:list('aktivitas'),divisions:grouped,failed});
     }).finally(()=>{if(active)setLoading(false);});
     return()=>{active=false;};
   },[period]);
