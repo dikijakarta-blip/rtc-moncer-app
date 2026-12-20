@@ -254,7 +254,8 @@ table.items{width:100%;border-collapse:collapse;table-layout:fixed} .items th,.i
     {label:'Periode',value:r=>r.period_label},{label:'Jenis',value:r=>r.report_type},{label:'PIC',value:r=>r.pic},
     {label:'Tanggal Laporan',value:r=>formatDate(r.report_date)},{label:'Status',value:r=>r.status}
   ];
-  return <div className="space-y-6">\n    <DivisionPerformanceReportForm division="Divisi Finance & General Affairs" />
+  return <div className="space-y-6">
+    <DivisionPerformanceReportForm division="Divisi Finance & General Affairs" />
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><h1 className="text-2xl font-bold text-slate-900">Laporan Tim Finance & General Affairs</h1><p className="text-sm text-slate-500 mt-1">Pelaporan keuangan, administrasi, fasilitas, aset, dan kebutuhan operasional RTC.</p></div>
       <Button onClick={startNew}><Plus className="h-4 w-4 mr-2"/>Buat Laporan</Button>
