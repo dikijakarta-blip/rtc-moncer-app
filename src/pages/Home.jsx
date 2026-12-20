@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import html2canvas from 'html2canvas';
+import pptxgen from 'pptxgenjs';
 import { base44 } from '@/api/base44Client';
 import { format, endOfMonth, subDays } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Wallet, TrendingUp, Target, ClipboardCheck, AlertTriangle, CalendarDays, ArrowRight, RefreshCw, CheckCircle2, Printer, Share2, Copy, Link2, XCircle } from 'lucide-react';
+import { Wallet, TrendingUp, Target, ClipboardCheck, AlertTriangle, CalendarDays, ArrowRight, RefreshCw, CheckCircle2, Printer, Share2, Copy, Link2, XCircle, FileDown } from 'lucide-react';
 import { formatRupiah, formatCompact } from '@/lib/format';
 import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import DirectiveCard from '@/components/dashboard/DirectiveCard';
@@ -28,6 +30,7 @@ export default function Home() {
   const [shareLink, setShareLink] = useState('');
   const [shareLoading, setShareLoading] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
+  const [pptLoading, setPptLoading] = useState(false);
   const [period, setPeriod] = useState(() => format(new Date(), 'yyyy-MM'));
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -98,6 +101,80 @@ export default function Home() {
   useEffect(() => { load(); }, [period]);
   const completion = data ? pct(data.collection, data.target) : 0;
   const printDashboard = () => window.print();
+  const exportDashboardPpt = async () => {
+    if (loading) { window.alert('Tunggu sampai data dashboard selesai dimuat.'); return; }
+    const root = document.getElementById('director-dashboard');
+    if (!root) { window.alert('Area dashboard tidak ditemukan.'); return; }
+    setPptLoading(true);
+    try {
+      const canvas = await html2canvas(root, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#f8fafc',
+        logging: false,
+        windowWidth: Math.max(root.scrollWidth, 1280),
+        onclone: clonedDoc => {
+          clonedDoc.querySelectorAll('.no-print').forEach(el => { el.style.display = 'none'; });
+          const clonedRoot = clonedDoc.getElementById('director-dashboard');
+          if (clonedRoot) { clonedRoot.style.width = '1280px'; clonedRoot.style.maxWidth = '1280px'; clonedRoot.style.padding = '24px'; }
+        }
+      });
+      const pptx = new pptxgen();
+      pptx.layout = 'LAYOUT_WIDE';
+      pptx.author = 'Rumah Tahfizh Center';
+      pptx.subject = 'Handout Dashboard Direktur RTC MONCER';
+      pptx.title = 'Dashboard Direktur RTC - ' + monthLabel(new Date(Number(period.slice(0,4)), Number(period.slice(5,7))-1, 1));
+      pptx.company = 'Rumah Tahfizh Center';
+      pptx.lang = 'id-ID';
+      pptx.theme = {
+        headFontFace: 'Aptos Display',
+        bodyFontFace: 'Aptos',
+        lang: 'id-ID'
+      };
+      const W = 13.333, H = 7.5;
+      const emerald = '064E3B', green = '047857', gold = 'D6B56D', cream = 'F8FAFC';
+      const periodText = monthLabel(new Date(Number(period.slice(0,4)), Number(period.slice(5,7))-1, 1));
+      const cover = pptx.addSlide();
+      cover.background = { color: emerald };
+      cover.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: W, h: 0.16, line: { color: gold, transparency: 100 }, fill: { color: gold } });
+      cover.addShape(pptx.ShapeType.rect, { x: 0.72, y: 1.05, w: 0.12, h: 4.9, line: { color: gold, transparency: 100 }, fill: { color: gold } });
+      cover.addText('RUMAH TAHFIZH CENTER', { x: 1.12, y: 1.18, w: 10.8, h: 0.35, fontFace: 'Aptos', fontSize: 14, bold: true, charSpacing: 2.2, color: 'CDEFE2', margin: 0 });
+      cover.addText('DASHBOARD DIREKTUR', { x: 1.08, y: 2.0, w: 11.3, h: 0.9, fontFace: 'Aptos Display', fontSize: 34, bold: true, color: 'FFFFFF', margin: 0 });
+      cover.addText('MONCER • Monitor Center', { x: 1.12, y: 3.0, w: 10.5, h: 0.4, fontSize: 18, color: 'D1FAE5', margin: 0 });
+      cover.addShape(pptx.ShapeType.line, { x: 1.12, y: 3.72, w: 3.0, h: 0, line: { color: gold, width: 2 } });
+      cover.addText('Periode Laporan', { x: 1.12, y: 4.12, w: 3.2, h: 0.3, fontSize: 12, bold: true, color: 'CDEFE2', margin: 0 });
+      cover.addText(periodText, { x: 1.12, y: 4.48, w: 6.8, h: 0.65, fontSize: 25, bold: true, color: 'FFFFFF', margin: 0 });
+      cover.addText('Bahan Handout Rapat', { x: 1.12, y: 6.65, w: 5.5, h: 0.28, fontSize: 11, color: 'D1FAE5', margin: 0 });
+      cover.addText('RUMAHNYA PARA PENGHAFAL QUR’AN', { x: 7.0, y: 6.65, w: 5.55, h: 0.28, fontSize: 9, bold: true, color: 'E8D5A5', align: 'right', margin: 0 });
+
+      const sliceHeight = Math.floor(canvas.width * H / W);
+      const totalPages = Math.ceil(canvas.height / sliceHeight);
+      for (let page = 0; page < totalPages; page++) {
+        const sourceY = page * sliceHeight;
+        const currentHeight = Math.min(sliceHeight, canvas.height - sourceY);
+        const pageCanvas = document.createElement('canvas');
+        pageCanvas.width = canvas.width;
+        pageCanvas.height = sliceHeight;
+        const ctx = pageCanvas.getContext('2d');
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+        ctx.drawImage(canvas, 0, sourceY, canvas.width, currentHeight, 0, 0, canvas.width, currentHeight);
+        const slide = pptx.addSlide();
+        slide.background = { color: cream };
+        slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: W, h: 0.07, line: { color: gold, transparency: 100 }, fill: { color: gold } });
+        slide.addImage({ data: pageCanvas.toDataURL('image/png'), x: 0.16, y: 0.14, w: W - 0.32, h: H - 0.34 });
+        slide.addText('RTC MONCER  •  DASHBOARD DIREKTUR', { x: 0.28, y: 7.22, w: 8.8, h: 0.14, fontSize: 6.5, bold: true, color: green, margin: 0 });
+        slide.addText((page + 1) + ' / ' + totalPages, { x: 11.9, y: 7.22, w: 1.0, h: 0.14, fontSize: 6.5, color: '64748B', align: 'right', margin: 0 });
+      }
+      const safePeriod = period.replace('-', '');
+      await pptx.writeFile({ fileName: 'Handout_Dashboard_Direktur_RTC_' + safePeriod + '.pptx' });
+    } catch (e) {
+      console.error('Ekspor PPT gagal:', e);
+      window.alert('Ekspor PowerPoint belum berhasil. Silakan muat ulang halaman dan coba kembali.');
+    } finally {
+      setPptLoading(false);
+    }
+  };
   const createShareLink = async () => {
     setShareLoading(true); setShareMessage('');
     try {
@@ -139,7 +216,7 @@ export default function Home() {
     }
     @media screen { #director-dashboard .print-only { display: none; } }`}</style>
     <PrayerMarquee />
-    <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[.18em] text-emerald-800">RTC MONCER • Monitor Center</p><h1 className="mt-2 text-2xl lg:text-3xl font-bold text-slate-950">Dashboard Direktur</h1><p className="mt-1 text-sm text-slate-500">Ringkasan kinerja, isu prioritas, dan tindak lanjut untuk rapat pekanan yayasan.</p></div><div className="no-print flex flex-wrap items-center gap-2">{user?.role === 'admin' && <Button variant="outline" onClick={createShareLink} disabled={shareLoading}><Share2 className="mr-2 h-4 w-4"/>{shareLoading ? 'Memproses…' : 'Bagikan Dashboard'}</Button>}<Button variant="outline" onClick={printDashboard}><Printer className="mr-2 h-4 w-4"/>Ekspor PDF / Cetak</Button><label htmlFor="exec-period" className="text-sm text-slate-600">Periode laporan</label><input id="exec-period" type="month" value={period} onChange={e=>setPeriod(e.target.value)} className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm"/><Button variant="outline" onClick={load} disabled={loading}><RefreshCw className="mr-2 h-4 w-4"/>Muat ulang</Button></div></div>{user?.role === 'admin' && shareMessage && <div className="no-print rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900"><p>{shareMessage}</p>{shareLink && <div className="mt-2 flex flex-wrap gap-2"><input readOnly value={shareLink} className="min-w-0 flex-1 rounded-md border border-emerald-200 bg-white px-2 py-2 text-xs"/><Button size="sm" variant="outline" onClick={copyShareLink}><Copy className="mr-1 h-3.5 w-3.5"/>Salin</Button><Button size="sm" variant="destructive" onClick={revokeShareLink} disabled={shareLoading}><XCircle className="mr-1 h-3.5 w-3.5"/>Cabut Link</Button></div>}<p className="mt-2 text-xs">Siapa pun yang memiliki link dapat melihat ringkasan publik. Jangan bagikan data rahasia.</p></div>}
+    <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[.18em] text-emerald-800">RTC MONCER • Monitor Center</p><h1 className="mt-2 text-2xl lg:text-3xl font-bold text-slate-950">Dashboard Direktur</h1><p className="mt-1 text-sm text-slate-500">Ringkasan kinerja, isu prioritas, dan tindak lanjut untuk rapat pekanan yayasan.</p></div><div className="no-print flex flex-wrap items-center gap-2">{user?.role === 'admin' && <Button variant="outline" onClick={createShareLink} disabled={shareLoading}><Share2 className="mr-2 h-4 w-4"/>{shareLoading ? 'Memproses…' : 'Bagikan Dashboard'}</Button>}<Button variant="outline" onClick={printDashboard}><Printer className="mr-2 h-4 w-4"/>Ekspor PDF / Cetak</Button><Button onClick={exportDashboardPpt} disabled={pptLoading || loading} className="bg-emerald-800 hover:bg-emerald-900"><FileDown className="mr-2 h-4 w-4"/>{pptLoading ? "Menyusun PPT..." : "Ekspor PPT Handout"}</Button><label htmlFor="exec-period" className="text-sm text-slate-600">Periode laporan</label><input id="exec-period" type="month" value={period} onChange={e=>setPeriod(e.target.value)} className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm"/><Button variant="outline" onClick={load} disabled={loading}><RefreshCw className="mr-2 h-4 w-4"/>Muat ulang</Button></div></div>{user?.role === 'admin' && shareMessage && <div className="no-print rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900"><p>{shareMessage}</p>{shareLink && <div className="mt-2 flex flex-wrap gap-2"><input readOnly value={shareLink} className="min-w-0 flex-1 rounded-md border border-emerald-200 bg-white px-2 py-2 text-xs"/><Button size="sm" variant="outline" onClick={copyShareLink}><Copy className="mr-1 h-3.5 w-3.5"/>Salin</Button><Button size="sm" variant="destructive" onClick={revokeShareLink} disabled={shareLoading}><XCircle className="mr-1 h-3.5 w-3.5"/>Cabut Link</Button></div>}<p className="mt-2 text-xs">Siapa pun yang memiliki link dapat melihat ringkasan publik. Jangan bagikan data rahasia.</p></div>}
     <div className="rounded-xl bg-gradient-to-r from-emerald-950 via-emerald-800 to-emerald-700 p-5 lg:p-6 text-white shadow-sm"><div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"><div><p className="text-sm text-emerald-100">Periode evaluasi</p><h2 className="mt-1 text-xl lg:text-2xl font-semibold capitalize">{monthLabel(new Date(Number(period.slice(0,4)), Number(period.slice(5,7))-1, 1))}</h2><div className="mt-3 max-w-xl border-t border-white/20 pt-3"><p className="text-xs font-semibold uppercase tracking-wider text-emerald-200">Tema Utama Bulan Ini</p><p className="mt-1 text-sm lg:text-base font-semibold text-white">{data?.monthlyTheme?.theme || (loading ? 'Memuat tema utama...' : 'Tema utama belum ditetapkan untuk periode ini.')}</p>{data?.monthlyTheme?.focus && <p className="mt-1 text-xs text-emerald-100">Fokus: {data.monthlyTheme.focus}</p>}</div></div><div className="rounded-xl border border-white/20 bg-white/10 p-4 lg:p-5 w-full md:w-[390px] shrink-0"><div className="flex items-end justify-between gap-3"><p className="text-sm text-emerald-100">Capaian penghimpunan bulanan</p><p className="text-3xl lg:text-4xl font-bold leading-none">{loading ? '—' : completion + '%'}</p></div><div className="mt-3 h-5 rounded-full bg-white/20 overflow-hidden shadow-inner"><div className="h-full bg-amber-300 rounded-full transition-all duration-500" style={{width: Math.min(completion,100) + '%'}}/></div><p className="mt-2 text-xs text-emerald-100">Realisasi dibandingkan target bulanan</p>
       {(() => { const pace = data?.paceCompletion || 0; const status = pace > 100 ? {label:'Melampaui Target',icon:'🏆',color:'text-emerald-200',bar:'#34D399',desc:'Melampaui target kumulatif tanggal ini'} : pace >= 80 ? {label:'Sesuai Jalur',icon:'👍',color:'text-lime-200',bar:'#A3E635',desc:'Sesuai jalur target'} : pace >= 60 ? {label:'Perlu Percepatan',icon:'⚠️',color:'text-amber-200',bar:'#FBBF24',desc:'Perlu percepatan penghimpunan'} : pace >= 40 ? {label:'Kritis',icon:'🚨',color:'text-orange-200',bar:'#FB923C',desc:'Tertinggal signifikan dari target'} : {label:'Sangat Kritis',icon:'🆘',color:'text-rose-200',bar:'#FB7185',desc:'Jauh di bawah target kumulatif'}; return <div className="mt-5 border-t border-white/20 pt-4"><div className="flex items-center justify-between gap-3"><div><p className="text-xs text-emerald-100">Capaian terhadap target sampai tanggal {data?.elapsedDays || '—'}</p><p className="mt-1 text-xs text-emerald-100">Target berjalan: {data ? formatRupiah(data.expectedToDate) : '—'}</p></div><div className="text-right"><div className="flex items-center justify-end gap-2"><span className="text-2xl animate-pulse" aria-hidden="true">{status.icon}</span><span className={'text-lg font-extrabold animate-pulse ' + status.color}>{loading ? '—' : status.label}</span></div><p className="text-xs text-emerald-100">{loading ? '' : Math.round(pace) + '% dari target berjalan'}</p></div></div><div className="mt-3 h-7 rounded-full bg-white/20 overflow-hidden shadow-inner"><div className="h-full rounded-full transition-all duration-700" style={{width: Math.min(pace,100) + '%', backgroundColor:status.bar}}/></div><p className={'mt-2 text-xs font-medium ' + status.color}>{loading ? '' : status.desc}</p><div className="mt-3 grid grid-cols-5 gap-1 text-center">{[{label:'Melampaui',range:'>100%'},{label:'Sesuai Jalur',range:'80–100%'},{label:'Perlu Percepatan',range:'60–79%'},{label:'Kritis',range:'40–59%'},{label:'Sangat Kritis',range:'<40%'}].map((s,i)=><div key={s.label} className={'rounded-md px-1 py-2 ' + (s.label===status.label?'bg-white/20 ring-1 ring-white/50':'bg-black/10 opacity-75')}><p className="text-[10px] leading-tight font-bold">{s.label}</p><p className="mt-1 text-[9px] text-emerald-100">{s.range}</p></div>)}</div></div> })()}</div></div></div>
     <Card className="border-emerald-800 bg-gradient-to-r from-emerald-950 via-emerald-800 to-emerald-700 text-white shadow-sm"><CardHeader className="pb-1"><div className="flex flex-wrap items-center justify-between gap-3"><div className="min-w-0"><CardTitle className="text-base text-white">Akumulasi Penghimpunan Tahun {period.slice(0,4)}</CardTitle><p className="text-xs text-emerald-100">Realisasi sampai {format(new Date(), 'd MMMM yyyy', { locale: id })} dibandingkan target tahunan</p></div><div className="flex shrink-0 items-center gap-3"><div className="rounded-xl border-2 border-amber-200/80 bg-white/10 px-4 py-2 text-center shadow-lg"><p className="text-2xl font-extrabold leading-none tracking-tight text-amber-200 sm:text-3xl">{loading ? '—' : data ? data.annualProgress + '%' : '—'}</p><p className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-emerald-100">Capaian</p></div><div className="text-right"><p className="text-xs text-emerald-100">Realisasi Tahunan</p><p className="text-sm font-semibold text-white">{data ? formatRupiah(data.annualActual) : '—'}</p><p className="text-xs text-emerald-100">Target: {data ? formatRupiah(data.annualTarget) : 'Memuat data...'}</p></div></div></div></CardHeader><CardContent><div className="w-full space-y-5 py-3">{data && data.annualTarget > 0 ? <><div><div className="mb-2 flex items-center justify-between gap-3 text-xs sm:text-sm"><span className="font-medium text-white">Realisasi Penghimpunan</span><span className="font-semibold text-amber-200">{formatRupiah(data.annualActual)}</span></div><div className="h-5 w-full overflow-hidden rounded-full bg-white/20 shadow-inner"><div className="h-full rounded-full bg-gradient-to-r from-amber-200 via-amber-300 to-yellow-500 shadow-md transition-all duration-700" style={{width: Math.min(data.annualProgress,100) + '%'}}/></div><p className="mt-1 text-right text-[11px] text-emerald-100">{data.annualProgress}% dari target tahunan</p></div><div><div className="mb-2 flex items-center justify-between gap-3 text-xs sm:text-sm"><span className="font-medium text-white">Target Tahunan {period.slice(0,4)}</span><span className="font-semibold text-teal-200">{formatRupiah(data.annualTarget)}</span></div><div className="h-5 w-full overflow-hidden rounded-full bg-white/20 shadow-inner"><div className="h-full w-full rounded-full bg-gradient-to-r from-teal-300 via-teal-400 to-cyan-500 shadow-md"/></div></div></> : <div className="flex min-h-[100px] items-center justify-center text-xs text-emerald-100">Target tahunan {period.slice(0,4)} belum tersedia pada data target bulanan.</div>}</div></CardContent></Card>
