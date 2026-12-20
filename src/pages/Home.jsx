@@ -106,6 +106,7 @@ export default function Home() {
       if (!result?.ok || !result?.token) throw new Error(result?.error || 'Tautan publik gagal dibuat.');
       const link = `${window.location.origin}/share-director/${result.token}`;
       setShareLink(link);
+      setShareMessage('Link publik berhasil dibuat. Anda dapat membagikannya melalui WhatsApp.');
       if (navigator.share) {
         try { await navigator.share({ title: 'Dashboard Direktur RTC', text: 'Lihat ringkasan Dashboard Direktur RTC MONCER.', url: link }); setShareMessage('Tautan siap dibagikan.'); }
         catch (shareError) { if (shareError?.name !== 'AbortError') { await navigator.clipboard?.writeText(link); setShareMessage('Link dibuat dan disalin.'); } }
