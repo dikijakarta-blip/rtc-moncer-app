@@ -14,7 +14,7 @@ export default function DirectiveCard({ editable = false }) {
   const { user } = useAuth();
   const isSuperadmin = user?.role === 'admin';
   const [arahan, setArahan] = useState([]);
-  const [form, setForm] = useState({ type: 'arahan', title: '', detail: '', pic: '', issuer: '', related_arahan_id: '', date: new Date().toISOString().slice(0, 10), due_date: '' });
+  const [form, setForm] = useState({ type: 'arahan', title: '', detail: '', pic: '', issuer: '', related_arahan_id: '', date: new Date().toISOString().slice(0, 10), due_date: '', status: 'belum' });
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const [showForm, setShowForm] = useState(false);
@@ -38,14 +38,14 @@ export default function DirectiveCard({ editable = false }) {
   }, []);
 
   const resetForm = () => {
-    setForm({ type: 'arahan', title: '', detail: '', pic: '', issuer: '', related_arahan_id: '', date: new Date().toISOString().slice(0, 10), due_date: '' });
+    setForm({ type: 'arahan', title: '', detail: '', pic: '', issuer: '', related_arahan_id: '', date: new Date().toISOString().slice(0, 10), due_date: '', status: 'belum' });
     setEditingId(null);
     setShowForm(false);
     setFormError('');
   };
 
   const startEdit = (item) => {
-    setForm({ type: item.type || 'arahan', title: item.title || '', detail: item.detail || '', pic: item.pic || '', issuer: item.issuer || '', related_arahan_id: item.related_arahan_id || '', date: item.date || new Date().toISOString().slice(0, 10), due_date: item.due_date || '' });
+    setForm({ type: item.type || 'arahan', title: item.title || '', detail: item.detail || '', pic: item.pic || '', issuer: item.issuer || '', related_arahan_id: item.related_arahan_id || '', date: item.date || new Date().toISOString().slice(0, 10), due_date: item.due_date || '', status: item.status || 'belum' });
     setEditingId(item.id);
     setShowForm(true);
     setFormError('');
@@ -67,7 +67,7 @@ export default function DirectiveCard({ editable = false }) {
         related_arahan_id: form.type === 'follow_up' ? (form.related_arahan_id || undefined) : undefined,
         date: form.date || new Date().toISOString().slice(0, 10),
         due_date: form.type === 'follow_up' ? (form.due_date || undefined) : undefined,
-        status: editingId ? (existing?.status || 'belum') : 'belum',
+        status: form.type === 'follow_up' ? form.status : (editingId ? (existing?.status || 'belum') : 'belum'),
       };
       if (editingId) await base44.entities.Directive.update(editingId, payload);
       else await base44.entities.Directive.create(payload);
@@ -112,6 +112,7 @@ export default function DirectiveCard({ editable = false }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1"><Label>Tanggal Follow Up</Label><Input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></div>
         <div className="space-y-1"><Label>Tenggat Follow Up</Label><Input type="date" value={form.due_date} onChange={e => setForm({ ...form, due_date: e.target.value })} /></div>
+        <div className="space-y-1 sm:col-span-2"><Label>Status Tindak Lanjut</Label><select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"><option value="belum">Belum</option><option value="dalam_proses">Dalam Proses</option><option value="selesai">Selesai</option><option value="ditunda">Ditunda</option></select></div>
         <div className="space-y-1 sm:col-span-2"><div className="flex items-center justify-between gap-2"><Label>Judul Follow Up Manajemen</Label><Button type="button" variant="outline" size="sm" onClick={() => toggleNumbering('title')}>1. Penomoran</Button></div><Textarea required rows={3} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Tuliskan tindak lanjut; gunakan baris baru untuk setiap poin" /></div>
         <div className="space-y-1 sm:col-span-2"><Label>Uraian / Langkah Tindak Lanjut</Label><Textarea rows={3} value={form.detail} onChange={e => setForm({ ...form, detail: e.target.value })} placeholder="Rincian pekerjaan atau target tindak lanjut" /></div>
       </div>
@@ -146,7 +147,7 @@ export default function DirectiveCard({ editable = false }) {
       <CardContent className="space-y-4">
         {editable && isSuperadmin && (
           <div className="space-y-3">
-            {!showForm && <Button type="button" onClick={() => { setEditingId(null); setForm({ type: 'arahan', title: '', detail: '', pic: '', issuer: '', related_arahan_id: '', date: new Date().toISOString().slice(0, 10), due_date: '' }); setFormError(''); setShowForm(true); }}><Plus className="mr-2 h-4 w-4" />Tambah Arahan Yayasan</Button>}
+            {!showForm && <Button type="button" onClick={() => { setEditingId(null); setForm({ type: 'arahan', title: '', detail: '', pic: '', issuer: '', related_arahan_id: '', date: new Date().toISOString().slice(0, 10), due_date: '', status: 'belum' }); setFormError(''); setShowForm(true); }}><Plus className="mr-2 h-4 w-4" />Tambah Arahan Yayasan</Button>}
             {showForm && form.type === 'arahan' && <form onSubmit={saveDirective} className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-emerald-950">{editingId ? 'Edit Arahan Yayasan' : 'Tambah Arahan Yayasan'}</h3>
@@ -180,7 +181,7 @@ export default function DirectiveCard({ editable = false }) {
               onEdit={startEdit}
               onDelete={deleteDirective}
               onAddFollowUp={(item) => {
-                setForm({ type: 'follow_up', title: '', detail: '', pic: '', issuer: '', related_arahan_id: item.id, date: new Date().toISOString().slice(0, 10), due_date: '' });
+                setForm({ type: 'follow_up', title: '', detail: '', pic: '', issuer: '', related_arahan_id: item.id, date: new Date().toISOString().slice(0, 10), due_date: '', status: 'belum' });
                 setEditingId(null);
                 setFormError('');
                 setShowForm(true);
