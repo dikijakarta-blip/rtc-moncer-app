@@ -29,6 +29,7 @@ export default function ByondCollectionCard({ period }) {
   }, [period]);
   const total = rows.reduce((sum, row) => sum + (Number(row.sum_amount) || 0), 0);
   const transactions = rows.reduce((sum, row) => sum + (Number(row.sum_transaction_count) || 0), 0);
+  const hasData = rows.some(row => Number(row.sum_amount) > 0);
   return <Card className="border-emerald-200 shadow-sm">
     <CardHeader className="pb-3"><CardTitle className="text-base">Rekap Penghimpunan BYOND</CardTitle><p className="text-xs text-slate-500">Zakat, infak, dan sedekah • mengikuti periode dashboard</p></CardHeader>
     <CardContent className="space-y-4">
@@ -38,13 +39,14 @@ export default function ByondCollectionCard({ period }) {
           return <div key={category.key} className="rounded-xl bg-emerald-50/70 p-4">
             <p className="text-sm font-medium text-slate-600">{category.label}</p>
             <p className="mt-2 text-xl font-bold text-emerald-900">{loading ? 'Memuat…' : formatRupiah(Number(row?.sum_amount) || 0)}</p>
-            <p className="mt-1 text-xs text-slate-500">{loading ? ' ' : `${Number(row?.sum_transaction_count) || 0} transaksi`}</p>
+            <p className="mt-1 text-xs text-slate-500">{loading ? ' ' : Number(row?.sum_transaction_count) > 0 ? `${Number(row.sum_transaction_count).toLocaleString('id-ID')} transaksi` : 'Jumlah transaksi belum diinput'}</p>
           </div>;
         })}
       </div>
+      {!loading && !hasData && <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">Belum ada data penghimpunan BYOND pada periode yang dipilih.</p>}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3">
         <div><p className="text-xs text-slate-500">Total penghimpunan BYOND</p><p className="text-xl font-extrabold text-slate-950">{loading ? 'Memuat…' : formatRupiah(total)}</p></div>
-        <p className="text-sm text-slate-500">{loading ? ' ' : `${transactions.toLocaleString('id-ID')} total transaksi`}</p>
+        <p className="text-sm text-slate-500">{loading ? ' ' : transactions > 0 ? `${transactions.toLocaleString('id-ID')} total transaksi` : 'Jumlah transaksi belum diinput'}</p>
       </div>
     </CardContent>
   </Card>;
