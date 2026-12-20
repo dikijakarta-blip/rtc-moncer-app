@@ -1,0 +1,163 @@
+{
+  "name": "DivisionPerformanceReport",
+  "type": "object",
+  "title": "Laporan Kinerja Individu Divisi",
+  "properties": {
+    "division": {
+      "type": "string",
+      "title": "Divisi",
+      "enum": [
+        "Divisi Digital Fundraising",
+        "Divisi Conventional Fundraising",
+        "Divisi Program dan Penyaluran",
+        "Divisi Finance & General Affairs",
+        "Divisi Pengembangan Bisnis"
+      ]
+    },
+    "period_type": {
+      "type": "string",
+      "title": "Jenis Periode",
+      "enum": [
+        "Pekanan",
+        "Bulanan"
+      ],
+      "default": "Pekanan"
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Mulai Periode"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Akhir Periode"
+    },
+    "report_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Laporan"
+    },
+    "report_title": {
+      "type": "string",
+      "title": "Aktivitas / Indikator Kinerja"
+    },
+    "target": {
+      "type": "string",
+      "title": "Target"
+    },
+    "actual": {
+      "type": "string",
+      "title": "Realisasi"
+    },
+    "progress_percent": {
+      "type": "number",
+      "title": "Progres (%)",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "pic": {
+      "type": "string",
+      "title": "PIC"
+    },
+    "staff_email": {
+      "type": "string",
+      "title": "Email Akun Pelapor"
+    },
+    "obstacles": {
+      "type": "string",
+      "title": "Kendala"
+    },
+    "follow_up": {
+      "type": "string",
+      "title": "Rencana Tindak Lanjut"
+    },
+    "next_deadline": {
+      "type": "string",
+      "format": "date",
+      "title": "Tenggat Tindak Lanjut"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status Laporan",
+      "enum": [
+        "Dikirim",
+        "Perlu Revisi",
+        "Disetujui"
+      ],
+      "default": "Dikirim"
+    }
+  },
+  "required": [
+    "division",
+    "period_type",
+    "period_start",
+    "period_end",
+    "report_date",
+    "report_title",
+    "target",
+    "actual",
+    "progress_percent",
+    "pic",
+    "staff_email",
+    "obstacles",
+    "follow_up"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "account_type": "rtc"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "account_type": "rtc"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
