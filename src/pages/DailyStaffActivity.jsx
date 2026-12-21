@@ -3,6 +3,7 @@ import { CalendarDays, ClipboardList, Search, Users, FileSpreadsheet, Filter, Pl
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
+import { useAuth } from '@/lib/AuthContext';
 import dailyActivity from '@/data/dailyActivityDec2026.json';
 
 const MONTHS = [{ value: 'all', label: 'Semua Bulan' }, { value: '2026-11', label: 'November 2026' }, { value: '2026-12', label: 'Desember 2026' }];
@@ -88,6 +89,12 @@ function StaffActivityTable({ person, entries, savedEntries, onCreate, onUpdate,
 }
 
 export default function DailyStaffActivity() {
+  const { user } = useAuth();
+  const [inputDate, setInputDate] = useState(new Date().toISOString().slice(0, 10));
+  const [inputActivity, setInputActivity] = useState('');
+  const [inputResult, setInputResult] = useState('');
+  const [savingInput, setSavingInput] = useState(false);
+  const [inputMessage, setInputMessage] = useState('');
   const [selectedMonth, setSelectedMonth] = useState('all');
   const [search, setSearch] = useState('');
   const [savedEntries, setSavedEntries] = useState([]);
@@ -103,6 +110,20 @@ export default function DailyStaffActivity() {
   const createEntry = async payload => { await base44.entities.DailyStaffActivityEntry.create(payload); await loadSaved(); };
   const updateEntry = async (id, payload) => { await base44.entities.DailyStaffActivityEntry.update(id, payload); await loadSaved(); };
   const deleteEntry = async id => { await base44.entities.DailyStaffActivityEntry.delete(id); await loadSaved(); };
+  const submitDailyActivity = async (event) => {
+    event.preventDefault();
+    if (!inputDate || !inputActivity.trim()) { setInputMessage('Tanggal dan uraian kegiatan wajib diisi.'); return; }
+    if (!user?.id) { setInputMessage('Akun belum teridentifikasi. Silakan login ulang.'); return; }
+    setSavingInput(true); setInputMessage('');
+    try {
+      await base44.entities.DailyStaffActivityEntry.create({ staff_name: user.full_name || user.email || 'Staf RTC', staff_sheet: `SELF_${user.id}`, date: inputDate, activity: inputActivity.trim(), result: inputResult.trim(), source_type: 'self_input', deleted: false });
+      setInputActivity(''); setInputResult('');
+      setInputMessage('Laporan harian berhasil disimpan.');
+      await loadSaved();
+    } catch (error) { setInputMessage(error?.message || 'Laporan gagal disimpan. Silakan coba kembali.'); }
+    finally { setSavingInput(false); }
+  };
+  const myEntries = savedEntries.filter(entry => entry.source_type === 'self_input' && entry.staff_sheet === `SELF_${user?.id}` && !entry.deleted).sort((a, b) => b.date.localeCompare(a.date));
   const filteredStaff = useMemo(() => dailyActivity.staff.map(person => ({
     ...person,
     filteredEntries: person.entries
@@ -119,6 +140,8 @@ export default function DailyStaffActivity() {
   const resetFilters = () => { setSelectedMonth('all'); setSearch(''); };
   return <div className="space-y-6">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-xs font-semibold uppercase tracking-[.18em] text-emerald-800">RTC MONCER • Monitoring SDM</p><h1 className="mt-2 text-2xl font-bold text-slate-950 lg:text-3xl">Daily Activity Staf</h1><p className="mt-1 text-sm text-slate-500">Rekap aktivitas harian staf berdasarkan file laporan periode {dailyActivity.period}.</p></div><div className="inline-flex items-center gap-2 self-start rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800"><FileSpreadsheet className="h-4 w-4" /> Data sumber: Daily Activity Desember 2026</div></div>
+    <Card className="border-emerald-200 shadow-sm"><CardContent className="p-4 sm:p-5"><div className="mb-3 flex items-center gap-2"><Plus className="h-5 w-5 text-emerald-700" /><h2 className="font-semibold text-slate-900">Input Daily Activity Saya</h2></div><p className="mb-4 text-xs text-slate-500">Laporan akan tersimpan atas nama akun yang sedang login: <strong>{user?.full_name || user?.email || 'Pengguna'}</strong>.</p><form onSubmit={submitDailyActivity} className="grid grid-cols-1 gap-3 md:grid-cols-2"><label className="space-y-1 text-xs font-medium text-slate-600">Tanggal kegiatan<input type="date" value={inputDate} onChange={e => setInputDate(e.target.value)} className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900" required /></label><div className="hidden md:block" /><label className="space-y-1 text-xs font-medium text-slate-600 md:col-span-2">Uraian kegiatan<textarea value={inputActivity} onChange={e => setInputActivity(e.target.value)} rows={3} placeholder="Tuliskan kegiatan yang dikerjakan hari ini..." className="w-full rounded-md border border-slate-300 bg-white p-3 text-sm text-slate-900" required /></label><label className="space-y-1 text-xs font-medium text-slate-600 md:col-span-2">Hasil dan keterangan<textarea value={inputResult} onChange={e => setInputResult(e.target.value)} rows={2} placeholder="Tuliskan hasil, capaian, atau tindak lanjut (opsional)..." className="w-full rounded-md border border-slate-300 bg-white p-3 text-sm text-slate-900" /></label><div className="flex flex-wrap items-center gap-3 md:col-span-2"><Button type="submit" disabled={savingInput || !inputActivity.trim()}><Save className="mr-2 h-4 w-4" />{savingInput ? 'Menyimpan...' : 'Simpan Daily Activity'}</Button>{inputMessage && <span className={`text-xs ${inputMessage.includes('berhasil') ? 'text-emerald-700' : 'text-red-600'}`}>{inputMessage}</span>}</div></form></CardContent></Card>
+    {myEntries.length > 0 && <Card className="border-slate-200 shadow-sm"><CardContent className="p-4"><h2 className="mb-3 font-semibold text-slate-900">Laporan yang Saya Input</h2><div className="space-y-3">{myEntries.slice(0, 10).map(entry => <div key={entry.id} className="rounded-lg border border-slate-100 p-3"><p className="text-xs font-semibold text-emerald-800">{formatDate(entry.date)}</p><p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">{entry.activity}</p>{entry.result && <p className="mt-2 whitespace-pre-wrap text-xs text-slate-500">Hasil: {entry.result}</p>}</div>)}</div></CardContent></Card>}
     <Card className="border-slate-200 shadow-sm"><CardContent className="p-4"><div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-800"><Filter className="h-4 w-4 text-emerald-700" /> Filter laporan</div><div className="grid grid-cols-1 gap-3 md:grid-cols-2"><label className="space-y-1 text-xs font-medium text-slate-600">Periode<select value={selectedMonth} onChange={e => setSelectedMonth(e.target.value)} className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900">{MONTHS.map(month => <option key={month.value} value={month.value}>{month.label}</option>)}</select></label><label className="space-y-1 text-xs font-medium text-slate-600">Cari aktivitas / staf<div className="relative"><Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Cari nama staf atau uraian kegiatan..." className="h-10 w-full rounded-md border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900" /></div></label></div><div className="mt-3 flex justify-end"><Button type="button" variant="outline" size="sm" onClick={resetFilters}>Reset Filter</Button></div></CardContent></Card>
     <div className="flex items-center justify-between gap-3"><div><h2 className="font-semibold text-slate-900">Tabel Aktivitas per Staf</h2><p className="text-xs text-slate-500">Data awal Excel dan kegiatan tambahan dapat diedit atau dihapus. Perubahan disimpan di database MONCER.</p></div><span className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-medium text-slate-600">{loadingSaved ? 'Memuat...' : loadError ? 'Gagal memuat' : 'Data tersimpan'}</span></div>
     {loadError && <p className="text-sm text-red-600">{loadError}</p>}
