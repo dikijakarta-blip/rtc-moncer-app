@@ -17,10 +17,10 @@ const handleNumberedEnter = (event, value, setter) => {
   const end = target.selectionEnd;
   const before = value.slice(0, start);
   const after = value.slice(end);
-  const currentLine = before.split('\\n').pop();
-  const match = currentLine.match(/^\\s*(\\d+)\\.\\s*/);
-  const nextNumber = match ? Number(match[1]) + 1 : before.split('\\n').length + 1;
-  const nextValue = `${before}\\n${nextNumber}. ${after}`;
+  const currentLine = before.split('\n').pop();
+  const match = currentLine.match(/^\s*(\d+)\.\s*/);
+  const nextNumber = match ? Number(match[1]) + 1 : before.split('\n').length + 1;
+  const nextValue = `${before}\n${nextNumber}. ${after}`;
   setter(nextValue);
   requestAnimationFrame(() => { target.selectionStart = target.selectionEnd = start + nextNumber.toString().length + 3; });
 };
