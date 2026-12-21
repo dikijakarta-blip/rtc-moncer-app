@@ -206,7 +206,7 @@ export default function DirectorImprovementFocus() {
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{editing ? 'Edit Fokus Perbaikan' : 'Tambah Fokus Perbaikan'}</DialogTitle>
-            <DialogDescription>Catatan manual Direktur. Indikator otomatis penghimpunan, rencana kerja, dan agenda rapat tidak diubah melalui form ini.</DialogDescription>
+            <DialogDescription>Notifikasi perbaikan. Indikator otomatis penghimpunan, rencana kerja, dan agenda rapat tidak diubah melalui form ini.</DialogDescription>
           </DialogHeader>
           <form onSubmit={save} className="space-y-4">
             <div>
