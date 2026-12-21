@@ -85,7 +85,7 @@ export default function DirectorImprovementManualFields({ period }) {
   return (
     <div className="mt-5 space-y-4 border-t border-slate-200 pt-4">
       <div>
-        <h3 className="text-sm font-bold text-slate-900">Catatan Manual Direktur</h3>
+        <h3 className="text-sm font-bold text-slate-900">Notifikasi Perbaikan</h3>
         <p className="mt-1 text-xs text-slate-500">Identifikasi masalah dan langkah perbaikan untuk periode {period}.</p>
       </div>
       {loading ? <p className="text-sm text-slate-500">Memuat catatan manual...</p> : (
