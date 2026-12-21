@@ -2,19 +2,112 @@
   "name": "DailyStaffActivityEntry",
   "type": "object",
   "properties": {
-    "staff_name": { "type": "string", "title": "Nama Staf" },
-    "staff_sheet": { "type": "string", "title": "Identitas Sheet Staf" },
-    "date": { "type": "string", "format": "date", "title": "Tanggal Kegiatan" },
-    "activity": { "type": "string", "title": "Uraian Kegiatan" },
-    "result": { "type": "string", "title": "Hasil dan Keterangan" },
-    "source_type": { "type": "string", "title": "Jenis Entri" },
-    "deleted": { "type": "boolean", "title": "Status Hapus" }
+    "staff_name": {
+      "type": "string",
+      "title": "Nama Staf"
+    },
+    "staff_sheet": {
+      "type": "string",
+      "title": "Identitas Sheet Staf"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Kegiatan"
+    },
+    "activity": {
+      "type": "string",
+      "title": "Uraian Kegiatan"
+    },
+    "result": {
+      "type": "string",
+      "title": "Hasil dan Keterangan"
+    },
+    "source_type": {
+      "type": "string",
+      "title": "Jenis Entri"
+    },
+    "deleted": {
+      "type": "boolean",
+      "title": "Status Hapus"
+    }
   },
-  "required": ["staff_name", "staff_sheet", "date", "activity"],
+  "required": [
+    "staff_name",
+    "staff_sheet",
+    "date",
+    "activity"
+  ],
   "rls": {
-    "read": { "$or": [{ "user_condition": { "role": "admin" } }, { "user_condition": { "account_type": "rtc" } }] },
-    "create": { "$or": [{ "user_condition": { "role": "admin" } }, { "user_condition": { "account_type": "rtc" } }] },
-    "update": { "$or": [{ "user_condition": { "role": "admin" } }, { "user_condition": { "account_type": "rtc" } }] },
-    "delete": { "$or": [{ "user_condition": { "role": "admin" } }, { "user_condition": { "account_type": "rtc" } }] }
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "account_type": "rtc"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "account_type": "rtc"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "account_type": "rtc"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "account_type": "rtc"
+          }
+        }
+      ]
+    }
   }
 }
