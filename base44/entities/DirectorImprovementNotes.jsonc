@@ -1,0 +1,31 @@
+{
+  "name": "DirectorImprovementNotes",
+  "type": "object",
+  "title": "Catatan Identifikasi Masalah dan Langkah Perbaikan Direktur",
+  "properties": {
+    "period": { "type": "string", "title": "Periode", "description": "Format YYYY-MM" },
+    "problem_points": {
+      "type": "array",
+      "title": "Identifikasi Masalah",
+      "items": { "type": "string" }
+    },
+    "improvement_steps": {
+      "type": "array",
+      "title": "Langkah Perbaikan",
+      "items": { "type": "string" }
+    },
+    "updated_by_name": { "type": "string", "title": "Terakhir Diubah Oleh" }
+  },
+  "required": ["period"],
+  "rls": {
+    "read": {
+      "$or": [
+        { "user_condition": { "role": "admin" } },
+        { "user_condition": { "account_type": "rtc" } }
+      ]
+    },
+    "create": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}
