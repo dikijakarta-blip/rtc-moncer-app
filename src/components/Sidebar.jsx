@@ -9,9 +9,9 @@ export const LOGO_URL = 'https://media.base44.com/images/public/6aca025e0da37802
 
 const NAV = [
   { to: '/', label: 'Dashboard Direktur', icon: Gauge, direct: true },
+  { to: '/daily-staff-activity', label: 'Daily Activity Staf', icon: Activity, direct: true, prominent: true },
   { to: '/operational-dashboard', label: 'RTC Command Center', icon: LayoutDashboard, direct: true },
   { to: '/work-plans', label: 'RTC Monthly Strategy', icon: ClipboardList, direct: true },
-  { to: '/daily-staff-activity', label: 'Daily Activity Staf', icon: Activity, direct: true },
   { to: '/gallery', label: 'Galeri Foto Kegiatan', icon: Images, direct: true },
   { label: 'Divisi Fundraising', icon: Wallet, children: [
     { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
@@ -76,7 +76,7 @@ export default function Sidebar({ open, onClose }) {
               </div>;
             }
             return <NavLink key={item.to} to={item.to} end={item.to === '/'} onClick={onClose}
-              className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? 'bg-sidebar-primary text-sidebar-primary-foreground' : 'text-slate-300 hover:bg-sidebar-accent hover:text-white'}`}>
+              className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${item.prominent ? (isActive ? 'bg-emerald-500 text-white shadow-md' : 'bg-emerald-700/70 text-white ring-1 ring-emerald-400/60 hover:bg-emerald-600') : (isActive ? 'bg-sidebar-primary text-sidebar-primary-foreground' : 'text-slate-300 hover:bg-sidebar-accent hover:text-white')}`}>
               <Icon className="h-4 w-4 shrink-0" />{item.label}
             </NavLink>;
           })}
