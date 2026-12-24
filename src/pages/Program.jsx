@@ -8,6 +8,7 @@ import SantriManager from '@/components/program/SantriManager';
 import SantriAchievementCards from '@/components/program/SantriAchievementCards';
 import PendampinganChecklistCard from '@/components/program/PendampinganChecklistCard';
 import BirthdayThisMonthCard from '@/components/program/BirthdayThisMonthCard';
+import MonthlyReportStatusCard from '@/components/program/MonthlyReportStatusCard';
 import UstadzRumahTahfizhCard from '@/components/program/UstadzRumahTahfizhCard';
 import DivisionWorkProgress from '@/components/workplans/DivisionWorkProgress';
 import SantriJuzDistributionChart from '@/components/program/SantriJuzDistributionChart';
@@ -65,6 +66,8 @@ export default function Program() {
       <ProgramSummaryCard />
 
       <RumahTahfizhCategoryInfographic records={records.map((record) => ({ ...record, partnership: categoryOverrides[record.id] || record.partnership }))} />
+
+      <MonthlyReportStatusCard records={records} />
 
       <BirthdayThisMonthCard />
 
