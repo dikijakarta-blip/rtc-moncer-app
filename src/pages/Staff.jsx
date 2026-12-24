@@ -124,7 +124,7 @@ export default function Staff() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-            <Table className="min-w-[860px]">
+            <Table className="min-w-[980px]">
               <TableHeader>
                 <TableRow>
                   <TableHead>Nomor Induk Karyawan</TableHead>
@@ -132,6 +132,7 @@ export default function Staff() {
                   <TableHead>Jabatan</TableHead>
                   <TableHead>Bidang/Divisi</TableHead>
                   <TableHead>Unit Kerja</TableHead>
+                  <TableHead>Penugasan Khusus</TableHead>
                   <TableHead>Nomor WhatsApp</TableHead>
                   <TableHead>Tanggal Lahir</TableHead>
                   <TableHead>Awal Bergabung</TableHead>
@@ -158,6 +159,7 @@ export default function Staff() {
                         ) : units[0] || '-';
                       })()}
                     </TableCell>
+                    <TableCell className="text-slate-600">{s.ad_interim || '-'}</TableCell>
                     <TableCell className="text-slate-600">{s.phone || '-'}</TableCell>
                     <TableCell className="text-slate-600">{s.birth_date ? formatDate(s.birth_date) : '-'}</TableCell>
                     <TableCell className="text-slate-600">{s.join_date ? formatDate(s.join_date) : '-'}</TableCell>
