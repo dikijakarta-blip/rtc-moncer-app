@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import RumahTahfizhInputTable from '@/components/program/RumahTahfizhInputTable';
+import RumahTahfizhCategoryInfographic from '@/components/program/RumahTahfizhCategoryInfographic';
 import ProgramSummaryCard from '@/components/dashboard/ProgramSummaryCard';
 import SantriManager from '@/components/program/SantriManager';
 import SantriAchievementCards from '@/components/program/SantriAchievementCards';
@@ -59,6 +60,8 @@ export default function Program() {
 
       <DivisionWorkProgress title="Program & Penyaluran" teams={['Program dan Penyaluran']} />
       <ProgramSummaryCard />
+
+      <RumahTahfizhCategoryInfographic records={records} />
 
       <BirthdayThisMonthCard />
 
