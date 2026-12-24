@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { FilePlus2, RefreshCw, CheckCircle2, XCircle, Clock } from 'lucide-react';
 
-const TYPES = ['Izin Tidak Masuk', 'Sakit', 'Cuti', 'WFA', 'Lembur Hari Kerja', 'Lembur Non Hari Kerja'];
+const TYPES = ['Izin Tidak Masuk', 'Izin Terlambat', 'Izin Pulang Cepat', 'Sakit', 'Cuti', 'WFA', 'WFH', 'Lembur Hari Kerja', 'Lembur Non Hari Kerja'];
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const dateLabel = (v) => v ? new Date(`${v}T12:00:00`).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) : '-';
 
