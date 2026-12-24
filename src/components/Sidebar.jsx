@@ -22,7 +22,7 @@ const NAV = [
     { to: '/fundraising-expense-requests', label: 'Ajuan Biaya Fundraising', icon: FileText },
   ]},
   { label: 'Divisi Program', icon: BookOpen, children: [
-    { to: '/program', label: 'Dashboard Program & Rumah Tahfizh', icon: School },
+    { to: '/program', label: 'Dashboard Rumah Tahfizh', icon: School },
     { to: '/progress', label: 'Laporan Tim Program & Penyaluran', icon: Activity },
     { to: '/program-expense-requests', label: 'Ajuan Biaya Program', icon: FileText }
   ]},
