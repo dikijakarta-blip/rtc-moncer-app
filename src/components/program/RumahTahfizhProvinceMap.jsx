@@ -93,7 +93,7 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
                   vectorEffect="non-scaling-stroke"
                 />
               ))}
-              {visibleCallouts.map((item) => <circle key={item.name + '-dot'} cx={item.point[0] * 10} cy={item.point[1] * 4.16} r="3.1" fill="#f4c95d" stroke="#073f32" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />)}
+              {visibleCallouts.filter((item) => !inlineCountProvinces.has(item.name)).map((item) => <circle key={item.name + '-dot'} cx={item.point[0] * 10} cy={item.point[1] * 4.16} r="3.1" fill="#f4c95d" stroke="#073f32" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />)}
             </svg>
             {visibleCallouts.map((item) => (
               <button
