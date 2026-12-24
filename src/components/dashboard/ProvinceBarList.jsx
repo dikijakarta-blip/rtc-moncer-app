@@ -14,7 +14,7 @@ export default function ProvinceBarList({ rows }) {
             </div>
             <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
               <div
-                className="h-full rounded-full" style={{ width: `${Math.max(4, ((r.count || 0) / max) * 100)}%`, backgroundColor: "rgba(163, 177, 138, 0.50)" }}
+                className="h-full rounded-full bg-slate-900"
                 style={{ width: `${Math.max(4, ((r.count || 0) / max) * 100)}%` }}
               />
             </div>
