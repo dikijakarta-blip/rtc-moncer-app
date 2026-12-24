@@ -24,8 +24,8 @@ const callouts = [
   { name: 'Jawa Timur', capital: 'Surabaya', point: [40.0, 77.5], label: [48.5, 91.5] },
   { name: 'Kalimantan Tengah', capital: 'Palangka Raya', point: [41.0, 38.0], label: [38.5, 12.0] },
   { name: 'Kalimantan Selatan', capital: 'Banjarmasin', point: [43.2, 50.5], label: [52.5, 59.5] },
-  { name: 'DKI Jakarta', capital: 'Jakarta', point: [27.0, 74.0], label: [28.0, 57.0] },
-  { name: 'Lampung', capital: 'Bandar Lampung', point: [25.0, 66.0], label: [17.0, 52.0] },
+  { name: 'DKI Jakarta', capital: 'Jakarta', point: [27.0, 74.0], label: [22.0, 62.0] },
+  { name: 'Lampung', capital: 'Bandar Lampung', point: [25.0, 66.0], label: [6.0, 57.0] },
 ];
 
 export default function RumahTahfizhProvinceMap({ records = [] }) {
@@ -95,7 +95,7 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
                 key={item.name}
                 type="button"
                 onClick={() => setSelectedProvince(item.name)}
-                className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-extrabold shadow-md sm:h-10 sm:w-10 sm:text-base ${selectedProvince === item.name ? 'border-emerald-900 bg-[#a8c3a0] text-[#173b2d] ring-2 ring-amber-300' : 'border-white bg-[#a8c3a0] text-[#173b2d]'}`}
+                className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full border text-[10px] font-bold shadow-sm sm:h-7 sm:w-7 sm:text-xs ${selectedProvince === item.name ? 'border-amber-700 bg-[#f3df9b] text-[#493813] ring-1 ring-amber-400' : 'border-white bg-[#f3df9b] text-[#493813]'}`}
                 style={{ left: item.label[0] + '%', top: item.label[1] + '%' }}
                 title={item.name}
               >
