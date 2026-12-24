@@ -5,8 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
-import { Plus, Pencil, Wallet, Trash2, Globe, Smartphone, Store } from 'lucide-react';
-import DigitalCollectionDialog from '@/components/digital/DigitalCollectionDialog';
+import { Plus, Pencil, Wallet, Trash2 } from 'lucide-react';
 import AccountDialog from '@/components/accounts/AccountDialog';
 import TransactionDialog from '@/components/accounts/TransactionDialog';
 import BatchTransactionDialog from '@/components/accounts/BatchTransactionDialog';
@@ -36,9 +35,6 @@ export default function Accounts() {
   const [accountDialog, setAccountDialog] = useState({ open: false, account: null });
   const [txnDialog, setTxnDialog] = useState({ open: false, transaction: null });
   const [batchDialogOpen, setBatchDialogOpen] = useState(false);
-  const [digitalRows, setDigitalRows] = useState([]);
-  const [digitalDialog, setDigitalDialog] = useState({ open: false, channel: 'byond', record: null });
-  const [digitalMonth, setDigitalMonth] = useState(() => new Date().toISOString().slice(0, 7));
 
   const load = async () => {
     setLoading(true);
@@ -69,48 +65,13 @@ export default function Accounts() {
 
   useEffect(() => { load(); }, []);
 
-  const loadDigitalRows = async () => {
-    try {
-      const [year, month] = digitalMonth.split('-').map(Number);
-      const start = `${digitalMonth}-01`;
-      const end = `${digitalMonth}-${String(new Date(year, month, 0).getDate()).padStart(2, '0')}`;
-      const res = await base44.entities.DigitalCollection.filter({ date: { $gte: start, $lte: end } }, { sort: '-date', limit: 1000 });
-      setDigitalRows(res.items || []);
-    } catch (err) { console.error(err); }
-  };
-
-  useEffect(() => { loadDigitalRows(); }, [digitalMonth]);
-
-  const digitalChannels = [
-    { key: 'bank_mbanking', label: 'Mobile Banking (termasuk BYOND BSI)', icon: Smartphone, hint: 'Input kategori zakat, infak, sedekah, dan lainnya melalui mobile banking termasuk BYOND BSI' },
-    { key: 'crowdfunding', label: 'Crowdfunding', icon: Globe, hint: 'Kitabisa, Sedekah Online, Amal Sholeh, dan platform lain' },
-    { key: 'marketplace', label: 'Marketplace', icon: Store, hint: 'Shopee, Tokopedia, dan marketplace lain' },
-  ];
-  const digitalTotal = (channel) => digitalRows.filter((row) => channel === 'bank_mbanking' ? ['byond', 'bank_mbanking'].includes(row.channel) : row.channel === channel).reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
-  const distributionMonth = digitalMonth;
+  const [distributionMonth, setDistributionMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const accountById = Object.fromEntries(accounts.map((a) => [a.id, a]));
   const distributionRows = transactions.filter((t) => t.date?.startsWith(distributionMonth) && t.account !== 'Total Semua Rekening').map((t) => { const a = accountById[t.account_id] || accounts.find((x) => x.name === t.account); return { ...t, program: t.program || a?.assigned_program || 'Belum Dipetakan', work_unit: t.work_unit || a?.assigned_unit || 'Belum Dipetakan' }; });
   const groupDistribution = (key) => Object.values(distributionRows.reduce((acc, t) => { const name = t[key] || 'Belum Dipetakan'; if (!acc[name]) acc[name] = { name, amount: 0, count: 0, transactions: 0 }; acc[name].amount += Number(t.collection_amount) || 0; acc[name].count += Number(t.transaction_count) || 0; acc[name].transactions += 1; return acc; }, {})).sort((a,b) => b.amount-a.amount);
   const byProgram = groupDistribution('program');
   const byUnit = groupDistribution('work_unit');
   const mappedAccounts = accounts.filter((a) => a.assigned_program && a.assigned_unit).length;
-  const digitalChannelName = (row) => {
-    if (['byond', 'bank_mbanking'].includes(row.channel)) return 'Mobile Banking (termasuk BYOND BSI)';
-    if (row.channel === 'marketplace') return `Marketplace${row.channel_name ? ` / ${row.channel_name}` : ''}`;
-    return `Crowdfunding${row.channel_name ? ` / ${row.channel_name}` : ''}`;
-  };
-
-  const handleDeleteDigital = async (row) => {
-    if (!confirm(`Hapus data ${digitalChannelName(row)} tanggal ${formatDate(row.date)} sebesar ${formatRupiah(row.amount)}?`)) return;
-    try {
-      await base44.entities.DigitalCollection.delete(row.id);
-      await loadDigitalRows();
-    } catch (err) {
-      console.error(err);
-      alert('Gagal menghapus data penghimpunan. Silakan coba lagi.');
-    }
-  };
-
   const handleDeleteAccount = async (account) => {
     if (!confirm(`Hapus rekening "${account.name}" beserta seluruh transaksinya?`)) return;
     try {
@@ -136,76 +97,6 @@ export default function Accounts() {
           <p className="text-slate-500 text-sm mt-1">Kelola data rekening, transaksi harian, target bulanan, dan distribusi penghimpunan berdasarkan program serta unit.</p>
         </div>
       </div>
-
-      <Card>
-        <CardContent className="p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-semibold text-slate-900">Input Manual Penghimpunan Digital</h2>
-              <p className="text-sm text-slate-500">Catat penghimpunan mobile banking (termasuk BYOND BSI), crowdfunding, dan marketplace. Data akan terhubung dengan ringkasan di RTC Monthly Strategy.</p>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-slate-600">
-              <label htmlFor="account-digital-month">Bulan</label>
-              <input id="account-digital-month" type="month" value={digitalMonth} onChange={(e) => setDigitalMonth(e.target.value)} className="h-9 rounded-md border border-slate-300 bg-white px-3" />
-            </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {digitalChannels.map((channel) => {
-              const Icon = channel.icon;
-              return <div key={channel.key} className="rounded-xl border border-teal-100 bg-teal-50/50 p-4 space-y-3">
-                <div className="flex items-center gap-2"><Icon className="h-5 w-5 text-teal-700" /><h3 className="font-semibold text-slate-900">{channel.label}</h3></div>
-                <p className="text-xs text-slate-500 min-h-8">{channel.hint}</p>
-                <p className="text-xl font-bold text-teal-800">{formatRupiah(digitalTotal(channel.key))}</p>
-                <Button className="w-full" onClick={() => setDigitalDialog({ open: true, channel: channel.key, record: null })}><Plus className="h-4 w-4 mr-1" /> Input {channel.label}</Button>
-              </div>;
-            })}
-          </div>
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-semibold text-slate-900">Data Penghimpunan yang Sudah Diinput</h3>
-              <span className="text-xs text-slate-500">{digitalRows.length} catatan • {digitalMonth}</span>
-            </div>
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Tanggal</TableHead>
-                    <TableHead>Kanal / Platform</TableHead>
-                    <TableHead>Kategori</TableHead>
-                    <TableHead>Tema / Program</TableHead>
-                    <TableHead className="text-right">Nominal</TableHead>
-                    <TableHead className="text-right">Trx</TableHead>
-                    <TableHead className="text-right">Aksi</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {digitalRows.length ? digitalRows.map((row) => (
-                    <TableRow key={row.id}>
-                      <TableCell className="whitespace-nowrap">{formatDate(row.date)}</TableCell>
-                      <TableCell className="font-medium">{digitalChannelName(row)}</TableCell>
-                      <TableCell className="capitalize">{row.category || 'lainnya'}</TableCell>
-                      <TableCell>{row.theme || '-'}</TableCell>
-                      <TableCell className="text-right whitespace-nowrap">{formatRupiah(row.amount)}</TableCell>
-                      <TableCell className="text-right">{row.transaction_count || 0}</TableCell>
-                      <TableCell>
-                        <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon" title="Edit data" onClick={() => setDigitalDialog({ open: true, channel: row.channel, record: row })}>
-                            <Pencil className="h-4 w-4 text-slate-500" />
-                          </Button>
-                          {canManageDigitalCollections && <Button variant="ghost" size="icon" title="Hapus data" onClick={() => handleDeleteDigital(row)}>
-                            <Trash2 className="h-4 w-4 text-red-500" />
-                          </Button>}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  )) : <TableRow><TableCell colSpan={7} className="py-8 text-center text-sm text-slate-400">Belum ada data pada bulan ini.</TableCell></TableRow>}
-                </TableBody>
-              </Table>
-            </div>
-          </div>
-          <p className="text-xs text-slate-500">Periode: {digitalMonth}. Setiap penyimpanan membuat catatan baru; pilih tanggal dan kategori sesuai laporan. Penghapusan hanya tersedia untuk Superadmin.</p>
-        </CardContent>
-      </Card>
 
       <Tabs defaultValue="accounts">
         <TabsList>
@@ -307,7 +198,7 @@ export default function Accounts() {
           <MonthlyTargetPanel />
         </TabsContent>
         <TabsContent value="distribution" className="space-y-4 mt-4">
-          <Card><CardContent className="p-4 space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-semibold">Monitoring Distribusi Penghimpunan</h3><p className="text-sm text-slate-500">Rekap otomatis berdasarkan pemetaan rekening untuk periode yang dipilih.</p></div><input type="month" value={distributionMonth} onChange={(e) => setDigitalMonth(e.target.value)} className="h-9 rounded-md border px-3" /></div><div className="grid grid-cols-1 sm:grid-cols-3 gap-3"><div className="rounded-lg border p-3"><p className="text-xs text-slate-500">Total Penghimpunan</p><p className="text-lg font-bold">{formatRupiah(distributionRows.reduce((s,t)=>s+(Number(t.collection_amount)||0),0))}</p></div><div className="rounded-lg border p-3"><p className="text-xs text-slate-500">Rekening Terpetakan</p><p className="text-lg font-bold">{mappedAccounts} / {accounts.length}</p></div><div className="rounded-lg border p-3"><p className="text-xs text-slate-500">Transaksi Belum Dipetakan</p><p className="text-lg font-bold">{distributionRows.filter(t=>t.program==='Belum Dipetakan'||t.work_unit==='Belum Dipetakan').length}</p></div></div></CardContent></Card>
+          <Card><CardContent className="p-4 space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-semibold">Monitoring Distribusi Penghimpunan</h3><p className="text-sm text-slate-500">Rekap otomatis berdasarkan pemetaan rekening untuk periode yang dipilih.</p></div><input type="month" value={distributionMonth} onChange={(e) => setDistributionMonth(e.target.value)} className="h-9 rounded-md border px-3" /></div><div className="grid grid-cols-1 sm:grid-cols-3 gap-3"><div className="rounded-lg border p-3"><p className="text-xs text-slate-500">Total Penghimpunan</p><p className="text-lg font-bold">{formatRupiah(distributionRows.reduce((s,t)=>s+(Number(t.collection_amount)||0),0))}</p></div><div className="rounded-lg border p-3"><p className="text-xs text-slate-500">Rekening Terpetakan</p><p className="text-lg font-bold">{mappedAccounts} / {accounts.length}</p></div><div className="rounded-lg border p-3"><p className="text-xs text-slate-500">Transaksi Belum Dipetakan</p><p className="text-lg font-bold">{distributionRows.filter(t=>t.program==='Belum Dipetakan'||t.work_unit==='Belum Dipetakan').length}</p></div></div></CardContent></Card>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">{[{title:'Rekap per Program',rows:byProgram},{title:'Rekap per Unit Kerja',rows:byUnit}].map(section=><Card key={section.title}><CardHeader><CardTitle className="text-base">{section.title}</CardTitle></CardHeader><CardContent><div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Program / Unit</TableHead><TableHead className="text-right">Nominal</TableHead><TableHead className="text-right">Transaksi</TableHead></TableRow></TableHeader><TableBody>{section.rows.length?section.rows.map(row=><TableRow key={row.name}><TableCell className="font-medium">{row.name}</TableCell><TableCell className="text-right whitespace-nowrap">{formatRupiah(row.amount)}</TableCell><TableCell className="text-right">{row.count.toLocaleString('id-ID')}</TableCell></TableRow>):<TableRow><TableCell colSpan={3} className="text-center text-slate-400 py-6">Belum ada data periode ini.</TableCell></TableRow>}</TableBody></Table></div></CardContent></Card>)}</div>
           <Card><CardHeader><CardTitle className="text-base">Rekening yang Belum Dipetakan</CardTitle></CardHeader><CardContent><div className="space-y-2">{accounts.filter(a=>!a.assigned_program||!a.assigned_unit).map(a=><div key={a.id} className="flex flex-wrap items-center justify-between gap-2 border-b pb-2"><div><p className="font-medium">{a.name}</p><p className="text-xs text-slate-500">Program: {a.assigned_program||'Belum diisi'} · Unit: {a.assigned_unit||'Belum diisi'}</p></div>{isAdmin&&<Button size="sm" variant="outline" onClick={()=>setAccountDialog({open:true,account:a})}><Pencil className="h-3 w-3 mr-1"/>Petakan</Button>}</div>)}{accounts.every(a=>a.assigned_program&&a.assigned_unit)&&<p className="text-sm text-emerald-700">Semua rekening sudah memiliki pemetaan program dan unit.</p>}</div></CardContent></Card>
         </TabsContent>
