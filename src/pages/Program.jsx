@@ -3,7 +3,6 @@ import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import RumahTahfizhInputTable from '@/components/program/RumahTahfizhInputTable';
 import RumahTahfizhCategoryInfographic from '@/components/program/RumahTahfizhCategoryInfographic';
-import RumahTahfizhProvinceMap from '@/components/program/RumahTahfizhProvinceMap';
 import ProgramSummaryCard from '@/components/dashboard/ProgramSummaryCard';
 import SantriManager from '@/components/program/SantriManager';
 import SantriAchievementCards from '@/components/program/SantriAchievementCards';
@@ -66,8 +65,6 @@ export default function Program() {
       <ProgramSummaryCard />
 
       <RumahTahfizhCategoryInfographic records={records.map((record) => ({ ...record, partnership: categoryOverrides[record.id] || record.partnership }))} />
-
-      <RumahTahfizhProvinceMap records={records} />
 
       <BirthdayThisMonthCard />
 
