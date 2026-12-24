@@ -56,7 +56,7 @@ export default function Program() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Data Program</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Dashboard Rumah Tahfizh Nasional</h1>
         <p className="text-slate-500 text-sm mt-1">
           Input data Rumah Tahfizh: kota/kabupaten, status, santri, guru, dan laporan bulanan
         </p>
