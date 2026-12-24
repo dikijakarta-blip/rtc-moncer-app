@@ -2,15 +2,10 @@ import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
-import { Pencil, Trash2, Users } from 'lucide-react';
-import StaffDialog from '@/components/staff/StaffDialog';
 import AttendancePanel from '@/components/staff/AttendancePanel';
 import AssetInventoryPanel from '@/components/staff/AssetInventoryPanel';
 import TilawahCard from '@/components/tilawah/TilawahCard';
-import { STAFF_DIVISIONS, toDivision, sortByPosition } from '@/lib/staffFunctions';
-import { formatDate } from '@/lib/format';
+import { STAFF_DIVISIONS, toDivision } from '@/lib/staffFunctions';
 
 export default function Staff() {
   const { user } = useAuth();
@@ -18,135 +13,24 @@ export default function Staff() {
   const canManageAssets = isAdmin || user?.email?.toLowerCase() === 'riska.rtc5b@gmail.com';
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [dialog, setDialog] = useState({ open: false, staff: null });
-
   const load = async () => {
     setLoading(true);
     try {
       const res = await base44.entities.Staff.filter({}, { sort: 'name', limit: 200 });
       setRows(res.items || []);
-    } catch (err) {
-      console.error(err);
-    }
+    } catch (err) { console.error(err); }
     setLoading(false);
   };
-
   useEffect(() => { load(); }, []);
-
-  const handleDelete = async (s) => {
-    if (!confirm(`Hapus "${s.name}" dari komposisi tim?`)) return;
-    try {
-      await base44.entities.Staff.delete(s.id);
-      load();
-    } catch (err) {
-      console.error(err);
-      alert('Gagal menghapus anggota tim. Pastikan Anda masuk sebagai admin.');
-    }
-  };
-
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
-
   const countFor = (div) => rows.filter((s) => s.active !== false && toDivision(s.team) === div).length;
-  const orderedRows = sortByPosition(rows);
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Staf & Absensi</h1>
-        <p className="text-slate-500 text-sm mt-1">Pengelolaan data staf, kehadiran, dan inventaris tim RTC.</p>
-      </div>
-
-      <Card>
-        <CardContent className="p-0">
-          <div className="border-b border-slate-100 px-5 py-4">
-            <h2 className="text-lg font-semibold text-slate-900">Tabel Data Staf</h2>
-            <p className="mt-1 text-sm text-slate-500">Data identitas, jabatan, divisi, unit kerja, dan status anggota tim RTC.</p>
-          </div>
-          {rows.length === 0 ? (
-            <div className="py-12 text-center">
-              <Users className="h-10 w-10 text-slate-300 mx-auto mb-2" />
-              <p className="text-slate-400">Belum ada anggota tim terdaftar.</p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-            <Table className="min-w-[980px]">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nomor Induk Karyawan</TableHead>
-                  <TableHead>Nama</TableHead>
-                  <TableHead>Jabatan</TableHead>
-                  <TableHead>Bidang/Divisi</TableHead>
-                  <TableHead>Unit Kerja</TableHead>
-                  <TableHead>Penugasan Khusus</TableHead>
-                  <TableHead>Nomor WhatsApp</TableHead>
-                  <TableHead>Tanggal Lahir</TableHead>
-                  <TableHead>Awal Bergabung</TableHead>
-                  <TableHead>Status</TableHead>
-                  {isAdmin && <TableHead className="text-right">Aksi</TableHead>}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {orderedRows.map((s) => (
-                  <TableRow key={s.id}>
-                    <TableCell className="text-slate-600">{s.employee_number || '-'}</TableCell>
-                    <TableCell className="font-medium text-slate-900">{s.name}</TableCell>
-                    <TableCell className="text-slate-600">{s.position || '-'}</TableCell>
-                    <TableCell className="text-slate-600">
-                      {toDivision(s.team) || '-'}
-                    </TableCell>
-                    <TableCell className="text-slate-600">
-                      {(() => {
-                        const units = Array.isArray(s.work_area) ? s.work_area : s.work_area ? [s.work_area] : [];
-                        return units.length > 1 ? (
-                          <ol className="list-decimal space-y-1 pl-5">{units.map((unit, index) => <li key={`${unit}-${index}`}>{unit}</li>)}</ol>
-                        ) : units[0] || '-';
-                      })()}
-                    </TableCell>
-                    <TableCell className="text-slate-600">{s.ad_interim || '-'}</TableCell>
-                    <TableCell className="text-slate-600">{s.phone || '-'}</TableCell>
-                    <TableCell className="text-slate-600">{s.birth_date ? formatDate(s.birth_date) : '-'}</TableCell>
-                    <TableCell className="text-slate-600">{s.join_date ? formatDate(s.join_date) : '-'}</TableCell>
-                    <TableCell className="text-slate-600">{s.active === false ? 'Nonaktif' : 'Aktif'}</TableCell>
-                    {isAdmin && (
-                      <TableCell className="text-right whitespace-nowrap">
-                        <Button variant="ghost" size="icon" onClick={() => setDialog({ open: true, staff: s })}>
-                          <Pencil className="h-4 w-4 text-slate-400" />
-                        </Button>
-                        <Button variant="ghost" size="icon" onClick={() => handleDelete(s)}>
-                          <Trash2 className="h-4 w-4 text-red-500" />
-                        </Button>
-                      </TableCell>
-                    )}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <AttendancePanel staffRows={rows} />
-
-      <TilawahCard />
-
-      <AssetInventoryPanel isAdmin={isAdmin} canManageAssets={canManageAssets} staffRows={rows} />
-
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {STAFF_DIVISIONS.map((d) => (
-          <Card key={d}><CardContent className="p-4">
-            <p className="text-xs text-slate-500 leading-tight min-h-[2rem]">{d}</p>
-            <p className="text-xl font-bold text-slate-900 mt-1">{countFor(d)}</p>
-          </CardContent></Card>
-        ))}
-      </div>
-
-      <StaffDialog
-        open={dialog.open}
-        staff={dialog.staff}
-        onClose={() => setDialog({ open: false, staff: null })}
-        onSaved={load}
-      />
+  return <div className="space-y-6">
+    <div><h1 className="text-2xl font-bold text-slate-900">Staf & Absensi</h1><p className="text-slate-500 text-sm mt-1">Pengelolaan kehadiran, tilawah, dan inventaris tim RTC.</p></div>
+    <AttendancePanel staffRows={rows} />
+    <TilawahCard />
+    <AssetInventoryPanel isAdmin={isAdmin} canManageAssets={canManageAssets} staffRows={rows} />
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      {STAFF_DIVISIONS.map((d) => <Card key={d}><CardContent className="p-4"><p className="text-xs text-slate-500 leading-tight min-h-[2rem]">{d}</p><p className="text-xl font-bold text-slate-900 mt-1">{countFor(d)}</p></CardContent></Card>)}
     </div>
-  );
+  </div>;
 }
