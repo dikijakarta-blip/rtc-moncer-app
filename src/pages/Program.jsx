@@ -26,8 +26,9 @@ export default function Program() {
       const items = Array.isArray(res) ? res : (res?.items || []);
       setCategoryOverrides({});
       items.sort((a, b) => {
-        const pa = a.partnership === 'mandiri' ? 1 : 0;
-        const pb = b.partnership === 'mandiri' ? 1 : 0;
+        const categoryOrder = { wakaf: 0, kerja_sama: 1, binaan: 1, mandiri: 2 };
+        const pa = categoryOrder[a.partnership] ?? 1;
+        const pb = categoryOrder[b.partnership] ?? 1;
         if (pa !== pb) return pa - pb;
         if ((a.province || '') !== (b.province || '')) return (a.province || '').localeCompare(b.province || '');
         return (a.name || '').localeCompare(b.name || '');
