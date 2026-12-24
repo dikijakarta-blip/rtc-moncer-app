@@ -46,9 +46,7 @@ export default function Staff() {
 
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
 
-  const activeRows = rows.filter((s) => s.active !== false);
-  const countFor = (div) => activeRows.filter((s) => toDivision(s.team) === div).length;
-  const activeOrderedRows = sortByPosition(activeRows);
+  const countFor = (div) => rows.filter((s) => s.active !== false && toDivision(s.team) === div).length;
   const orderedRows = sortByPosition(rows);
 
   return (
