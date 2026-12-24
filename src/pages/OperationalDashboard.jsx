@@ -38,6 +38,7 @@ export default function Home() {
   const [data, setData] = useState(null);
   const [staffList, setStaffList] = useState([]);
   const [staffLoading, setStaffLoading] = useState(true);
+  const [loadWarnings, setLoadWarnings] = useState([]);
 
   useEffect(() => {
     base44.entities.Staff.filter({}, { sort: 'name', limit: 200 })
@@ -57,19 +58,30 @@ export default function Home() {
         const monthRange = { date: { $gte: monthStart, $lte: monthEnd } };
         const year = now.getFullYear();
         const today = format(new Date(), 'yyyy-MM-dd');
-        const [accountsRes, monthlyAgg, targetRes, topRes, dailyAgg, yearTargetRes, yearAgg, yearlyTargetRes, monthlyFallback, dailyFallback, yearFallback] = await withRetry(() => Promise.all([
-          base44.entities.Account.filter({}, { limit: 100 }),
-          base44.entities.DailyTransaction.aggregate({ query: monthRange, groupBy: 'account', sum: ['collection_amount', 'transaction_count'] }),
-          base44.entities.MonthlyTarget.filter({ month: format(now, 'yyyy-MM') }, { limit: 1 }),
-          base44.entities.DailyTransaction.filter({ ...monthRange, account: { $ne: 'Total Semua Rekening' } }, { sort: '-collection_amount', limit: 5 }),
-          base44.entities.DailyTransaction.aggregate({ query: { ...monthRange, account: { $ne: 'Total Semua Rekening' } }, dateBucket: { field: 'date', unit: 'day' }, sum: ['collection_amount', 'transaction_count'] }),
-          base44.entities.MonthlyTarget.filter({ month: { $gte: `${year}-01`, $lte: `${year}-12` } }, { limit: 100 }),
-          base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: `${year}-01-01`, $lte: today }, account: { $ne: 'Total Semua Rekening' } }, dateBucket: { field: 'date', unit: 'month' }, sum: ['collection_amount'] }),
-          base44.entities.YearlyTarget.filter({ year: String(year) }, { limit: 1 }),
-          base44.entities.DailyTransaction.aggregate({ query: { ...monthRange, account: 'Total Semua Rekening' }, sum: ['collection_amount', 'transaction_count'] }),
-          base44.entities.DailyTransaction.filter({ ...monthRange, account: 'Total Semua Rekening' }, { sort: 'date', limit: 100 }),
-          base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: `${year}-01-01`, $lte: today }, account: 'Total Semua Rekening' }, dateBucket: { field: 'date', unit: 'month' }, sum: ['collection_amount'] }),
-        ]));
+        const warnings = [];
+        const safeRequest = async (label, request) => {
+          try {
+            return await withRetry(request);
+          } catch (error) {
+            console.error(`RTC Command Center - gagal memuat ${label}:`, error);
+            warnings.push(label);
+            return { items: [], rows: [] };
+          }
+        };
+        const [accountsRes, monthlyAgg, targetRes, topRes, dailyAgg, yearTargetRes, yearAgg, yearlyTargetRes, monthlyFallback, dailyFallback, yearFallback] = await Promise.all([
+          safeRequest('data rekening', () => base44.entities.Account.filter({}, { limit: 100 })),
+          safeRequest('rekap transaksi bulanan', () => base44.entities.DailyTransaction.aggregate({ query: monthRange, groupBy: 'account', sum: ['collection_amount', 'transaction_count'] })),
+          safeRequest('target bulanan', () => base44.entities.MonthlyTarget.filter({ month: format(now, 'yyyy-MM') }, { limit: 1 })),
+          safeRequest('donasi terbesar', () => base44.entities.DailyTransaction.filter({ ...monthRange, account: { $ne: 'Total Semua Rekening' } }, { sort: '-collection_amount', limit: 5 })),
+          safeRequest('grafik transaksi harian', () => base44.entities.DailyTransaction.aggregate({ query: { ...monthRange, account: { $ne: 'Total Semua Rekening' } }, dateBucket: { field: 'date', unit: 'day' }, sum: ['collection_amount', 'transaction_count'] })),
+          safeRequest('target tahunan dari target bulanan', () => base44.entities.MonthlyTarget.filter({ month: { $gte: `${year}-01`, $lte: `${year}-12` } }, { limit: 100 })),
+          safeRequest('rekap penghimpunan tahunan', () => base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: `${year}-01-01`, $lte: today }, account: { $ne: 'Total Semua Rekening' } }, dateBucket: { field: 'date', unit: 'month' }, sum: ['collection_amount'] })),
+          safeRequest('target tahunan', () => base44.entities.YearlyTarget.filter({ year: String(year) }, { limit: 1 })),
+          safeRequest('rekap transaksi total bulanan', () => base44.entities.DailyTransaction.aggregate({ query: { ...monthRange, account: 'Total Semua Rekening' }, sum: ['collection_amount', 'transaction_count'] })),
+          safeRequest('transaksi total harian', () => base44.entities.DailyTransaction.filter({ ...monthRange, account: 'Total Semua Rekening' }, { sort: 'date', limit: 100 })),
+          safeRequest('rekap total tahunan', () => base44.entities.DailyTransaction.aggregate({ query: { date: { $gte: `${year}-01-01`, $lte: today }, account: 'Total Semua Rekening' }, dateBucket: { field: 'date', unit: 'month' }, sum: ['collection_amount'] })),
+        ]);
+        setLoadWarnings(warnings);
 
         const accounts = accountsRes.items || [];
         const monthlyMap = {};
@@ -126,7 +138,9 @@ export default function Home() {
 
         setData({ chartData, dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth: format(now, 'yyyy-MM'), monthName: MONTHS[now.getMonth()], year, yearTarget, yearCollection });
       } catch (err) {
-        console.error(err);
+        console.error('RTC Command Center gagal menyiapkan dashboard:', err);
+        setLoadWarnings(['proses pengolahan data dashboard']);
+        setData({ chartData: [], dailyData: [], totalTarget: 0, totalCollection: 0, deficit: 0, totalTransactions: 0, avgDonation: 0, topDonations: [], monthlyTarget: null, currentMonth: format(viewDate, 'yyyy-MM'), monthName: MONTHS[viewDate.getMonth()], year: viewDate.getFullYear(), yearTarget: 0, yearCollection: 0 });
       }
       setLoading(false);
     };
@@ -134,7 +148,7 @@ export default function Home() {
   }, [viewDate]);
 
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
-  if (!data) return <p className="text-slate-500">Gagal memuat data.</p>;
+  if (!data) return <p className="text-slate-500">Dashboard belum dapat disiapkan. Silakan muat ulang halaman.</p>;
 
   const { dailyData, totalTarget, totalCollection, deficit, totalTransactions, avgDonation, topDonations, monthlyTarget, currentMonth, monthName, year, yearTarget, yearCollection } = data;
   const pct = totalTarget > 0 ? Math.min(100, Math.round((totalCollection / totalTarget) * 100)) : 0;
@@ -198,6 +212,8 @@ export default function Home() {
           )}
         </CardContent>
       </Card>
+
+      {loadWarnings.length > 0 && <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><strong>Perhatian:</strong> Sebagian data belum berhasil dimuat ({loadWarnings.join(', ')}). Bagian dashboard lainnya tetap ditampilkan.</div>}
 
       <WeeklyPriorityCard />
 
