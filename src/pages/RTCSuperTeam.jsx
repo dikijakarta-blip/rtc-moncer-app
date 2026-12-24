@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useAuth } from '@/lib/AuthContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Plus, Users } from 'lucide-react';
@@ -8,6 +9,8 @@ import ImportantInfoCard from '@/components/dashboard/ImportantInfoCard';
 import { sortByPosition } from '@/lib/staffFunctions';
 
 export default function RTCSuperTeam() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dialog, setDialog] = useState({ open: false, staff: null });
@@ -28,7 +31,7 @@ export default function RTCSuperTeam() {
   return <div className="space-y-6">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div><h1 className="text-2xl font-bold text-slate-900">RTC Super Team</h1><p className="mt-1 text-sm text-slate-500">Susunan anggota tim aktif beserta jabatan, divisi, dan unit kerja.</p></div>
-      <Button onClick={() => setDialog({ open: true, staff: null })}><Plus className="mr-1 h-4 w-4"/>Tambah Anggota</Button>
+      {isAdmin && <Button onClick={() => setDialog({ open: true, staff: null })}><Plus className="mr-1 h-4 w-4"/>Tambah Anggota</Button>}
     </div>
     <ImportantInfoCard />
     <Card><CardContent className="p-0">
@@ -38,6 +41,6 @@ export default function RTCSuperTeam() {
       {activeRows.map(staff => <tr key={staff.id} className="border-b last:border-0 hover:bg-slate-50/70"><td className="px-4 py-3 font-medium text-slate-900">{staff.name || '-'}</td><td className="px-4 py-3 text-slate-600">{staff.position || '-'}</td><td className="px-4 py-3 text-slate-600">{staff.team || '-'}</td><td className="px-4 py-3 text-slate-600">{(() => { const units=Array.isArray(staff.work_area)?staff.work_area:staff.work_area?[staff.work_area]:[]; return units.length>1?<ol className="list-decimal space-y-1 pl-5">{units.map((unit,index)=><li key={unit+'-'+index}>{unit}</li>)}</ol>:units[0]||'-'; })()}</td></tr>)}
       </tbody></table></div>}
     </CardContent></Card>
-    <StaffDialog open={dialog.open} staff={dialog.staff} onClose={()=>setDialog({open:false,staff:null})} onSaved={load}/>
+    {isAdmin && <StaffDialog open={dialog.open} staff={dialog.staff} onClose={()=>setDialog({open:false,staff:null})} onSaved={load}/>}
   </div>;
 }
