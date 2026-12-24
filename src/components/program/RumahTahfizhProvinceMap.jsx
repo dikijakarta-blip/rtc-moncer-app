@@ -100,7 +100,7 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
                 key={item.name}
                 type="button"
                 onClick={() => setSelectedProvince(item.name)}
-                className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full border text-[10px] font-bold shadow-sm sm:h-7 sm:w-7 sm:text-xs ${selectedProvince === item.name ? 'border-amber-700 bg-[#f3df9b] text-[#493813] ring-1 ring-amber-400' : 'border-white bg-[#f3df9b] text-[#493813]'}`}
+                className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center font-bold ${inlineCountProvinces.has(item.name) ? `h-auto w-auto border-0 bg-transparent p-0 text-xs text-[#173f32] drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)] sm:text-sm ${selectedProvince === item.name ? 'underline decoration-amber-600 decoration-2 underline-offset-2' : ''}` : `h-6 w-6 rounded-full border text-[10px] shadow-sm sm:h-7 sm:w-7 sm:text-xs ${selectedProvince === item.name ? 'border-amber-700 bg-[#f3df9b] text-[#493813] ring-1 ring-amber-400' : 'border-white bg-[#f3df9b] text-[#493813]'}`}`}
                 style={{
                   left: (inlineCountProvinces.has(item.name) ? item.point[0] : item.label[0]) + '%',
                   top: (inlineCountProvinces.has(item.name) ? item.point[1] : item.label[1]) + '%',
