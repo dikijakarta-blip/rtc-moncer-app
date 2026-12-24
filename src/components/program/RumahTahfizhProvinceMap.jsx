@@ -57,7 +57,7 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
       const name = feature.properties.PROVINSI;
       return { name, count: counts.get(normalizeProvince(name)) || 0 };
     }).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-  }, [counts]);
+  }, [counts, provinceGeoJSON]);
 
   if (!provinceGeoJSON) return <Card><CardContent className="py-10 text-center text-sm text-slate-500">Memuat peta provinsi Indonesia…</CardContent></Card>;
 
@@ -80,7 +80,8 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
   const onEachFeature = (feature, layer) => {
     const name = feature.properties.PROVINSI;
     const count = counts.get(normalizeProvince(name)) || 0;
-    layer.bindTooltip(`<strong>${name}</strong><br/>${count} Rumah Tahfizh`, { sticky: true });
+    layer.bindTooltip(String(count), { permanent: count > 0, direction: 'center', className: 'rt-province-count', opacity: 0.95 });
+    layer.bindPopup(`<strong>${name}</strong><br/>${count} Rumah Tahfizh`);
     layer.on({ click: () => setSelectedProvince(name) });
   };
 
