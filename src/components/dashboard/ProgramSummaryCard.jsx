@@ -72,13 +72,13 @@ export default function ProgramSummaryCard() {
         ) : (
           <>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <ProgramStatTile label="Total Rumah Tahfizh" value={totals.rt} icon={Building2} tone="dark" />
-              <ProgramStatTile label="Jumlah Guru" value={totals.teachers} icon={GraduationCap} tone="gold" />
-              <ProgramStatTile label="Santri Mukim" value={totals.mukim} icon={Users} />
-              <ProgramStatTile label="Santri Nonmukim" value={totals.nonmukim} icon={Users} />
+              <ProgramStatTile label="Total Rumah Tahfizh" value={totals.rt} icon={Building2} tone="emerald50" />
+              <ProgramStatTile label="Jumlah Guru" value={totals.teachers} icon={GraduationCap} tone="sage50" />
+              <ProgramStatTile label="Santri Mukim" value={totals.mukim} icon={Users} tone="gold15" />
+              <ProgramStatTile label="Santri Nonmukim" value={totals.nonmukim} icon={Users} tone="gold50" />
             </div>
 
-            <div className="rounded-xl bg-slate-900 p-4 text-white">
+            <div className="rounded-xl bg-emerald-600 p-4 text-white">
               <div className="flex items-end justify-between gap-3 mb-3">
                 <div>
                   <p className="text-xs text-slate-300">Total Santri</p>
