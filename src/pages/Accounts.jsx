@@ -103,7 +103,7 @@ export default function Accounts() {
           <TabsTrigger value="accounts">Rekening</TabsTrigger>
           <TabsTrigger value="transactions">Transaksi Harian</TabsTrigger>
           <TabsTrigger value="target">Target Bulanan</TabsTrigger>
-          <TabsTrigger value="distribution">Distribusi Program & Unit</TabsTrigger>
+          <TabsTrigger value="distribution">Rekap Berdasarkan Program dan Unit Kerja</TabsTrigger>
         </TabsList>
 
         <TabsContent value="accounts" className="space-y-4">
