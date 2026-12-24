@@ -18,6 +18,7 @@ const emptyForm = {
   position: STAFF_POSITIONS[3],
   team: STAFF_DIVISIONS[0],
   work_area: [''],
+  ad_interim: '',
   active: true,
   photo_uri: '',
   birth_date: '',
@@ -44,6 +45,7 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
           work_area: Array.isArray(staff.work_area)
             ? (staff.work_area.length ? staff.work_area : [''])
             : (staff.work_area ? [staff.work_area] : ['']),
+          ad_interim: staff.ad_interim || '',
           active: staff.active !== false,
           photo_uri: staff.photo_uri || '',
           birth_date: staff.birth_date || '',
@@ -153,6 +155,10 @@ export default function StaffDialog({ open, onClose, staff, onSaved }) {
             <Button type="button" variant="outline" size="sm" onClick={() => setForm({ ...form, work_area: [...form.work_area, ''] })}>
               <Plus className="h-4 w-4 mr-1" /> Tambah Wilayah
             </Button>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Penugasan Khusus</Label>
+            <Input value={form.ad_interim || ''} onChange={(e) => setForm({ ...form, ad_interim: e.target.value })} placeholder="Masukkan penugasan atau tanggung jawab khusus (jika ada)" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
