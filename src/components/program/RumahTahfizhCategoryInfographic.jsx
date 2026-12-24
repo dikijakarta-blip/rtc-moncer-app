@@ -8,11 +8,17 @@ const CATEGORIES = [
   { key: 'mandiri', label: 'Mandiri', tone: 'bg-[#f3e3b5]', accent: 'bg-[#c49a35]', text: 'text-[#765719]', icon: Building2 },
 ];
 
+const normalizeCategory = (value) => {
+  if (value === 'binaan' || value === 'kerjasama' || value === 'kerja-sama') return 'kerja_sama';
+  return CATEGORIES.some((category) => category.key === value) ? value : 'kerja_sama';
+};
+
 export default function RumahTahfizhCategoryInfographic({ records = [] }) {
   const stats = useMemo(() => {
+    const normalizedRecords = records.map((record) => ({ ...record, category: normalizeCategory(record.partnership) }));
     const counts = CATEGORIES.map((category) => ({
       ...category,
-      count: records.filter((record) => record.partnership === category.key).length,
+      count: normalizedRecords.filter((record) => record.category === category.key).length,
     }));
     const total = counts.reduce((sum, item) => sum + item.count, 0);
     return counts.map((item) => ({
@@ -21,7 +27,7 @@ export default function RumahTahfizhCategoryInfographic({ records = [] }) {
     }));
   }, [records]);
 
-  const total = records.length;
+  const total = stats.reduce((sum, item) => sum + item.count, 0);
 
   return (
     <Card className="border-slate-200 shadow-sm">
