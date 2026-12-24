@@ -27,6 +27,7 @@ const NAV = [
   { label: 'Divisi Finance & GA', icon: Building2, children: [
     { to: '/budget', label: 'Anggaran & Pengelolaan Keuangan', icon: PiggyBank },
     { to: '/staff', label: 'Staf & Absensi', icon: Users },
+    { to: '/staff-requests', label: 'Pengajuan Izin & Lembur', icon: FileText },
     { to: '/finance-general-affairs', label: 'Laporan Tim Finance & General Affairs', icon: Activity }
   ]},
   { to: '/budget', label: 'RKA dan Ajuan Anggaran', icon: FileText, direct: true },
