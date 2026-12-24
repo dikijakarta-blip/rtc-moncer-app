@@ -16,13 +16,15 @@ export default function Program() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const [records, setRecords] = useState([]);
+  const [categoryOverrides, setCategoryOverrides] = useState({});
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
     setLoading(true);
     try {
       const res = await base44.entities.RumahTahfizh.filter({}, { sort: 'province', limit: 500 });
-      const items = res.items || [];
+      const items = Array.isArray(res) ? res : (res?.items || []);
+      setCategoryOverrides({});
       items.sort((a, b) => {
         const pa = a.partnership === 'mandiri' ? 1 : 0;
         const pb = b.partnership === 'mandiri' ? 1 : 0;
@@ -61,11 +63,11 @@ export default function Program() {
       <DivisionWorkProgress title="Program & Penyaluran" teams={['Program dan Penyaluran']} />
       <ProgramSummaryCard />
 
-      <RumahTahfizhCategoryInfographic records={records} />
+      <RumahTahfizhCategoryInfographic records={records.map((record) => ({ ...record, partnership: categoryOverrides[record.id] || record.partnership }))} />
 
       <BirthdayThisMonthCard />
 
-      <RumahTahfizhInputTable records={records} isAdmin={isAdmin} onChanged={load} />
+      <RumahTahfizhInputTable records={records} isAdmin={isAdmin} onChanged={load} onCategoryChanged={(id, value) => setCategoryOverrides((prev) => ({ ...prev, [id]: value }))} />
 
       <UstadzRumahTahfizhCard houses={records} />
 
