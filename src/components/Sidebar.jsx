@@ -30,7 +30,7 @@ const NAV = [
   ]},
   { label: 'RTC Super Team', icon: Users, children: [
     { to: '/rtc-super-team', label: 'Komposisi Tim', icon: Users },
-    { to: '/staff', label: 'Staf & Absensi', icon: ClipboardList },
+    { to: '/staff', label: 'Absensi Harian', icon: ClipboardList },
     { to: '/staff-requests', label: 'Pengajuan Izin & Lembur', icon: FileText },
   ]},
   { to: '/budget', label: 'RKA dan Ajuan Anggaran', icon: FileText, direct: true },
