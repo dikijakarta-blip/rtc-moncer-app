@@ -15,7 +15,6 @@ import PolicyRequestCard from '@/components/dashboard/PolicyRequestCard';
 import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
 import { withRetry } from '@/lib/apiRetry';
 import DeferredSection from '@/components/DeferredSection';
-import StaffBirthdayMarquee from '@/components/dashboard/StaffBirthdayMarquee';
 import { toDivision, sortByPosition } from '@/lib/staffFunctions';
 import WeeklyPriorityCard from '@/components/dashboard/WeeklyPriorityCard';
 
@@ -186,8 +185,6 @@ export default function Home() {
           )}
         </CardContent>
       </Card>
-
-      <StaffBirthdayMarquee />
 
       <WeeklyPriorityCard />
 
