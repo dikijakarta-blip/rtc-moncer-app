@@ -25,7 +25,7 @@ export default function Staff() {
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" /></div>;
   const countFor = (div) => rows.filter((s) => s.active !== false && toDivision(s.team) === div).length;
   return <div className="space-y-6">
-    <div><h1 className="text-2xl font-bold text-slate-900">Staf & Absensi</h1><p className="text-slate-500 text-sm mt-1">Pengelolaan kehadiran, tilawah, dan inventaris tim RTC.</p></div>
+    <div><h1 className="text-2xl font-bold text-slate-900">Absensi Harian</h1><p className="text-slate-500 text-sm mt-1">Pengelolaan kehadiran, tilawah, dan inventaris tim RTC.</p></div>
     <AttendancePanel staffRows={rows} />
     <TilawahCard />
     <AssetInventoryPanel isAdmin={isAdmin} canManageAssets={canManageAssets} staffRows={rows} />
