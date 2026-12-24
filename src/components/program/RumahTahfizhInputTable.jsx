@@ -160,7 +160,16 @@ export default function RumahTahfizhInputTable({ records, isAdmin, onChanged }) 
                 {drafts.map((d) => {
                   const key = rowKey(d);
                   return (
-                    <TableRow key={key}>
+                    <TableRow
+                      key={key}
+                      className={
+                        d.partnership === 'wakaf'
+                          ? 'bg-[#e8f1e8] hover:bg-[#dce9dc]'
+                          : d.partnership === 'kerja_sama'
+                            ? 'bg-[#e8eef8] hover:bg-[#dce5f3]'
+                            : 'bg-[#fbf2d9] hover:bg-[#f5e9c6]'
+                      }
+                    >
                       <TableCell>
                         <Input
                           className="h-8"
