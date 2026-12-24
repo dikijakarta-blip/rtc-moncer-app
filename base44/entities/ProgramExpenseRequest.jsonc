@@ -1,0 +1,49 @@
+{
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    },
+    "request": {
+      "type": "string",
+      "title": "Ajuan"
+    },
+    "budget_type": {
+      "type": "string",
+      "title": "Jenis Anggaran",
+      "enum": [
+        "Operasional RT",
+        "Bisyaroh",
+        "Subsidi",
+        "Operasional Program",
+        "Lainnya"
+      ]
+    },
+    "amount": {
+      "type": "number",
+      "title": "Nominal"
+    },
+    "purpose": {
+      "type": "string",
+      "title": "Tujuan"
+    },
+    "responsible": {
+      "type": "string",
+      "title": "Penanggung Jawab"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Keterangan"
+    }
+  },
+  "required": [
+    "date",
+    "request",
+    "budget_type",
+    "amount",
+    "purpose"
+  ],
+  "name": "ProgramExpenseRequest"
+}
