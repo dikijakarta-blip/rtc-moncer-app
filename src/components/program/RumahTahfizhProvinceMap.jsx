@@ -99,7 +99,7 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
                 style={{ left: item.label[0] + '%', top: item.label[1] + '%' }}
                 title={item.name}
               >
-                <span className="block whitespace-nowrap">{item.capital}</span>
+                <span className="block whitespace-nowrap">{item.name}</span>
                 <span className="mt-0.5 inline-block rounded bg-[#f4c95d] px-1.5 py-0.5 text-sm font-extrabold leading-none text-slate-900">{item.count} RT</span>
               </button>
             ))}
