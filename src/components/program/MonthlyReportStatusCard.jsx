@@ -11,6 +11,7 @@ const STATUS_ITEMS = [
 export default function MonthlyReportStatusCard({ records = [] }) {
   const counts = STATUS_ITEMS.map((item) => ({
     ...item,
+    names: records.filter((record) => (record.monthly_report || 'belum') === item.key).map((record) => record.name).filter(Boolean),
     count: records.filter((record) => (record.monthly_report || 'belum') === item.key).length,
   }));
 
@@ -30,7 +31,7 @@ export default function MonthlyReportStatusCard({ records = [] }) {
                 <span className="text-xs font-semibold leading-tight">{item.label}</span>
               </div>
               <div className={`mt-3 text-3xl font-bold tabular-nums ${item.number}`}>{item.count}</div>
-              <p className="mt-1 text-[11px] opacity-75">Rumah Tahfizh</p>
+              <div className="mt-2 border-t border-current/10 pt-2"><p className="mb-1 text-[10px] font-semibold uppercase tracking-wide opacity-70">Nama Rumah Tahfizh</p>{item.names.length ? <ul className="space-y-1 text-xs leading-snug">{item.names.map((name, index) => <li key={`${item.key}-${index}`} className="break-words">• {name}</li>)}</ul> : <p className="text-xs opacity-60">Belum ada data.</p>}</div>
             </div>
           );
         })}
