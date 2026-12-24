@@ -61,7 +61,7 @@ export default function ProgramSummaryCard() {
   return (
     <Card>
       <CardHeader className="space-y-0">
-        <CardTitle className="text-base">Data Program</CardTitle>
+        <CardTitle className="text-base">Infografis Rumah Tahfizh Nasional</CardTitle>
         <p className="text-xs text-slate-500 mt-1">Jaringan Rumah Tahfizh, guru, dan santri</p>
       </CardHeader>
       <CardContent className="space-y-5">
