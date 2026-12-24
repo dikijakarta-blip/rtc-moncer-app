@@ -49,15 +49,8 @@ export default function Staff() {
 
   const activeRows = rows.filter((s) => s.active !== false);
   const countFor = (div) => activeRows.filter((s) => toDivision(s.team) === div).length;
-  const preferredOrder = ['diki', 'isra', 'riska', 'linda', 'sumila', 'tia'];
-  const orderedRows = [...sortByPosition(rows)].sort((a, b) => {
-    const aIndex = preferredOrder.findIndex((name) => (a.name || '').toLowerCase().includes(name));
-    const bIndex = preferredOrder.findIndex((name) => (b.name || '').toLowerCase().includes(name));
-    if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
-    if (aIndex !== -1) return -1;
-    if (bIndex !== -1) return 1;
-    return 0;
-  });
+  const activeOrderedRows = sortByPosition(activeRows);
+  const orderedRows = sortByPosition(rows);
 
   return (
     <div className="space-y-6">
@@ -96,7 +89,7 @@ export default function Staff() {
                   </tr>
                 </thead>
                 <tbody>
-                  {activeRows.map((staff) => (
+                  {activeOrderedRows.map((staff) => (
                     <tr key={staff.id} className="border-b last:border-0 hover:bg-slate-50/70">
                       <td className="px-4 py-3 font-medium text-slate-900">{staff.name || '-'}</td>
                       <td className="px-4 py-3 text-slate-600">{staff.position || '-'}</td>
