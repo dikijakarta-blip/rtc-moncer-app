@@ -51,7 +51,7 @@ export default function DigitalManualInput() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Input Manual Penghimpunan Mbanking, Crowdfunding dan Marketplace</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Input Non Rekening</h1>
         <p className="text-sm text-slate-500 mt-1">Catat penghimpunan melalui mobile banking (termasuk BYOND BSI), crowdfunding, dan marketplace. Data terhubung dengan ringkasan RTC Monthly Strategy.</p>
       </div>
       <Card>
