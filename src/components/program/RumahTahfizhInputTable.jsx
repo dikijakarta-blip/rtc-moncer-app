@@ -57,7 +57,7 @@ const toDraft = (r) => ({
   dirty: false,
 });
 
-export default function RumahTahfizhInputTable({ records, isAdmin, onChanged }) {
+export default function RumahTahfizhInputTable({ records, isAdmin, onChanged, onCategoryChanged }) {
   const [drafts, setDrafts] = useState([]);
   const [error, setError] = useState('');
   const [savingKey, setSavingKey] = useState(null);
@@ -75,6 +75,34 @@ export default function RumahTahfizhInputTable({ records, isAdmin, onChanged }) 
   const addRow = () => {
     setError('');
     setDrafts((prev) => [newDraft(), ...prev]);
+  };
+
+  // Kategori pada data yang sudah ada disimpan otomatis agar tidak hilang saat halaman dimuat ulang.
+  const changePartnership = async (draft, value) => {
+    const key = rowKey(draft);
+    const previousValue = draft.partnership;
+    setError('');
+    setDrafts((prev) => prev.map((item) => rowKey(item) === key ? { ...item, partnership: value, dirty: item.dirty } : item));
+
+    if (!draft.id) {
+      setDrafts((prev) => prev.map((item) => rowKey(item) === key ? { ...item, dirty: true } : item));
+      return;
+    }
+
+    setSavingKey(key);
+    try {
+      const saved = await base44.entities.RumahTahfizh.update(draft.id, { partnership: value });
+      if (saved?.partnership && saved.partnership !== value) {
+        throw new Error('Kategori belum terkonfirmasi tersimpan. Silakan coba kembali.');
+      }
+      onCategoryChanged?.(draft.id, value);
+    } catch (err) {
+      setDrafts((prev) => prev.map((item) => rowKey(item) === key ? { ...item, partnership: previousValue } : item));
+      onCategoryChanged?.(draft.id, previousValue);
+      setError(err.message || 'Kategori gagal disimpan. Periksa akses akun lalu coba kembali.');
+    } finally {
+      setSavingKey(null);
+    }
   };
 
   const save = async (draft) => {
@@ -179,7 +207,7 @@ export default function RumahTahfizhInputTable({ records, isAdmin, onChanged }) 
                         />
                       </TableCell>
                       <TableCell>
-                        <Select value={d.partnership} onValueChange={(v) => update(key, 'partnership', v)}>
+                        <Select value={d.partnership} onValueChange={(v) => changePartnership(d, v)}>
                           <SelectTrigger className="h-8">
                             <SelectValue />
                           </SelectTrigger>
