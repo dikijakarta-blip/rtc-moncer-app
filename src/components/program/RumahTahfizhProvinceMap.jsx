@@ -95,12 +95,11 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
                 key={item.name}
                 type="button"
                 onClick={() => setSelectedProvince(item.name)}
-                className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-lg border-2 px-2 py-1 text-[10px] font-semibold shadow-md sm:px-2.5 sm:py-1.5 sm:text-xs ${selectedProvince === item.name ? 'border-amber-300 bg-amber-300 text-slate-900' : 'border-white bg-[#073f32] text-white'}`}
+                className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-extrabold shadow-md sm:h-10 sm:w-10 sm:text-base ${selectedProvince === item.name ? 'border-emerald-900 bg-[#a8c3a0] text-[#173b2d] ring-2 ring-amber-300' : 'border-white bg-[#a8c3a0] text-[#173b2d]'}`}
                 style={{ left: item.label[0] + '%', top: item.label[1] + '%' }}
                 title={item.name}
               >
-                <span className="block whitespace-nowrap">{item.name}</span>
-                <span className="mt-0.5 inline-block rounded bg-[#f4c95d] px-1.5 py-0.5 text-sm font-extrabold leading-none text-slate-900">{item.count} RT</span>
+                <span>{item.count}</span>
               </button>
             ))}
           </div>
