@@ -14,11 +14,11 @@ const NAV = [
   { to: '/work-plans', label: 'RTC Monthly Strategy', icon: ClipboardList, direct: true },
   { to: '/gallery', label: 'Galeri Foto Kegiatan', icon: Images, direct: true },
   { label: 'Divisi Fundraising', icon: Wallet, children: [
+    { to: '/digital-fundraising', label: 'Digital Fundraising', icon: Smartphone },
+    { to: '/conventional-fundraising', label: 'Conventional Fundraising', icon: Handshake },
     { to: '/accounts', label: 'Rekening & Transaksi', icon: Wallet },
     { to: '/collection-input', label: 'Input Penghimpunan', icon: CalendarPlus },
   ]},
-  { to: '/digital-fundraising', label: 'Divisi Digital Fundraising', icon: Smartphone, direct: true },
-  { to: '/conventional-fundraising', label: 'Conventional Fundraising', icon: Handshake, direct: true },
   { label: 'Divisi Program', icon: BookOpen, children: [
     { to: '/program', label: 'Dashboard Program & Rumah Tahfizh', icon: School },
     { to: '/progress', label: 'Laporan Tim Program & Penyaluran', icon: Activity }
@@ -35,7 +35,7 @@ const NAV = [
 
 export default function Sidebar({ open, onClose }) {
   const { user, logout } = useAuth();
-  const [expanded, setExpanded] = useState({ 'Divisi Fundraising': true, 'Conventional Fundraising': true, 'Divisi Digital Fundraising': true, 'Divisi Finance & GA': true });
+  const [expanded, setExpanded] = useState({ 'Divisi Fundraising': true, 'Divisi Finance & GA': true });
   return (
     <>
       {open && <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={onClose} />}
