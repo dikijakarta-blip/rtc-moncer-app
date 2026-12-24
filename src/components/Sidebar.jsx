@@ -26,11 +26,13 @@ const NAV = [
   ]},
   { label: 'Divisi Finance & GA', icon: Building2, children: [
     { to: '/budget', label: 'Anggaran & Pengelolaan Keuangan', icon: PiggyBank },
-    { to: '/staff', label: 'Staf & Absensi', icon: Users },
-    { to: '/staff-requests', label: 'Pengajuan Izin & Lembur', icon: FileText },
     { to: '/finance-general-affairs', label: 'Laporan Tim Finance & General Affairs', icon: Activity }
   ]},
-  { to: '/rtc-super-team', label: 'RTC Super Team', icon: Users, direct: true },
+  { label: 'RTC Super Team', icon: Users, children: [
+    { to: '/rtc-super-team', label: 'Komposisi Tim', icon: Users },
+    { to: '/staff', label: 'Staf & Absensi', icon: ClipboardList },
+    { to: '/staff-requests', label: 'Pengajuan Izin & Lembur', icon: FileText },
+  ]},
   { to: '/budget', label: 'RKA dan Ajuan Anggaran', icon: FileText, direct: true },
   { to: '/install', label: 'Instalasi Aplikasi', icon: Smartphone, direct: true },
   { to: '/rumah-tahfizh-accounts', label: 'Manajemen Akun Rumah Tahfizh', icon: KeyRound, direct: true, adminOnly: true },
@@ -38,7 +40,7 @@ const NAV = [
 
 export default function Sidebar({ open, onClose }) {
   const { user, logout } = useAuth();
-  const [expanded, setExpanded] = useState({ 'Divisi Fundraising': true, 'Divisi Finance & GA': true });
+  const [expanded, setExpanded] = useState({ 'Divisi Fundraising': true, 'Divisi Finance & GA': true, 'RTC Super Team': true });
   return (
     <>
       {open && <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={onClose} />}
