@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
-import { Plus, Pencil, Trash2, Wallet } from 'lucide-react';
+import { Plus, Pencil, Trash2, Wallet, ClipboardList, Banknote } from 'lucide-react';
 import { formatDate, formatRupiah } from '@/lib/format';
 
 const empty = { date: new Date().toISOString().slice(0,10), request:'', amount:'', purpose:'', responsible:'', notes:'' };
@@ -20,11 +20,22 @@ export default function FundraisingExpenseRequests() {
   const [saving,setSaving]=useState(false);
   const load=async()=>{setLoading(true);try{const r=await base44.entities.FundraisingExpenseRequest.filter({}, {sort:'-date',limit:500});setRows(r.items||[]);}catch(e){console.error(e);}finally{setLoading(false);}};
   useEffect(()=>{load();},[]);
+  const currentMonth = new Date().toISOString().slice(0,7);
+  const monthRows = rows.filter(r => (r.date || '').slice(0,7) === currentMonth);
+  const monthTotal = monthRows.reduce((sum,r) => sum + (Number(r.amount) || 0), 0);
+  const monthLabel = new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date(`${currentMonth}-01T00:00:00`));
   const open=(row=null)=>{setEditing(row);setForm(row?{date:row.date||'',request:row.request||'',amount:String(row.amount??''),purpose:row.purpose||'',responsible:row.responsible||'',notes:row.notes||''}:{...empty});setDialog(true);};
   const save=async()=>{if(!form.date||!form.request.trim()||!form.amount||!form.purpose.trim())return;setSaving(true);try{const data={...form,amount:Number(form.amount)};if(editing)await base44.entities.FundraisingExpenseRequest.update(editing.id,data);else await base44.entities.FundraisingExpenseRequest.create(data);setDialog(false);await load();}catch(e){console.error(e);}finally{setSaving(false);}};
   const remove=async(row)=>{if(!confirm('Hapus ajuan biaya ini?'))return;try{await base44.entities.FundraisingExpenseRequest.delete(row.id);load();}catch(e){console.error(e);}};
   return <div className="space-y-5">
     <div><h1 className="text-2xl font-bold text-slate-900">Ajuan Biaya Fundraising</h1><p className="text-sm text-slate-500 mt-1">Pencatatan ajuan biaya Divisi Fundraising.</p></div>
+    <div className="space-y-3">
+      <h2 className="text-sm font-semibold text-slate-600">Rekap Bulan {monthLabel}</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <Card className="border-emerald-100"><CardContent className="p-4 flex items-center gap-3"><div className="rounded-xl bg-emerald-50 p-3"><ClipboardList className="h-5 w-5 text-emerald-700"/></div><div><p className="text-xs text-slate-500">Jumlah Ajuan</p><p className="text-2xl font-bold text-slate-900">{loading?'—':monthRows.length} <span className="text-sm font-medium text-slate-500">ajuan</span></p></div></CardContent></Card>
+        <Card className="border-amber-100"><CardContent className="p-4 flex items-center gap-3"><div className="rounded-xl bg-amber-50 p-3"><Banknote className="h-5 w-5 text-amber-700"/></div><div><p className="text-xs text-slate-500">Total Nominal Ajuan</p><p className="text-xl font-bold text-slate-900">{loading?'—':formatRupiah(monthTotal)}</p></div></CardContent></Card>
+      </div>
+    </div>
     <div className="flex justify-end"><Button onClick={()=>open()}><Plus className="h-4 w-4 mr-1"/>Tambah Ajuan</Button></div>
     <Card><CardContent className="p-0">
       {loading?<div className="py-10 text-center text-slate-500">Memuat data...</div>:rows.length===0?<div className="py-12 text-center"><Wallet className="h-10 w-10 text-slate-300 mx-auto mb-2"/><p className="text-slate-500">Belum ada ajuan biaya fundraising.</p></div>:
