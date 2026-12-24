@@ -164,10 +164,10 @@ export default function RumahTahfizhInputTable({ records, isAdmin, onChanged }) 
                       key={key}
                       className={
                         d.partnership === 'wakaf'
-                          ? 'bg-[#e8f1e8] hover:bg-[#dce9dc]'
+                          ? 'bg-[#d5e5d5] hover:bg-[#c6dac7]'
                           : d.partnership === 'kerja_sama'
-                            ? 'bg-[#e8eef8] hover:bg-[#dce5f3]'
-                            : 'bg-[#fbf2d9] hover:bg-[#f5e9c6]'
+                            ? 'bg-[#d5e0f0] hover:bg-[#c4d3e9]'
+                            : 'bg-[#f3e3b5] hover:bg-[#ead59a]'
                       }
                     >
                       <TableCell>
