@@ -91,8 +91,9 @@ export default function RumahTahfizhInputTable({ records, isAdmin, onChanged, on
 
     setSavingKey(key);
     try {
-      const saved = await base44.entities.RumahTahfizh.update(draft.id, { partnership: value });
-      if (saved?.partnership && saved.partnership !== value) {
+      await base44.entities.RumahTahfizh.update(draft.id, { partnership: value });
+      const verified = await base44.entities.RumahTahfizh.get(draft.id);
+      if (verified?.partnership !== value) {
         throw new Error('Kategori belum terkonfirmasi tersimpan. Silakan coba kembali.');
       }
       onCategoryChanged?.(draft.id, value);
@@ -151,7 +152,7 @@ export default function RumahTahfizhInputTable({ records, isAdmin, onChanged, on
         <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
           <div>
             <p className="text-sm font-semibold text-slate-900">Tabel Input Data Rumah Tahfizh</p>
-            <p className="text-xs text-slate-400 mt-0.5">Isi kolom langsung pada tabel, lalu klik Simpan.</p>
+            <p className="text-xs text-slate-400 mt-0.5">Kategori tersimpan otomatis. Untuk perubahan kolom lainnya, klik Simpan.</p>
           </div>
           <Button size="sm" onClick={addRow}>
             <Plus className="h-4 w-4 mr-1" /> Tambah Baris
