@@ -20,7 +20,8 @@ export default function FundraisingExpenseRequests() {
   const [saving,setSaving]=useState(false);
   const load=async()=>{setLoading(true);try{const r=await base44.entities.FundraisingExpenseRequest.filter({}, {sort:'-date',limit:500});setRows(r.items||[]);}catch(e){console.error(e);}finally{setLoading(false);}};
   useEffect(()=>{load();},[]);
-  const currentMonth = new Date().toISOString().slice(0,7);
+  const now = new Date();
+  const currentMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
   const monthRows = rows.filter(r => (r.date || '').slice(0,7) === currentMonth);
   const monthTotal = monthRows.reduce((sum,r) => sum + (Number(r.amount) || 0), 0);
   const monthLabel = new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date(`${currentMonth}-01T00:00:00`));
