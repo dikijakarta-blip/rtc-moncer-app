@@ -3,9 +3,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Building2, Handshake, Landmark } from 'lucide-react';
 
 const CATEGORIES = [
-  { key: 'wakaf', label: 'Wakaf', tone: 'bg-[#e8f1e8]', accent: 'bg-[#8fae91]', text: 'text-[#456b49]', icon: Landmark },
-  { key: 'kerja_sama', label: 'Kerjasama', tone: 'bg-[#e8eef8]', accent: 'bg-[#8da6cc]', text: 'text-[#405d88]', icon: Handshake },
-  { key: 'mandiri', label: 'Mandiri', tone: 'bg-[#fbf2d9]', accent: 'bg-[#d7b65f]', text: 'text-[#8a6b22]', icon: Building2 },
+  { key: 'wakaf', label: 'Wakaf', tone: 'bg-[#d5e5d5]', accent: 'bg-[#6f9874]', text: 'text-[#355b3b]', icon: Landmark },
+  { key: 'kerja_sama', label: 'Kerjasama', tone: 'bg-[#d5e0f0]', accent: 'bg-[#6687b8]', text: 'text-[#304e78]', icon: Handshake },
+  { key: 'mandiri', label: 'Mandiri', tone: 'bg-[#f3e3b5]', accent: 'bg-[#c49a35]', text: 'text-[#765719]', icon: Building2 },
 ];
 
 export default function RumahTahfizhCategoryInfographic({ records = [] }) {
