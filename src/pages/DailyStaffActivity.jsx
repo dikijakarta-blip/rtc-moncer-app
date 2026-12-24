@@ -91,7 +91,7 @@ export default function DailyStaffActivity() {
   const myEntries = savedEntries.filter(entry => entry.source_type === 'self_input' && entry.staff_sheet === `SELF_${user?.id}` && !entry.deleted).sort((a, b) => b.date.localeCompare(a.date));
   useEffect(() => { if (myEntries.length && inputDate === todayLocal()) setInputDate(myEntries[0].date); }, [savedEntries, user?.id]);
   const filteredStaff = useMemo(() => {
-    const visibleDates = dateWindow();
+    const visibleDates = dateWindow().reverse();
     const knownStaff = dailyActivity.staff.map(person => ({ ...person }));
     const knownNames = new Set(knownStaff.map(person => person.name.trim().toLowerCase()));
     savedEntries.filter(entry => entry.source_type === 'self_input' && !entry.deleted).forEach(entry => {
