@@ -19,6 +19,7 @@ import PublicDirectorDashboard from '@/pages/PublicDirectorDashboard';
 import DailyStaffActivity from '@/pages/DailyStaffActivity';
 import OperationalDashboard from '@/pages/OperationalDashboard';
 import Accounts from '@/pages/Accounts';
+import FundraisingExpenseRequests from '@/pages/FundraisingExpenseRequests';
 import DigitalManualInput from '@/pages/DigitalManualInput';
 import CollectionInput from '@/pages/CollectionInput';
 import Program from '@/pages/Program';
@@ -98,6 +99,7 @@ const AuthenticatedApp = () => {
           <Route path="/daily-staff-activity" element={<DailyStaffActivity />} />
           <Route path="/operational-dashboard" element={<OperationalDashboard />} />
           <Route path="/accounts" element={<Accounts />} />
+          <Route path="/fundraising-expense-requests" element={<FundraisingExpenseRequests />} />
           <Route path="/digital-manual-input" element={<DigitalManualInput />} />
           <Route path="/collection-input" element={<CollectionInput />} />
           <Route path="/program" element={<Program />} />
