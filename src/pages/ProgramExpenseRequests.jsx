@@ -25,6 +25,10 @@ export default function ProgramExpenseRequests() {
   const currentMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
   const monthRows = rows.filter(r => (r.date || '').slice(0,7) === currentMonth);
   const monthTotal = monthRows.reduce((sum,r) => sum + (Number(r.amount) || 0), 0);
+  const budgetSummary = budgetTypes.map(type => {
+    const items = monthRows.filter(r => r.budget_type === type);
+    return { type, count: items.length, total: items.reduce((sum,r) => sum + (Number(r.amount) || 0), 0) };
+  });
   const monthLabel = new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date(`${currentMonth}-01T00:00:00`));
   const open=(row=null)=>{setEditing(row);setForm(row?{date:row.date||'',request:row.request||'',budget_type:row.budget_type||'',amount:String(row.amount??''),purpose:row.purpose||'',responsible:row.responsible||'',notes:row.notes||''}:{...empty});setDialog(true);};
   const save=async()=>{if(!form.date||!form.request.trim()||!form.budget_type||!form.amount||!form.purpose.trim())return;setSaving(true);try{const data={...form,amount:Number(form.amount)};if(editing)await base44.entities.ProgramExpenseRequest.update(editing.id,data);else await base44.entities.ProgramExpenseRequest.create(data);setDialog(false);await load();}catch(e){console.error(e);}finally{setSaving(false);}};
@@ -33,10 +37,12 @@ export default function ProgramExpenseRequests() {
     <div><h1 className="text-2xl font-bold text-slate-900">Ajuan Biaya Program</h1><p className="text-sm text-slate-500 mt-1">Pencatatan ajuan biaya Divisi Program.</p></div>
     <div className="space-y-3">
       <h2 className="text-sm font-semibold text-slate-600">Rekap Bulan {monthLabel}</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <Card className="border-emerald-100"><CardContent className="p-4 flex items-center gap-3"><div className="rounded-xl bg-emerald-50 p-3"><ClipboardList className="h-5 w-5 text-emerald-700"/></div><div><p className="text-xs text-slate-500">Jumlah Ajuan</p><p className="text-2xl font-bold text-slate-900">{loading?'—':monthRows.length} <span className="text-sm font-medium text-slate-500">ajuan</span></p></div></CardContent></Card>
-        <Card className="border-amber-100"><CardContent className="p-4 flex items-center gap-3"><div className="rounded-xl bg-amber-50 p-3"><Banknote className="h-5 w-5 text-amber-700"/></div><div><p className="text-xs text-slate-500">Total Nominal Ajuan</p><p className="text-xl font-bold text-slate-900">{loading?'—':formatRupiah(monthTotal)}</p></div></CardContent></Card>
-      </div>
+      <Card><CardContent className="p-0">
+        <div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Jenis Anggaran</TableHead><TableHead className="text-center">Jumlah Ajuan</TableHead><TableHead className="text-right">Total Nominal</TableHead></TableRow></TableHeader><TableBody>
+          {budgetSummary.map(item=><TableRow key={item.type}><TableCell className="font-medium">{item.type}</TableCell><TableCell className="text-center">{loading?'—':item.count}</TableCell><TableCell className="text-right whitespace-nowrap">{loading?'—':formatRupiah(item.total)}</TableCell></TableRow>)}
+          <TableRow className="bg-slate-50 font-semibold"><TableCell>Total Keseluruhan</TableCell><TableCell className="text-center">{loading?'—':monthRows.length}</TableCell><TableCell className="text-right whitespace-nowrap">{loading?'—':formatRupiah(monthTotal)}</TableCell></TableRow>
+        </TableBody></Table></div>
+      </CardContent></Card>
     </div>
     <div className="flex justify-end"><Button onClick={()=>open()}><Plus className="h-4 w-4 mr-1"/>Tambah Ajuan</Button></div>
     <Card><CardContent className="p-0">
