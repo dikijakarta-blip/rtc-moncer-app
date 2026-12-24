@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal"
+    },
+    "request": {
+      "type": "string",
+      "title": "Ajuan"
+    },
+    "amount": {
+      "type": "number",
+      "title": "Nominal"
+    },
+    "purpose": {
+      "type": "string",
+      "title": "Tujuan"
+    },
+    "responsible": {
+      "type": "string",
+      "title": "Penanggung Jawab"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Keterangan"
+    }
+  },
+  "required": [
+    "date",
+    "request",
+    "amount",
+    "purpose"
+  ],
+  "name": "HouseholdExpenseRequest"
+}
