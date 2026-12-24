@@ -45,7 +45,7 @@ function StaffActivityTable({ person, entries }) {
           <td className="px-3 py-3 text-center text-slate-400">{index + 1}</td>
           <td className="whitespace-nowrap px-3 py-3 font-medium text-slate-700">{formatDate(entry.date)}</td>
           <td className="whitespace-nowrap px-3 py-3 text-slate-600">{entry.day}</td>
-          <td className="px-3 py-3 leading-relaxed text-slate-700">{entry.items.length ? entry.items.map((item, i) => <div key={item.id || i} className="mb-2"><p className="whitespace-pre-wrap"><span className="font-semibold text-emerald-700">{i + 1}. </span>{item.activity}</p></div>) : <span className="italic text-slate-400">Belum ada input aktivitas</span></td>
+          <td className="px-3 py-3 leading-relaxed text-slate-700">{entry.items.length ? entry.items.map((item, i) => <div key={item.id || i} className="mb-2"><p className="whitespace-pre-wrap"><span className="font-semibold text-emerald-700">{i + 1}. </span>{item.activity}</p></div>) : <span className="italic text-slate-400">Belum ada input aktivitas</span>}</td>
           <td className="px-3 py-3 leading-relaxed text-slate-600">{entry.items.some(item => item.result?.trim()) ? entry.items.map((item, i) => <div key={item.id || i} className="mb-2"><p className="text-xs font-bold text-emerald-700">{i + 1}.</p><p className="whitespace-pre-wrap">{item.result?.trim() || '—'}</p></div>) : <span className="italic text-slate-400">—</span>}</td>
           <td className="px-3 py-3">{entry.items.length ? <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-800">Sudah input</span> : <span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800">Belum input</span>}</td>
         </tr>)}</tbody>
