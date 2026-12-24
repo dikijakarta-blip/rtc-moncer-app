@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
-import { format, startOfMonth, endOfMonth } from 'date-fns';
+import { format, startOfMonth, endOfMonth, differenceInMonths, parseISO, isValid } from 'date-fns';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,17 @@ import { toDivision, sortByPosition } from '@/lib/staffFunctions';
 import WeeklyPriorityCard from '@/components/dashboard/WeeklyPriorityCard';
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+function formatTenure(joinDate) {
+  if (!joinDate) return 'Belum tercatat';
+  const start = parseISO(joinDate);
+  if (!isValid(start) || start > new Date()) return 'Belum tercatat';
+  const totalMonths = differenceInMonths(new Date(), start);
+  const years = Math.floor(totalMonths / 12);
+  const months = totalMonths % 12;
+  if (years === 0 && months === 0) return 'Kurang dari 1 bulan';
+  return [years > 0 ? `${years} tahun` : null, months > 0 ? `${months} bulan` : null].filter(Boolean).join(' ');
+}
 
 export default function Home() {
   const { user } = useAuth();
@@ -158,7 +169,7 @@ export default function Home() {
             <p className="text-sm text-slate-400">Belum ada anggota tim aktif yang terdaftar.</p>
           ) : (
             <div className="w-full overflow-x-auto">
-              <table className="w-full min-w-[720px] border-collapse text-sm">
+              <table className="w-full min-w-[820px] border-collapse text-sm">
                 <thead>
                   <tr className="bg-emerald-50 text-left text-emerald-900">
                     <th className="border border-emerald-100 px-3 py-2.5 font-semibold">No.</th>
@@ -166,6 +177,7 @@ export default function Home() {
                     <th className="border border-emerald-100 px-3 py-2.5 font-semibold">Jabatan</th>
                     <th className="border border-emerald-100 px-3 py-2.5 font-semibold">Divisi</th>
                     <th className="border border-emerald-100 px-3 py-2.5 font-semibold">Unit Kerja</th>
+                    <th className="border border-emerald-100 px-3 py-2.5 font-semibold">Masa Kerja</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -176,6 +188,7 @@ export default function Home() {
                       <td className="border border-slate-200 px-3 py-2 text-slate-700">{staff.position || 'Belum ditetapkan'}</td>
                       <td className="border border-slate-200 px-3 py-2 text-slate-700">{toDivision(staff.team) || 'Belum ditetapkan'}</td>
                       <td className="border border-slate-200 px-3 py-2 text-slate-700">{[...(Array.isArray(staff.work_area) ? staff.work_area : []), ...(staff.sub_unit && !(staff.work_area || []).includes(staff.sub_unit) ? [staff.sub_unit] : [])].join(', ') || 'Belum ditetapkan'}</td>
+                      <td className="whitespace-nowrap border border-slate-200 px-3 py-2 text-slate-700">{formatTenure(staff.join_date)}</td>
                     </tr>
                   ))}
                 </tbody>
