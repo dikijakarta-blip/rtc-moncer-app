@@ -16,7 +16,7 @@ import { formatRupiah, formatCompact, formatDate } from '@/lib/format';
 import { withRetry } from '@/lib/apiRetry';
 import DeferredSection from '@/components/DeferredSection';
 import StaffBirthdayMarquee from '@/components/dashboard/StaffBirthdayMarquee';
-import OrgChart from '@/components/staff/OrgChart';
+import { toDivision, sortByPosition } from '@/lib/staffFunctions';
 import WeeklyPriorityCard from '@/components/dashboard/WeeklyPriorityCard';
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -147,15 +147,42 @@ export default function Home() {
         </div>
       </div>
 
-      <Card>
-        <CardHeader><CardTitle className="text-base">Struktur Organisasi</CardTitle></CardHeader>
+      <Card className="border-emerald-100">
+        <CardHeader>
+          <CardTitle className="text-base">Komposisi Tim</CardTitle>
+          <p className="text-sm text-slate-500">Daftar seluruh anggota tim aktif RTC, termasuk direktur, supervisor, staf, dan relawan apabila terdaftar.</p>
+        </CardHeader>
         <CardContent>
           {staffLoading ? (
-            <p className="text-sm text-slate-400">Memuat struktur organisasi...</p>
+            <p className="text-sm text-slate-400">Memuat komposisi tim...</p>
           ) : staffList.length === 0 ? (
-            <p className="text-sm text-slate-400">Belum ada staf aktif yang terdaftar.</p>
+            <p className="text-sm text-slate-400">Belum ada anggota tim aktif yang terdaftar.</p>
           ) : (
-            <OrgChart rows={staffList} />
+            <div className="w-full overflow-x-auto">
+              <table className="w-full min-w-[720px] border-collapse text-sm">
+                <thead>
+                  <tr className="bg-emerald-50 text-left text-emerald-900">
+                    <th className="border border-emerald-100 px-3 py-2.5 font-semibold">No.</th>
+                    <th className="border border-emerald-100 px-3 py-2.5 font-semibold">Nama Anggota Tim</th>
+                    <th className="border border-emerald-100 px-3 py-2.5 font-semibold">Jabatan</th>
+                    <th className="border border-emerald-100 px-3 py-2.5 font-semibold">Divisi</th>
+                    <th className="border border-emerald-100 px-3 py-2.5 font-semibold">Unit Kerja</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortByPosition(staffList).map((staff, index) => (
+                    <tr key={staff.id} className="even:bg-slate-50">
+                      <td className="border border-slate-200 px-3 py-2 text-center text-slate-500">{index + 1}</td>
+                      <td className="border border-slate-200 px-3 py-2 font-medium text-slate-900">{staff.name || '—'}</td>
+                      <td className="border border-slate-200 px-3 py-2 text-slate-700">{staff.position || 'Belum ditetapkan'}</td>
+                      <td className="border border-slate-200 px-3 py-2 text-slate-700">{toDivision(staff.team) || 'Belum ditetapkan'}</td>
+                      <td className="border border-slate-200 px-3 py-2 text-slate-700">{[...(Array.isArray(staff.work_area) ? staff.work_area : []), ...(staff.sub_unit && !(staff.work_area || []).includes(staff.sub_unit) ? [staff.sub_unit] : [])].join(', ') || 'Belum ditetapkan'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="mt-2 text-xs text-slate-500">Total anggota aktif: {staffList.length} orang.</p>
+            </div>
           )}
         </CardContent>
       </Card>
