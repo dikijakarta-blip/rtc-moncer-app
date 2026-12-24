@@ -26,7 +26,8 @@ const NAV = [
   ]},
   { label: 'Divisi Finance & GA', icon: Building2, children: [
     { to: '/budget', label: 'Anggaran & Pengelolaan Keuangan', icon: PiggyBank },
-    { to: '/finance-general-affairs', label: 'Laporan Tim Finance & General Affairs', icon: Activity }
+    { to: '/finance-general-affairs', label: 'Laporan Tim Finance & General Affairs', icon: Activity },
+    { to: '/asset-inventory', label: 'Daftar Inventaris Aset', icon: ClipboardList }
   ]},
   { label: 'RTC Super Team', icon: Users, children: [
     { to: '/rtc-super-team', label: 'Komposisi Tim', icon: Users },
