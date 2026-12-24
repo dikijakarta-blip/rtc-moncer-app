@@ -13,18 +13,19 @@ const normalizeProvince = (value = '') => {
   return aliases[name] || name;
 };
 
-// Titik wilayah dan posisi label dalam koordinat relatif gambar (0-100).
+// Titik menunjukkan perkiraan posisi ibu kota provinsi pada gambar referensi.
+// Label ditempatkan di ruang laut/ruang kosong di luar pulau agar tidak menutupi wilayah.
 const callouts = [
-  { name: 'Sumatera Utara', point: [10, 27], label: [5, 7], side: 'left' },
-  { name: 'Sumatera Barat', point: [14, 43], label: [22, 18], side: 'right' },
-  { name: 'Banten', point: [25, 75], label: [19, 91], side: 'left' },
-  { name: 'Jawa Barat', point: [28, 77], label: [34, 94], side: 'right' },
-  { name: 'Jawa Tengah', point: [34, 79], label: [43, 93], side: 'right' },
-  { name: 'Jawa Timur', point: [40, 81], label: [51, 91], side: 'right' },
-  { name: 'Kalimantan Tengah', point: [39, 43], label: [42, 15], side: 'right' },
-  { name: 'Kalimantan Selatan', point: [43, 53], label: [52, 63], side: 'right' },
-  { name: 'DKI Jakarta', point: [27, 76], label: [27, 58], side: 'right' },
-  { name: 'Lampung', point: [25, 65], label: [17, 54], side: 'left' },
+  { name: 'Sumatera Utara', capital: 'Medan', point: [10.0, 30.5], label: [4.8, 12.5] },
+  { name: 'Sumatera Barat', capital: 'Padang', point: [13.8, 43.5], label: [22.0, 29.0] },
+  { name: 'Banten', capital: 'Serang', point: [25.8, 72.8], label: [18.5, 88.0] },
+  { name: 'Jawa Barat', capital: 'Bandung', point: [29.0, 76.0], label: [31.0, 95.0] },
+  { name: 'Jawa Tengah', capital: 'Semarang', point: [34.5, 76.8], label: [39.5, 95.0] },
+  { name: 'Jawa Timur', capital: 'Surabaya', point: [40.0, 77.5], label: [48.5, 91.5] },
+  { name: 'Kalimantan Tengah', capital: 'Palangka Raya', point: [41.0, 38.0], label: [38.5, 12.0] },
+  { name: 'Kalimantan Selatan', capital: 'Banjarmasin', point: [43.2, 50.5], label: [52.5, 59.5] },
+  { name: 'DKI Jakarta', capital: 'Jakarta', point: [27.0, 74.0], label: [28.0, 57.0] },
+  { name: 'Lampung', capital: 'Bandar Lampung', point: [25.0, 66.0], label: [17.0, 52.0] },
 ];
 
 export default function RumahTahfizhProvinceMap({ records = [] }) {
@@ -66,26 +67,28 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
     <Card className="border-slate-200 shadow-sm">
       <CardHeader className="pb-2">
         <CardTitle className="text-base">Sebaran Rumah Tahfizh per Provinsi</CardTitle>
-        <p className="text-xs text-slate-500">Peta ilustrasi Indonesia tanpa nama provinsi. Label angka dihubungkan ke wilayah dengan garis penunjuk.</p>
+        <p className="text-xs text-slate-500">Angka ditempatkan di luar pulau. Setiap panah menunjuk perkiraan lokasi ibu kota provinsi.</p>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="relative w-full">
             <img src={MAP_IMAGE} alt="Peta Indonesia berwarna tanpa nama provinsi" className="block h-auto w-full" />
             <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1000 416" preserveAspectRatio="none" aria-hidden="true">
+              <defs><marker id="rt-map-arrow" markerWidth="7" markerHeight="7" refX="5.5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 z" fill="#142f2a" /></marker></defs>
               {visibleCallouts.map((item) => (
                 <line
                   key={item.name}
-                  x1={item.point[0] * 10}
-                  y1={item.point[1] * 4.16}
-                  x2={item.label[0] * 10}
-                  y2={item.label[1] * 4.16}
+                  x1={item.label[0] * 10}
+                  y1={item.label[1] * 4.16}
+                  x2={item.point[0] * 10}
+                  y2={item.point[1] * 4.16}
                   stroke="#142f2a"
-                  strokeWidth="1.7"
-                  strokeDasharray="4 3"
+                  strokeWidth="1.8"
+                  markerEnd="url(#rt-map-arrow)"
                   vectorEffect="non-scaling-stroke"
                 />
               ))}
+              {visibleCallouts.map((item) => <circle key={item.name + '-dot'} cx={item.point[0] * 10} cy={item.point[1] * 4.16} r="3.1" fill="#f4c95d" stroke="#073f32" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />)}
             </svg>
             {visibleCallouts.map((item) => (
               <button
@@ -96,8 +99,8 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
                 style={{ left: item.label[0] + '%', top: item.label[1] + '%' }}
                 title={item.name}
               >
-                <span className="block whitespace-nowrap">{item.name}</span>
-                <span className="mt-0.5 inline-block rounded bg-[#f4c95d] px-1.5 py-0.5 text-sm font-extrabold leading-none text-slate-900">{item.count}</span>
+                <span className="block whitespace-nowrap">{item.capital}</span>
+                <span className="mt-0.5 inline-block rounded bg-[#f4c95d] px-1.5 py-0.5 text-sm font-extrabold leading-none text-slate-900">{item.count} RT</span>
               </button>
             ))}
           </div>
@@ -105,7 +108,7 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
 
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
           <span className="inline-block h-0.5 w-6 bg-slate-700" />
-          <span>Garis penunjuk lokasi provinsi ke jumlah Rumah Tahfizh</span>
+          <span>Panah menunjuk ibu kota provinsi · angka menunjukkan jumlah Rumah Tahfizh</span>
         </div>
 
         {selected && (
@@ -131,7 +134,7 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
             </button>
           ))}
         </div>
-        <p className="text-[11px] text-slate-400">Peta warna mengikuti gambar referensi. Jumlah dihitung langsung dari data Rumah Tahfizh RTC.</p>
+        <p className="text-[11px] text-slate-400">Peta menggunakan gambar referensi tanpa nama provinsi. Panah mengarah ke lokasi ibu kota; jumlah dihitung dari data Rumah Tahfizh RTC.</p>
       </CardContent>
     </Card>
   );
