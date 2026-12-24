@@ -36,6 +36,12 @@ const getColor = (count, max) => {
 
 export default function RumahTahfizhProvinceMap({ records = [] }) {
   const [selectedProvince, setSelectedProvince] = useState('');
+  const [provinceGeoJSON, setProvinceGeoJSON] = useState(null);
+  useEffect(() => {
+    fetch('/data/indonesia-38-provinces.geojson')
+      .then((response) => { if (!response.ok) throw new Error('Gagal memuat peta provinsi'); return response.json(); })
+      .then(setProvinceGeoJSON);
+  }, []);
   const counts = useMemo(() => {
     const map = new Map();
     records.forEach((record) => {
@@ -46,11 +52,14 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
   }, [records]);
 
   const provinceStats = useMemo(() => {
+    if (!provinceGeoJSON?.features) return [];
     return provinceGeoJSON.features.map((feature) => {
       const name = feature.properties.PROVINSI;
       return { name, count: counts.get(normalizeProvince(name)) || 0 };
     }).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   }, [counts]);
+
+  if (!provinceGeoJSON) return <Card><CardContent className="py-10 text-center text-sm text-slate-500">Memuat peta provinsi Indonesia…</CardContent></Card>;
 
   const maxCount = Math.max(1, ...provinceStats.map((item) => item.count));
   const selected = provinceStats.find((item) => item.name === selectedProvince);
