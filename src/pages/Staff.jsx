@@ -4,11 +4,10 @@ import { useAuth } from '@/lib/AuthContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
-import { Plus, Pencil, Trash2, Users } from 'lucide-react';
+import { Pencil, Trash2, Users } from 'lucide-react';
 import StaffDialog from '@/components/staff/StaffDialog';
 import AttendancePanel from '@/components/staff/AttendancePanel';
 import AssetInventoryPanel from '@/components/staff/AssetInventoryPanel';
-import ImportantInfoCard from '@/components/dashboard/ImportantInfoCard';
 import TilawahCard from '@/components/tilawah/TilawahCard';
 import { STAFF_DIVISIONS, toDivision, sortByPosition } from '@/lib/staffFunctions';
 import { formatDate } from '@/lib/format';
@@ -54,55 +53,10 @@ export default function Staff() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">RTC Super Team</h1>
-          <p className="text-slate-500 text-sm mt-1">Susunan anggota tim beserta nomor WhatsApp pribadinya</p>
-        </div>
-        {isAdmin && (
-          <Button onClick={() => setDialog({ open: true, staff: null })}>
-            <Plus className="h-4 w-4 mr-1" /> Tambah Anggota
-          </Button>
-        )}
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">Staf & Absensi</h1>
+        <p className="text-slate-500 text-sm mt-1">Pengelolaan data staf, kehadiran, dan inventaris tim RTC.</p>
       </div>
-
-
-      <ImportantInfoCard />
-
-      <Card>
-        <CardContent className="p-0">
-          <div className="border-b border-slate-100 px-5 py-4">
-            <div className="flex items-center gap-2 text-base font-semibold text-slate-900"><Users className="h-5 w-5 text-emerald-700" /> Daftar Staf Aktif</div>
-            <p className="mt-1 text-xs text-slate-500">{activeRows.length} staf aktif</p>
-          </div>
-          {activeRows.length === 0 ? (
-            <p className="p-6 text-sm text-slate-400">Belum ada staf aktif yang terdaftar.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1050px] border-collapse text-sm">
-                <thead>
-                  <tr className="border-b bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
-                    <th className="px-4 py-3">Nama</th>
-                    <th className="px-4 py-3">Jabatan</th>
-                    <th className="px-4 py-3">Divisi</th>
-                    <th className="px-4 py-3">Unit Kerja</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {activeOrderedRows.map((staff) => (
-                    <tr key={staff.id} className="border-b last:border-0 hover:bg-slate-50/70">
-                      <td className="px-4 py-3 font-medium text-slate-900">{staff.name || '-'}</td>
-                      <td className="px-4 py-3 text-slate-600">{staff.position || '-'}</td>
-                      <td className="px-4 py-3 text-slate-600">{staff.team || '-'}</td>
-                      <td className="px-4 py-3 text-slate-600">{(() => { const units = Array.isArray(staff.work_area) ? staff.work_area : staff.work_area ? [staff.work_area] : []; return units.length > 1 ? <ol className="list-decimal space-y-1 pl-5">{units.map((unit, index) => <li key={`${unit}-${index}`}>{unit}</li>)}</ol> : units[0] || '-'; })()}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
 
       <Card>
         <CardContent className="p-0">
