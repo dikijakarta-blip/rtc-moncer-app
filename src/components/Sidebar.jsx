@@ -30,6 +30,7 @@ const NAV = [
     { to: '/staff-requests', label: 'Pengajuan Izin & Lembur', icon: FileText },
     { to: '/finance-general-affairs', label: 'Laporan Tim Finance & General Affairs', icon: Activity }
   ]},
+  { to: '/rtc-super-team', label: 'RTC Super Team', icon: Users, direct: true },
   { to: '/budget', label: 'RKA dan Ajuan Anggaran', icon: FileText, direct: true },
   { to: '/install', label: 'Instalasi Aplikasi', icon: Smartphone, direct: true },
   { to: '/rumah-tahfizh-accounts', label: 'Manajemen Akun Rumah Tahfizh', icon: KeyRound, direct: true, adminOnly: true },
