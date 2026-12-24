@@ -23,6 +23,8 @@ const STATUS_OPTIONS = [
 const REPORT_OPTIONS = [
   { value: 'sudah', label: 'Sudah' },
   { value: 'belum', label: 'Belum' },
+  { value: 'telat_2_bulan', label: 'Telat 2 Bulan' },
+  { value: 'telat_lebih_3_bulan', label: 'Telat Lebih dari 3 Bulan' },
 ];
 
 const newDraft = () => ({
