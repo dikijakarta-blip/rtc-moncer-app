@@ -213,13 +213,7 @@ export default function Accounts() {
         onSaved={load}
       />
       <BatchTransactionDialog open={batchDialogOpen} onClose={() => setBatchDialogOpen(false)} accounts={accounts} transactions={transactions} onSaved={load} />
-      <DigitalCollectionDialog
-        open={digitalDialog.open}
-        onClose={() => setDigitalDialog((current) => ({ ...current, open: false }))}
-        record={digitalDialog.record}
-        defaultChannel={digitalDialog.channel}
-        onSaved={loadDigitalRows}
-      />
+
     </div>
   );
 }
