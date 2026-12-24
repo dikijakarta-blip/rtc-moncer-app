@@ -27,6 +27,7 @@ import KPIs from '@/pages/KPIs';
 import Budget from '@/pages/Budget';
 import FinanceGeneralAffairs from '@/pages/FinanceGeneralAffairs';
 import Staff from '@/pages/Staff';
+import AssetInventory from '@/pages/AssetInventory';
 import RTCSuperTeam from '@/pages/RTCSuperTeam';
 import StaffRequests from '@/pages/StaffRequests';
 import Progress from '@/pages/Progress';
@@ -118,6 +119,7 @@ const AuthenticatedApp = () => {
           <Route path="/insights" element={<Insights />} />
           <Route path="/budget" element={<Budget />} />
           <Route path="/finance-general-affairs" element={<FinanceGeneralAffairs />} />
+          <Route path="/asset-inventory" element={<AssetInventory />} />
           <Route path="/staff" element={<Staff />} />
           <Route path="/rtc-super-team" element={<RTCSuperTeam />} />
           <Route path="/staff-requests" element={<StaffRequests />} />
