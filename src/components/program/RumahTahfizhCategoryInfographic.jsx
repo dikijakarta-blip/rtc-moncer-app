@@ -32,7 +32,7 @@ export default function RumahTahfizhCategoryInfographic({ records = [] }) {
   return (
     <Card className="border-slate-200 shadow-sm">
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">Infografis Rumah Tahfizh Berdasarkan Kategori</CardTitle>
+        <CardTitle className="text-base">Infografis Rumah Tahfizh Berdasarkan Status</CardTitle>
         <p className="text-xs text-slate-500">Komposisi jaringan Rumah Tahfizh berdasarkan pola pengelolaan.</p>
       </CardHeader>
       <CardContent className="space-y-4">
