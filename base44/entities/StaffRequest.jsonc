@@ -1,0 +1,145 @@
+{
+  "type": "object",
+  "title": "Pengajuan Izin, Cuti, WFA dan Lembur Staf",
+  "properties": {
+    "staff_id": {
+      "type": "string",
+      "title": "ID Staf"
+    },
+    "staff_name": {
+      "type": "string",
+      "title": "Nama Staf"
+    },
+    "staff_email": {
+      "type": "string",
+      "title": "Email Akun Staf"
+    },
+    "request_type": {
+      "type": "string",
+      "enum": [
+        "Izin Tidak Masuk",
+        "Izin Terlambat",
+        "Izin Pulang Cepat",
+        "Sakit",
+        "Cuti",
+        "WFA",
+        "WFH",
+        "Lembur Hari Kerja",
+        "Lembur Non Hari Kerja"
+      ],
+      "title": "Jenis Pengajuan"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Mulai"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Tanggal Selesai"
+    },
+    "start_time": {
+      "type": "string",
+      "title": "Jam Mulai Lembur"
+    },
+    "end_time": {
+      "type": "string",
+      "title": "Jam Selesai Lembur"
+    },
+    "reason": {
+      "type": "string",
+      "title": "Alasan / Uraian"
+    },
+    "attachment_url": {
+      "type": "string",
+      "title": "Tautan Bukti Pendukung"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Menunggu",
+        "Disetujui",
+        "Ditolak"
+      ],
+      "default": "Menunggu",
+      "title": "Status Persetujuan"
+    },
+    "reviewer_name": {
+      "type": "string",
+      "title": "Diproses Oleh"
+    },
+    "reviewer_note": {
+      "type": "string",
+      "title": "Catatan Persetujuan"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "title": "Waktu Diproses"
+    }
+  },
+  "required": [
+    "staff_id",
+    "staff_name",
+    "request_type",
+    "start_date",
+    "end_date",
+    "reason"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "account_type": "rtc"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "account_type": "rtc"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "name": "StaffRequest"
+}
