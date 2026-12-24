@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Wallet, ClipboardList, LogOut, X, Smartphone, PiggyBank, Users, Activity, CalendarPlus, School, Gauge, ChevronDown, BookOpen, Building2, FileText, Images, Handshake, Bot, MessageCircle, KeyRound } from 'lucide-react';
+import { LayoutDashboard, Wallet, ClipboardList, LogOut, X, Smartphone, PiggyBank, Users, Activity, CalendarPlus, School, Gauge, ChevronDown, BookOpen, Building2, FileText, Images, Handshake, KeyRound } from 'lucide-react';
 import { Image } from '@/components/ui/image';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/AuthContext';
@@ -18,8 +18,6 @@ const NAV = [
     { to: '/collection-input', label: 'Input Penghimpunan', icon: CalendarPlus },
   ]},
   { to: '/digital-fundraising', label: 'Divisi Digital Fundraising', icon: Smartphone, direct: true },
-  { to: '/ai-campaign-studio', label: 'AI Campaign Studio', icon: Bot, direct: true },
-  { to: '/whatsapp-broadcast', label: 'WhatsApp Broadcast AI', icon: MessageCircle, direct: true },
   { to: '/conventional-fundraising', label: 'Conventional Fundraising', icon: Handshake, direct: true },
   { label: 'Divisi Program', icon: BookOpen, children: [
     { to: '/program', label: 'Dashboard Program & Rumah Tahfizh', icon: School },
