@@ -25,14 +25,40 @@ function FitIndonesia({ data }) {
   return null;
 }
 
-const getColor = (count, max) => {
-  if (count === 0) return '#e8edf0';
-  const ratio = max ? count / max : 0;
-  if (ratio >= 0.75) return '#087f5b';
-  if (ratio >= 0.4) return '#269b78';
-  if (ratio >= 0.15) return '#78b99c';
-  return '#c5e3d4';
+const provincePalette = ['#176B87','#D97706','#7C3AED','#0F766E','#BE185D','#4D7C0F','#B45309','#2563EB','#A21CAF','#0E7490','#C2410C','#4338CA','#15803D','#9D174D','#0369A1','#A16207','#6D28D9','#047857','#C026D3','#1D4ED8','#65A30D','#B91C1C','#0F766E','#7E22CE'];
+const provinceColor = (name) => {
+  let hash = 0;
+  for (let i = 0; i < name.length; i += 1) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  return provincePalette[hash % provincePalette.length];
 };
+
+const calloutPositions = {
+  'Jawa Barat': [-7.0, 105.2], 'Jawa Tengah': [-4.8, 111.4], 'Jawa Timur': [-9.3, 115.4],
+  'Banten': [-5.2, 102.7], 'Sumatera Barat': [2.6, 95.4], 'Sumatera Utara': [5.6, 97.0],
+  'Kalimantan Selatan': [-5.0, 120.3], 'Kalimantan Tengah': [-2.1, 124.3],
+  'DKI Jakarta': [-8.8, 106.2], 'Lampung': [-7.4, 109.0],
+};
+
+function ProvinceCallouts({ data, counts }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!data?.features) return;
+    const group = L.layerGroup().addTo(map);
+    data.features.forEach((feature) => {
+      const name = feature.properties.PROVINSI;
+      const count = counts.get(normalizeProvince(name)) || 0;
+      if (!count) return;
+      const anchor = L.geoJSON(feature).getBounds().getCenter();
+      const label = calloutPositions[name] || [anchor.lat + 2.2, anchor.lng + 3.2];
+      L.polyline([anchor, label], { color: '#263b36', weight: 1.8, opacity: 0.95, dashArray: '3 3' }).addTo(group);
+      const html = '<div style="display:flex;align-items:center;gap:5px;padding:5px 8px;border:2px solid #fff;border-radius:9px;background:#073f32;color:#fff;box-shadow:0 2px 8px #142d2a66;font:700 12px/1.15 Arial,sans-serif;white-space:nowrap"><span style="font-weight:500">' + name + '</span><span style="background:#f4c95d;color:#26352e;border-radius:5px;padding:2px 5px;font-size:13px">' + count + '</span></div>';
+      const icon = L.divIcon({ className: 'rt-map-callout-wrap', html, iconSize: [0, 0], iconAnchor: [0, 0] });
+      L.marker(label, { icon, interactive: true, zIndexOffset: 1000 }).bindPopup('<strong>' + name + '</strong><br/>' + count + ' Rumah Tahfizh').addTo(group);
+    });
+    return () => map.removeLayer(group);
+  }, [data, counts, map]);
+  return null;
+}
 
 export default function RumahTahfizhProvinceMap({ records = [] }) {
   const [selectedProvince, setSelectedProvince] = useState('');
@@ -69,18 +95,17 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
     const count = counts.get(normalizeProvince(name)) || 0;
     const active = selectedProvince === name;
     return {
-      fillColor: getColor(count, maxCount),
-      weight: active ? 2.4 : 0.8,
+      fillColor: provinceColor(name),
+      weight: active ? 3.2 : 1.5,
       opacity: 1,
-      color: active ? '#b7791f' : '#ffffff',
-      fillOpacity: active ? 1 : 0.9,
+      color: active ? '#facc15' : '#ffffff',
+      fillOpacity: active ? 0.98 : 0.82,
     };
   };
 
   const onEachFeature = (feature, layer) => {
     const name = feature.properties.PROVINSI;
     const count = counts.get(normalizeProvince(name)) || 0;
-    layer.bindTooltip(String(count), { permanent: count > 0, direction: 'center', className: 'rt-province-count', opacity: 0.95 });
     layer.bindPopup(`<strong>${name}</strong><br/>${count} Rumah Tahfizh`);
     layer.on({ click: () => setSelectedProvince(name) });
   };
@@ -89,7 +114,7 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
     <Card className="border-slate-200 shadow-sm">
       <CardHeader className="pb-2">
         <CardTitle className="text-base">Sebaran Rumah Tahfizh per Provinsi</CardTitle>
-        <p className="text-xs text-slate-500">Peta batas administratif 38 provinsi Indonesia. Ketuk wilayah untuk melihat jumlah Rumah Tahfizh.</p>
+        <p className="text-xs text-slate-500">Setiap provinsi memiliki warna pembeda. Garis penunjuk menghubungkan lokasi provinsi dengan label jumlah Rumah Tahfizh.</p>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-[#f4f7f6]">
@@ -100,7 +125,7 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
             maxZoom={8}
             scrollWheelZoom={false}
             zoomControl={true}
-            style={{ height: 'min(68vh, 520px)', minHeight: '340px', width: '100%', background: '#eef3f1' }}
+            style={{ height: 'min(76vh, 620px)', minHeight: '420px', width: '100%', background: '#e8f0f4' }}
           >
             <FitIndonesia data={provinceGeoJSON} />
             <GeoJSON
@@ -109,16 +134,15 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
               style={styleFeature}
               onEachFeature={onEachFeature}
             />
+            <ProvinceCallouts data={provinceGeoJSON} counts={counts} />
           </MapContainer>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600">
-          <span className="font-semibold">Jumlah RT:</span>
-          <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-sm bg-[#e8edf0]" /> 0</span>
-          <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-sm bg-[#c5e3d4]" /> Rendah</span>
-          <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-sm bg-[#78b99c]" /> Sedang</span>
-          <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-sm bg-[#269b78]" /> Tinggi</span>
-          <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-sm bg-[#087f5b]" /> Tertinggi</span>
+          <span className="font-semibold">Keterangan:</span>
+          <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-sm border border-slate-400 bg-slate-200" /> Belum ada data</span>
+          <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-sm bg-[#176B87]" /> Warna membedakan provinsi</span>
+          <span className="inline-flex items-center gap-1.5"><i className="h-[2px] w-5 bg-slate-700" /> Garis penunjuk jumlah</span>
         </div>
 
         {selected && (
@@ -139,7 +163,7 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
               onClick={() => setSelectedProvince(item.name)}
               className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition ${selectedProvince === item.name ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-white hover:bg-slate-50'}`}
             >
-              <span className="truncate text-slate-700">{item.name}</span>
+              <span className="flex min-w-0 items-center gap-2"><i className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: provinceColor(item.name) }} /><span className="truncate text-slate-700">{item.name}</span></span>
               <span className="font-bold tabular-nums text-slate-900">{item.count}</span>
             </button>
           ))}
