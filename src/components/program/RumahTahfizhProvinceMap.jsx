@@ -21,7 +21,7 @@ const inlineCountProvinces = new Set([
 ]);
 
 const callouts = [
-  { name: 'Sumatera Utara', capital: 'Medan', point: [10.0, 30.5], label: [4.8, 12.5] },
+  { name: 'Sumatera Utara', capital: 'Medan', point: [12.2, 32.5], label: [4.8, 12.5] },
   { name: 'Sumatera Barat', capital: 'Padang', point: [13.8, 43.5], label: [22.0, 29.0] },
   { name: 'Banten', capital: 'Serang', point: [25.8, 72.8], label: [18.5, 88.0] },
   { name: 'Jawa Barat', capital: 'Bandung', point: [29.0, 76.0], label: [31.0, 95.0] },
@@ -94,7 +94,7 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
                 }}
                 title={item.name}
               >
-                <span>{item.count}</span>
+                <span className="inline-flex items-center gap-0.5">{item.count}{item.name === 'Sumatera Utara' && <span aria-label="bendera checkerboard" title="Sumatera Utara" className="text-[10px] leading-none sm:text-xs">🏁</span>}</span>
               </button>
             ))}
           </div>
