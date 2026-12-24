@@ -9,6 +9,11 @@ import dailyActivity from '@/data/dailyActivityDec2026.json';
 const todayLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const dateWindow = () => { const end = new Date(`${todayLocal()}T00:00:00`); return Array.from({ length: 15 }, (_, i) => { const d = new Date(end); d.setDate(end.getDate() - i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }); };
 const dayName = value => new Date(`${value}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long' });
+const isWeekendOrHoliday = value => {
+  const day = new Date(`${value}T00:00:00`).getDay();
+  const holidays = new Set(['2026-12-25']);
+  return day === 0 || day === 6 || holidays.has(value);
+};
 const formatDate = value => new Date(value + 'T00:00:00').toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
 const startNumberedField = (value, setter) => { if (!value.trim()) setter('1. '); };
 const handleNumberedEnter = (event, value, setter) => {
@@ -41,7 +46,7 @@ function StaffActivityTable({ person, entries }) {
     <CardContent className="p-0"><div className="overflow-x-auto">
       <table className="w-full min-w-[760px] text-left text-sm">
         <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th className="w-12 px-3 py-3 text-center">No.</th><th className="w-24 px-3 py-3">Hari</th><th className="w-36 px-3 py-3">Tanggal</th><th className="min-w-[360px] px-3 py-3">Uraian Kegiatan</th><th className="min-w-[240px] px-3 py-3">Hasil dan Keterangan</th></tr></thead>
-        <tbody className="divide-y divide-slate-100">{entries.map((entry, index) => <tr key={person.sheet + entry.date} className="align-top hover:bg-slate-50/70">
+        <tbody className="divide-y divide-slate-100">{entries.map((entry, index) => <tr key={person.sheet + entry.date} className={`align-top ${isWeekendOrHoliday(entry.date) ? 'bg-pink-50 hover:bg-pink-100' : 'hover:bg-slate-50/70'}`}> 
           <td className="px-3 py-3 text-center text-slate-400">{index + 1}</td>
           <td className="whitespace-nowrap px-3 py-3 text-slate-600">{entry.day}</td>
           <td className="whitespace-nowrap px-3 py-3 font-medium text-slate-700">{formatDate(entry.date)}</td>
