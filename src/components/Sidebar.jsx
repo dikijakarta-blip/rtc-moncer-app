@@ -23,7 +23,8 @@ const NAV = [
   ]},
   { label: 'Divisi Program', icon: BookOpen, children: [
     { to: '/program', label: 'Dashboard Program & Rumah Tahfizh', icon: School },
-    { to: '/progress', label: 'Laporan Tim Program & Penyaluran', icon: Activity }
+    { to: '/progress', label: 'Laporan Tim Program & Penyaluran', icon: Activity },
+    { to: '/program-expense-requests', label: 'Ajuan Biaya Program', icon: FileText }
   ]},
   { label: 'Divisi Finance & GA', icon: Building2, children: [
     { to: '/budget', label: 'Anggaran & Pengelolaan Keuangan', icon: PiggyBank },
