@@ -10,7 +10,6 @@ import PendampinganChecklistCard from '@/components/program/PendampinganChecklis
 import BirthdayThisMonthCard from '@/components/program/BirthdayThisMonthCard';
 import MonthlyReportStatusCard from '@/components/program/MonthlyReportStatusCard';
 import UstadzRumahTahfizhCard from '@/components/program/UstadzRumahTahfizhCard';
-import DivisionWorkProgress from '@/components/workplans/DivisionWorkProgress';
 import SantriJuzDistributionChart from '@/components/program/SantriJuzDistributionChart';
 
 export default function Program() {
@@ -62,7 +61,6 @@ export default function Program() {
         </p>
       </div>
 
-      <DivisionWorkProgress title="Program & Penyaluran" teams={['Program dan Penyaluran']} />
       <ProgramSummaryCard />
 
       <RumahTahfizhCategoryInfographic records={records.map((record) => ({ ...record, partnership: categoryOverrides[record.id] || record.partnership }))} />
