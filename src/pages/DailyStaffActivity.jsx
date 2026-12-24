@@ -39,15 +39,14 @@ function StaffActivityTable({ person, entries }) {
       <div className="text-xs font-medium text-emerald-800">{activeDays} hari mengirim laporan dari 15 hari</div>
     </div>
     <CardContent className="p-0"><div className="overflow-x-auto">
-      <table className="w-full min-w-[850px] text-left text-sm">
-        <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th className="w-12 px-3 py-3 text-center">No.</th><th className="w-36 px-3 py-3">Tanggal</th><th className="w-24 px-3 py-3">Hari</th><th className="min-w-[360px] px-3 py-3">Uraian Kegiatan</th><th className="min-w-[240px] px-3 py-3">Hasil dan Keterangan</th><th className="w-28 px-3 py-3">Status</th></tr></thead>
+      <table className="w-full min-w-[760px] text-left text-sm">
+        <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th className="w-12 px-3 py-3 text-center">No.</th><th className="w-36 px-3 py-3">Tanggal</th><th className="w-24 px-3 py-3">Hari</th><th className="min-w-[360px] px-3 py-3">Uraian Kegiatan</th><th className="min-w-[240px] px-3 py-3">Hasil dan Keterangan</th></tr></thead>
         <tbody className="divide-y divide-slate-100">{entries.map((entry, index) => <tr key={person.sheet + entry.date} className="align-top hover:bg-slate-50/70">
           <td className="px-3 py-3 text-center text-slate-400">{index + 1}</td>
           <td className="whitespace-nowrap px-3 py-3 font-medium text-slate-700">{formatDate(entry.date)}</td>
           <td className="whitespace-nowrap px-3 py-3 text-slate-600">{entry.day}</td>
           <td className="px-3 py-3 leading-relaxed text-slate-700">{entry.items.length ? entry.items.map((item, i) => <div key={item.id || i} className="mb-2"><p className="whitespace-pre-wrap"><span className="font-semibold text-emerald-700">{i + 1}. </span>{item.activity}</p></div>) : <span className="italic text-slate-400">Belum ada input aktivitas</span>}</td>
           <td className="px-3 py-3 leading-relaxed text-slate-600">{entry.items.some(item => item.result?.trim()) ? entry.items.map((item, i) => <div key={item.id || i} className="mb-2"><p className="text-xs font-bold text-emerald-700">{i + 1}.</p><p className="whitespace-pre-wrap">{item.result?.trim() || '—'}</p></div>) : <span className="italic text-slate-400">—</span>}</td>
-          <td className="px-3 py-3">{entry.items.length ? <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-800">Sudah input</span> : <span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800">Belum input</span>}</td>
         </tr>)}</tbody>
       </table>
     </div></CardContent>
