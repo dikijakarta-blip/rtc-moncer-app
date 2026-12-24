@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Image } from '@/components/ui/image';
 
 const MAP_IMAGE = 'https://media.base44.com/images/public/6aca025e0da378023296f12b/37fbc65f906893830f8726b04d510f54_a_clean_vector_style_map_of_indonesia_as_a_wide_pa.png';
 const normalizeProvince = (value = '') => {
@@ -94,7 +95,7 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
                 }}
                 title={item.name}
               >
-                <span className="inline-flex items-center gap-0.5">{item.count}{item.name === 'Sumatera Utara' && <span aria-label="bendera checkerboard" title="Sumatera Utara" className="text-[10px] leading-none sm:text-xs">🏁</span>}</span>
+                <span className="inline-flex items-center gap-1">{item.count}{item.name === 'Sumatera Utara' && <Image src="https://media.base44.com/images/public/6aca025e0da378023296f12b/fb2497bbcb63bc6b19e5ebcb30769692_1827228.png" alt="Bendera checkerboard" fittingType="fit" className="h-4 w-4 object-contain sm:h-5 sm:w-5" />}</span>
               </button>
             ))}
           </div>
