@@ -42,8 +42,6 @@ import Gallery from '@/pages/Gallery';
 import Insights from '@/pages/Insights';
 import Notifications from '@/pages/Notifications';
 import InstallApp from '@/pages/InstallApp';
-import AICampaignStudio from '@/pages/AICampaignStudio';
-import WhatsAppBroadcast from '@/pages/WhatsAppBroadcast';
 import RumahTahfizhPortal from '@/pages/RumahTahfizhPortal';
 import RumahTahfizhAccounts from '@/pages/RumahTahfizhAccounts';
 import RumahTahfizhRegistrationPage from '@/pages/RumahTahfizhRegistrationPage';
@@ -103,8 +101,6 @@ const AuthenticatedApp = () => {
           <Route path="/progress" element={<Progress />} />
           <Route path="/fundraising-activity" element={<Navigate to="/crm-report" replace />} />
           <Route path="/digital-fundraising" element={<DigitalFundraising />} />
-          <Route path="/ai-campaign-studio" element={<AICampaignStudio />} />
-          <Route path="/whatsapp-broadcast" element={<WhatsAppBroadcast />} />
           <Route path="/crm-report" element={<CRMReport />} />
           <Route path="/crowdfunding-digital" element={<CrowdfundingDigitalPlatform />} />
           <Route path="/social-media-content" element={<SocialMediaContent />} />
