@@ -13,8 +13,8 @@ const normalizeProvince = (value = '') => {
   return aliases[name] || name;
 };
 
-// Titik menunjukkan perkiraan posisi provinsi pada gambar referensi.
-// Delapan provinsi menampilkan angka langsung di area wilayah; provinsi lain memakai callout.
+// Titik menunjukkan posisi tengah area masing-masing provinsi pada gambar referensi.
+// Semua angka ditempatkan di dalam area provinsinya; delapan provinsi tetap memakai angka tanpa lingkaran.
 const inlineCountProvinces = new Set([
   'Sumatera Utara', 'Sumatera Barat', 'Lampung', 'Jawa Barat',
   'Jawa Tengah', 'Jawa Timur', 'Kalimantan Tengah', 'Kalimantan Selatan',
@@ -80,20 +80,7 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
             <img src={MAP_IMAGE} alt="Peta Indonesia berwarna tanpa nama provinsi" className="block h-auto w-full" />
             <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1000 416" preserveAspectRatio="none" aria-hidden="true">
               <defs><marker id="rt-map-arrow" markerWidth="7" markerHeight="7" refX="5.5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 z" fill="#142f2a" /></marker></defs>
-              {visibleCallouts.filter((item) => !inlineCountProvinces.has(item.name)).map((item) => (
-                <line
-                  key={item.name}
-                  x1={item.label[0] * 10}
-                  y1={item.label[1] * 4.16}
-                  x2={item.point[0] * 10}
-                  y2={item.point[1] * 4.16}
-                  stroke="#142f2a"
-                  strokeWidth="1.8"
-                  markerEnd="url(#rt-map-arrow)"
-                  vectorEffect="non-scaling-stroke"
-                />
-              ))}
-              {visibleCallouts.filter((item) => !inlineCountProvinces.has(item.name)).map((item) => <circle key={item.name + '-dot'} cx={item.point[0] * 10} cy={item.point[1] * 4.16} r="3.1" fill="#f4c95d" stroke="#073f32" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />)}
+              {/* Semua angka kini berada langsung di dalam area provinsi; tanpa garis callout. */}
             </svg>
             {visibleCallouts.map((item) => (
               <button
@@ -102,8 +89,8 @@ export default function RumahTahfizhProvinceMap({ records = [] }) {
                 onClick={() => setSelectedProvince(item.name)}
                 className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center font-bold ${inlineCountProvinces.has(item.name) ? `h-auto w-auto border-0 bg-transparent p-0 text-xs text-[#173f32] drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)] sm:text-sm ${selectedProvince === item.name ? 'underline decoration-amber-600 decoration-2 underline-offset-2' : ''}` : `h-6 w-6 rounded-full border text-[10px] shadow-sm sm:h-7 sm:w-7 sm:text-xs ${selectedProvince === item.name ? 'border-amber-700 bg-[#f3df9b] text-[#493813] ring-1 ring-amber-400' : 'border-white bg-[#f3df9b] text-[#493813]'}`}`}
                 style={{
-                  left: (inlineCountProvinces.has(item.name) ? item.point[0] : item.label[0]) + '%',
-                  top: (inlineCountProvinces.has(item.name) ? item.point[1] : item.label[1]) + '%',
+                  left: item.point[0] + '%',
+                  top: item.point[1] + '%',
                 }}
                 title={item.name}
               >
