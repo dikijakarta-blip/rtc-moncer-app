@@ -5,7 +5,7 @@ export default function ProvinceBarList({ rows }) {
   return (
     <div>
       <p className="text-sm font-medium text-slate-700 mb-3">Rumah Tahfizh per Provinsi</p>
-      <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+      <div className="space-y-2.5 pr-1">
         {rows.map((r) => (
           <div key={r.province}>
             <div className="flex items-center justify-between gap-3 text-xs mb-1">
