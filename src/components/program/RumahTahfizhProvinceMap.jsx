@@ -23,8 +23,8 @@ const callouts = [
   { name: 'Jawa Tengah', capital: 'Semarang', point: [34.5, 76.8], label: [39.5, 95.0] },
   { name: 'Jawa Timur', capital: 'Surabaya', point: [40.0, 77.5], label: [48.5, 91.5] },
   { name: 'Kalimantan Tengah', capital: 'Palangka Raya', point: [41.0, 38.0], label: [38.5, 12.0] },
-  { name: 'Kalimantan Selatan', capital: 'Banjarmasin', point: [43.2, 50.5], label: [52.5, 59.5] },
-  { name: 'DKI Jakarta', capital: 'Jakarta', point: [27.0, 74.0], label: [22.0, 62.0] },
+  { name: 'Kalimantan Selatan', capital: 'Banjarmasin', point: [43.2, 50.5], label: [59.0, 72.0] },
+  { name: 'DKI Jakarta', capital: 'Jakarta', point: [27.0, 74.0], label: [12.0, 70.0] },
   { name: 'Lampung', capital: 'Bandar Lampung', point: [25.0, 66.0], label: [6.0, 57.0] },
 ];
 
