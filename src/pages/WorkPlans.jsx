@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Target, Save } from 'lucide-react';
 import PeriodPicker from '@/components/workplans/PeriodPicker';
 import MonthlyCalendarCard from '@/components/dashboard/MonthlyCalendarCard';
-import DivisionPerformanceReportForm from '@/components/DivisionPerformanceReportForm';
 import FundraisingPerformanceInsightCard from '@/components/workplans/FundraisingPerformanceInsightCard';
 import January2027SMARTPlan from '@/components/workplans/January2027SMARTPlan';
 import { currentPeriod, isValidPeriod, periodLabel } from '@/lib/workPlanPeriods';
@@ -153,7 +152,6 @@ export default function WorkPlans() {
         </CardContent>
       </Card>
 
-      <DivisionPerformanceReportForm division="Divisi Pengembangan Bisnis" />
       <MonthlyCalendarCard viewDate={new Date(`${period}-01T12:00:00`)} />
 
     </div>
