@@ -12,6 +12,7 @@ import SocialMediaMonthlyTasks from '@/components/workplans/SocialMediaMonthlyTa
 import DigitalAdsWeeklyTasks from '@/components/workplans/DigitalAdsWeeklyTasks';
 import UnitMonthlyTasks from '@/components/workplans/UnitMonthlyTasks';
 import DivisionPerformanceReportForm from '@/components/DivisionPerformanceReportForm';
+import FundraisingPerformanceInsightCard from '@/components/workplans/FundraisingPerformanceInsightCard';
 import { currentPeriod, isValidPeriod, periodLabel } from '@/lib/workPlanPeriods';
 
 export default function WorkPlans() {
@@ -160,6 +161,8 @@ export default function WorkPlans() {
           {targetMessage && <p className={'mt-3 text-sm ' + (targetMessage.includes('berhasil') ? 'text-emerald-700' : 'text-red-600')}>{targetMessage}</p>}
         </CardContent>
       </Card>
+
+      <FundraisingPerformanceInsightCard month={period} />
 
       <Card className="border-emerald-200 bg-gradient-to-r from-emerald-50 to-amber-50 shadow-sm">
         <CardContent className="p-5 md:p-6">
