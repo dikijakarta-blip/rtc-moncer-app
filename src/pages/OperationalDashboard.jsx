@@ -17,6 +17,7 @@ import { withRetry } from '@/lib/apiRetry';
 import DeferredSection from '@/components/DeferredSection';
 import { toDivision, sortByPosition } from '@/lib/staffFunctions';
 import WeeklyPriorityCard from '@/components/dashboard/WeeklyPriorityCard';
+import RTC2027TargetCard from '@/components/dashboard/RTC2027TargetCard';
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -170,6 +171,8 @@ export default function Home() {
           </Button>
         </div>
       </div>
+
+      <RTC2027TargetCard />
 
       <Card className="border-emerald-100">
         <CardHeader>
