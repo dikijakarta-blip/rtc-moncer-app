@@ -13,6 +13,7 @@ import DigitalAdsWeeklyTasks from '@/components/workplans/DigitalAdsWeeklyTasks'
 import UnitMonthlyTasks from '@/components/workplans/UnitMonthlyTasks';
 import DivisionPerformanceReportForm from '@/components/DivisionPerformanceReportForm';
 import FundraisingPerformanceInsightCard from '@/components/workplans/FundraisingPerformanceInsightCard';
+import RTC2027TargetCard from '@/components/dashboard/RTC2027TargetCard';
 import { currentPeriod, isValidPeriod, periodLabel } from '@/lib/workPlanPeriods';
 
 export default function WorkPlans() {
@@ -138,6 +139,8 @@ export default function WorkPlans() {
           <PeriodPicker value={period} onChange={setPeriod} />
         </div>
       </div>
+
+      <RTC2027TargetCard />
 
       <Card className="border-emerald-200 bg-white shadow-sm">
         <CardContent className="p-5 md:p-6">
