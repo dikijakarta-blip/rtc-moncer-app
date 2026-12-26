@@ -14,12 +14,13 @@ import UnitMonthlyTasks from '@/components/workplans/UnitMonthlyTasks';
 import DivisionPerformanceReportForm from '@/components/DivisionPerformanceReportForm';
 import FundraisingPerformanceInsightCard from '@/components/workplans/FundraisingPerformanceInsightCard';
 import RTC2027TargetCard from '@/components/dashboard/RTC2027TargetCard';
+import January2027SMARTPlan from '@/components/workplans/January2027SMARTPlan';
 import { currentPeriod, isValidPeriod, periodLabel } from '@/lib/workPlanPeriods';
 
 export default function WorkPlans() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
-  const [period, setPeriod] = useState(currentPeriod());
+  const [period, setPeriod] = useState(() => currentPeriod() < '2027-01' ? '2027-01' : currentPeriod());
   const [monthlyTheme, setMonthlyTheme] = useState(null);
   const [monthlyTarget, setMonthlyTarget] = useState(null);
   const [collectionStats, setCollectionStats] = useState({ collected: 0, transactions: 0, digital: 0 });
@@ -166,6 +167,7 @@ export default function WorkPlans() {
       </Card>
 
       <FundraisingPerformanceInsightCard month={period} />
+      <January2027SMARTPlan month={period} />
 
       <Card className="border-emerald-200 bg-gradient-to-r from-emerald-50 to-amber-50 shadow-sm">
         <CardContent className="p-5 md:p-6">
